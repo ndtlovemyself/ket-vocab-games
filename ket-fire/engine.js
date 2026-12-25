@@ -64,8 +64,31 @@
     const keys = {};
     let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
+    const isPvp = mode === 'pvp';
     const isArena = mode === 'cs' || mode === 'awm';
-    const totalEnemies = isArena ? 12 : 15;
+    const totalEnemies = isPvp ? 0 : isArena ? 12 : 15;
+    const net = isPvp ? hooks.net : null;
+    const roomInfo = isPvp ? hooks.roomInfo : null;
+    const myNick = (hooks && hooks.nickname) || Store.state.nickname || 'Bạn';
+    const remotePlayers = new Map(); // peerId -> { id, name, color, x, y, tx, ty, angle, tangle, hp, maxHp, armor, weaponLv, alive, kills, deaths, hs, isRemote: true }
+    let pvpPlayersList = net ? net.getState().players : [];
+    let pvpTimeLeft = isPvp && roomInfo && roomInfo.worldState ? (roomInfo.worldState.timeLeft || 180) : 180;
+    let pvpRespawnAt = 0;
+    let pvpLastSendTs = 0;
+
+    const elInviteBtn = document.getElementById('btn-ff-invite');
+    if (elInviteBtn) {
+      elInviteBtn.classList.toggle('hidden', !isPvp);
+      elInviteBtn.onclick = () => {
+        blurFocus();
+        if (!roomInfo) return;
+        const url = window.FFNet.getInviteUrl(roomInfo.roomCode);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).catch(() => {});
+        }
+        showBanner(`📋 ĐÃ COPY LINK PHÒNG BERMUDA [${roomInfo.roomCode}]!`, 2000);
+      };
+    }
 
     function clearKeys() {
       for (const k in keys) keys[k] = false;
@@ -308,14 +331,18 @@
     // Loot: Airdrops & Medkits (always spawned clear of building roofs)
     const airdrops = [];
     const medPickups = [];
-    if (!isArena) {
+    if (isPvp && roomInfo && roomInfo.worldState && roomInfo.worldState.airdrops && roomInfo.worldState.airdrops.length) {
+      roomInfo.worldState.airdrops.forEach((a, idx) => airdrops.push({ x: a.x, y: a.y, opened: Boolean(a.opened), idx }));
+    } else if (!isArena) {
       for (let i = 0; i < 4; i++) {
         const ang = (i * Math.PI) / 2 + 0.55;
         let ax = 900 + Math.cos(ang) * (290 + Math.random() * 230);
         let ay = 900 + Math.sin(ang) * (290 + Math.random() * 230);
         if (isInsideLandmark(ax, ay, 38)) { ax += 120; ay += 90; }
-        airdrops.push({ x: ax, y: ay, opened: false });
+        airdrops.push({ x: ax, y: ay, opened: false, idx: i });
       }
+    }
+    if (!isArena) {
       for (let i = 0; i < 8; i++) {
         let mx = 340 + Math.random() * 1120;
         let my = 340 + Math.random() * 1120;
@@ -415,8 +442,12 @@
     }
 
     function syncHud() {
-      const aliveEnemies = enemies.filter((e) => e.alive || (isArena && !e.spawned)).length;
-      document.getElementById('hud-alive').textContent = String(aliveEnemies + (player.hp > 0 ? 1 : 0));
+      if (isPvp) {
+        document.getElementById('hud-alive').textContent = String(Math.max(1, pvpPlayersList.length));
+      } else {
+        const aliveEnemies = enemies.filter((e) => e.alive || (isArena && !e.spawned)).length;
+        document.getElementById('hud-alive').textContent = String(aliveEnemies + (player.hp > 0 ? 1 : 0));
+      }
       document.getElementById('hud-kills').textContent = String(player.kills);
       document.getElementById('hud-hs').textContent = String(player.headshots);
       document.getElementById('hud-combo').textContent = `x${Math.max(1, player.combo)}`;
@@ -443,7 +474,15 @@
       document.getElementById('hud-gun-dmg').textContent = `Sát thương: ${wp.dmg} · HS: ${wp.hs}`;
 
       const boEl = document.getElementById('hud-bo-timer');
-      if (isArena) {
+      if (isPvp) {
+        const m = Math.floor(Math.max(0, pvpTimeLeft) / 60);
+        const s = Math.floor(Math.max(0, pvpTimeLeft) % 60);
+        const outside = dist(player, bo) > bo.r;
+        boEl.textContent = outside
+          ? '⚠ NGOÀI BO!'
+          : `${roomInfo ? roomInfo.roomCode : 'PVP'} · ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        boEl.classList.toggle('danger', outside);
+      } else if (isArena) {
         boEl.textContent = mode === 'awm' ? 'CHẾ ĐỘ AWM NGHE' : 'TỬ CHIẾN 4v4';
         boEl.classList.remove('danger');
       } else {
@@ -468,18 +507,38 @@
       addFloatText(player.x, player.y - 24, `-${Math.round(dmg)}`, '#EF4444', true);
       syncHud();
       if (player.hp <= 0) {
-        finishMatch(false, sourceLabel);
+        if (isPvp) {
+          pvpRespawnAt = performance.now() + 3000;
+          closeCombat();
+          showBanner(`💀 BỊ HẠ BỞI ${sourceLabel || 'VÒNG BO'} — HỒI SINH SAU 3s!`, 2900);
+        } else {
+          finishMatch(false, sourceLabel);
+        }
       }
     }
 
     function checkVictory() {
+      if (isPvp) return;
       const remaining = enemies.filter((e) => e.alive || (isArena && !e.spawned)).length;
       if (remaining === 0 && player.hp > 0) {
         finishMatch(true);
       }
     }
 
-    function finishMatch(won, killer = '') {
+    function endPvpNow(remoteBoard = null) {
+      if (!running || !isPvp) return;
+      const myId = roomInfo ? roomInfo.myId : '';
+      const board = (remoteBoard || pvpPlayersList || [])
+        .slice()
+        .sort((a, b) => (b.kills || 0) - (a.kills || 0) || (b.hs || 0) - (a.hs || 0));
+      if (net && roomInfo && roomInfo.isHost && !remoteBoard) {
+        net.broadcastMatchEnd(board);
+      }
+      const myRank = Math.max(1, board.findIndex((p) => p.id === myId) + 1);
+      finishMatch(myRank === 1, '', board);
+    }
+
+    function finishMatch(won, killer = '', pvpBoard = null) {
       if (!running) return;
       running = false;
       closeCombat();
@@ -495,6 +554,20 @@
       const totalQ = matchLog.length;
       const rightQ = matchLog.filter((x) => x.ok).length;
       const acc = totalQ ? Math.round((rightQ * 100) / totalQ) : 0;
+      const myId = roomInfo ? roomInfo.myId : '';
+      const pvpTableHtml =
+        pvpBoard && pvpBoard.length
+          ? `<div class="res-words" style="margin-bottom:0.8rem;">
+              ${pvpBoard
+                .map(
+                  (p, i) => `<div class="rw-row ${p.id === myId ? 'ok' : ''}">
+                    <div><strong>#${i + 1} ${esc(p.name)}${p.id === myId ? ' (BẠN)' : ''}</strong></div>
+                    <div style="color:#FACC15;font-weight:800;">💀 ${p.kills || 0} · 🎯 ${p.hs || 0} HS</div>
+                  </div>`
+                )
+                .join('')}
+            </div>`
+          : '';
       const rows = matchLog
         .slice(-20)
         .reverse()
@@ -508,15 +581,16 @@
 
       const card = document.getElementById('result-card');
       card.innerHTML = `
-        <div class="booyah-title ${won ? '' : 'lose'}">${won ? 'BOOYAH!' : 'BỊ HẠ GỤC'}</div>
+        <div class="booyah-title ${won ? '' : 'lose'}">${won ? 'BOOYAH!' : isPvp ? 'HẾT TRẬN PVP' : 'BỊ HẠ GỤC'}</div>
         <p style="color:#CBD5E1;font-size:0.88rem;margin-top:4px;">
-          ${won ? `Chúc mừng TOP 1! Bạn đã làm chủ chiến trường với ${acc}% độ chính xác từ vựng!` : `Bị hạ bởi ${esc(killer || 'đối thủ')} · Đừng lo, các từ sai đã được lưu vào Kho Trả Thù!`}
+          ${won ? `Chúc mừng TOP 1! Bạn đã làm chủ chiến trường với ${acc}% độ chính xác từ vựng!` : isPvp ? `Hoàn thành trận PvP Online (${acc}% độ chính xác từ vựng)!` : `Bị hạ bởi ${esc(killer || 'đối thủ')} · Đừng lo, các từ sai đã được lưu vào Kho Trả Thù!`}
         </p>
         <div class="res-grid">
           <div class="res-stat"><strong>${player.kills}</strong><span>HẠ GỤC</span></div>
           <div class="res-stat"><strong style="color:#EF4444;">${player.headshots}</strong><span>HEADSHOT</span></div>
           <div class="res-stat"><strong style="color:#22C55E;">${rightQ}/${totalQ}</strong><span>TỪ ĐÚNG (${acc}%)</span></div>
         </div>
+        ${pvpTableHtml}
         ${rows ? `<div class="res-words">${rows}</div>` : ''}
         <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
           <button type="button" class="ff-start-btn" id="res-again" style="width:auto;min-width:210px;padding:0.65rem 1.4rem;">
@@ -727,6 +801,19 @@
       const wp = getWeapon();
       if (kind === 'enemy' && targetRef && targetRef.alive) {
         player.angle = Math.atan2(targetRef.y - player.y, targetRef.x - player.x);
+        if (isPvp && targetRef.isRemote) {
+          if (ok) {
+            const pvpDmg = isHs ? wp.hs : wp.dmg;
+            shakeMag = isHs ? 10 : 5;
+            if (net) net.sendHit(targetRef.id, pvpDmg, isHs, wp.name);
+            if (isHs) showBanner('💥 HEADSHOT ĐỎ MÁU!');
+          } else {
+            addTracer(player.x, player.y, targetRef.x + 28, targetRef.y - 24, '#94A3B8');
+            addFloatText(player.x, player.y - 24, 'BẮN HỤT!', '#EF4444', false);
+          }
+          syncHud();
+          return;
+        }
         if (ok) {
           addTracer(player.x, player.y, targetRef.x, targetRef.y, isHs ? '#FACC15' : '#38BDF8');
           spawnBurst(targetRef.x, targetRef.y, isHs ? '#EF4444' : '#F59E0B', isHs ? 24 : 14);
@@ -764,6 +851,7 @@
       } else if (kind === 'airdrop' && targetRef) {
         if (ok) {
           targetRef.opened = true;
+          if (isPvp && net && targetRef.idx !== undefined) net.sendAirdropOpen(targetRef.idx);
           player.weaponLv = 4;
           player.armor = player.maxArmor;
           player.hp = Math.min(player.maxHp, player.hp + 40);
@@ -788,7 +876,9 @@
           player.armor = Math.min(player.maxArmor, player.armor + 35);
           const gx = player.x + Math.cos(player.angle) * 52;
           const gy = player.y + Math.sin(player.angle) * 52;
-          glooWalls.push({ x: gx, y: gy, angle: player.angle + Math.PI / 2, hp: 100 });
+          const ga = player.angle + Math.PI / 2;
+          glooWalls.push({ x: gx, y: gy, angle: ga, hp: 100 });
+          if (isPvp && net) net.sendGloo(gx, gy, ga);
           spawnBurst(gx, gy, '#38BDF8', 18);
           addFloatText(gx, gy - 20, '🧊 BOM KEO +35 GIÁP', '#38BDF8', true);
         }
@@ -800,6 +890,14 @@
     function findNearestEnemy(maxRange = 9999) {
       let best = null;
       let bestD = maxRange;
+      if (isPvp) {
+        for (const rp of remotePlayers.values()) {
+          if (!rp.alive) continue;
+          const d = dist(player, rp);
+          if (d < bestD) { bestD = d; best = rp; }
+        }
+        return best;
+      }
       for (const e of enemies) {
         if (!e.alive) continue;
         const d = dist(player, e);
@@ -809,19 +907,20 @@
     }
 
     function triggerEngage() {
-      if (paused || !running) return;
+      if (paused || !running || (isPvp && performance.now() < pvpRespawnAt)) return;
       // Check nearby unopened airdrop first
       const drop = airdrops.find((a) => !a.opened && dist(player, a) < 72);
       if (drop) {
         openCombat('airdrop', drop);
         return;
       }
-      const target = findNearestEnemy(isArena ? 9999 : 460);
+      const target = findNearestEnemy(isArena ? 9999 : isPvp ? 560 : 460);
       if (target) {
         openCombat('enemy', target);
       } else {
         const far = findNearestEnemy(9999);
         if (far) showBanner('📡 CHẠY LẠI GẦN CHẤM ĐỎ TRÊN RADAR ĐỂ KHÓA TÂM!', 1500);
+        else if (isPvp) showBanner(`🌐 PHÒNG ${roomInfo ? roomInfo.roomCode : ''} — BẤM 📋 MỜI BẠN GỬI LINK VÀO BẮN!`, 1800);
       }
     }
 
@@ -904,12 +1003,21 @@
       const clickY = ffShootMode ? aimReticle.y : e.clientY;
       const wx = clickX + camX;
       const wy = clickY + camY;
-      // Check if clicked near an enemy
+      // Check if clicked near a real player (PvP) or bot
       let hitEnemy = null;
-      for (const en of enemies) {
-        if (en.alive && Math.hypot(en.x - wx, en.y - wy) < 42) {
-          hitEnemy = en;
-          break;
+      if (isPvp) {
+        for (const rp of remotePlayers.values()) {
+          if (rp.alive && Math.hypot(rp.x - wx, rp.y - wy) < 48 && dist(player, rp) < 620) {
+            hitEnemy = rp;
+            break;
+          }
+        }
+      } else {
+        for (const en of enemies) {
+          if (en.alive && Math.hypot(en.x - wx, en.y - wy) < 42) {
+            hitEnemy = en;
+            break;
+          }
         }
       }
       if (hitEnemy) {
@@ -941,9 +1049,178 @@
       hooks.goLobby();
     };
 
+    /* ==================== PVP NETWORK CALLBACKS ==================== */
+    function onNetPlayers(list) {
+      pvpPlayersList = list || [];
+      const myId = roomInfo ? roomInfo.myId : '';
+      const activeIds = new Set();
+      for (const st of pvpPlayersList) {
+        if (st.id === myId) {
+          player.kills = st.kills || 0;
+          player.headshots = st.hs || 0;
+          if (pvpRespawnAt === 0 && typeof st.hp === 'number') player.hp = st.hp;
+          if (pvpRespawnAt === 0 && typeof st.armor === 'number') player.armor = st.armor;
+          continue;
+        }
+        activeIds.add(st.id);
+        let rp = remotePlayers.get(st.id);
+        if (!rp) {
+          rp = {
+            id: st.id,
+            name: st.name || 'Player',
+            color: st.color || '#38BDF8',
+            x: st.x || 900,
+            y: st.y || 1070,
+            tx: st.x || 900,
+            ty: st.y || 1070,
+            angle: st.angle || 0,
+            tangle: st.angle || 0,
+            hp: st.hp || 200,
+            maxHp: st.maxHp || 200,
+            armor: st.armor || 0,
+            weaponLv: st.weaponLv || 1,
+            alive: st.alive !== false,
+            kills: st.kills || 0,
+            hs: st.hs || 0,
+            isRemote: true
+          };
+          remotePlayers.set(st.id, rp);
+        }
+        rp.tx = st.x;
+        rp.ty = st.y;
+        rp.tangle = st.angle || 0;
+        rp.hp = st.hp;
+        rp.maxHp = st.maxHp || 200;
+        rp.armor = st.armor || 0;
+        rp.weaponLv = st.weaponLv || 1;
+        rp.alive = st.alive !== false;
+        rp.kills = st.kills || 0;
+        rp.hs = st.hs || 0;
+      }
+      for (const id of remotePlayers.keys()) {
+        if (!activeIds.has(id)) remotePlayers.delete(id);
+      }
+      syncHud();
+    }
+
+    function onNetWorld(ws) {
+      if (!ws) return;
+      if (!roomInfo || !roomInfo.isHost) {
+        if (typeof ws.boR === 'number') bo.r = ws.boR;
+        if (typeof ws.timeLeft === 'number') pvpTimeLeft = ws.timeLeft;
+      }
+      if (Array.isArray(ws.airdrops)) {
+        ws.airdrops.forEach((a, i) => {
+          if (airdrops[i]) airdrops[i].opened = Boolean(a.opened);
+        });
+      }
+    }
+
+    function onNetHitFx(evt) {
+      if (!evt) return;
+      addTracer(evt.ax, evt.ay, evt.vx, evt.vy, evt.isHs ? '#FACC15' : '#38BDF8');
+      spawnBurst(evt.vx, evt.vy, evt.isHs ? '#EF4444' : '#F59E0B', evt.isHs ? 20 : 12);
+      addFloatText(evt.vx, evt.vy - 24, evt.isHs ? `HS! -${evt.dmg}` : `-${evt.dmg}`, evt.isHs ? '#EF4444' : '#FACC15', evt.isHs);
+      const myId = roomInfo ? roomInfo.myId : '';
+      if (evt.victimId === myId) {
+        player.hp = evt.hp;
+        player.armor = evt.armor;
+        redFlash = 0.5;
+        shakeMag = 10;
+        Audio.hitEnemy();
+      } else {
+        const rp = remotePlayers.get(evt.victimId);
+        if (rp) { rp.hp = evt.hp; rp.armor = evt.armor; }
+      }
+      syncHud();
+    }
+
+    function onNetKill(evt) {
+      if (!evt) return;
+      pushKillFeed(`[${evt.killerName}] 🔫 ${evt.weaponName} ${evt.isHs ? '💀 HS' : '▸'} [${evt.victimName}]`, evt.isHs);
+      const myId = roomInfo ? roomInfo.myId : '';
+      if (evt.victimId === myId) {
+        player.hp = 0;
+        pvpRespawnAt = performance.now() + 3000;
+        closeCombat();
+        showBanner(`💀 BỊ HẠ BỞI ${evt.killerName} — HỒI SINH SAU 3s!`, 2900);
+      } else {
+        const rp = remotePlayers.get(evt.victimId);
+        if (rp) rp.alive = false;
+        if (evt.killerId === myId) {
+          showBanner(evt.isHs ? `💥 HEADSHOT ${evt.victimName}!` : `🔥 HẠ GỤC ${evt.victimName}!`, 1700);
+          if (player.medkits < 5) player.medkits += 1;
+        }
+      }
+      syncHud();
+    }
+
+    function onNetGloo(g) {
+      glooWalls.push({ x: g.x, y: g.y, angle: g.angle, hp: 100 });
+      if (glooWalls.length > 24) glooWalls.shift();
+      spawnBurst(g.x, g.y, '#38BDF8', 12);
+    }
+
+    function onNetAirdropOpened(ev) {
+      if (airdrops[ev.idx]) airdrops[ev.idx].opened = true;
+      pushKillFeed(`🪂 ${ev.byName} đã mở Hòm Thính nhận AWM Vàng!`, true);
+    }
+
+    function onNetSystem(txt) {
+      pushKillFeed(txt, false);
+    }
+
     /* ==================== GAME LOOP (60FPS) ==================== */
     function update(dt) {
-      if (paused) return;
+      const now = performance.now();
+
+      // Always interpolate remote PvP players & sync PvP timer even if combat modal is open
+      if (isPvp) {
+        if (roomInfo && roomInfo.isHost) {
+          pvpTimeLeft -= dt;
+          if (net) net.setHostWorld(bo.r, pvpTimeLeft);
+          if (pvpTimeLeft <= 0) {
+            endPvpNow();
+            return;
+          }
+        }
+        if (pvpRespawnAt > 0 && now >= pvpRespawnAt) {
+          pvpRespawnAt = 0;
+          player.hp = player.maxHp;
+          player.armor = 60;
+          for (let tries = 0; tries < 20; tries++) {
+            const rx = 380 + Math.random() * 1040;
+            const ry = 380 + Math.random() * 1040;
+            if (!isInsideLandmark(rx, ry, 36) && Math.hypot(rx - bo.x, ry - bo.y) < bo.r - 80) {
+              player.x = rx; player.y = ry; break;
+            }
+          }
+          if (net) net.sendLocalState({ x: player.x, y: player.y, angle: player.angle, weaponLv: player.weaponLv, hp: player.hp, armor: player.armor, respawn: true });
+          showBanner('🪂 ĐÃ HỒI SINH! QUAY LẠI CHIẾN ĐẤU!', 1400);
+        }
+        const rpBlend = 1 - Math.exp(-16 * dt);
+        for (const rp of remotePlayers.values()) {
+          rp.x += (rp.tx - rp.x) * rpBlend;
+          rp.y += (rp.ty - rp.y) * rpBlend;
+          let da = rp.tangle - rp.angle;
+          while (da > Math.PI) da -= Math.PI * 2;
+          while (da < -Math.PI) da += Math.PI * 2;
+          rp.angle += da * rpBlend;
+        }
+        if (net && now - pvpLastSendTs >= 40) {
+          pvpLastSendTs = now;
+          net.sendLocalState({
+            x: player.x,
+            y: player.y,
+            angle: player.angle,
+            weaponLv: player.weaponLv,
+            hp: player.hp,
+            armor: player.armor
+          });
+        }
+      }
+
+      if (paused || (isPvp && now < pvpRespawnAt)) return;
 
       // Smooth velocity-damped movement in BR mode (Keyboard + Mobile Analog Joystick)
       if (!isArena) {
@@ -1265,9 +1542,10 @@
         ctx.fillText('THÍNH', a.x, a.y + 4);
       }
 
-      // Enemies
-      const nearest = findNearestEnemy(isArena ? 9999 : 460);
-      for (const e of enemies) {
+      // Enemies (Remote PvP Real Players + Solo Bots)
+      const nearest = findNearestEnemy(isArena ? 9999 : isPvp ? 560 : 460);
+      const drawList = isPvp ? Array.from(remotePlayers.values()) : enemies;
+      for (const e of drawList) {
         if (!e.alive) continue;
         // Highlight lock-on ring on nearest target!
         if (nearest && nearest.id === e.id) {
@@ -1278,18 +1556,39 @@
           ctx.setLineDash([]);
         }
         ctx.fillStyle = 'rgba(0,0,0,0.32)';
-        ctx.beginPath(); ctx.arc(e.x + 3, e.y + 4, e.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#DC2626';
-        ctx.strokeStyle = '#FEF2F2';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(e.x + 3, e.y + 4, 17, 0, Math.PI * 2); ctx.fill();
+        if (e.isRemote) {
+          ctx.save();
+          ctx.translate(e.x, e.y);
+          ctx.rotate(e.angle || 0);
+          ctx.fillStyle = '#E2E8F0';
+          ctx.fillRect(6, -3.5, 22, 7);
+          ctx.fillStyle = e.color || '#38BDF8';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#0F172A';
+          ctx.fillRect(5, -7, 7, 14);
+          ctx.restore();
+          // HP bar above real PvP opponent
+          const pct = Math.max(0, Math.min(1, (e.hp || 0) / (e.maxHp || 200)));
+          ctx.fillStyle = 'rgba(15,23,42,0.9)';
+          ctx.fillRect(e.x - 28, e.y - 28, 56, 6);
+          ctx.fillStyle = pct > 0.5 ? '#22C55E' : pct > 0.25 ? '#F59E0B' : '#EF4444';
+          ctx.fillRect(e.x - 27, e.y - 27, Math.round(54 * pct), 4);
+        } else {
+          ctx.fillStyle = '#DC2626';
+          ctx.strokeStyle = '#FEF2F2';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
         // Nameplate
-        ctx.fillStyle = 'rgba(15,23,42,0.8)';
-        ctx.fillRect(e.x - 36, e.y - 34, 72, 15);
-        ctx.fillStyle = '#FCA5A5';
-        ctx.font = '700 10px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = 'rgba(15,23,42,0.85)';
+        ctx.fillRect(e.x - 42, e.y - 45, 84, 15);
+        ctx.fillStyle = e.isRemote ? '#7DD3FC' : '#FCA5A5';
+        ctx.font = '800 10px "Be Vietnam Pro", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(e.name, e.x, e.y - 23);
+        ctx.fillText(e.isRemote ? `👤 ${e.name}` : e.name, e.x, e.y - 34);
       }
 
       // Player Character
@@ -1406,11 +1705,12 @@
       for (const a of airdrops) {
         if (!a.opened) mctx.fillRect(a.x * scale - 2.5, a.y * scale - 2.5, 5, 5);
       }
-      // Enemies
+      // Enemies / Real PvP Players on Minimap
       mctx.fillStyle = '#EF4444';
-      for (const e of enemies) {
+      const miniList = isPvp ? Array.from(remotePlayers.values()) : enemies;
+      for (const e of miniList) {
         if (e.alive) {
-          mctx.beginPath(); mctx.arc(e.x * scale, e.y * scale, 2.6, 0, Math.PI * 2); mctx.fill();
+          mctx.beginPath(); mctx.arc(e.x * scale, e.y * scale, 2.8, 0, Math.PI * 2); mctx.fill();
         }
       }
       // Player dot
@@ -1452,17 +1752,30 @@
 
     syncHud();
     showBanner(
-      mode === 'br'
-        ? '🪂 ĐÃ NHẢY DÙ XUỐNG BERMUDA! CHẠY BO & KHÓA TÂM BẮN TỪ VỰNG!'
-        : mode === 'cs'
-          ? '⚔️ TỬ CHIẾN 4v4 BẮT ĐẦU! BẮN LIÊN THANH!'
-          : '🔭 BẮN TỈA AWM — NGHE THUẦN 100%!',
-      2200
+      isPvp
+        ? `🌐 ĐẤU TRƯỜNG PVP PHÒNG ${roomInfo ? roomInfo.roomCode : ''}! BẤM 📋 MỜI BẠN VÀO BẮN!`
+        : mode === 'br'
+          ? '🪂 ĐÃ NHẢY DÙ XUỐNG BERMUDA! CHẠY BO & KHÓA TÂM BẮN TỪ VỰNG!'
+          : mode === 'cs'
+            ? '⚔️ TỬ CHIẾN 4v4 BẮT ĐẦU! BẮN LIÊN THANH!'
+            : '🔭 BẮN TỈA AWM — NGHE THUẦN 100%!',
+      2400
     );
     if (isArena) autoEngageCooldown = 0.45;
+    if (isPvp && pvpPlayersList.length) onNetPlayers(pvpPlayersList);
     rafId = requestAnimationFrame(loop);
 
-    return { cleanup };
+    return {
+      cleanup,
+      onNetPlayers,
+      onNetWorld,
+      onNetHitFx,
+      onNetKill,
+      onNetGloo,
+      onNetAirdropOpened,
+      onNetSystem,
+      endPvpNow
+    };
   }
 
   window.FFEngine = { createMatch };

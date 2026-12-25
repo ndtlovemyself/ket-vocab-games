@@ -157,15 +157,26 @@
         </div>
 
         <div class="mode-list" id="mode-list">
-          <button type="button" class="mode-card active" data-mode="br">
+          <button type="button" class="mode-card pvp-card active" data-mode="pvp">
+            <div class="mc-head">
+              <span class="mc-ico">🌐</span>
+              <div>
+                <strong>ĐẤU TRƯỜNG PVP (NGƯỜI VS NGƯỜI)</strong>
+                <small>Online 2–8 Người Thật · Đảo Bermuda · Hồi sinh 3s</small>
+              </div>
+            </div>
+            <p>Nhảy dù chung bản đồ với bạn bè &amp; người chơi thật! Đặt Bom Keo thật, tranh Thính &amp; bắn từ vựng hạ nhau giành TOP 1 BOOYAH!</p>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="br">
             <div class="mc-head">
               <span class="mc-ico">🪂</span>
               <div>
-                <strong>SINH TỒN BERMUDA</strong>
-                <small>Battle Royale · 16 Địch · Vòng Bo · Thính</small>
+                <strong>SINH TỒN BERMUDA (SOLO BOT)</strong>
+                <small>Battle Royale · 16 Máy · Vòng Bo · Thính</small>
               </div>
             </div>
-            <p>Chạy bản đồ 2D thật bằng WASD, chạy Bo, mở Hòm Thính đồng nghĩa, khóa tâm hạ địch giành BOOYAH!</p>
+            <p>Chạy bản đồ 2D luyện tập 1 mình với 16 máy, chạy Bo, mở Hòm Thính đồng nghĩa.</p>
           </button>
 
           <button type="button" class="mode-card" data-mode="cs">
@@ -191,9 +202,23 @@
           </button>
         </div>
 
+        <div class="ff-pvp-box" id="ff-pvp-box">
+          <div class="ff-pvp-row">
+            <input type="text" id="ff-nick" class="ff-input" maxlength="16" placeholder="Tên người chơi của bạn..." />
+            <input type="text" id="ff-room-code" class="ff-input code" maxlength="8" placeholder="MÃ PHÒNG" />
+          </div>
+          <div class="ff-pvp-btns">
+            <button type="button" class="ff-mini-btn accent" id="ff-pub1">🌐 Phòng Chung #1</button>
+            <button type="button" class="ff-mini-btn accent" id="ff-pub2">🌐 Phòng Chung #2</button>
+            <button type="button" class="ff-mini-btn" id="ff-create-room">➕ Tạo phòng riêng</button>
+            <button type="button" class="ff-mini-btn" id="ff-join-room">🔗 Vào bằng mã</button>
+          </div>
+          <div id="ff-pvp-status" class="ff-pvp-status hidden"></div>
+        </div>
+
         <button type="button" class="ff-start-btn" id="btn-drop-in">
-          <span class="start-main">BẮT ĐẦU · NHẢY DÙ!</span>
-          <span class="start-sub" id="start-sub">Sinh Tồn Bermuda · 871 từ lặp nhiều</span>
+          <span class="start-main">🌐 VÀO PHÒNG PVP NGAY!</span>
+          <span class="start-sub" id="start-sub">Đấu Trường PvP · 871 từ lặp nhiều</span>
         </button>
       </section>
     </main>
@@ -232,8 +257,9 @@
       </div>
     </div>
 
-    <!-- HUD TOP-RIGHT: SHOOTING MODE & AUDIO & EXIT -->
+    <!-- HUD TOP-RIGHT: INVITE & SHOOTING MODE & AUDIO & EXIT -->
     <div class="hud-tr">
+      <button type="button" class="hud-icon-btn hidden" id="btn-ff-invite" style="border-color:#22C55E;color:#86EFAC;" title="Copy link mời bạn bè vào đảo Bermuda này!">📋 Mời bạn</button>
       <button type="button" class="hud-icon-btn" id="btn-ff-shootmode" title="Phím F1: Bật/tắt Mouse Lock / Shooting Mode">🎯 F1</button>
       <button type="button" class="hud-icon-btn" id="btn-ff-touch" title="Bật/tắt tay cầm di động">📱</button>
       <button type="button" class="hud-icon-btn" id="btn-hud-speed" title="Tốc độ đọc">🔊 1.0x</button>
@@ -363,6 +389,7 @@
   <script src="vocab-data.js"></script>
   <script src="sfx.js"></script>
   <script src="store.js"></script>
+  <script src="mp.js"></script>
   <script src="engine.js"></script>
   <script src="app.js"></script>
 </body>

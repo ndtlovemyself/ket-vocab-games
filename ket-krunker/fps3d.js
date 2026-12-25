@@ -144,44 +144,58 @@
     );
   }
 
-  function makeWordSprite(wordText, hpPct = 1) {
+  function makeWordSprite(wordText, hpPct = 1, playerName = '') {
     const c = document.createElement('canvas');
-    c.width = 288;
-    c.height = 92;
+    c.width = 300;
+    c.height = playerName ? 116 : 92;
     const tex = new THREE.CanvasTexture(c);
     tex.encoding = THREE.sRGBEncoding;
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
     const sp = new THREE.Sprite(mat);
-    sp.scale.set(2.85, 0.92, 1);
+    sp.scale.set(playerName ? 3.05 : 2.85, playerName ? 1.16 : 0.92, 1);
     sp.userData.canvas = c;
     sp.userData.tex = tex;
-    updateWordSprite(sp, wordText, hpPct);
+    sp.userData.playerName = playerName;
+    updateWordSprite(sp, wordText, hpPct, playerName);
     return sp;
   }
 
-  function updateWordSprite(sp, wordText, hpPct) {
+  function updateWordSprite(sp, wordText, hpPct, playerName) {
     const c = sp.userData.canvas;
     const g = c.getContext('2d');
+    const pName = playerName !== undefined ? playerName : (sp.userData.playerName || '');
     g.clearRect(0, 0, c.width, c.height);
-    // Crisp dark glass tag with yellow border
-    g.fillStyle = 'rgba(11, 17, 30, 0.9)';
+    const hasName = Boolean(pName);
+    // Crisp dark glass tag
+    g.fillStyle = 'rgba(11, 17, 30, 0.92)';
     g.beginPath();
-    if (typeof g.roundRect === 'function') g.roundRect(10, 6, 268, 50, 10);
-    else g.rect(10, 6, 268, 50);
+    if (typeof g.roundRect === 'function') g.roundRect(10, 6, 280, hasName ? 74 : 50, 10);
+    else g.rect(10, 6, 280, hasName ? 74 : 50);
     g.fill();
-    g.strokeStyle = '#FACC15';
+    g.strokeStyle = hasName ? '#38BDF8' : '#FACC15';
     g.lineWidth = 3;
     g.stroke();
-    g.fillStyle = '#FEF08A';
-    g.font = '800 30px "Be Vietnam Pro", Arial, sans-serif';
+
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(wordText.slice(0, 16), 144, 32);
+    if (hasName) {
+      g.fillStyle = '#38BDF8';
+      g.font = '800 22px "Be Vietnam Pro", Arial, sans-serif';
+      g.fillText(`👤 ${pName.slice(0, 15)}`, 150, 26);
+      g.fillStyle = '#FEF08A';
+      g.font = '800 27px "Be Vietnam Pro", Arial, sans-serif';
+      g.fillText(String(wordText || 'KET').slice(0, 16), 150, 58);
+    } else {
+      g.fillStyle = '#FEF08A';
+      g.font = '800 30px "Be Vietnam Pro", Arial, sans-serif';
+      g.fillText(String(wordText || 'KET').slice(0, 16), 150, 32);
+    }
     // Crisp segmented HP bar
+    const barY = hasName ? 88 : 64;
     g.fillStyle = 'rgba(15, 23, 42, 0.95)';
-    g.fillRect(36, 64, 216, 14);
+    g.fillRect(38, barY, 224, 15);
     g.fillStyle = hpPct > 0.5 ? '#22C55E' : hpPct > 0.25 ? '#F59E0B' : '#EF4444';
-    g.fillRect(38, 66, Math.max(0, Math.round(212 * hpPct)), 10);
+    g.fillRect(40, barY + 2, Math.max(0, Math.round(220 * hpPct)), 11);
     sp.userData.tex.needsUpdate = true;
   }
 
@@ -546,6 +560,19 @@
     let firePrev = { x: 0, y: 0 };
     let touchFiring = false;
 
+    // PvP Multiplayer State
+    let mpMode = false;
+    let mpNet = null;
+    let mpRoomInfo = null;
+    let mpNickname = 'Player';
+    let mpFillBots = false;
+    let mpMyWord = null;
+    let mpDeadUntil = 0;
+    let mpLastSendTs = 0;
+    let mpPlayersList = [];
+    let chatOpen = false;
+    const remotePlayers = new Map(); // peerId -> { group, hitMeshes, torsoMat, legL, legR, sprite, curPos, targetPos, curYaw, targetYaw, moving, crouch, hp, maxHp, alive, name, word, hitFlash }
+
     // 3D Enemies & FX Pools (reused geometries/materials prevent GPU memory leaks!)
     const bots = [];
     const tracers = [];
@@ -559,9 +586,23 @@
 
     // HUD refs
     const elTimer = document.getElementById('k-timer');
+    const elMapTag = document.getElementById('k-map-tag');
     const elKills = document.getElementById('k-kills');
     const elHs = document.getElementById('k-hs');
     const elScore = document.getElementById('k-score');
+    const elPlayersPill = document.getElementById('k-players-pill');
+    const elPlayersCnt = document.getElementById('k-players-cnt');
+    const elInviteBtn = document.getElementById('btn-copy-invite');
+    const elSbBtn = document.getElementById('btn-scoreboard');
+    const elSbOverlay = document.getElementById('pvp-scoreboard');
+    const elSbTitle = document.getElementById('sb-room-title');
+    const elSbCount = document.getElementById('sb-player-count');
+    const elSbTbody = document.getElementById('sb-tbody');
+    const elRespawnBanner = document.getElementById('respawn-banner');
+    const elWaitPill = document.getElementById('k-wait-pill');
+    const elChatLog = document.getElementById('k-chat-log');
+    const elChatWrap = document.getElementById('k-chat-input-wrap');
+    const elChatInput = document.getElementById('k-chat-input');
     const elHpNum = document.getElementById('k-hp-num');
     const elHpFill = document.getElementById('k-hp-fill');
     const elAmmo = document.getElementById('k-ammo');
@@ -633,7 +674,7 @@
       if (elShootModeBtn) {
         elShootModeBtn.classList.toggle('yellow', shootingMode);
         elShootModeBtn.classList.toggle('cyan', !shootingMode);
-        elShootModeBtn.textContent = shootingMode ? '🔒 Shooting: BẬT [F1]' : '🎯 Shooting [F1]';
+        elShootModeBtn.textContent = shootingMode ? '🔒 F1: BẬT' : '🎯 F1';
       }
     }
 
@@ -847,6 +888,312 @@
       bots.length = 0;
     }
 
+    function clearRemotePlayers() {
+      for (const rp of remotePlayers.values()) {
+        scene.remove(rp.group);
+      }
+      remotePlayers.clear();
+    }
+
+    function createRemotePlayerMesh(st) {
+      const grp = new THREE.Group();
+      const headMat = new THREE.MeshStandardMaterial({ color: 0xFCD9A8, roughness: 0.7 });
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.64, 0.64), headMat);
+      head.position.y = 1.66;
+      head.castShadow = true;
+      head.userData = { remoteId: st.id, isHead: true };
+      grp.add(head);
+
+      const helm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.72, 0.28, 0.72),
+        new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.4, metalness: 0.45 })
+      );
+      helm.position.y = 1.92;
+      helm.userData = { remoteId: st.id, isHead: true };
+      grp.add(helm);
+
+      const visor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.15, 0.12),
+        new THREE.MeshBasicMaterial({ color: 0x38BDF8 })
+      );
+      visor.position.set(0, 1.72, -0.31);
+      visor.userData = { remoteId: st.id, isHead: true };
+      grp.add(visor);
+
+      const torsoMat = new THREE.MeshStandardMaterial({ color: st.color || 0x0EA5E9, roughness: 0.48, metalness: 0.22 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.96, 0.5), torsoMat);
+      torso.position.y = 0.94;
+      torso.castShadow = true;
+      torso.userData = { remoteId: st.id, isHead: false };
+      grp.add(torso);
+
+      const pack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.62, 0.24),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 })
+      );
+      pack.position.set(0, 0.98, 0.34);
+      pack.userData = { remoteId: st.id, isHead: false };
+      grp.add(pack);
+
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.8 });
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.72, 0.36), legMat);
+      legL.position.set(-0.22, 0.36, 0);
+      legL.castShadow = true;
+      legL.userData = { remoteId: st.id, isHead: false };
+      grp.add(legL);
+
+      const legR = legL.clone();
+      legR.position.set(0.22, 0.36, 0);
+      legR.userData = { remoteId: st.id, isHead: false };
+      grp.add(legR);
+
+      const gun = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.14, 0.88),
+        new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.75, roughness: 0.25 })
+      );
+      gun.position.set(0.46, 1.06, -0.44);
+      grp.add(gun);
+
+      const wLabel = st.word && st.word.w ? st.word.w : 'KET';
+      const sprite = makeWordSprite(wLabel, Math.max(0, (st.hp || 100) / (st.maxHp || 100)), st.name || 'Player');
+      sprite.position.y = 2.8;
+      grp.add(sprite);
+
+      const startPos = new THREE.Vector3(st.x || 0, Math.max(0, (st.y || 1.75) - 1.75), st.z || 0);
+      grp.position.copy(startPos);
+      scene.add(grp);
+
+      return {
+        id: st.id,
+        name: st.name || 'Player',
+        group: grp,
+        hitMeshes: [head, helm, visor, torso, pack, legL, legR],
+        torsoMat,
+        legL,
+        legR,
+        sprite,
+        curPos: startPos.clone(),
+        targetPos: startPos.clone(),
+        curYaw: st.yaw || 0,
+        targetYaw: st.yaw || 0,
+        moving: false,
+        crouch: false,
+        hp: st.hp || 100,
+        maxHp: st.maxHp || 100,
+        alive: st.alive !== false,
+        word: st.word || null,
+        lastWordText: wLabel,
+        lastHpPct: 1,
+        hitFlash: 0
+      };
+    }
+
+    function pickSafestSpawn() {
+      const shuffled = Store.shuffle(SPAWNS);
+      if (remotePlayers.size === 0) return shuffled[0];
+      let best = shuffled[0];
+      let bestMinD = -1;
+      for (const sp of shuffled) {
+        let minD = 999;
+        for (const rp of remotePlayers.values()) {
+          if (!rp.alive) continue;
+          const d = Math.hypot(sp[0] - rp.curPos.x, sp[2] - rp.curPos.z);
+          if (d < minD) minD = d;
+        }
+        if (minD > bestMinD) { bestMinD = minD; best = sp; }
+      }
+      return best;
+    }
+
+    function renderScoreboard() {
+      if (!mpMode || !elSbTbody) return;
+      const myId = mpRoomInfo ? mpRoomInfo.myId : '';
+      const sorted = mpPlayersList.slice().sort((a, b) => (b.score || 0) - (a.score || 0));
+      elSbTitle.textContent = `🌐 PHÒNG ${mpRoomInfo ? mpRoomInfo.roomCode : ''} · SANDSTORM PVP`;
+      elSbCount.textContent = `${sorted.length} / 8 NGƯỜI CHƠI`;
+      elSbTbody.innerHTML = sorted
+        .map((p, i) => {
+          const isMe = p.id === myId;
+          const safeN = String(p.name || 'Player').replace(/[<>&"]/g, '');
+          return `<tr class="${isMe ? 'me' : ''}">
+            <td>#${i + 1}</td>
+            <td>${safeN}${isMe ? ' (BẠN)' : ''}</td>
+            <td>${p.kills || 0}</td>
+            <td>${p.deaths || 0}</td>
+            <td>${p.hs || 0}</td>
+            <td>${p.score || 0}</td>
+          </tr>`;
+        })
+        .join('');
+    }
+
+    function pushSystemNotice(txt) {
+      const d = document.createElement('div');
+      d.className = 'k-kf-item';
+      d.style.borderLeftColor = '#38BDF8';
+      d.textContent = txt;
+      elKf.prepend(d);
+      while (elKf.children.length > 5) elKf.lastChild.remove();
+      setTimeout(() => d.remove(), 5200);
+    }
+
+    function pushChat(name, text) {
+      if (!elChatLog) return;
+      const d = document.createElement('div');
+      d.className = 'k-chat-msg';
+      const strong = document.createElement('strong');
+      strong.textContent = `${name}: `;
+      d.appendChild(strong);
+      d.appendChild(document.createTextNode(text));
+      elChatLog.appendChild(d);
+      while (elChatLog.children.length > 4) elChatLog.firstChild.remove();
+      setTimeout(() => d.remove(), 9000);
+    }
+
+    function onNetPlayers(list) {
+      if (!inMatch || !mpMode) return;
+      mpPlayersList = list || [];
+      const myId = mpRoomInfo ? mpRoomInfo.myId : '';
+      const activeIds = new Set();
+
+      for (const st of mpPlayersList) {
+        if (st.id === myId) {
+          kills = st.kills || 0;
+          headshots = st.hs || 0;
+          score = st.score || 0;
+          if (mpDeadUntil === 0 && typeof st.hp === 'number') hp = st.hp;
+          continue;
+        }
+        activeIds.add(st.id);
+        let rp = remotePlayers.get(st.id);
+        if (!rp) {
+          rp = createRemotePlayerMesh(st);
+          remotePlayers.set(st.id, rp);
+          if (matchTimeLeft > 170 && Math.hypot(pos.x - rp.curPos.x, pos.z - rp.curPos.z) < 3.0 && myId > st.id) {
+            const safeSp = pickSafestSpawn();
+            pos.set(safeSp[0], 1.75, safeSp[2]);
+            vel.set(0, 0, 0);
+            yaw = Math.atan2(safeSp[0], safeSp[2]);
+            if (mpNet) {
+              mpNet.sendLocalState({
+                x: pos.x, y: pos.y, z: pos.z, yaw, pitch,
+                crouch: false, moving: false, alive: mpDeadUntil === 0,
+                word: mpMyWord, clsId: matchCls.id
+              });
+            }
+          }
+        }
+        rp.targetPos.set(st.x || 0, Math.max(0, (st.y || 1.75) - 1.75), st.z || 0);
+        rp.targetYaw = st.yaw || 0;
+        rp.moving = Boolean(st.moving);
+        rp.crouch = Boolean(st.crouch);
+        rp.hp = st.hp !== undefined ? st.hp : rp.hp;
+        rp.maxHp = st.maxHp || 100;
+        rp.alive = st.alive !== false;
+        rp.word = st.word || rp.word;
+        rp.group.visible = rp.alive;
+
+        const wText = rp.word && rp.word.w ? rp.word.w : 'KET';
+        const hpPct = Math.max(0, Math.min(1, rp.hp / rp.maxHp));
+        if (wText !== rp.lastWordText || Math.abs(hpPct - rp.lastHpPct) > 0.01) {
+          rp.lastWordText = wText;
+          rp.lastHpPct = hpPct;
+          updateWordSprite(rp.sprite, wText, hpPct, rp.name);
+        }
+      }
+
+      for (const [id, rp] of remotePlayers.entries()) {
+        if (!activeIds.has(id)) {
+          scene.remove(rp.group);
+          remotePlayers.delete(id);
+        }
+      }
+
+      if (elPlayersCnt) elPlayersCnt.textContent = String(mpPlayersList.length);
+      if (elWaitPill) {
+        if (mpPlayersList.length <= 1) {
+          elWaitPill.innerHTML = `🌐 Phòng <strong>${mpRoomInfo.roomCode}</strong> (1/8 người) — Bấm <strong>📋 Mời bạn</strong> gửi link để bắn PvP!`;
+          elWaitPill.classList.remove('hidden');
+        } else {
+          elWaitPill.classList.add('hidden');
+        }
+      }
+
+      // Hide optional warmup bots immediately as soon as another real player joins!
+      if (mpFillBots && bots.length) {
+        const showWarmup = remotePlayers.size === 0;
+        for (const b of bots) {
+          b.group.visible = showWarmup && b.alive;
+        }
+      }
+      renderScoreboard();
+    }
+
+    function onNetShot(pkt) {
+      if (!inMatch || !pkt || !pkt.p1 || !pkt.p2) return;
+      spawnTracer(
+        new THREE.Vector3(pkt.p1[0], pkt.p1[1], pkt.p1[2]),
+        new THREE.Vector3(pkt.p2[0], pkt.p2[1], pkt.p2[2]),
+        pkt.col || 0xFEF08A
+      );
+    }
+
+    function onNetDamaged(evt) {
+      if (!inMatch || !mpMode || !evt) return;
+      const myId = mpRoomInfo ? mpRoomInfo.myId : '';
+      if (evt.victimId === myId) {
+        hp = evt.hp;
+        lastHurtTs = performance.now();
+        Audio.hurt();
+        elDmgFlash.style.opacity = '0.92';
+        setTimeout(() => { elDmgFlash.style.opacity = '0'; }, 180);
+      } else {
+        const rp = remotePlayers.get(evt.victimId);
+        if (rp) {
+          rp.hp = evt.hp;
+          rp.hitFlash = 0.14;
+          updateWordSprite(rp.sprite, rp.lastWordText, Math.max(0, rp.hp / rp.maxHp), rp.name);
+        }
+      }
+    }
+
+    function onNetKill(evt) {
+      if (!inMatch || !mpMode || !evt) return;
+      const myId = mpRoomInfo ? mpRoomInfo.myId : '';
+      const isMeKiller = evt.killerId === myId;
+      const isMeVictim = evt.victimId === myId;
+      const wordTag = evt.word && evt.word.w ? ` (${evt.word.w})` : '';
+      pushKill(
+        `[${evt.killerName}] ${evt.gun} ${evt.isHs ? '🎯HS' : '▸'} [${evt.victimName}]${wordTag}`,
+        evt.isHs,
+        isMeKiller ? evt.word : null
+      );
+      if (isMeKiller) {
+        showKillPopup(evt.isHs ? `💥 HEADSHOT! +${evt.pts}` : `+${evt.pts} PVP KILL`, evt.isHs);
+        if (evt.isHs) Audio.headshot(); else Audio.hitmarker();
+      }
+      if (isMeVictim) {
+        hp = 0;
+        streak = 0;
+        mpDeadUntil = performance.now() + 2200;
+        elRespawnBanner.textContent = `💀 BỊ HẠ BỞI ${evt.killerName.toUpperCase()} — HỒI SINH SAU 2s...`;
+        elRespawnBanner.classList.remove('hidden');
+      } else {
+        const rp = remotePlayers.get(evt.victimId);
+        if (rp) {
+          rp.alive = false;
+          rp.group.visible = false;
+          spawnSparks(rp.curPos.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xEF4444, 22);
+        }
+      }
+    }
+
+    function onNetTimer(t) {
+      if (mpMode && mpRoomInfo && !mpRoomInfo.isHost) {
+        matchTimeLeft = t;
+      }
+    }
+
     function spawnTracer(p1, p2, col) {
       const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
       const mat = new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.92 });
@@ -949,7 +1296,7 @@
     }
 
     function fireWeapon() {
-      if (!inMatch || reloading) return;
+      if (!inMatch || reloading || (mpMode && performance.now() < mpDeadUntil)) return;
       const now = performance.now();
       if (now - lastShot < matchCls.fireMs) return;
       if (ammo <= 0) { triggerReload(); return; }
@@ -965,10 +1312,17 @@
       elCrosshair.classList.add('recoil');
       setTimeout(() => elCrosshair.classList.remove('recoil'), 65);
 
-      const botMeshes = [];
-      for (const b of bots) {
-        if (!b.alive) continue;
-        botMeshes.push(...b.hitMeshes);
+      const targetMeshes = [];
+      for (const rp of remotePlayers.values()) {
+        if (!rp.alive) continue;
+        targetMeshes.push(...rp.hitMeshes);
+      }
+      const allowBots = !mpMode || (mpFillBots && remotePlayers.size === 0);
+      if (allowBots) {
+        for (const b of bots) {
+          if (!b.alive) continue;
+          targetMeshes.push(...b.hitMeshes);
+        }
       }
       const muzzleWorld = new THREE.Vector3(0.24, -0.18, -0.95).applyMatrix4(camera.matrixWorld);
       const pellets = matchCls.id === 'vince' ? 5 : 1;
@@ -982,42 +1336,58 @@
         raycaster.setFromCamera(new THREE.Vector2(ox, oy), camera);
         const wallHits = raycaster.intersectObjects(worldMeshes, false);
         const wallDist = wallHits.length ? wallHits[0].distance : 999;
-        const enemyHits = raycaster.intersectObjects(botMeshes, false);
+        const enemyHits = raycaster.intersectObjects(targetMeshes, false);
 
         if (enemyHits.length && enemyHits[0].distance < wallDist) {
           const hit = enemyHits[0];
-          const b = bots[hit.object.userData.botIdx];
-          if (!b || !b.alive) continue;
           const isHs = Boolean(hit.object.userData.isHead);
           const dmg = pellets > 1
             ? Math.round((isHs ? matchCls.hsDmg : matchCls.dmg) / (pellets * 0.68))
             : (isHs ? matchCls.hsDmg : matchCls.dmg);
-          spawnTracer(muzzleWorld, hit.point, isHs ? 0xFACC15 : 0xFFFFFF);
+          const col = isHs ? 0xFACC15 : 0xFFFFFF;
+          spawnTracer(muzzleWorld, hit.point, col);
           spawnSparks(hit.point, isHs ? 0xEF4444 : 0xFACC15, pellets > 1 ? 5 : (isHs ? 18 : 9));
+          if (mpMode && mpNet && p === 0) {
+            mpNet.sendShot([muzzleWorld.x, muzzleWorld.y, muzzleWorld.z], [hit.point.x, hit.point.y, hit.point.z], col);
+          }
           anyHit = true;
           if (isHs) anyHs = true;
 
-          b.hp -= dmg;
-          b.hitFlash = 0.14;
-          updateWordSprite(b.sprite, b.word.w, Math.max(0, b.hp / 100));
-          if (b.hp <= 0) {
-            b.alive = false;
-            b.group.visible = false;
-            b.respawnAt = now + 2100;
-            spawnSparks(b.group.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xEF4444, 22);
-            kills += 1;
-            streak += 1;
-            if (isHs) headshots += 1;
-            const pts = isHs ? 150 : 100;
-            score += pts;
-            showKillPopup(isHs ? `💥 HEADSHOT! +${pts}` : `+${pts} KILL`, isHs);
-            pushKill(`[YOU] ${matchCls.gun} ${isHs ? '🎯HS' : '▸'} ${b.name} (${b.word.w})`, isHs, b.word);
+          if (hit.object.userData.remoteId) {
+            const rid = hit.object.userData.remoteId;
+            const rp = remotePlayers.get(rid);
+            if (rp && rp.alive) {
+              rp.hitFlash = 0.14;
+              if (mpNet) mpNet.sendHit(rid, dmg, isHs, matchCls.gun);
+            }
+          } else {
+            const b = bots[hit.object.userData.botIdx];
+            if (!b || !b.alive) continue;
+            b.hp -= dmg;
+            b.hitFlash = 0.14;
+            updateWordSprite(b.sprite, b.word.w, Math.max(0, b.hp / 100));
+            if (b.hp <= 0) {
+              b.alive = false;
+              b.group.visible = false;
+              b.respawnAt = now + 2100;
+              spawnSparks(b.group.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xEF4444, 22);
+              kills += 1;
+              streak += 1;
+              if (isHs) headshots += 1;
+              const pts = isHs ? 150 : 100;
+              score += pts;
+              showKillPopup(isHs ? `💥 HEADSHOT! +${pts}` : `+${pts} KILL`, isHs);
+              pushKill(`[${mpNickname}] ${matchCls.gun} ${isHs ? '🎯HS' : '▸'} ${b.name} (${b.word.w})`, isHs, b.word);
+            }
           }
         } else {
           const endPt = wallHits.length
             ? wallHits[0].point
             : raycaster.ray.origin.clone().add(raycaster.ray.direction.clone().multiplyScalar(58));
           spawnTracer(muzzleWorld, endPt, 0xFEF08A);
+          if (mpMode && mpNet && p === 0) {
+            mpNet.sendShot([muzzleWorld.x, muzzleWorld.y, muzzleWorld.z], [endPt.x, endPt.y, endPt.z], 0xFEF08A);
+          }
           if (wallHits.length) spawnSparks(wallHits[0].point, 0xE2E8F0, pellets > 1 ? 3 : 6);
         }
       }
@@ -1034,8 +1404,18 @@
       matchWords = Store.shuffle(words30);
       wordCursor = 0;
       matchCls = Store.getClass();
-      matchCallbacks = callbacks;
-      matchTimeLeft = 120;
+      matchCallbacks = callbacks || {};
+      mpMode = matchCallbacks.mode === 'pvp';
+      mpNet = mpMode ? matchCallbacks.net : null;
+      mpRoomInfo = mpMode ? matchCallbacks.roomInfo : null;
+      mpNickname = matchCallbacks.nickname || Store.state.nickname || 'YOU';
+      mpFillBots = Boolean(matchCallbacks.fillBots);
+      mpMyWord = nextBatchWord();
+      mpDeadUntil = 0;
+      mpPlayersList = mpNet ? mpNet.getState().players : [];
+      chatOpen = false;
+
+      matchTimeLeft = mpMode && mpRoomInfo ? (mpRoomInfo.timeLeft || 180) : 120;
       hp = matchCls.hp;
       ammo = matchCls.ammo;
       reloading = false;
@@ -1047,9 +1427,11 @@
       emuFreeLook = false;
       clearKeys();
       blurFocus();
-      pos.set(0, 1.75, 16);
+
+      const sp = mpMode ? pickSafestSpawn() : [0, 0, 16];
+      pos.set(sp[0], 1.75, sp[2]);
       vel.set(0, 0, 0);
-      yaw = 0;
+      yaw = Math.atan2(sp[0], sp[2]);
       pitch = 0;
       curRoll = 0;
       curEyeH = 1.75;
@@ -1058,34 +1440,93 @@
 
       buildGunModel(matchCls.id);
       clearBots();
-      for (let i = 0; i < 6; i++) bots.push(createBot(i));
+      clearRemotePlayers();
+
+      if (!mpMode) {
+        for (let i = 0; i < 6; i++) bots.push(createBot(i));
+      } else if (mpFillBots) {
+        for (let i = 0; i < 2; i++) bots.push(createBot(i));
+      }
 
       elKf.innerHTML = '';
+      if (elChatLog) elChatLog.innerHTML = '';
+      if (elChatWrap) elChatWrap.classList.add('hidden');
+      if (elRespawnBanner) elRespawnBanner.classList.add('hidden');
+      if (elSbOverlay) elSbOverlay.classList.add('hidden');
+      if (elWaitPill) elWaitPill.classList.add('hidden');
       elWordFlash.classList.add('hidden');
       elScope.classList.add('hidden');
       elMobScope.classList.remove('active');
+
+      if (elInviteBtn) elInviteBtn.classList.toggle('hidden', !mpMode);
+      if (elSbBtn) elSbBtn.classList.toggle('hidden', !mpMode);
+      if (elPlayersPill) elPlayersPill.classList.toggle('hidden', !mpMode);
+      if (elMapTag) {
+        elMapTag.textContent = mpMode && mpRoomInfo
+          ? `🌐 PHÒNG ${mpRoomInfo.roomCode} · PVP ONLINE`
+          : 'SANDSTORM · LUYỆN TẬP BOT';
+      }
+
       inMatch = true;
       applyTouchModeUI();
+      if (mpMode && mpPlayersList.length) onNetPlayers(mpPlayersList);
       syncHud();
       if (!touchMode) enterShootingMode();
     }
 
-    function endMatch() {
+    function endMatch(remoteBoard = null) {
       if (!inMatch) return;
       inMatch = false;
       exitShootingMode(false);
       touchFiring = false;
+      chatOpen = false;
       joyVec = { x: 0, y: 0 };
       elMobScope.classList.remove('active');
       elScope.classList.add('hidden');
       elLockPrompt.classList.add('hidden');
-      const board = [
-        { name: 'YOU (BẠN)', kills, hs: headshots, score, me: true },
-        ...bots.map((b) => ({ name: b.name, kills: b.kills, hs: Math.floor(b.kills * 0.4), score: b.kills * 100, me: false }))
-      ].sort((a, b) => b.score - a.score);
+      if (elRespawnBanner) elRespawnBanner.classList.add('hidden');
+      if (elSbOverlay) elSbOverlay.classList.add('hidden');
+      if (elWaitPill) elWaitPill.classList.add('hidden');
+      if (elChatWrap) elChatWrap.classList.add('hidden');
+
+      let board;
+      if (remoteBoard && Array.isArray(remoteBoard) && remoteBoard.length) {
+        const myId = mpRoomInfo ? mpRoomInfo.myId : '';
+        board = remoteBoard.map((p) => ({
+          name: p.id === myId ? `${p.name} (BẠN)` : p.name,
+          kills: p.kills || 0,
+          hs: p.hs || 0,
+          score: p.score || 0,
+          me: p.id === myId
+        }));
+      } else if (mpMode && mpPlayersList.length) {
+        const myId = mpRoomInfo ? mpRoomInfo.myId : '';
+        board = mpPlayersList
+          .map((p) => ({
+            id: p.id,
+            name: p.id === myId ? `${p.name} (BẠN)` : p.name,
+            kills: p.kills || 0,
+            hs: p.hs || 0,
+            score: p.score || 0,
+            me: p.id === myId
+          }))
+          .sort((a, b) => b.score - a.score);
+        if (mpNet && mpRoomInfo && mpRoomInfo.isHost) {
+          mpNet.broadcastMatchEnd(mpPlayersList.slice().sort((a, b) => (b.score || 0) - (a.score || 0)));
+        }
+      } else {
+        board = [
+          { name: `${mpNickname} (BẠN)`, kills, hs: headshots, score, me: true },
+          ...bots.map((b) => ({ name: b.name, kills: b.kills, hs: Math.floor(b.kills * 0.4), score: b.kills * 100, me: false }))
+        ].sort((a, b) => b.score - a.score);
+      }
+
       const wordsCopy = matchWords.slice();
       clearBots();
-      if (matchCallbacks) {
+      clearRemotePlayers();
+      mpMode = false;
+      mpNet = null;
+      if (matchCallbacks && matchCallbacks.onEnd) {
         matchCallbacks.onEnd({ kills, headshots, score, board, words: wordsCopy });
       }
     }
@@ -1157,6 +1598,35 @@
 
     window.addEventListener('keydown', (e) => {
       if (!inMatch) return;
+      if (chatOpen) {
+        if (e.key === 'Escape') {
+          chatOpen = false;
+          if (elChatWrap) elChatWrap.classList.add('hidden');
+          blurFocus();
+        } else if (e.key === 'Enter') {
+          const msg = elChatInput ? elChatInput.value.trim() : '';
+          if (msg && mpNet) mpNet.sendChat(msg);
+          if (elChatInput) elChatInput.value = '';
+          chatOpen = false;
+          if (elChatWrap) elChatWrap.classList.add('hidden');
+          blurFocus();
+        }
+        return;
+      }
+      if (e.key === 'Tab' && mpMode) {
+        e.preventDefault();
+        renderScoreboard();
+        if (elSbOverlay) elSbOverlay.classList.remove('hidden');
+        return;
+      }
+      if (e.key.toLowerCase() === 't' && mpMode) {
+        e.preventDefault();
+        chatOpen = true;
+        clearKeys();
+        if (elChatWrap) elChatWrap.classList.remove('hidden');
+        if (elChatInput) { elChatInput.value = ''; elChatInput.focus(); }
+        return;
+      }
       if (e.key === 'F1') {
         e.preventDefault();
         toggleShootingMode();
@@ -1205,8 +1675,32 @@
       }
     });
     window.addEventListener('keyup', (e) => {
+      if (e.key === 'Tab' && mpMode && elSbOverlay) {
+        elSbOverlay.classList.add('hidden');
+      }
       keys[e.key.toLowerCase()] = false;
     });
+
+    if (elInviteBtn) {
+      elInviteBtn.addEventListener('click', () => {
+        blurFocus();
+        if (!mpRoomInfo) return;
+        const url = window.KNet.getInviteUrl(mpRoomInfo.roomCode);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).catch(() => {});
+        }
+        showKillPopup(`📋 ĐÃ COPY LINK PHÒNG ${mpRoomInfo.roomCode}!`, false);
+        pushSystemNotice(`🔗 Mã phòng: ${mpRoomInfo.roomCode} — Gửi link cho bạn bè để vào bắn ngay!`);
+      });
+    }
+    if (elSbBtn) {
+      elSbBtn.addEventListener('click', () => {
+        blurFocus();
+        if (!elSbOverlay) return;
+        renderScoreboard();
+        elSbOverlay.classList.toggle('hidden');
+      });
+    }
 
     // ===== MOBILE MULTI-TOUCH JOYSTICK & AIM/ACTION HANDLERS =====
     function updateJoyFromPoint(clientX, clientY) {
@@ -1359,11 +1853,37 @@
       elScope.classList.toggle('hidden', !(adsZoom && matchCls.id === 'hunter'));
       elCrosshair.classList.toggle('hidden', adsZoom && matchCls.id === 'hunter');
 
-      matchTimeLeft -= dt;
-      if (matchTimeLeft <= 0) {
-        endMatch();
-        requestAnimationFrame(tick);
-        return;
+      // Match timer (Host is authoritative in PvP!)
+      if (!mpMode || (mpRoomInfo && mpRoomInfo.isHost)) {
+        matchTimeLeft -= dt;
+        if (mpMode && mpNet) mpNet.setHostTimer(matchTimeLeft);
+        if (matchTimeLeft <= 0) {
+          endMatch();
+          requestAnimationFrame(tick);
+          return;
+        }
+      }
+
+      // PvP Respawn Countdown
+      const isDead = mpMode && ts < mpDeadUntil;
+      if (mpMode && mpDeadUntil > 0 && ts >= mpDeadUntil) {
+        mpDeadUntil = 0;
+        hp = matchCls.hp;
+        ammo = matchCls.ammo;
+        reloading = false;
+        mpMyWord = nextBatchWord();
+        const sp = pickSafestSpawn();
+        pos.set(sp[0], 1.75, sp[2]);
+        vel.set(0, 0, 0);
+        yaw = Math.atan2(sp[0], sp[2]);
+        if (elRespawnBanner) elRespawnBanner.classList.add('hidden');
+        if (mpNet) {
+          mpNet.sendLocalState({
+            x: pos.x, y: pos.y, z: pos.z, yaw, pitch,
+            crouch: false, moving: false, alive: true,
+            word: mpMyWord, clsId: matchCls.id
+          });
+        }
       }
 
       if (reloading && ts >= reloadEnd) {
@@ -1371,7 +1891,7 @@
         ammo = matchCls.ammo;
       }
 
-      if ((mouseDown || touchFiring) && (matchCls.id === 'triggerman' || matchCls.id === 'smg')) {
+      if (!isDead && (mouseDown || touchFiring) && (matchCls.id === 'triggerman' || matchCls.id === 'smg')) {
         fireWeapon();
       }
 
@@ -1460,7 +1980,7 @@
       targetRoll = -strafeInput * (adsZoom ? 0.008 : 0.024);
       curRoll += (targetRoll - curRoll) * Math.min(1, dt * 11);
 
-      if (hp < matchCls.hp && ts - lastHurtTs > 4000) {
+      if (!mpMode && hp < matchCls.hp && ts - lastHurtTs > 4000) {
         hp = Math.min(matchCls.hp, hp + 14 * dt);
       }
 
@@ -1494,8 +2014,55 @@
       }
       muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 32);
 
-      // Update Bots
+      // Broadcast local state at ~28Hz in PvP mode
+      if (mpMode && mpNet && ts - mpLastSendTs >= 35) {
+        mpLastSendTs = ts;
+        mpNet.sendLocalState({
+          x: pos.x,
+          y: pos.y,
+          z: pos.z,
+          yaw,
+          pitch,
+          crouch: slideBoost > 0,
+          moving: hSpeed > 0.7,
+          alive: !isDead,
+          word: mpMyWord,
+          clsId: matchCls.id
+        });
+      }
+
+      // Interpolate Remote PvP Players smoothly at 60fps!
+      const interp = 1 - Math.exp(-18 * dt);
+      for (const rp of remotePlayers.values()) {
+        if (!rp.alive) continue;
+        rp.curPos.lerp(rp.targetPos, interp);
+        rp.group.position.copy(rp.curPos);
+        let dyaw = rp.targetYaw - rp.curYaw;
+        while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+        while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+        rp.curYaw += dyaw * interp;
+        rp.group.rotation.y = rp.curYaw;
+        rp.group.scale.y = rp.crouch ? 0.74 : 1.0;
+
+        if (rp.moving) {
+          const sw = Math.sin(ts * 0.011) * 0.52;
+          rp.legL.rotation.x = sw;
+          rp.legR.rotation.x = -sw;
+        } else {
+          rp.legL.rotation.x *= 0.85;
+          rp.legR.rotation.x *= 0.85;
+        }
+        if (rp.hitFlash > 0) {
+          rp.hitFlash -= dt;
+          rp.torsoMat.emissive.setHex(rp.hitFlash > 0 ? 0xFFFFFF : 0x000000);
+          rp.torsoMat.emissiveIntensity = rp.hitFlash > 0 ? 0.8 : 0;
+        }
+      }
+
+      // Update Bots (only in Solo or optional warmup when 1 player in PvP room)
+      const botsActive = !mpMode || (mpFillBots && remotePlayers.size === 0);
       for (const b of bots) {
+        if (!botsActive) continue;
         if (!b.alive) {
           if (ts >= b.respawnAt) {
             const sp = SPAWNS[Math.floor(Math.random() * SPAWNS.length)];
@@ -1601,7 +2168,17 @@
     }
 
     requestAnimationFrame(tick);
-    return { startMatch, endMatch };
+    return {
+      startMatch,
+      endMatch,
+      onNetPlayers,
+      onNetShot,
+      onNetDamaged,
+      onNetKill,
+      onNetTimer,
+      pushSystemNotice,
+      pushChat
+    };
   }
 
   window.KFps3D = { initEngine };

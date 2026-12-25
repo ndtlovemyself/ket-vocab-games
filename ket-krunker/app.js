@@ -12,6 +12,7 @@
 
   const engine = Fps3D.initEngine();
   let detachGateKeys = null;
+  let activeNet = null;
 
   function esc(s) {
     return String(s || '')
@@ -32,31 +33,102 @@
   }
 
   function showMenu() {
+    if (activeNet) { activeNet.disconnect(); activeNet = null; }
     fpsHud.classList.add('hidden');
     endOverlay.classList.add('hidden');
     menuOverlay.classList.remove('hidden');
     if (detachGateKeys) detachGateKeys();
     detachGateKeys = Gate.renderGate(menuStage, {
       syncTopbar,
-      startFpsMatch: launchFpsMatch
+      startFpsMatch: launchFpsMatch,
+      startPvpMatch: launchPvpMatch
     });
   }
 
   function launchFpsMatch(words30) {
     if (detachGateKeys) { detachGateKeys(); detachGateKeys = null; }
+    if (activeNet) { activeNet.disconnect(); activeNet = null; }
     menuOverlay.classList.add('hidden');
     endOverlay.classList.add('hidden');
     fpsHud.classList.remove('hidden');
 
     engine.startMatch(words30, {
+      mode: 'solo',
       onEnd(res) {
         fpsHud.classList.add('hidden');
-        // Consume unlock & automatically load 30 BRAND-NEW words for next match!
         Store.consumeMatchUnlock(res);
         syncTopbar();
         renderEndScreen(res);
       }
     });
+  }
+
+  function launchPvpMatch(cfg) {
+    if (activeNet) { activeNet.disconnect(); activeNet = null; }
+    const cls = Store.getClass();
+    let entered = false;
+
+    const net = window.KNet.createClient({
+      onStatus(msg) {
+        if (!entered && cfg.onStatus) cfg.onStatus(msg);
+      },
+      onError(msg) {
+        if (!entered) {
+          if (cfg.onError) cfg.onError(msg);
+        } else {
+          engine.pushSystemNotice(`⚠ ${msg}`);
+        }
+      },
+      onHostLost() {
+        if (entered) {
+          engine.pushSystemNotice('⚠ Chủ phòng đã thoát — kết thúc trận!');
+          setTimeout(() => engine.endMatch(), 900);
+        }
+      },
+      onConnected(info) {
+        entered = true;
+        if (cfg.onEntered) cfg.onEntered();
+        if (detachGateKeys) { detachGateKeys(); detachGateKeys = null; }
+        menuOverlay.classList.add('hidden');
+        endOverlay.classList.add('hidden');
+        fpsHud.classList.remove('hidden');
+
+        engine.startMatch(cfg.words30, {
+          mode: 'pvp',
+          net,
+          roomInfo: info,
+          nickname: cfg.nickname,
+          fillBots: cfg.fillBots,
+          onEnd(res) {
+            if (activeNet) { activeNet.disconnect(); activeNet = null; }
+            fpsHud.classList.add('hidden');
+            Store.consumeMatchUnlock(res);
+            syncTopbar();
+            renderEndScreen(res);
+          }
+        });
+      },
+      onPlayersUpdate(list) { if (entered) engine.onNetPlayers(list); },
+      onRemoteShot(pkt) { if (entered) engine.onNetShot(pkt); },
+      onDamaged(evt) { if (entered) engine.onNetDamaged(evt); },
+      onKill(evt) { if (entered) engine.onNetKill(evt); },
+      onSystemMsg(txt) { if (entered) engine.pushSystemNotice(txt); },
+      onChat(pkt) { if (entered) engine.pushChat(pkt.name, pkt.text); },
+      onTimerSync(t) { if (entered) engine.onNetTimer(t); },
+      onMatchEnd(board) { if (entered) engine.endMatch(board); }
+    });
+
+    activeNet = net;
+    net.joinOrHost(
+      cfg.roomCode,
+      {
+        name: cfg.nickname,
+        clsId: cls.id,
+        maxHp: cls.hp,
+        word: cfg.words30[0] || null
+      },
+      Boolean(cfg.forceJoinOnly)
+    );
   }
 
   function renderEndScreen(res) {

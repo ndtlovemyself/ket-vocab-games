@@ -24,7 +24,9 @@
     matches: 0,
     speed: 1.0,
     sfx: true,
-    listenOnly: false
+    listenOnly: false,
+    nickname: 'KetPro_' + Math.floor(100 + Math.random() * 899),
+    pvpFillBots: false
   };
 
   function load() {

@@ -6,8 +6,20 @@
   const lobbyScreen = document.getElementById('lobby-screen');
   const gameScreen = document.getElementById('game-screen');
   const armoryModal = document.getElementById('armory-modal');
+  const nickInput = document.getElementById('ff-nick');
+  const codeInput = document.getElementById('ff-room-code');
+  const pvpBox = document.getElementById('ff-pvp-box');
+  const pvpStatus = document.getElementById('ff-pvp-status');
 
   let activeMatch = null;
+  let activeNet = null;
+
+  if (nickInput) nickInput.value = Store.state.nickname || 'FirePro';
+  const urlRoom = window.FFNet ? window.FFNet.readRoomFromUrl() : '';
+  if (urlRoom && codeInput) {
+    codeInput.value = urlRoom;
+    Store.state.mode = 'pvp';
+  }
 
   function esc(s) {
     return String(s || '')
@@ -46,9 +58,12 @@
     document.querySelectorAll('.ammo-btn').forEach((b) => b.classList.toggle('active', b.dataset.tier === Store.state.tier));
     document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === Store.state.mode));
 
-    const modeName = { br: 'Sinh Tồn Bermuda', cs: 'Tử Chiến 4v4', awm: 'Bắn Tỉa AWM' }[Store.state.mode];
+    const modeName = { pvp: 'Đấu Trường PvP Online', br: 'Sinh Tồn Bermuda', cs: 'Tử Chiến 4v4', awm: 'Bắn Tỉa AWM' }[Store.state.mode] || 'Đấu Trường PvP Online';
     const tierName = { h: 'Lặp nhiều', l: 'Lặp ít', all: 'Toàn bộ', mistakes: 'Trả thù từ sai' }[Store.state.tier];
     document.getElementById('start-sub').textContent = `${modeName} · ${pool.length.toLocaleString('vi-VN')} từ (${tierName})`;
+    const mainBtnTxt = document.querySelector('#btn-drop-in .start-main');
+    if (mainBtnTxt) mainBtnTxt.textContent = Store.state.mode === 'pvp' ? '🌐 VÀO PHÒNG PVP NGAY!' : 'BẮT ĐẦU · NHẢY DÙ!';
+    if (pvpBox) pvpBox.classList.toggle('hidden', Store.state.mode !== 'pvp');
 
     const spdTxt = `🔊 ${Store.state.speed.toFixed(2).replace(/\.00$/, '.0')}x`;
     document.getElementById('btn-speed').textContent = spdTxt;
@@ -59,17 +74,95 @@
     document.getElementById('btn-hud-sfx').textContent = Store.state.sfx ? '🎵' : '🔇';
   }
 
+  function showPvpStatus(msg, isErr = false) {
+    if (!pvpStatus) return;
+    pvpStatus.textContent = msg;
+    pvpStatus.classList.remove('hidden', 'err');
+    if (isErr) pvpStatus.classList.add('err');
+  }
+
   function showLobby() {
     if (activeMatch) {
       activeMatch.cleanup();
       activeMatch = null;
     }
+    if (activeNet) {
+      activeNet.disconnect();
+      activeNet = null;
+    }
     gameScreen.classList.add('hidden');
     lobbyScreen.classList.remove('hidden');
+    if (pvpStatus) pvpStatus.classList.add('hidden');
     syncLobby();
   }
 
+  function saveNick() {
+    const v = ((nickInput && nickInput.value) || '').trim().slice(0, 16) || 'FirePro';
+    Store.state.nickname = v;
+    Store.save();
+    return v;
+  }
+
+  function startPvpMatch(roomCode, forceJoinOnly = false) {
+    if (Store.state.tier === 'mistakes' && Object.keys(Store.state.mistakes).length === 0) {
+      Store.state.tier = 'h';
+      Store.save();
+    }
+    if (activeNet) { activeNet.disconnect(); activeNet = null; }
+    const nickname = saveNick();
+    Audio.click();
+    showPvpStatus(`⏳ Đang kết nối máy chủ PvP vào phòng ${roomCode}...`);
+
+    const defaultDrops = [0, 1, 2, 3].map((i) => {
+      const ang = (i * Math.PI) / 2 + 0.55;
+      return { x: Math.round(900 + Math.cos(ang) * 340), y: Math.round(900 + Math.sin(ang) * 340), opened: false };
+    });
+
+    let entered = false;
+    const net = window.FFNet.createClient({
+      onStatus(m) { if (!entered) showPvpStatus(m, false); },
+      onError(m) {
+        if (!entered) showPvpStatus(`⚠ ${m}`, true);
+        else if (activeMatch) activeMatch.onNetSystem(`⚠ ${m}`);
+      },
+      onHostLost() {
+        if (entered && activeMatch) {
+          activeMatch.onNetSystem('⚠ Chủ phòng đã rời — kết thúc trận!');
+          setTimeout(() => { if (activeMatch) activeMatch.endPvpNow(); }, 900);
+        }
+      },
+      onConnected(info) {
+        entered = true;
+        lobbyScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+        activeMatch = Engine.createMatch('pvp', {
+          net,
+          roomInfo: info,
+          nickname,
+          goLobby: showLobby,
+          restart: () => startPvpMatch(info.roomCode, false),
+          onMatchStatsChanged: syncLobby
+        });
+      },
+      onPlayersUpdate(list) { if (entered && activeMatch) activeMatch.onNetPlayers(list); },
+      onWorldSync(ws) { if (entered && activeMatch) activeMatch.onNetWorld(ws); },
+      onHitFx(evt) { if (entered && activeMatch) activeMatch.onNetHitFx(evt); },
+      onKill(evt) { if (entered && activeMatch) activeMatch.onNetKill(evt); },
+      onSystemMsg(txt) { if (entered && activeMatch) activeMatch.onNetSystem(txt); },
+      onRemoteGloo(g) { if (entered && activeMatch) activeMatch.onNetGloo(g); },
+      onAirdropOpened(ev) { if (entered && activeMatch) activeMatch.onNetAirdropOpened(ev); },
+      onMatchEnd(board) { if (entered && activeMatch) activeMatch.endPvpNow(board); }
+    });
+    activeNet = net;
+    net.joinOrHost(roomCode, { name: nickname, x: 900, y: 1070, airdrops: defaultDrops }, forceJoinOnly);
+  }
+
   function startMatch() {
+    if (Store.state.mode === 'pvp') {
+      const code = window.FFNet.cleanCode(codeInput && codeInput.value) || 'PUB1';
+      startPvpMatch(code, Boolean(codeInput && window.FFNet.cleanCode(codeInput.value)));
+      return;
+    }
     if (Store.state.tier === 'mistakes' && Object.keys(Store.state.mistakes).length === 0) {
       Store.state.tier = 'h';
       Store.save();
@@ -81,6 +174,28 @@
       goLobby: showLobby,
       restart: startMatch,
       onMatchStatsChanged: syncLobby
+    });
+  }
+
+  if (nickInput) nickInput.addEventListener('change', saveNick);
+  const bPub1 = document.getElementById('ff-pub1');
+  const bPub2 = document.getElementById('ff-pub2');
+  const bCreate = document.getElementById('ff-create-room');
+  const bJoin = document.getElementById('ff-join-room');
+  if (bPub1) bPub1.addEventListener('click', () => startPvpMatch('PUB1', false));
+  if (bPub2) bPub2.addEventListener('click', () => startPvpMatch('PUB2', false));
+  if (bCreate) {
+    bCreate.addEventListener('click', () => {
+      const code = window.FFNet.genRoomCode();
+      if (codeInput) codeInput.value = code;
+      startPvpMatch(code, false);
+    });
+  }
+  if (bJoin) {
+    bJoin.addEventListener('click', () => {
+      const code = window.FFNet.cleanCode(codeInput && codeInput.value);
+      if (!code) { showPvpStatus('⚠ Hãy nhập mã phòng (VD: A7K2) hoặc chọn Phòng Chung!', true); return; }
+      startPvpMatch(code, true);
     });
   }
 

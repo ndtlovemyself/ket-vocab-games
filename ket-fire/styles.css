@@ -326,6 +326,51 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .mc-head small { display: block; font-size: 0.71rem; color: #CBD5E1; font-weight: 600; }
 .mode-card p { font-size: 0.76rem; color: var(--ff-muted); line-height: 1.38; }
 
+.mode-card.pvp-card { border-color: rgba(56, 189, 248, 0.55); }
+.mode-card.pvp-card.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(245, 158, 11, 0.16));
+  border-color: #38BDF8;
+}
+.ff-pvp-box {
+  background: rgba(9, 14, 24, 0.85);
+  border: 1.5px solid #38BDF8;
+  border-radius: 8px;
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.ff-pvp-row {
+  display: grid;
+  grid-template-columns: 1fr 115px;
+  gap: 0.45rem;
+}
+.ff-input.code {
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 1.2px;
+  font-weight: 800;
+}
+.ff-pvp-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+.ff-pvp-status {
+  padding: 0.45rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid #38BDF8;
+  color: #E0F2FE;
+}
+.ff-pvp-status.err {
+  background: rgba(220, 38, 38, 0.22);
+  border-color: #EF4444;
+  color: #FEE2E2;
+}
+
 .ff-start-btn {
   margin-top: 0.35rem;
   width: 100%;

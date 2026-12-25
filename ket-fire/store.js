@@ -10,9 +10,10 @@
     booyahs: 0,
     tier: 'h',
     topicId: 0,
-    mode: 'br', // 'br' | 'cs' | 'awm'
+    mode: 'pvp', // 'pvp' | 'br' | 'cs' | 'awm'
     speed: 1.0,
-    sfx: true
+    sfx: true,
+    nickname: 'FirePro_' + Math.floor(100 + Math.random() * 899)
   };
 
   function load() {

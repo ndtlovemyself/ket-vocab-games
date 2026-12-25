@@ -32,34 +32,57 @@
     </div>
     <div id="hitmarker" class="hitmarker hidden">✕</div>
     <div id="kill-popup" class="kill-popup hidden"></div>
+    <div id="respawn-banner" class="respawn-banner hidden"></div>
+    <div id="k-wait-pill" class="k-wait-pill hidden"></div>
 
     <!-- Red Damage Vignette -->
     <div id="dmg-flash" class="dmg-flash"></div>
 
-    <!-- Top-Left: Kill Feed & Word Reinforcement Banner -->
+    <!-- Top-Left: Kill Feed, Word Flash & PvP Chat -->
     <div class="k-hud-tl">
       <div id="k-killfeed" class="k-killfeed"></div>
       <div id="k-word-flash" class="k-word-flash hidden"></div>
+      <div id="k-chat-log" class="k-chat-log"></div>
+      <div id="k-chat-input-wrap" class="k-chat-input-wrap hidden">
+        <input type="text" id="k-chat-input" maxlength="90" placeholder="Nhắn nhanh với phòng... (Enter gửi, Esc đóng)" />
+      </div>
     </div>
 
     <!-- Top-Center: Krunker Timer & Score -->
     <div class="k-hud-tc">
       <div class="k-timer-box">
-        <span id="k-timer">02:00</span>
-        <small id="k-map-tag">SANDSTORM · 30 TỪ MỚI</small>
+        <span id="k-timer">03:00</span>
+        <small id="k-map-tag">SANDSTORM · PVP ONLINE</small>
       </div>
       <div class="k-score-pills">
         <span class="kpill">💀 <strong id="k-kills">0</strong></span>
         <span class="kpill gold">🎯 <strong id="k-hs">0</strong></span>
         <span class="kpill cyan">⭐ <strong id="k-score">0</strong></span>
+        <span class="kpill green hidden" id="k-players-pill">👥 <strong id="k-players-cnt">1</strong></span>
       </div>
     </div>
 
-    <!-- Top-Right: Shooting Mode / Mobile Touch / Pause -->
+    <!-- Top-Right: Invite / Scoreboard / Shooting Mode / Touch / Settings -->
     <div class="k-hud-tr">
-      <button type="button" class="k-btn sm cyan" id="btn-shoot-mode" title="Phím F1: Bật/tắt Mouse Lock / Shooting Mode (chuẩn giả lập & PC)">🎯 Shooting [F1]</button>
+      <button type="button" class="k-btn sm green hidden" id="btn-copy-invite" title="Copy link mời bạn bè vào bắn cùng phòng này!">📋 Mời bạn</button>
+      <button type="button" class="k-btn sm hidden" id="btn-scoreboard" title="Giữ phím TAB xem bảng điểm PvP">🏆 TAB</button>
+      <button type="button" class="k-btn sm cyan" id="btn-shoot-mode" title="Phím F1: Bật/tắt Mouse Lock / Shooting Mode (chuẩn giả lập & PC)">🎯 F1</button>
       <button type="button" class="k-btn sm" id="btn-touch-toggle" title="Bật/tắt tay cầm cảm ứng di động">📱 Tay cầm</button>
       <button type="button" class="k-btn sm" id="btn-pause">⚙ Cài đặt</button>
+    </div>
+
+    <!-- Live PvP Scoreboard Overlay (Hold TAB or click 🏆) -->
+    <div id="pvp-scoreboard" class="pvp-scoreboard hidden">
+      <div class="sb-card">
+        <div class="sb-head">
+          <strong id="sb-room-title">🌐 PHÒNG PVP ONLINE</strong>
+          <span id="sb-player-count">1 / 8 NGƯỜI</span>
+        </div>
+        <table class="lb-table">
+          <thead><tr><th>#</th><th>Người chơi</th><th>Kills</th><th>Deaths</th><th>HS</th><th>Điểm</th></tr></thead>
+          <tbody id="sb-tbody"></tbody>
+        </table>
+      </div>
     </div>
 
     <!-- Bottom-Left: Krunker HP, Speedometer & Class -->
@@ -74,7 +97,7 @@
         <span class="k-hp-num" id="k-hp-num">100</span>
         <div class="k-hp-track"><div class="k-hp-fill" id="k-hp-fill" style="width:100%"></div></div>
       </div>
-      <div class="k-ctrl-mini"><kbd>F1</kbd> Mouse Lock / Shooting Mode · <kbd>WASD</kbd> Chạy · <kbd>Space</kbd> Nhảy · <kbd>Shift</kbd> Slide-Hop · <kbd>Chuột phải</kbd> Ngắm · <kbd>[ ]</kbd> Độ nhạy</div>
+      <div class="k-ctrl-mini"><kbd>F1</kbd> Shooting Mode · <kbd>WASD</kbd> Chạy · <kbd>Space</kbd> Nhảy · <kbd>Shift</kbd> Slide-Hop · <kbd>TAB</kbd> Bảng điểm · <kbd>T</kbd> Chat · <kbd>[ ]</kbd> Độ nhạy</div>
     </div>
 
     <!-- Bottom-Right: Giant Krunker Ammo Counter -->
@@ -165,6 +188,7 @@
   <script src="vocab-data.js"></script>
   <script src="audio.js"></script>
   <script src="store.js"></script>
+  <script src="mp.js"></script>
   <script src="gate.js"></script>
   <script src="fps3d.js"></script>
   <script src="app.js"></script>

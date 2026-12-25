@@ -79,6 +79,7 @@
       `;
 
       let innerHtml = '';
+      const inviteRoom = window.KNet ? window.KNet.readRoomFromUrl() : '';
 
       if (unlocked) {
         const clsCards = Store.CLASSES.map(
@@ -90,22 +91,60 @@
         ).join('');
 
         innerHtml = `
-          <div style="background:rgba(22,163,74,0.18);border:1.5px solid #22C55E;border-radius:8px;padding:0.7rem 0.95rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <div style="background:rgba(22,163,74,0.18);border:1.5px solid #22C55E;border-radius:8px;padding:0.65rem 0.95rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
             <div>
-              <strong style="color:#86EFAC;font-size:0.95rem;">🔓 ĐÃ NẠP ĐỦ 30/30 TỪ MỚI — KHÓA SÚNG ĐÃ MỞ!</strong>
-              <div style="font-size:0.78rem;color:#CBD5E1;">Trong trận 3D, mỗi kẻ địch mang 1 trong 30 từ bạn vừa học trên đầu — bắn hạ để ghi nhớ vĩnh viễn!</div>
+              <strong style="color:#86EFAC;font-size:0.92rem;">🔓 ĐÃ NẠP ĐỦ 30/30 TỪ MỚI — MỞ KHÓA ĐẤU TRƯỜNG PVP ONLINE!</strong>
+              <div style="font-size:0.76rem;color:#CBD5E1;">Mỗi người chơi thật mang 1 trong 30 từ mới trên đầu — hạ đối thủ thật để ghi điểm &amp; nghe phát âm!</div>
             </div>
             <button type="button" class="k-btn sm" id="g-review30">👀 Xem lại 30 từ</button>
           </div>
 
           <div>
-            <div style="font-size:0.74rem;font-weight:800;color:#94A3B8;margin-bottom:0.45rem;letter-spacing:0.6px;">CHỌN LỚP NHÂN VẬT (KRUNKER CLASS)</div>
+            <div style="font-size:0.72rem;font-weight:800;color:#94A3B8;margin-bottom:0.4rem;letter-spacing:0.6px;">1. CHỌN LỚP NHÂN VẬT (KRUNKER CLASS)</div>
             <div class="class-grid">${clsCards}</div>
           </div>
 
-          <button type="button" class="play-mega-btn" id="btn-launch-fps">
-            🔫 CLICK TO PLAY · VÀO TRẬN KRUNKER 3D (02:00)!
-          </button>
+          <div class="mp-panel">
+            <div class="mp-head">
+              <h3>🌐 2. BẮN PVP ONLINE (NGƯỜI VS NGƯỜI · TỐI ĐA 8 NGƯỜI/PHÒNG)</h3>
+              <label class="mp-nick-wrap">
+                <span>Tên của bạn:</span>
+                <input type="text" id="mp-nick" class="k-input" maxlength="16" value="${esc(Store.state.nickname)}" placeholder="Nhập tên..." />
+              </label>
+            </div>
+
+            <div class="mp-pub-grid">
+              <button type="button" class="mp-room-btn" data-pub="PUB1">
+                <strong>🌐 PHÒNG CÔNG KHAI #1</strong>
+                <span>Tự ghép trận · Mở hoặc vào ngay!</span>
+              </button>
+              <button type="button" class="mp-room-btn" data-pub="PUB2">
+                <strong>🌐 PHÒNG CÔNG KHAI #2</strong>
+                <span>Sandstorm PvP · 03:00</span>
+              </button>
+              <button type="button" class="mp-room-btn" data-pub="PUB3">
+                <strong>🌐 PHÒNG CÔNG KHAI #3</strong>
+                <span>Sandstorm PvP · 03:00</span>
+              </button>
+            </div>
+
+            <div class="mp-private-row">
+              <button type="button" class="k-btn yellow" id="btn-create-room">➕ TẠO PHÒNG RIÊNG &amp; LẤY LINK MỜI BẠN</button>
+              <span style="color:#64748B;font-size:0.78rem;font-weight:700;">HOẶC</span>
+              <input type="text" id="mp-room-code" class="k-input code" maxlength="8" value="${esc(inviteRoom)}" placeholder="MÃ PHÒNG" />
+              <button type="button" class="k-btn cyan" id="btn-join-room">🔗 VÀO PHÒNG BẠN BÈ</button>
+            </div>
+
+            <div id="mp-status" class="mp-status hidden"></div>
+
+            <div class="mp-opts-row">
+              <label class="mp-chk">
+                <input type="checkbox" id="mp-fill-bots" ${Store.state.pvpFillBots ? 'checked' : ''} />
+                <span>Thêm 2 Bot tập bắn trong lúc chờ bạn bè vào (tự ẩn khi có ≥2 người)</span>
+              </label>
+              <button type="button" class="k-btn sm" id="btn-launch-solo">🎯 Luyện tập 1 mình với Máy (Offline)</button>
+            </div>
+          </div>
         `;
       } else if (mode === 'study') {
         const magTabs = [0, 1, 2]
@@ -197,11 +236,18 @@
         <section class="gate-panel">
           <div class="gate-top">
             <div>
-              <h1>${unlocked ? '🔓 SẴN SÀNG NHẢY VÀO ĐẤU TRƯỜNG 3D!' : '🔐 CỔNG NẠP ĐẠN: THUỘC 30 TỪ MỚI ĐỂ MỞ TRẬN'}</h1>
-              <p>${unlocked ? 'Chọn Class Krunker bên dưới rồi bấm PLAY — bắn 2 phút thả ga bằng chính 30 từ bạn vừa chinh phục!' : 'Hoàn thành 3 băng đạn (3 × 10 từ) để mở khóa trận đấu Krunker 3D 60fps. Bắn xong mỗi trận sẽ mở bộ 30 từ mới tiếp theo!'}</p>
+              <h1>${unlocked ? '🔓 SẴN SÀNG BẮN PVP ONLINE (NGƯỜI VS NGƯỜI)!' : '🔐 CỔNG NẠP ĐẠN: THUỘC 30 TỪ MỚI ĐỂ MỞ TRẬN'}</h1>
+              <p>${unlocked ? 'Vào Phòng Công Khai hoặc Tạo Phòng Riêng gửi link mời bạn bè bắn súng 3D thời gian thực!' : 'Hoàn thành 3 băng đạn (3 × 10 từ) để mở khóa trận đấu PvP Krunker 3D với người thật. Hết mỗi trận sẽ mở bộ 30 từ mới!'}</p>
             </div>
             ${!unlocked ? filterHtml : ''}
           </div>
+          ${
+            !unlocked && inviteRoom
+              ? `<div class="invite-banner">
+                  <span>🌐 Bạn được mời vào phòng PvP <strong>[${esc(inviteRoom)}]</strong>! Nạp đủ 30 từ mới là nhảy thẳng vào bắn cùng bạn bè!</span>
+                </div>`
+              : ''
+          }
 
           <div class="mag-bar-wrap">
             <div class="mag-head">
@@ -264,7 +310,65 @@
           mode = 'study';
           draw();
         });
-        stageEl.querySelector('#btn-launch-fps').addEventListener('click', () => {
+
+        const nickIn = stageEl.querySelector('#mp-nick');
+        const codeIn = stageEl.querySelector('#mp-room-code');
+        const fillChk = stageEl.querySelector('#mp-fill-bots');
+        const statusEl = stageEl.querySelector('#mp-status');
+
+        function saveNick() {
+          const v = (nickIn.value || '').trim().slice(0, 16) || 'KetPro';
+          Store.state.nickname = v;
+          Store.save();
+          return v;
+        }
+        nickIn.addEventListener('change', saveNick);
+        fillChk.addEventListener('change', () => {
+          Store.state.pvpFillBots = fillChk.checked;
+          Store.save();
+        });
+
+        function showMpStatus(msg, isErr = false) {
+          if (!statusEl) return;
+          statusEl.textContent = msg;
+          statusEl.classList.remove('hidden', 'err');
+          if (isErr) statusEl.classList.add('err');
+        }
+
+        function launchOnline(roomCode, forceJoinOnly = false) {
+          const nick = saveNick();
+          Audio.unlock();
+          showMpStatus(`⏳ Đang kết nối máy chủ PvP vào phòng ${roomCode}...`);
+          hooks.startPvpMatch({
+            words30: Store.getBatchWords(),
+            roomCode,
+            forceJoinOnly,
+            nickname: nick,
+            fillBots: Store.state.pvpFillBots,
+            onStatus: (m) => showMpStatus(m, false),
+            onError: (m) => showMpStatus(`⚠ ${m}`, true),
+            onEntered: () => detachKeys()
+          });
+        }
+
+        stageEl.querySelectorAll('[data-pub]').forEach((b) => {
+          b.addEventListener('click', () => launchOnline(b.dataset.pub, false));
+        });
+        stageEl.querySelector('#btn-create-room').addEventListener('click', () => {
+          const code = window.KNet.genRoomCode();
+          codeIn.value = code;
+          launchOnline(code, false);
+        });
+        stageEl.querySelector('#btn-join-room').addEventListener('click', () => {
+          const code = window.KNet.cleanCode(codeIn.value);
+          if (!code) {
+            showMpStatus('⚠ Hãy nhập mã phòng bạn bè (VD: K842) hoặc chọn Phòng Công Khai!', true);
+            codeIn.focus();
+            return;
+          }
+          launchOnline(code, true);
+        });
+        stageEl.querySelector('#btn-launch-solo').addEventListener('click', () => {
           Audio.unlock();
           detachKeys();
           hooks.startFpsMatch(Store.getBatchWords());
