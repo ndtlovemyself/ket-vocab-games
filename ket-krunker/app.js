@@ -13,6 +13,44 @@
   const engine = Fps3D.initEngine();
   let detachGateKeys = null;
   let activeNet = null;
+  let syncGateInvite = null;
+
+  const inviteModal = document.getElementById('invite-modal');
+  const invCodeInput = document.getElementById('inv-code-input');
+  const invUrlInput = document.getElementById('inv-url-input');
+  const invCopyStatus = document.getElementById('inv-copy-status');
+
+  function updateInviteModalFields(code) {
+    const c = window.KNet.cleanCode(code) || window.KNet.genRoomCode();
+    Store.state.pendingRoom = c;
+    Store.save();
+    if (invCodeInput) invCodeInput.value = c;
+    if (invUrlInput) invUrlInput.value = window.KNet.getInviteUrl(c);
+    if (syncGateInvite) syncGateInvite();
+    return c;
+  }
+
+  function showInvStatus(msg, isErr = false) {
+    if (!invCopyStatus) return;
+    invCopyStatus.textContent = msg;
+    invCopyStatus.classList.remove('hidden', 'err');
+    if (isErr) invCopyStatus.classList.add('err');
+  }
+
+  function openInviteModal() {
+    if (!inviteModal || !window.KNet) return;
+    const urlRoom = window.KNet.readRoomFromUrl();
+    const cur = window.KNet.cleanCode(Store.state.pendingRoom) || urlRoom || window.KNet.genRoomCode();
+    updateInviteModalFields(cur);
+    if (invCopyStatus) invCopyStatus.classList.add('hidden');
+    inviteModal.classList.remove('hidden');
+  }
+
+  function closeInviteModal() {
+    if (!inviteModal) return;
+    inviteModal.classList.add('hidden');
+    if (syncGateInvite) syncGateInvite();
+  }
 
   function esc(s) {
     return String(s || '')
@@ -41,7 +79,9 @@
     detachGateKeys = Gate.renderGate(menuStage, {
       syncTopbar,
       startFpsMatch: launchFpsMatch,
-      startPvpMatch: launchPvpMatch
+      startPvpMatch: launchPvpMatch,
+      openInviteModal,
+      registerInviteSync: (fn) => { syncGateInvite = fn; }
     });
   }
 
@@ -193,6 +233,60 @@
     syncTopbar();
     if (Store.state.sfx) Audio.click();
   });
+
+  const btnTopInvite = document.getElementById('btn-top-invite');
+  if (btnTopInvite) btnTopInvite.addEventListener('click', () => { Audio.click(); openInviteModal(); });
+  const btnCloseInvite = document.getElementById('btn-close-invite');
+  if (btnCloseInvite) btnCloseInvite.addEventListener('click', closeInviteModal);
+  if (inviteModal) {
+    inviteModal.addEventListener('click', (e) => { if (e.target === inviteModal) closeInviteModal(); });
+  }
+  if (invCodeInput) {
+    invCodeInput.addEventListener('input', () => {
+      const c = window.KNet.cleanCode(invCodeInput.value);
+      if (invUrlInput) invUrlInput.value = c ? window.KNet.getInviteUrl(c) : '';
+      if (c) {
+        Store.state.pendingRoom = c;
+        Store.save();
+        if (syncGateInvite) syncGateInvite();
+      }
+    });
+  }
+  const btnInvNew = document.getElementById('inv-new-code');
+  if (btnInvNew) {
+    btnInvNew.addEventListener('click', () => {
+      Audio.click();
+      const c = updateInviteModalFields(window.KNet.genRoomCode());
+      showInvStatus(`🎲 Đã tạo mã phòng mới [${c}] — bấm Copy để gửi bạn!`, false);
+    });
+  }
+  document.querySelectorAll('[data-inv-preset]').forEach((b) => {
+    b.addEventListener('click', () => {
+      Audio.click();
+      const c = updateInviteModalFields(b.dataset.invPreset);
+      showInvStatus(`🌐 Đã chọn phòng công khai [${c}] — bấm Copy để gửi bạn!`, false);
+    });
+  });
+  const btnInvCopy = document.getElementById('inv-copy-btn');
+  if (btnInvCopy) {
+    btnInvCopy.addEventListener('click', () => {
+      Audio.click();
+      const c = updateInviteModalFields(invCodeInput ? invCodeInput.value : Store.state.pendingRoom);
+      const res = window.KNet.copyInvite(c);
+      if (invUrlInput) {
+        invUrlInput.value = res.url;
+        invUrlInput.focus();
+        invUrlInput.select();
+      }
+      showInvStatus(`✓ Đã copy link mời phòng [${res.code}]! Gửi link cho bạn bè ngay!`, false);
+    });
+  }
+  if (invUrlInput) {
+    invUrlInput.addEventListener('click', () => {
+      invUrlInput.focus();
+      invUrlInput.select();
+    });
+  }
 
   syncTopbar();
   showMenu();

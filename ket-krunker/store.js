@@ -26,7 +26,8 @@
     sfx: true,
     listenOnly: false,
     nickname: 'KetPro_' + Math.floor(100 + Math.random() * 899),
-    pvpFillBots: false
+    pvpFillBots: false,
+    pendingRoom: ''
   };
 
   function load() {

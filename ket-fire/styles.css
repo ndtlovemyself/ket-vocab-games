@@ -356,6 +356,24 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   grid-template-columns: 1fr 1fr;
   gap: 0.4rem;
 }
+.ff-mini-btn.green-btn {
+  background: linear-gradient(180deg, #22C55E, #16A34A);
+  border-color: #86EFAC;
+  color: #FFFFFF;
+}
+.ff-inv-span {
+  grid-column: 1 / -1;
+}
+.ff-inv-row {
+  display: flex;
+}
+.ff-inv-url {
+  width: 100%;
+  font-size: 0.72rem;
+  color: #BAE6FD;
+  background: rgba(15, 23, 42, 0.92);
+  border-color: #22C55E;
+}
 .ff-pvp-status {
   padding: 0.45rem 0.65rem;
   border-radius: 6px;

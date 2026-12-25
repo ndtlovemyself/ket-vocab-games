@@ -182,6 +182,9 @@
   const bPub2 = document.getElementById('ff-pub2');
   const bCreate = document.getElementById('ff-create-room');
   const bJoin = document.getElementById('ff-join-room');
+  const bCopyInv = document.getElementById('ff-copy-invite');
+  const ffInvRow = document.getElementById('ff-invite-link-row');
+  const ffInvUrl = document.getElementById('ff-invite-url');
   if (bPub1) bPub1.addEventListener('click', () => startPvpMatch('PUB1', false));
   if (bPub2) bPub2.addEventListener('click', () => startPvpMatch('PUB2', false));
   if (bCreate) {
@@ -196,6 +199,22 @@
       const code = window.FFNet.cleanCode(codeInput && codeInput.value);
       if (!code) { showPvpStatus('⚠ Hãy nhập mã phòng (VD: A7K2) hoặc chọn Phòng Chung!', true); return; }
       startPvpMatch(code, true);
+    });
+  }
+  if (bCopyInv) {
+    bCopyInv.addEventListener('click', () => {
+      const code = window.FFNet.cleanCode(codeInput && codeInput.value) || window.FFNet.genRoomCode();
+      if (codeInput) codeInput.value = code;
+      const res = window.FFNet.copyInvite(code);
+      if (ffInvUrl) ffInvUrl.value = res.url;
+      if (ffInvRow) ffInvRow.classList.remove('hidden');
+      showPvpStatus(`✓ Đã copy link mời phòng [${res.code}]! Gửi link cho bạn bè vào bắn chung!`, false);
+    });
+  }
+  if (ffInvUrl) {
+    ffInvUrl.addEventListener('click', () => {
+      ffInvUrl.focus();
+      ffInvUrl.select();
     });
   }
 

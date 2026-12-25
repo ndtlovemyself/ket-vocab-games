@@ -171,6 +171,7 @@
         <div class="k-stat-box"><span>TRẬN ĐÃ BẮN</span><strong id="st-matches">0</strong></div>
       </div>
       <div class="k-top-btns">
+        <button type="button" class="k-btn sm green" id="btn-top-invite" title="Tạo phòng & lấy link mời bạn bè bắn chung!">📋 Mời bạn</button>
         <button type="button" class="k-btn sm" id="btn-speed">🔊 1.0x</button>
         <button type="button" class="k-btn sm" id="btn-sfx">🎵 SFX</button>
       </div>
@@ -182,6 +183,33 @@
   <!-- ==================== POST-MATCH LEADERBOARD MODAL ==================== -->
   <div id="end-overlay" class="end-overlay hidden">
     <div class="end-card" id="end-card"></div>
+  </div>
+
+  <!-- ==================== INVITE FRIEND MODAL ==================== -->
+  <div id="invite-modal" class="end-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="inv-modal-title">
+    <div class="end-card inv-modal-card">
+      <div class="inv-modal-head">
+        <h2 id="inv-modal-title">🌐 MỜI BẠN BÈ BẮN PVP ONLINE</h2>
+        <button type="button" class="k-btn sm" id="btn-close-invite" aria-label="Đóng">✕</button>
+      </div>
+      <div class="inv-row">
+        <label class="inv-lbl" for="inv-code-input">Mã phòng:</label>
+        <input type="text" id="inv-code-input" class="k-input code" maxlength="8" placeholder="MÃ PHÒNG" />
+        <button type="button" class="k-btn sm yellow" id="inv-new-code">🎲 Tạo mã mới</button>
+      </div>
+      <div class="inv-presets">
+        <span class="inv-lbl">Hoặc chọn nhanh phòng công khai:</span>
+        <button type="button" class="k-btn sm cyan" data-inv-preset="PUB1">PUB1</button>
+        <button type="button" class="k-btn sm cyan" data-inv-preset="PUB2">PUB2</button>
+        <button type="button" class="k-btn sm cyan" data-inv-preset="PUB3">PUB3</button>
+      </div>
+      <div class="inv-link-row">
+        <input type="text" id="inv-url-input" class="k-input inv-url-input" readonly />
+        <button type="button" class="k-btn green" id="inv-copy-btn">📋 COPY LINK MỜI BẠN</button>
+      </div>
+      <div id="inv-copy-status" class="mp-status hidden"></div>
+      <p class="inv-tip">Gửi link này cho bạn bè → cả 2 hoàn thành nạp 30 từ mới song song → bấm <strong>🚀 Vào thẳng phòng [MÃ]</strong> để nhảy vào bắn chung!</p>
+    </div>
   </div>
 
   <script src="three.min.js"></script>

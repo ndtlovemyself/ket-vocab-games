@@ -539,6 +539,110 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--k-yellow);
 }
 .invite-banner strong { color: #FDE047; }
 
+.pvp-invite-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding: 0.38rem 0.68rem;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.2), rgba(22, 163, 74, 0.2));
+  border: 1.5px solid #38BDF8;
+  font-size: 0.78rem;
+  color: #E0F2FE;
+}
+.pvp-inv-left {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.pvp-inv-left > span { white-space: nowrap; }
+.pvp-inv-left strong { color: #FDE047; }
+.pvp-inv-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.inv-url-mini {
+  flex: 1;
+  min-width: 180px;
+  max-width: 440px;
+  padding: 0.22rem 0.48rem;
+  font-size: 0.71rem;
+  color: #BAE6FD;
+  background: rgba(11, 17, 30, 0.92);
+  border-color: #38BDF8;
+}
+.inv-toast {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #86EFAC;
+}
+
+.pending-join-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(22, 163, 74, 0.18);
+  border: 1.5px solid #22C55E;
+}
+
+.inv-modal-card {
+  max-width: 680px;
+  border-color: #38BDF8;
+}
+.inv-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.inv-modal-head h2 {
+  font-family: var(--font-ff);
+  font-size: 1.85rem;
+  color: #38BDF8;
+  line-height: 1;
+}
+.inv-row, .inv-presets, .inv-link-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.inv-lbl {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #CBD5E1;
+}
+.inv-url-input {
+  flex: 1;
+  min-width: 220px;
+  font-size: 0.78rem;
+  color: #BAE6FD;
+  border-color: #22C55E;
+}
+.inv-tip {
+  font-size: 0.78rem;
+  color: #CBD5E1;
+  line-height: 1.45;
+}
+.inv-tip strong { color: #86EFAC; }
+
+@media (max-width: 640px) {
+  .pvp-invite-strip { padding: 0.5rem 0.65rem; }
+  .inv-url-mini { width: 100%; }
+  .inv-link-row { flex-direction: column; align-items: stretch; }
+}
+
 .mp-panel {
   background: rgba(15, 23, 42, 0.9);
   border: 2px solid #38BDF8;

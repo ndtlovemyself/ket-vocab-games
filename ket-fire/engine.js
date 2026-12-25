@@ -82,11 +82,9 @@
       elInviteBtn.onclick = () => {
         blurFocus();
         if (!roomInfo) return;
-        const url = window.FFNet.getInviteUrl(roomInfo.roomCode);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).catch(() => {});
-        }
-        showBanner(`📋 ĐÃ COPY LINK PHÒNG BERMUDA [${roomInfo.roomCode}]!`, 2000);
+        const res = window.FFNet.copyInvite(roomInfo.roomCode);
+        showBanner(`📋 ĐÃ COPY LINK PHÒNG [${res.code}]!`, 2000);
+        pushKillFeed(`🔗 Link mời: ${res.url}`, false);
       };
     }
 

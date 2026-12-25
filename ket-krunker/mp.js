@@ -11,6 +11,7 @@
     'wss://broker.emqx.io:8084/mqtt'
   ];
   const TOPIC_PREFIX = 'ketv26/krk/';
+  const PUBLIC_URL = 'https://ndtlovemyself.github.io/ket-vocab-games/ket-krunker/';
   const COLORS = [0x0EA5E9, 0x22C55E, 0xF97316, 0xA855F7, 0xEC4899, 0xEAB308, 0xEF4444, 0x14B8A6];
 
   const enc = new TextEncoder();
@@ -28,13 +29,41 @@
   }
 
   function getInviteUrl(code) {
+    const c = cleanCode(code) || genRoomCode();
     try {
-      const u = new URL(window.location.href);
-      u.searchParams.set('room', code);
+      const loc = window.location;
+      const isPublicHttps = loc.protocol === 'https:' && loc.hostname !== 'localhost' && loc.hostname !== '127.0.0.1';
+      const u = new URL(isPublicHttps ? loc.href : PUBLIC_URL);
+      u.hash = '';
+      u.searchParams.set('room', c);
       return u.toString();
     } catch (_) {
-      return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(code)}`;
+      return `${PUBLIC_URL}?room=${encodeURIComponent(c)}`;
     }
+  }
+
+  function copyInvite(code) {
+    const c = cleanCode(code) || genRoomCode();
+    const url = getInviteUrl(c);
+    let copied = false;
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, url.length);
+      copied = Boolean(document.execCommand && document.execCommand('copy'));
+      document.body.removeChild(ta);
+    } catch (_) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).catch(() => {});
+    }
+    return { code: c, url, copied };
   }
 
   function readRoomFromUrl() {
@@ -547,5 +576,5 @@
     };
   }
 
-  window.KNet = { createClient, cleanCode, genRoomCode, getInviteUrl, readRoomFromUrl };
+  window.KNet = { createClient, cleanCode, genRoomCode, getInviteUrl, copyInvite, readRoomFromUrl };
 })();

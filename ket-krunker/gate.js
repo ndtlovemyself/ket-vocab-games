@@ -79,7 +79,39 @@
       `;
 
       let innerHtml = '';
-      const inviteRoom = window.KNet ? window.KNet.readRoomFromUrl() : '';
+      const urlRoom = window.KNet ? window.KNet.readRoomFromUrl() : '';
+      if (urlRoom && window.KNet.cleanCode(Store.state.pendingRoom) !== urlRoom) {
+        Store.state.pendingRoom = urlRoom;
+        Store.save();
+      }
+      const activeRoom = urlRoom || (window.KNet ? window.KNet.cleanCode(Store.state.pendingRoom) : '');
+
+      function buildInviteStripHtml(roomCode, fromUrl) {
+        if (roomCode) {
+          const shareUrl = window.KNet ? window.KNet.getInviteUrl(roomCode) : '';
+          return `
+            <div class="pvp-inv-left">
+              <span>🌐 ${fromUrl ? 'Bạn được mời vào phòng PvP' : 'Phòng hẹn bắn PvP'}: <strong id="g-inv-room-code">[${esc(roomCode)}]</strong></span>
+              <input type="text" id="g-inv-url" class="k-input inv-url-mini" readonly value="${esc(shareUrl)}" />
+            </div>
+            <div class="pvp-inv-actions">
+              <button type="button" class="k-btn sm green" id="g-copy-invite">📋 Copy Link Mời Bạn</button>
+              <button type="button" class="k-btn sm cyan" id="g-open-invite">✏️ Đổi mã</button>
+              <span id="g-inv-toast" class="inv-toast hidden"></span>
+            </div>
+          `;
+        }
+        return `
+          <div class="pvp-inv-left">
+            <span>🌐 Muốn bắn cùng bạn bè? Tạo phòng &amp; gửi link để 2 người học 30 từ song song!</span>
+          </div>
+          <div class="pvp-inv-actions">
+            <button type="button" class="k-btn sm green" id="g-quick-create-invite">📋 Tạo phòng &amp; Copy Link Mời Bạn</button>
+            <button type="button" class="k-btn sm cyan" id="g-open-invite">🔗 Nhập mã bạn</button>
+            <span id="g-inv-toast" class="inv-toast hidden"></span>
+          </div>
+        `;
+      }
 
       if (unlocked) {
         const clsCards = Store.CLASSES.map(
@@ -105,6 +137,14 @@
           </div>
 
           <div class="mp-panel">
+            ${
+              activeRoom
+                ? `<div class="pending-join-bar">
+                    <button type="button" class="k-btn green" id="btn-enter-pending">🚀 VÀO THẲNG PHÒNG [${esc(activeRoom)}] BẮN CÙNG BẠN!</button>
+                    <button type="button" class="k-btn sm cyan" id="btn-copy-pending">📋 Copy Link Mời Bạn</button>
+                  </div>`
+                : ''
+            }
             <div class="mp-head">
               <h3>🌐 2. BẮN PVP ONLINE (NGƯỜI VS NGƯỜI · TỐI ĐA 8 NGƯỜI/PHÒNG)</h3>
               <label class="mp-nick-wrap">
@@ -131,8 +171,9 @@
             <div class="mp-private-row">
               <button type="button" class="k-btn yellow" id="btn-create-room">➕ TẠO PHÒNG RIÊNG &amp; LẤY LINK MỜI BẠN</button>
               <span style="color:#64748B;font-size:0.78rem;font-weight:700;">HOẶC</span>
-              <input type="text" id="mp-room-code" class="k-input code" maxlength="8" value="${esc(inviteRoom)}" placeholder="MÃ PHÒNG" />
+              <input type="text" id="mp-room-code" class="k-input code" maxlength="8" value="${esc(activeRoom)}" placeholder="MÃ PHÒNG" />
               <button type="button" class="k-btn cyan" id="btn-join-room">🔗 VÀO PHÒNG BẠN BÈ</button>
+              <button type="button" class="k-btn sm green" id="btn-copy-lobby-invite">📋 Copy Link</button>
             </div>
 
             <div id="mp-status" class="mp-status hidden"></div>
@@ -242,10 +283,8 @@
             ${!unlocked ? filterHtml : ''}
           </div>
           ${
-            !unlocked && inviteRoom
-              ? `<div class="invite-banner">
-                  <span>🌐 Bạn được mời vào phòng PvP <strong>[${esc(inviteRoom)}]</strong>! Nạp đủ 30 từ mới là nhảy thẳng vào bắn cùng bạn bè!</span>
-                </div>`
+            !unlocked
+              ? `<div class="pvp-invite-strip" id="g-invite-strip">${buildInviteStripHtml(activeRoom, Boolean(urlRoom))}</div>`
               : ''
           }
 
@@ -262,6 +301,73 @@
       `;
 
       hooks.syncTopbar();
+
+      let invToastTo = null;
+      function flashInvToast(msg) {
+        const toast = stageEl.querySelector('#g-inv-toast');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        if (invToastTo) clearTimeout(invToastTo);
+        invToastTo = setTimeout(() => toast.classList.add('hidden'), 2800);
+      }
+
+      function bindInviteStrip() {
+        const strip = stageEl.querySelector('#g-invite-strip');
+        if (!strip) return;
+        const urlIn = strip.querySelector('#g-inv-url');
+        if (urlIn) {
+          urlIn.addEventListener('click', () => { urlIn.focus(); urlIn.select(); });
+        }
+        const quickBtn = strip.querySelector('#g-quick-create-invite');
+        if (quickBtn) {
+          quickBtn.addEventListener('click', () => {
+            Audio.click();
+            const code = window.KNet.genRoomCode();
+            Store.state.pendingRoom = code;
+            Store.save();
+            const res = window.KNet.copyInvite(code);
+            strip.innerHTML = buildInviteStripHtml(res.code, false);
+            bindInviteStrip();
+            flashInvToast(`✓ Đã copy link phòng [${res.code}]! Gửi link cho bạn ngay!`);
+          });
+        }
+        const copyBtn = strip.querySelector('#g-copy-invite');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            Audio.click();
+            const code = window.KNet.cleanCode(Store.state.pendingRoom) || activeRoom;
+            const res = window.KNet.copyInvite(code);
+            flashInvToast(`✓ Đã copy link phòng [${res.code}]!`);
+          });
+        }
+        const openBtn = strip.querySelector('#g-open-invite');
+        if (openBtn) {
+          openBtn.addEventListener('click', () => {
+            Audio.click();
+            if (hooks.openInviteModal) hooks.openInviteModal();
+          });
+        }
+      }
+
+      if (hooks.registerInviteSync) {
+        hooks.registerInviteSync(() => {
+          const curRoom = window.KNet ? window.KNet.cleanCode(Store.state.pendingRoom) : '';
+          const strip = stageEl.querySelector('#g-invite-strip');
+          if (strip) {
+            strip.innerHTML = buildInviteStripHtml(curRoom, Boolean(urlRoom && urlRoom === curRoom));
+            bindInviteStrip();
+          }
+          const codeField = stageEl.querySelector('#mp-room-code');
+          if (codeField) codeField.value = curRoom;
+          const enterBtn = stageEl.querySelector('#btn-enter-pending');
+          if (enterBtn && curRoom) {
+            enterBtn.textContent = `🚀 VÀO THẲNG PHÒNG [${curRoom}] BẮN CÙNG BẠN!`;
+          }
+        });
+      }
+
+      bindInviteStrip();
 
       // Bindings
       const tierSel = stageEl.querySelector('#g-tier');
@@ -337,17 +443,47 @@
 
         function launchOnline(roomCode, forceJoinOnly = false) {
           const nick = saveNick();
+          const c = window.KNet.cleanCode(roomCode) || window.KNet.genRoomCode();
+          Store.state.pendingRoom = c;
+          Store.save();
           Audio.unlock();
-          showMpStatus(`⏳ Đang kết nối máy chủ PvP vào phòng ${roomCode}...`);
+          showMpStatus(`⏳ Đang kết nối máy chủ PvP vào phòng ${c}...`);
           hooks.startPvpMatch({
             words30: Store.getBatchWords(),
-            roomCode,
+            roomCode: c,
             forceJoinOnly,
             nickname: nick,
             fillBots: Store.state.pvpFillBots,
             onStatus: (m) => showMpStatus(m, false),
             onError: (m) => showMpStatus(`⚠ ${m}`, true),
             onEntered: () => detachKeys()
+          });
+        }
+
+        const enterPendingBtn = stageEl.querySelector('#btn-enter-pending');
+        if (enterPendingBtn) {
+          enterPendingBtn.addEventListener('click', () => {
+            const c = window.KNet.cleanCode(Store.state.pendingRoom) || activeRoom;
+            if (c) launchOnline(c, false);
+          });
+        }
+        const copyPendingBtn = stageEl.querySelector('#btn-copy-pending');
+        if (copyPendingBtn) {
+          copyPendingBtn.addEventListener('click', () => {
+            const c = window.KNet.cleanCode(Store.state.pendingRoom) || activeRoom;
+            const res = window.KNet.copyInvite(c);
+            showMpStatus(`✓ Đã copy link mời phòng [${res.code}]: ${res.url}`, false);
+          });
+        }
+        const copyLobbyInvBtn = stageEl.querySelector('#btn-copy-lobby-invite');
+        if (copyLobbyInvBtn) {
+          copyLobbyInvBtn.addEventListener('click', () => {
+            const c = window.KNet.cleanCode(codeIn.value) || window.KNet.genRoomCode();
+            codeIn.value = c;
+            Store.state.pendingRoom = c;
+            Store.save();
+            const res = window.KNet.copyInvite(c);
+            showMpStatus(`✓ Đã copy link mời phòng [${res.code}]: ${res.url}`, false);
           });
         }
 

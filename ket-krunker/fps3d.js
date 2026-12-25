@@ -1685,12 +1685,9 @@
       elInviteBtn.addEventListener('click', () => {
         blurFocus();
         if (!mpRoomInfo) return;
-        const url = window.KNet.getInviteUrl(mpRoomInfo.roomCode);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).catch(() => {});
-        }
-        showKillPopup(`📋 ĐÃ COPY LINK PHÒNG ${mpRoomInfo.roomCode}!`, false);
-        pushSystemNotice(`🔗 Mã phòng: ${mpRoomInfo.roomCode} — Gửi link cho bạn bè để vào bắn ngay!`);
+        const res = window.KNet.copyInvite(mpRoomInfo.roomCode);
+        showKillPopup(`📋 ĐÃ COPY LINK PHÒNG ${res.code}!`, false);
+        pushSystemNotice(`🔗 Đã copy link mời: ${res.url}`);
       });
     }
     if (elSbBtn) {
