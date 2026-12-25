@@ -17,14 +17,23 @@
   function renderGate(stageEl, hooks) {
     let activeMag = 0; // 0 (words 0..9), 1 (10..19), 2 (20..29)
     let mode = 'study'; // 'study' | 'drill'
+    let reviewingUnlocked = false;
     let drillQueue = [];
     let drillLocked = false;
     let drillTimer = null;
+    let hearTimer = null;
+    let hearToken = 0;
     let keyHandler = null;
+
+    function stopHear() {
+      hearToken += 1;
+      if (hearTimer) { clearTimeout(hearTimer); hearTimer = null; }
+    }
 
     function detachKeys() {
       if (keyHandler) { window.removeEventListener('keydown', keyHandler); keyHandler = null; }
       if (drillTimer) { clearTimeout(drillTimer); drillTimer = null; }
+      stopHear();
     }
 
     function pickInitialMag() {
@@ -43,7 +52,7 @@
       const words = Store.getBatchWords();
       const passed = new Set(Store.state.passedInBatch);
       const passedCount = passed.size;
-      const unlocked = Store.state.matchUnlocked && passedCount >= 30;
+      const unlocked = Store.state.matchUnlocked && passedCount >= 30 && !reviewingUnlocked;
 
       // Bullet bar (30 rounds)
       const bulletsHtml = words
@@ -233,7 +242,8 @@
       if (redrawBtn) {
         redrawBtn.addEventListener('click', () => {
           Audio.click();
-          Store.drawNewBatch30();
+          reviewingUnlocked = false;
+          Store.drawNewBatch30(true);
           mode = 'study';
           activeMag = 0;
           draw();
@@ -250,10 +260,9 @@
           });
         });
         stageEl.querySelector('#g-review30').addEventListener('click', () => {
-          Store.state.matchUnlocked = false;
+          reviewingUnlocked = true;
           mode = 'study';
           draw();
-          // Restore unlocked banner after user views if all 30 are still passed? Keep a "Quay lại Play" button by keeping passedInBatch = 30!
         });
         stageEl.querySelector('#btn-launch-fps').addEventListener('click', () => {
           Audio.unlock();
@@ -266,7 +275,7 @@
           const btnWrap = stageEl.querySelector('#g-start-drill');
           if (btnWrap) {
             btnWrap.textContent = '🔓 QUAY LẠI CHỌN SÚNG & VÀO TRẬN →';
-            btnWrap.onclick = () => { Store.state.matchUnlocked = true; Store.save(); draw(); };
+            btnWrap.onclick = () => { reviewingUnlocked = false; Store.state.matchUnlocked = true; Store.save(); draw(); };
           }
         }
         stageEl.querySelectorAll('.mag-tab').forEach((b) => {
@@ -277,17 +286,22 @@
           });
         });
         stageEl.querySelectorAll('.study-card').forEach((c) => {
-          c.addEventListener('click', () => Audio.speak(c.dataset.say));
+          c.addEventListener('click', () => {
+            stopHear();
+            Audio.speak(c.dataset.say);
+          });
         });
         const hearBtn = stageEl.querySelector('#g-hear10');
         if (hearBtn) {
           hearBtn.addEventListener('click', () => {
+            stopHear();
+            const myTok = hearToken;
             const slice = words.slice(activeMag * 10, activeMag * 10 + 10);
             let i = 0;
             const step = () => {
-              if (i >= slice.length || mode !== 'study') return;
+              if (myTok !== hearToken || i >= slice.length || mode !== 'study') return;
               Audio.speak(slice[i++].w);
-              setTimeout(step, 1150);
+              hearTimer = setTimeout(step, 1200);
             };
             step();
           });

@@ -64,33 +64,97 @@
     const keys = {};
     let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
+    const isArena = mode === 'cs' || mode === 'awm';
+    const totalEnemies = isArena ? 12 : 15;
+
+    function clearKeys() {
+      for (const k in keys) keys[k] = false;
+    }
+
+    function blurFocus() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+
+    function isInsideLandmark(x, y, pad = 22) {
+      if (isArena) return false;
+      for (const lm of LANDMARKS) {
+        if (
+          x > lm.x - lm.w / 2 - pad &&
+          x < lm.x + lm.w / 2 + pad &&
+          y > lm.y - lm.h / 2 - pad &&
+          y < lm.y + lm.h / 2 + pad
+        ) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function resolveLandmarkSlide(obj, r) {
+      if (isArena) return;
+      for (const lm of LANDMARKS) {
+        const hw = lm.w / 2 + r;
+        const hh = lm.h / 2 + r;
+        const dx = obj.x - lm.x;
+        const dy = obj.y - lm.y;
+        if (Math.abs(dx) < hw && Math.abs(dy) < hh) {
+          const ox = hw - Math.abs(dx);
+          const oy = hh - Math.abs(dy);
+          if (ox < oy) obj.x += dx >= 0 ? ox : -ox;
+          else obj.y += dy >= 0 ? oy : -oy;
+        }
+      }
+    }
+
     // Smooth camera & Shooting Mode (Cursor Lock / Emulator Aim) state
     let ffShootMode = false;
     let aimReticle = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    const cam = { x: 900, y: 920 };
+    const cam = { x: 900, y: 1080 };
     const elShootBtn = document.getElementById('btn-ff-shootmode');
 
-    function setFFShootMode(on) {
-      ffShootMode = on;
-      canvas.style.cursor = on ? 'none' : 'crosshair';
+    function syncShootBtnUI() {
+      canvas.style.cursor = ffShootMode ? 'none' : 'crosshair';
       if (elShootBtn) {
-        elShootBtn.textContent = on ? '🔒 F1: BẬT' : '🎯 F1';
-        elShootBtn.style.borderColor = on ? '#FACC15' : '';
-        elShootBtn.style.color = on ? '#FEF08A' : '';
+        elShootBtn.textContent = ffShootMode ? '🔒 F1: BẬT' : '🎯 F1';
+        elShootBtn.style.borderColor = ffShootMode ? '#FACC15' : '';
+        elShootBtn.style.color = ffShootMode ? '#FEF08A' : '';
       }
-      if (on && !paused && canvas.requestPointerLock) {
+    }
+
+    function setFFShootMode(on) {
+      ffShootMode = Boolean(on);
+      if (ffShootMode && ffTouchMode) {
+        ffTouchMode = false;
+        syncTouchUI();
+      }
+      syncShootBtnUI();
+      if (ffShootMode && !paused && canvas.requestPointerLock) {
         try {
           const p = canvas.requestPointerLock({ unadjustedMovement: true });
           if (p && p.catch) p.catch(() => {});
-        } catch (_) {}
-      } else if (!on && document.pointerLockElement === canvas && document.exitPointerLock) {
+        } catch (_) {
+          try { canvas.requestPointerLock(); } catch (__) {}
+        }
+      } else if (!ffShootMode && document.pointerLockElement === canvas && document.exitPointerLock) {
         try { document.exitPointerLock(); } catch (_) {}
       }
     }
-    if (elShootBtn) elShootBtn.onclick = () => setFFShootMode(!ffShootMode);
+    if (elShootBtn) {
+      elShootBtn.onclick = () => {
+        blurFocus();
+        setFFShootMode(!ffShootMode);
+        showBanner(ffShootMode ? '🔒 SHOOTING MODE: BẬT (F1 / ESC ĐỂ TẮT)' : '🔓 SHOOTING MODE: TẮT', 1200);
+      };
+    }
 
-    // Mobile touch joystick state
-    let ffTouchMode = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 900);
+    // Mobile touch joystick state — ONLY auto-enable on true coarse-pointer mobile devices, NOT narrow PC windows!
+    const isCoarseMobile =
+      window.matchMedia
+        ? (window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(pointer: fine)').matches)
+        : (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent));
+    let ffTouchMode = isCoarseMobile;
     let ffJoy = { x: 0, y: 0 };
     let ffJoyId = null;
 
@@ -110,7 +174,9 @@
     syncTouchUI();
     if (elTouchBtn) {
       elTouchBtn.onclick = () => {
+        blurFocus();
         ffTouchMode = !ffTouchMode;
+        if (ffTouchMode && ffShootMode) setFFShootMode(false);
         syncTouchUI();
       };
     }
@@ -151,17 +217,47 @@
     elJoyZone.addEventListener('pointerup', onJoyUp);
     elJoyZone.addEventListener('pointercancel', onJoyUp);
 
-    document.getElementById('ff-m-fire').onclick = () => triggerEngage();
-    document.getElementById('ff-m-med').onclick = () => { if (player.medkits > 0) openCombat('medkit', null); };
-    document.getElementById('ff-m-gloo').onclick = () => { if (player.gloos > 0) openCombat('gloo', null); };
+    function tryUseMedkit() {
+      blurFocus();
+      if (paused || !running) return;
+      if (player.medkits <= 0) {
+        showBanner('Hết Medkit! Nhặt thêm trên bản đồ hoặc hạ địch!', 1200);
+        return;
+      }
+      if (player.hp >= player.maxHp) {
+        showBanner('Máu đang đầy 200/200!', 1100);
+        return;
+      }
+      openCombat('medkit', null);
+    }
 
-    const isArena = mode === 'cs' || mode === 'awm';
-    const totalEnemies = isArena ? 12 : 15;
+    function tryUseGloo() {
+      blurFocus();
+      if (paused || !running) return;
+      if (player.gloos <= 0) {
+        showBanner('Hết Bom Keo! Mở Hòm Thính để nhận thêm!', 1200);
+        return;
+      }
+      openCombat('gloo', null);
+    }
 
-    // Player state (smooth velocity physics!)
+    document.getElementById('ff-m-fire').onclick = () => { blurFocus(); triggerEngage(); };
+    document.getElementById('ff-m-med').onclick = tryUseMedkit;
+    document.getElementById('ff-m-gloo').onclick = tryUseGloo;
+
+    // Player state (smooth velocity physics! Always spawn cleanly outside buildings)
+    let spawnX = isArena ? 520 : 900;
+    let spawnY = isArena ? 760 : 1070;
+    if (!isArena) {
+      for (let tries = 0; tries < 20; tries++) {
+        const tx = 900 + (Math.random() - 0.5) * 320;
+        const ty = 1070 + (Math.random() - 0.5) * 220;
+        if (!isInsideLandmark(tx, ty, 36)) { spawnX = tx; spawnY = ty; break; }
+      }
+    }
     const player = {
-      x: isArena ? 900 : 900 + (Math.random() - 0.5) * 320,
-      y: isArena ? 1020 : 920 + (Math.random() - 0.5) * 320,
+      x: spawnX,
+      y: spawnY,
       vx: 0,
       vy: 0,
       stepPhase: 0,
@@ -209,42 +305,49 @@
       trees.push({ x: tx, y: ty, r: 18 + Math.random() * 14, kind: Math.random() < 0.78 ? 'tree' : 'rock' });
     }
 
-    // Loot: Airdrops & Medkits
+    // Loot: Airdrops & Medkits (always spawned clear of building roofs)
     const airdrops = [];
     const medPickups = [];
     if (!isArena) {
       for (let i = 0; i < 4; i++) {
-        const ang = (i * Math.PI) / 2 + 0.5;
-        const rad = 260 + Math.random() * 260;
-        airdrops.push({ x: 900 + Math.cos(ang) * rad, y: 900 + Math.sin(ang) * rad, opened: false });
+        const ang = (i * Math.PI) / 2 + 0.55;
+        let ax = 900 + Math.cos(ang) * (290 + Math.random() * 230);
+        let ay = 900 + Math.sin(ang) * (290 + Math.random() * 230);
+        if (isInsideLandmark(ax, ay, 38)) { ax += 120; ay += 90; }
+        airdrops.push({ x: ax, y: ay, opened: false });
       }
       for (let i = 0; i < 8; i++) {
-        medPickups.push({
-          x: 340 + Math.random() * 1120,
-          y: 340 + Math.random() * 1120,
-          taken: false
-        });
+        let mx = 340 + Math.random() * 1120;
+        let my = 340 + Math.random() * 1120;
+        for (let t = 0; t < 10 && isInsideLandmark(mx, my, 32); t++) {
+          mx = 340 + Math.random() * 1120;
+          my = 340 + Math.random() * 1120;
+        }
+        medPickups.push({ x: mx, y: my, taken: false });
       }
     }
 
     const glooWalls = isArena
       ? [
-          { x: 850, y: 950, angle: 0, hp: 100 },
-          { x: 960, y: 950, angle: 0, hp: 100 }
+          { x: 470, y: 690, angle: 0, hp: 100 },
+          { x: 575, y: 690, angle: 0, hp: 100 }
         ]
       : [];
 
-    // Enemies
+    // Enemies (spawned cleanly in open ground / arena sightline)
     const names = Store.shuffle(BOT_NAMES);
     const enemies = [];
     for (let i = 0; i < totalEnemies; i++) {
       const ang = (i / totalEnemies) * Math.PI * 2 + Math.random() * 0.3;
-      const rad = isArena ? 200 : 280 + Math.random() * 480;
+      const rad = 280 + Math.random() * 480;
+      let ex = isArena ? 520 + (Math.random() - 0.5) * 200 : 900 + Math.cos(ang) * rad;
+      let ey = isArena ? 520 + (Math.random() - 0.5) * 60 : 900 + Math.sin(ang) * rad;
+      if (!isArena && isInsideLandmark(ex, ey, 34)) { ex += 130; ey += 95; }
       enemies.push({
         id: i + 1,
         name: names[i % names.length],
-        x: isArena ? 900 + (Math.random() - 0.5) * 240 : 900 + Math.cos(ang) * rad,
-        y: isArena ? 760 + (Math.random() - 0.5) * 70 : 900 + Math.sin(ang) * rad,
+        x: ex,
+        y: ey,
         vx: (Math.random() - 0.5) * 55,
         vy: (Math.random() - 0.5) * 55,
         r: 16,
@@ -452,6 +555,7 @@
     function openCombat(kind, targetRef) {
       if (paused || !running) return;
       paused = true;
+      clearKeys();
       if (document.pointerLockElement === canvas && document.exitPointerLock) {
         try { document.exitPointerLock(); } catch (_) {}
       }
@@ -507,7 +611,7 @@
 
       document.getElementById('cb-badge').textContent = badgeText;
       document.getElementById('cb-enemy').textContent = enemyLabel;
-      document.getElementById('cb-hs-tag').textContent = kind === 'enemy' ? '⚡ <2.5s = HEADSHOT ĐỎ MÁU!' : '🎁 TRẢ LỜI ĐÚNG ĐỂ NHẬN';
+      document.getElementById('cb-hs-tag').textContent = kind === 'enemy' ? '⚡ <2.8s = HEADSHOT ĐỎ MÁU!' : '🎁 TRẢ LỜI ĐÚNG ĐỂ NHẬN';
 
       const wordEl = document.getElementById('cb-word');
       wordEl.textContent = isSniper ? '🎧 NGHE PHÁT ÂM...' : word.w;
@@ -646,9 +750,9 @@
             const nxt = enemies[nextArenaIdx++];
             nxt.alive = true;
             nxt.spawned = true;
-            nxt.x = 900 + (Math.random() - 0.5) * 260;
-            nxt.y = 755 + (Math.random() - 0.5) * 70;
-            autoEngageCooldown = 0.85;
+            nxt.x = 520 + (Math.random() - 0.5) * 200;
+            nxt.y = 520 + (Math.random() - 0.5) * 60;
+            autoEngageCooldown = 0.55;
           }
         } else {
           // Enemy shoots back!
@@ -726,11 +830,18 @@
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'F1') {
         e.preventDefault();
+        blurFocus();
         setFFShootMode(!ffShootMode);
-        showBanner(ffShootMode ? '🔒 SHOOTING MODE: BẬT (F1 ĐỂ TẮT)' : '🔓 SHOOTING MODE: TẮT', 1200);
+        showBanner(ffShootMode ? '🔒 SHOOTING MODE: BẬT (F1 / ESC ĐỂ TẮT)' : '🔓 SHOOTING MODE: TẮT', 1200);
+        return;
+      }
+      if (e.key === 'Escape' && ffShootMode && !paused) {
+        setFFShootMode(false);
+        showBanner('🔓 SHOOTING MODE: TẮT', 1000);
         return;
       }
       const k = e.key.toLowerCase();
+      if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
       keys[k] = true;
 
       if (activeCombat) {
@@ -751,15 +862,24 @@
         e.preventDefault();
         triggerEngage();
       } else if (k === 'h') {
-        if (player.medkits > 0 && player.hp < player.maxHp) openCombat('medkit', null);
-        else showBanner(player.medkits <= 0 ? 'Hết Medkit! Nhặt thêm trên bản đồ!' : 'Máu đang đầy 200/200!', 1200);
+        tryUseMedkit();
       } else if (k === 'g') {
-        if (player.gloos > 0) openCombat('gloo', null);
-        else showBanner('Hết Bom Keo!', 1100);
+        tryUseGloo();
       }
     }
     function onKeyUp(e) {
       keys[e.key.toLowerCase()] = false;
+    }
+    function onBlur() {
+      clearKeys();
+    }
+    function onPointerLockChange() {
+      if (!running || paused) return;
+      if (ffShootMode && document.pointerLockElement !== canvas) {
+        // User pressed Esc to release native pointer lock -> exit shooting mode cleanly
+        ffShootMode = false;
+        syncShootBtnUI();
+      }
     }
     function onMouseMove(e) {
       if (document.pointerLockElement === canvas) {
@@ -808,16 +928,14 @@
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('pointerlockchange', onPointerLockChange);
     canvas.addEventListener('mousemove', onMouseMove);
     canvas.addEventListener('click', onCanvasClick);
 
-    document.getElementById('btn-engage').onclick = triggerEngage;
-    document.getElementById('btn-medkit').onclick = () => {
-      if (player.medkits > 0) openCombat('medkit', null);
-    };
-    document.getElementById('btn-gloo').onclick = () => {
-      if (player.gloos > 0) openCombat('gloo', null);
-    };
+    document.getElementById('btn-engage').onclick = () => { blurFocus(); triggerEngage(); };
+    document.getElementById('btn-medkit').onclick = tryUseMedkit;
+    document.getElementById('btn-gloo').onclick = tryUseGloo;
     document.getElementById('btn-hud-exit').onclick = () => {
       cleanup();
       hooks.goLobby();
@@ -851,6 +969,7 @@
         player.vy += (tvy - player.vy) * blend;
         player.x = Math.max(150, Math.min(WORLD_SIZE - 150, player.x + player.vx * dt));
         player.y = Math.max(150, Math.min(WORLD_SIZE - 150, player.y + player.vy * dt));
+        resolveLandmarkSlide(player, player.r);
 
         const curSp = Math.hypot(player.vx, player.vy);
         if (curSp > 25) {
@@ -943,6 +1062,7 @@
           }
           e.x = Math.max(170, Math.min(WORLD_SIZE - 170, e.x + e.vx * dt));
           e.y = Math.max(170, Math.min(WORLD_SIZE - 170, e.y + e.vy * dt));
+          resolveLandmarkSlide(e, e.r);
 
           // Auto engage if enemy gets very close
           if (dist(player, e) < 110 && autoEngageCooldown <= 0) {
@@ -1317,6 +1437,8 @@
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('pointerlockchange', onPointerLockChange);
       canvas.removeEventListener('mousemove', onMouseMove);
       canvas.removeEventListener('click', onCanvasClick);
       elJoyZone.removeEventListener('pointerdown', onJoyDown);
@@ -1337,7 +1459,7 @@
           : '🔭 BẮN TỈA AWM — NGHE THUẦN 100%!',
       2200
     );
-    if (isArena) autoEngageCooldown = 0.7;
+    if (isArena) autoEngageCooldown = 0.45;
     rafId = requestAnimationFrame(loop);
 
     return { cleanup };

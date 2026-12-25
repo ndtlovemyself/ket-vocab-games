@@ -1033,11 +1033,26 @@ kbd {
 @media (max-width: 1080px) {
   .lobby-main { grid-template-columns: 1fr 1fr; }
   .lobby-center { grid-column: 1 / -1; order: -1; }
+  .hud-tc { top: 56px; }
+  .center-banner { top: 122px; font-size: 1.45rem; }
+  .hud-icon-btn { padding: 0.34rem 0.55rem; font-size: 0.72rem; }
+  .ff-counter { min-width: 62px; padding: 2px 8px; }
+  .fc-val { font-size: 1.25rem; }
+  .game-screen.ff-touch-on .hud-br { top: 54px; }
+}
+@media (max-width: 860px) {
+  .move-hint { display: none; }
 }
 @media (max-width: 720px) {
   .lobby-main { grid-template-columns: 1fr; padding: 0.85rem; }
   .cb-options { grid-template-columns: 1fr; }
   .hud-bc { width: 52vw; bottom: 72px; }
+  .hud-tc { top: 54px; left: auto; right: 12px; transform: none; gap: 4px; }
+  .ff-counter { min-width: 52px; padding: 2px 6px; }
+  .fc-lbl { font-size: 0.56rem; }
+  .fc-val { font-size: 1.15rem; }
+  .center-banner { top: 118px; font-size: 1.3rem; }
+  .game-screen.ff-touch-on .hud-br { top: 106px; }
   .minimap-frame { width: 108px; height: 108px; }
   #minimap-canvas { width: 104px; height: 104px; }
   .ar-row { grid-template-columns: 26px 28px 1fr 44px; }

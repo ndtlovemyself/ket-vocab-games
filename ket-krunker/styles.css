@@ -530,6 +530,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--k-yellow);
   left: 16px;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 5px;
 }
 .k-bl-top {
@@ -557,8 +558,10 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--k-yellow);
 }
 .k-speed-pill { color: #38BDF8; border-color: rgba(56, 189, 248, 0.4); }
 .k-fps-pill { color: #4ADE80; }
-.k-mode-pill.locked { color: #FEF08A; border-color: #FACC15; background: rgba(245, 158, 11, 0.25); }
+.k-mode-pill.locked { color: #FDE047; border-color: #FACC15; background: rgba(15, 23, 42, 0.92); box-shadow: 0 0 10px rgba(250, 204, 21, 0.25); }
 .fps-hud.shooting-cursor { cursor: none; }
+.fps-hud.shooting-cursor .k-hud-tr button,
+.fps-hud.shooting-cursor .lock-prompt { cursor: pointer; }
 #fps-canvas.shooting-cursor { cursor: none; }
 
 .lock-settings {
@@ -872,6 +875,16 @@ kbd {
 @media (max-width: 960px) {
   .study-grid { grid-template-columns: repeat(2, 1fr); }
   .class-grid { grid-template-columns: repeat(2, 1fr); }
+  .k-hud-tc { top: 52px; }
+  .k-hud-tr { top: 10px; right: 10px; gap: 4px; }
+  .k-hud-tr .k-btn.sm { padding: 0.3rem 0.55rem; font-size: 0.72rem; }
+  .k-timer-box { padding: 2px 14px; }
+  .k-timer-box span { font-size: 1.55rem; }
+  .k-hud-tl { top: 52px; left: 10px; max-width: 240px; }
+  .k-ctrl-mini { display: none; }
+  .fps-hud.touch-on .k-hud-bl { top: 52px; }
+  .fps-hud.touch-on .k-hud-br { top: 52px; }
+  .fps-hud.touch-on .k-hud-tl { top: 128px; }
 }
 @media (max-width: 640px) {
   .drill-opts { grid-template-columns: 1fr; }

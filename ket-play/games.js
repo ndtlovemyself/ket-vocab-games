@@ -826,6 +826,7 @@
 
     function onKey(e) {
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (idx >= words.length) return;
       if (e.code === 'Space') {
         e.preventDefault();
         Audio.speak(words[idx].w);
@@ -1119,6 +1120,7 @@
 
     function onKey(e) {
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (idx >= words.length) return;
       if (e.code === 'Space') {
         e.preventDefault();
         Audio.speak(words[idx].e);
@@ -1245,6 +1247,7 @@
     }
 
     function markNeed() {
+      if (idx >= deck.length) return;
       const cur = deck[idx];
       Store.recordWrong(cur.id);
       reviewCount += 1;
@@ -1256,6 +1259,7 @@
     }
 
     function markKnow() {
+      if (idx >= deck.length) return;
       const cur = deck[idx];
       Store.recordCorrect(cur.id, true, 6);
       doneCount += 1;
