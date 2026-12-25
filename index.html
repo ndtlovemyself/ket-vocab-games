@@ -24,7 +24,7 @@
         radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.22), transparent 45%),
         radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.2), transparent 45%);
     }
-    .wrap { max-width: 1020px; width: 100%; }
+    .wrap { max-width: 1180px; width: 100%; }
     header { text-align: center; margin-bottom: 2rem; }
     .kicker {
       display: inline-block;
@@ -54,8 +54,8 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.25rem;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
     }
     .card {
       border-radius: 20px;
@@ -106,6 +106,27 @@
       box-shadow: 0 4px 0 #92400E;
     }
 
+    /* KET Krunker Card */
+    .card-krunker {
+      background: #181D29;
+      color: #F8FAFC;
+      border: 3px solid #FBC02D;
+      box-shadow: 0 12px 32px rgba(251, 192, 45, 0.22);
+    }
+    .card-krunker .banner {
+      background: linear-gradient(135deg, #1E293B, #92400E 65%, #D97706);
+      color: #FFFFFF;
+      padding: 1.4rem 1.5rem;
+    }
+    .card-krunker h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.15rem; letter-spacing: 0.8px; line-height: 1; color: #FFFFFF; }
+    .card-krunker h2 span { color: #FBC02D; }
+    .card-krunker .features { color: #CBD5E1; }
+    .card-krunker .cta {
+      background: linear-gradient(180deg, #FDE047, #F59E0B);
+      color: #0F172A;
+      box-shadow: 0 4px 0 #92400E;
+    }
+
     .banner-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
     .ico { font-size: 2.5rem; }
     .banner small { display: block; font-size: 0.84rem; opacity: 0.92; margin-top: 4px; font-weight: 600; }
@@ -137,7 +158,7 @@
       font-size: 0.8rem;
       color: #94A3B8;
     }
-    @media (max-width: 780px) {
+    @media (max-width: 980px) {
       .grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -190,6 +211,27 @@
             <li>💥 <strong>Headshot &lt;2.8s:</strong> Nâng cấp MP40 → SCAR → AK47 → AWM Vàng &amp; leo Rank!</li>
           </ul>
           <span class="cta">🔥 NHẢY DÙ VÀO KET FIRE</span>
+        </div>
+      </a>
+
+      <a class="card card-krunker" href="./ket-krunker/">
+        <div class="banner">
+          <div class="banner-top">
+            <div>
+              <h2>KRUNKER<span>.KET</span></h2>
+              <small>3D Voxel FPS kiểu Krunker.io · 30 Từ Mới/Trận</small>
+            </div>
+            <span class="ico" aria-hidden="true">🧱</span>
+          </div>
+        </div>
+        <div class="body">
+          <ul class="features">
+            <li>🔐 <strong>Bắt buộc thuộc 30 từ mới:</strong> Nạp đủ 3 băng (3 × 10 từ) mới mở khóa súng vào trận!</li>
+            <li>🔫 <strong>Đấu trường 3D WebGL 60fps:</strong> Map Sandstorm, Slide-Hop, ngắm chuột 360°, 4 Class súng</li>
+            <li>🎯 <strong>Bắn hạ nhắc lại 30 từ:</strong> Mỗi địch mang 1 trong 30 từ vừa học trên đầu — Headshot đọc phát âm!</li>
+            <li>🏆 <strong>65 trận = xong 1.941 từ:</strong> Hết mỗi trận tự mở bộ 30 từ mới hoàn toàn không lặp</li>
+          </ul>
+          <span class="cta">🧱 NẠP 30 TỪ &amp; BẮN KRUNKER 3D</span>
         </div>
       </a>
     </main>
