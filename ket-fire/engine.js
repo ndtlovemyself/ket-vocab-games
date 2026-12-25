@@ -1,0 +1,1116 @@
+(function () {
+  const Store = window.FFStore;
+  const Audio = window.FFAudio;
+
+  const WORLD_SIZE = 1800;
+  const WEAPONS = [
+    { lv: 1, name: 'MP40', tier: 'LV.1 · SMG', dmg: 100, hs: 198, color: '#94A3B8' },
+    { lv: 2, name: 'SCAR', tier: 'LV.2 · AR', dmg: 125, hs: 240, color: '#38BDF8' },
+    { lv: 3, name: 'AK47 Rồng', tier: 'LV.3 · AR VIP', dmg: 155, hs: 295, color: '#F97316' },
+    { lv: 4, name: 'AWM Vàng', tier: 'LV.4 · SNIPER', dmg: 200, hs: 398, color: '#FACC15' }
+  ];
+
+  const BOT_NAMES = [
+    'Pro_Kiet', 'Sniper_Vy', 'Booyah_An', 'Peak_Minh', 'Keo_Tuan', 'Clock_Nam',
+    'AWM_Huy', 'MP40_Linh', 'Scar_Dat', 'Headshot_My', 'Thinh_Khoa', 'Factory_Duc',
+    'BoCuoi_Nhi', 'Top1_Long', 'Rush_Trang', 'Clutch_Bao'
+  ];
+
+  const LANDMARKS = [
+    { name: 'CLOCK TOWER', x: 900, y: 460, w: 170, h: 110, roof: '#7C2D12' },
+    { name: 'PEAK', x: 900, y: 920, w: 200, h: 120, roof: '#92400E' },
+    { name: 'POCHINOK', x: 510, y: 1280, w: 175, h: 105, roof: '#78350F' },
+    { name: 'FACTORY', x: 1320, y: 840, w: 190, h: 130, roof: '#334155' }
+  ];
+
+  function esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtEx(ex) {
+    return esc(ex).replace(/\*\*(.+?)\*\*/g, '<strong class="kw">$1</strong>');
+  }
+
+  function blankEx(ex) {
+    return esc(ex).replace(/\*\*(.+?)\*\*/g, '<strong class="kw">________</strong>');
+  }
+
+  function dist(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
+  function createMatch(mode, hooks) {
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const mini = document.getElementById('minimap-canvas');
+    const mctx = mini.getContext('2d');
+
+    const combatOverlay = document.getElementById('combat-overlay');
+    const resultOverlay = document.getElementById('result-overlay');
+    const centerBanner = document.getElementById('center-banner');
+    const killFeedEl = document.getElementById('kill-feed');
+
+    let running = true;
+    let rafId = null;
+    let lastTs = performance.now();
+    let paused = false; // true while combat overlay is open
+    let shakeMag = 0;
+    let redFlash = 0;
+
+    const keys = {};
+    let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+    const isArena = mode === 'cs' || mode === 'awm';
+    const totalEnemies = isArena ? 12 : 15;
+
+    // Player state
+    const player = {
+      x: isArena ? 900 : 900 + (Math.random() - 0.5) * 320,
+      y: isArena ? 1020 : 920 + (Math.random() - 0.5) * 320,
+      r: 17,
+      angle: -Math.PI / 2,
+      hp: 200,
+      maxHp: 200,
+      armor: 60,
+      maxArmor: 100,
+      medkits: 2,
+      gloos: 3,
+      weaponLv: mode === 'awm' ? 4 : 1,
+      kills: 0,
+      headshots: 0,
+      combo: 0
+    };
+
+    // Match tracking
+    const usedWordIds = new Set();
+    const matchLog = []; // { word, ok, hs }
+    let bannerTo = null;
+    let combatTimerInt = null;
+    let combatNextTo = null;
+    let activeCombat = null;
+    let autoEngageCooldown = 0;
+
+    // Safe Zone (Vòng Bo)
+    const bo = {
+      x: 900,
+      y: 900,
+      r: 860,
+      targetR: 170,
+      shrinkSpeed: isArena ? 0 : 4.2,
+      tickAcc: 0
+    };
+
+    // Map decorations (trees, rocks)
+    const trees = [];
+    for (let i = 0; i < 65; i++) {
+      const tx = 210 + Math.random() * (WORLD_SIZE - 420);
+      const ty = 210 + Math.random() * (WORLD_SIZE - 420);
+      if (LANDMARKS.some((l) => Math.abs(tx - l.x) < l.w * 0.7 && Math.abs(ty - l.y) < l.h * 0.7)) continue;
+      trees.push({ x: tx, y: ty, r: 18 + Math.random() * 14, kind: Math.random() < 0.78 ? 'tree' : 'rock' });
+    }
+
+    // Loot: Airdrops & Medkits
+    const airdrops = [];
+    const medPickups = [];
+    if (!isArena) {
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2 + 0.5;
+        const rad = 260 + Math.random() * 260;
+        airdrops.push({ x: 900 + Math.cos(ang) * rad, y: 900 + Math.sin(ang) * rad, opened: false });
+      }
+      for (let i = 0; i < 8; i++) {
+        medPickups.push({
+          x: 340 + Math.random() * 1120,
+          y: 340 + Math.random() * 1120,
+          taken: false
+        });
+      }
+    }
+
+    const glooWalls = isArena
+      ? [
+          { x: 850, y: 950, angle: 0, hp: 100 },
+          { x: 960, y: 950, angle: 0, hp: 100 }
+        ]
+      : [];
+
+    // Enemies
+    const names = Store.shuffle(BOT_NAMES);
+    const enemies = [];
+    for (let i = 0; i < totalEnemies; i++) {
+      const ang = (i / totalEnemies) * Math.PI * 2 + Math.random() * 0.3;
+      const rad = isArena ? 200 : 280 + Math.random() * 480;
+      enemies.push({
+        id: i + 1,
+        name: names[i % names.length],
+        x: isArena ? 900 + (Math.random() - 0.5) * 240 : 900 + Math.cos(ang) * rad,
+        y: isArena ? 760 + (Math.random() - 0.5) * 70 : 900 + Math.sin(ang) * rad,
+        vx: (Math.random() - 0.5) * 55,
+        vy: (Math.random() - 0.5) * 55,
+        r: 16,
+        hp: 100,
+        alive: !isArena || i === 0, // In arena modes, enemies spawn 1-by-1 cleanly!
+        spawned: !isArena || i === 0,
+        fireCd: 1.5 + Math.random() * 2.5
+      });
+    }
+    let nextArenaIdx = 1;
+
+    // Visual FX pools
+    const tracers = [];
+    const particles = [];
+    const floatTexts = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function showBanner(text, ms = 1600) {
+      centerBanner.textContent = text;
+      centerBanner.classList.remove('hidden');
+      if (bannerTo) clearTimeout(bannerTo);
+      bannerTo = setTimeout(() => centerBanner.classList.add('hidden'), ms);
+    }
+
+    function pushKillFeed(msg, isHs = false) {
+      const div = document.createElement('div');
+      div.className = 'kf-row' + (isHs ? ' hs' : '');
+      div.textContent = msg;
+      killFeedEl.prepend(div);
+      while (killFeedEl.children.length > 4) killFeedEl.lastChild.remove();
+      setTimeout(() => div.remove(), 5500);
+    }
+
+    function addFloatText(x, y, text, color, big = false) {
+      floatTexts.push({ x, y, text, color, big, life: 1.15, maxLife: 1.15 });
+    }
+
+    function spawnBurst(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 50 + Math.random() * 170;
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          r: 2.5 + Math.random() * 3.5,
+          color,
+          life: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
+    function addTracer(x1, y1, x2, y2, color) {
+      tracers.push({ x1, y1, x2, y2, color, life: 0.18 });
+    }
+
+    function getWeapon() {
+      return WEAPONS[Math.min(WEAPONS.length - 1, player.weaponLv - 1)];
+    }
+
+    function syncHud() {
+      const aliveEnemies = enemies.filter((e) => e.alive || (isArena && !e.spawned)).length;
+      document.getElementById('hud-alive').textContent = String(aliveEnemies + (player.hp > 0 ? 1 : 0));
+      document.getElementById('hud-kills').textContent = String(player.kills);
+      document.getElementById('hud-hs').textContent = String(player.headshots);
+      document.getElementById('hud-combo').textContent = `x${Math.max(1, player.combo)}`;
+      document.getElementById('hud-medkits').textContent = String(player.medkits);
+      document.getElementById('hud-gloos').textContent = String(player.gloos);
+
+      const hpPct = Math.max(0, Math.round((player.hp * 100) / player.maxHp));
+      const hpFill = document.getElementById('hud-hp-fill');
+      hpFill.style.width = hpPct + '%';
+      hpFill.classList.toggle('low', hpPct < 35);
+      document.getElementById('hud-hp-num').textContent = `${Math.max(0, Math.round(player.hp))}/${player.maxHp}`;
+
+      const arPct = Math.max(0, Math.round((player.armor * 100) / player.maxArmor));
+      document.getElementById('hud-armor-fill').style.width = arPct + '%';
+      document.getElementById('hud-armor-num').textContent = String(Math.round(player.armor));
+
+      const wp = getWeapon();
+      document.getElementById('hud-gun-tier').textContent = wp.tier;
+      document.getElementById('hud-gun-name').textContent = wp.name;
+      document.getElementById('hud-gun-dmg').textContent = `Sát thương: ${wp.dmg} · HS: ${wp.hs}`;
+
+      const boEl = document.getElementById('hud-bo-timer');
+      if (isArena) {
+        boEl.textContent = mode === 'awm' ? 'CHẾ ĐỘ AWM NGHE' : 'TỬ CHIẾN 4v4';
+        boEl.classList.remove('danger');
+      } else {
+        const outside = dist(player, bo) > bo.r;
+        boEl.textContent = outside ? '⚠ NGOÀI VÒNG BO!' : `BO: ${Math.round(bo.r)}m`;
+        boEl.classList.toggle('danger', outside);
+      }
+      document.getElementById('move-hint').classList.toggle('hidden', isArena);
+      document.getElementById('minimap-frame').classList.toggle('hidden', isArena);
+    }
+
+    function damagePlayer(rawDmg, sourceLabel) {
+      let dmg = rawDmg;
+      if (player.armor > 0) {
+        const absorbed = Math.min(player.armor, Math.round(dmg * 0.45));
+        player.armor -= absorbed;
+        dmg -= absorbed;
+      }
+      player.hp = Math.max(0, player.hp - dmg);
+      redFlash = 0.45;
+      shakeMag = 9;
+      addFloatText(player.x, player.y - 24, `-${Math.round(dmg)}`, '#EF4444', true);
+      syncHud();
+      if (player.hp <= 0) {
+        finishMatch(false, sourceLabel);
+      }
+    }
+
+    function checkVictory() {
+      const remaining = enemies.filter((e) => e.alive || (isArena && !e.spawned)).length;
+      if (remaining === 0 && player.hp > 0) {
+        finishMatch(true);
+      }
+    }
+
+    function finishMatch(won, killer = '') {
+      if (!running) return;
+      running = false;
+      closeCombat();
+      Audio.stopSpeak();
+      if (won) {
+        Store.recordBooyah();
+        Audio.booyah();
+      } else {
+        Audio.eliminated();
+      }
+      hooks.onMatchStatsChanged();
+
+      const totalQ = matchLog.length;
+      const rightQ = matchLog.filter((x) => x.ok).length;
+      const acc = totalQ ? Math.round((rightQ * 100) / totalQ) : 0;
+      const rows = matchLog
+        .slice(-20)
+        .reverse()
+        .map(
+          (r) => `<div class="rw-row ${r.ok ? 'ok' : 'bad'}">
+            <div><strong>${esc(r.word.w)}</strong> <span style="color:#94A3B8;">— ${esc(r.word.m)}</span> ${r.hs ? '🔥HS' : ''}</div>
+            <button type="button" class="ff-mini-btn" data-say="${esc(r.word.w)}" style="padding:2px 7px;">🔊</button>
+          </div>`
+        )
+        .join('');
+
+      const card = document.getElementById('result-card');
+      card.innerHTML = `
+        <div class="booyah-title ${won ? '' : 'lose'}">${won ? 'BOOYAH!' : 'BỊ HẠ GỤC'}</div>
+        <p style="color:#CBD5E1;font-size:0.88rem;margin-top:4px;">
+          ${won ? `Chúc mừng TOP 1! Bạn đã làm chủ chiến trường với ${acc}% độ chính xác từ vựng!` : `Bị hạ bởi ${esc(killer || 'đối thủ')} · Đừng lo, các từ sai đã được lưu vào Kho Trả Thù!`}
+        </p>
+        <div class="res-grid">
+          <div class="res-stat"><strong>${player.kills}</strong><span>HẠ GỤC</span></div>
+          <div class="res-stat"><strong style="color:#EF4444;">${player.headshots}</strong><span>HEADSHOT</span></div>
+          <div class="res-stat"><strong style="color:#22C55E;">${rightQ}/${totalQ}</strong><span>TỪ ĐÚNG (${acc}%)</span></div>
+        </div>
+        ${rows ? `<div class="res-words">${rows}</div>` : ''}
+        <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="ff-start-btn" id="res-again" style="width:auto;min-width:210px;padding:0.65rem 1.4rem;">
+            <span class="start-main" style="font-size:1.45rem;">▶ CHƠI TRẬN MỚI</span>
+          </button>
+          <button type="button" class="hud-icon-btn" id="res-lobby" style="padding:0.7rem 1.2rem;">🏠 VỀ SẢNH CHỜ</button>
+        </div>
+      `;
+      resultOverlay.classList.remove('hidden');
+      card.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => Audio.speak(b.dataset.say)));
+      card.querySelector('#res-again').addEventListener('click', () => {
+        cleanup();
+        hooks.restart();
+      });
+      card.querySelector('#res-lobby').addEventListener('click', () => {
+        cleanup();
+        hooks.goLobby();
+      });
+    }
+
+    /* ==================== TACTICAL VOCAB COMBAT OVERLAY ==================== */
+    function closeCombat() {
+      if (combatTimerInt) { clearInterval(combatTimerInt); combatTimerInt = null; }
+      if (combatNextTo) { clearTimeout(combatNextTo); combatNextTo = null; }
+      activeCombat = null;
+      paused = false;
+      combatOverlay.classList.add('hidden');
+    }
+
+    function openCombat(kind, targetRef) {
+      if (paused || !running) return;
+      paused = true;
+      if (combatTimerInt) clearInterval(combatTimerInt);
+      if (combatNextTo) clearTimeout(combatNextTo);
+
+      const isAirdrop = kind === 'airdrop';
+      const isMedkit = kind === 'medkit';
+      const isGloo = kind === 'gloo';
+      const isSniper = mode === 'awm' && kind === 'enemy';
+
+      let word, options, correctId, badgeText, enemyLabel, clueHtml = '';
+      if (isAirdrop) {
+        const sq = Store.pickSynonymQuestion(usedWordIds);
+        word = sq.target;
+        usedWordIds.add(word.id);
+        correctId = sq.match.id;
+        options = Store.shuffle([
+          { id: sq.match.id, label: `${sq.match.w} (${sq.match.m})` },
+          ...sq.distractors.map((d) => ({ id: d.id, label: `${d.w} (${d.m})` }))
+        ]);
+        badgeText = '🪂 MỞ HÒM THÍNH · CHỌN TỪ CÙNG NGHĨA!';
+        enemyLabel = `Cụm ≈ ${word.g}`;
+        clueHtml = `Tìm từ cùng nghĩa / cùng nhóm với <strong>${esc(word.w)}</strong> (${esc(word.m)}) để nhận <strong>AWM Vàng + Full Giáp!</strong>`;
+      } else {
+        word = Store.pickWord(usedWordIds);
+        usedWordIds.add(word.id);
+        correctId = word.id;
+        const dists = Store.pickDistractors(word, 3);
+        options = Store.shuffle([
+          { id: word.id, label: word.m },
+          ...dists.map((d) => ({ id: d.id, label: d.m }))
+        ]);
+        if (isMedkit) {
+          badgeText = '✚ KÍCH HOẠT MEDKIT (+45 HP)';
+          enemyLabel = 'Trả lời đúng để hồi máu';
+        } else if (isGloo) {
+          badgeText = '🧊 DỰNG BOM KEO CHẮN ĐẠN';
+          enemyLabel = 'Trả lời đúng để đặt keo';
+        } else if (isSniper) {
+          badgeText = '🔭 ỐNG NGẮM AWM · NGHE THUẦN 100%';
+          enemyLabel = `Mục tiêu: ${targetRef.name}`;
+          clueHtml = `Nghe câu &amp; chọn nghĩa từ còn thiếu: ${blankEx(word.e)}`;
+        } else {
+          badgeText = '🎯 KHÓA TÂM BẮN ĐỊCH';
+          enemyLabel = `Mục tiêu: ${targetRef.name}`;
+        }
+      }
+
+      const tStart = performance.now();
+      const limitMs = isAirdrop ? 12000 : isSniper ? 11000 : 9500;
+      let resolved = false;
+
+      document.getElementById('cb-badge').textContent = badgeText;
+      document.getElementById('cb-enemy').textContent = enemyLabel;
+      document.getElementById('cb-hs-tag').textContent = kind === 'enemy' ? '⚡ <2.5s = HEADSHOT ĐỎ MÁU!' : '🎁 TRẢ LỜI ĐÚNG ĐỂ NHẬN';
+
+      const wordEl = document.getElementById('cb-word');
+      wordEl.textContent = isSniper ? '🎧 NGHE PHÁT ÂM...' : word.w;
+
+      const metaEl = document.getElementById('cb-meta');
+      metaEl.innerHTML =
+        (!isSniper && word.v ? `<span class="cb-pill">Biến thể: ${esc(word.v)}</span>` : '') +
+        `<span class="cb-pill hi">${word.f >= 30 ? '★ Siêu cốt lõi' : word.f >= 10 ? '● Trọng tâm' : '○ Lặp ít'} · ${word.f} lần</span>` +
+        (word.g ? `<span class="cb-pill syn">≈ ${esc(word.g)}</span>` : '');
+
+      const clueEl = document.getElementById('cb-clue');
+      if (clueHtml) {
+        clueEl.innerHTML = clueHtml;
+        clueEl.classList.remove('hidden');
+      } else {
+        clueEl.classList.add('hidden');
+      }
+
+      const resEl = document.getElementById('cb-result');
+      resEl.classList.add('hidden');
+      resEl.innerHTML = '';
+
+      const optsEl = document.getElementById('cb-options');
+      optsEl.innerHTML = options
+        .map(
+          (o, i) => `<button type="button" class="cb-opt" data-idx="${i}" data-oid="${o.id}">
+            <span class="cb-opt-key">${i + 1}</span>${esc(o.label)}
+          </button>`
+        )
+        .join('');
+
+      combatOverlay.classList.remove('hidden');
+
+      const speakNow = (rate) => Audio.speak(isSniper ? `${word.w}. ${word.e}` : word.w, rate);
+      document.getElementById('cb-speak').onclick = () => speakNow();
+      document.getElementById('cb-slow').onclick = () => speakNow(0.75);
+      speakNow();
+
+      function resolve(chosenId, btnEl) {
+        if (resolved) return;
+        resolved = true;
+        if (combatTimerInt) { clearInterval(combatTimerInt); combatTimerInt = null; }
+        const elapsed = performance.now() - tStart;
+        const ok = chosenId === correctId;
+        const isHs = ok && kind === 'enemy' && elapsed <= 2800;
+
+        optsEl.querySelectorAll('.cb-opt').forEach((b) => {
+          b.disabled = true;
+          if (Number(b.dataset.oid) === correctId) b.classList.add('correct');
+        });
+        if (!ok && btnEl) btnEl.classList.add('wrong');
+        if (isSniper) wordEl.textContent = word.w;
+
+        matchLog.push({ word, ok, hs: isHs });
+
+        if (ok) {
+          if (kind === 'enemy') {
+            Store.recordHit(word.id, isHs);
+            player.combo += 1;
+            if (mode !== 'awm') {
+              player.weaponLv = Math.max(player.weaponLv, player.combo >= 9 ? 4 : player.combo >= 6 ? 3 : player.combo >= 3 ? 2 : 1);
+            }
+            Audio.gunShot(player.weaponLv);
+            if (isHs) Audio.headshot();
+          } else {
+            Store.recordUtility(word.id);
+            if (isMedkit) Audio.heal();
+            else if (isGloo) Audio.gloo();
+            else Audio.headshot();
+          }
+        } else {
+          Store.recordMiss(word.id);
+          player.combo = 0;
+          Audio.hitEnemy();
+        }
+        hooks.onMatchStatsChanged();
+
+        resEl.className = 'cb-result ' + (isHs ? 'hs' : ok ? 'ok' : 'bad');
+        resEl.innerHTML = `
+          <div>
+            <strong>${isHs ? `💥 HEADSHOT ĐỎ MÁU! (${(elapsed / 1000).toFixed(1)}s)` : ok ? '✓ TRÚNG ĐÍCH!' : `✕ HỤT ĐẠN! Đáp án: ${esc(word.w)} = ${esc(word.m)}`}</strong>
+            <div style="margin-top:2px;font-size:0.82rem;">${fmtEx(word.e)}</div>
+          </div>
+          <button type="button" class="ff-mini-btn accent" id="cb-cont">TIẾP →</button>
+        `;
+        resEl.classList.remove('hidden');
+
+        const finishStep = () => {
+          closeCombat();
+          applyCombatOutcome(kind, targetRef, ok, isHs);
+        };
+        document.getElementById('cb-cont').onclick = finishStep;
+        if (ok) {
+          combatNextTo = setTimeout(finishStep, 1050);
+        }
+      }
+
+      optsEl.querySelectorAll('.cb-opt').forEach((b) => {
+        b.addEventListener('click', () => resolve(Number(b.dataset.oid), b));
+      });
+
+      activeCombat = { resolve, speakNow, isResolved: () => resolved };
+
+      const fill = document.getElementById('cb-timer-fill');
+      combatTimerInt = setInterval(() => {
+        const pct = Math.max(0, 100 - ((performance.now() - tStart) * 100) / limitMs);
+        fill.style.width = pct + '%';
+        if (pct <= 0) resolve(-1, null);
+      }, 60);
+    }
+
+    function applyCombatOutcome(kind, targetRef, ok, isHs) {
+      const wp = getWeapon();
+      if (kind === 'enemy' && targetRef && targetRef.alive) {
+        player.angle = Math.atan2(targetRef.y - player.y, targetRef.x - player.x);
+        if (ok) {
+          addTracer(player.x, player.y, targetRef.x, targetRef.y, isHs ? '#FACC15' : '#38BDF8');
+          spawnBurst(targetRef.x, targetRef.y, isHs ? '#EF4444' : '#F59E0B', isHs ? 24 : 14);
+          shakeMag = isHs ? 11 : 6;
+          targetRef.alive = false;
+          player.kills += 1;
+          if (isHs) player.headshots += 1;
+
+          addFloatText(targetRef.x, targetRef.y - 22, isHs ? `HEADSHOT! -${wp.hs}` : `-${wp.dmg}`, isHs ? '#EF4444' : '#FACC15', isHs);
+          pushKillFeed(`[Bạn] 🔫 ${wp.name} ${isHs ? '💀 HS' : '▸'} ${targetRef.name}`, isHs);
+
+          const multiNames = { 2: 'DOUBLE KILL!', 3: 'TRIPLE KILL!', 4: 'QUADRA KILL!', 5: 'UNSTOPPABLE!' };
+          if (multiNames[player.combo]) showBanner(`🔥 ${multiNames[player.combo]}`);
+          else if (isHs) showBanner('💥 HEADSHOT ĐỎ MÁU!');
+
+          // Drop bonus medkit occasionally
+          if (Math.random() < 0.35 && player.medkits < 5) player.medkits += 1;
+
+          // Spawn next enemy in Arena modes
+          if (isArena && nextArenaIdx < enemies.length) {
+            const nxt = enemies[nextArenaIdx++];
+            nxt.alive = true;
+            nxt.spawned = true;
+            nxt.x = 900 + (Math.random() - 0.5) * 260;
+            nxt.y = 755 + (Math.random() - 0.5) * 70;
+            autoEngageCooldown = 0.85;
+          }
+        } else {
+          // Enemy shoots back!
+          addTracer(targetRef.x, targetRef.y, player.x, player.y, '#EF4444');
+          spawnBurst(player.x, player.y, '#EF4444', 12);
+          damagePlayer(32, targetRef.name);
+          autoEngageCooldown = 0.9;
+        }
+      } else if (kind === 'airdrop' && targetRef) {
+        if (ok) {
+          targetRef.opened = true;
+          player.weaponLv = 4;
+          player.armor = player.maxArmor;
+          player.hp = Math.min(player.maxHp, player.hp + 40);
+          player.medkits += 1;
+          player.gloos += 2;
+          spawnBurst(targetRef.x, targetRef.y, '#FACC15', 26);
+          addFloatText(player.x, player.y - 26, 'AWM VÀNG + FULL GIÁP!', '#FACC15', true);
+          showBanner('🪂 ĐÃ MỞ THÍNH! NHẬN AWM VÀNG + FULL GIÁP!', 2000);
+        } else {
+          addFloatText(player.x, player.y - 24, 'MỞ THÍNH HỤT!', '#EF4444', false);
+        }
+      } else if (kind === 'medkit') {
+        if (ok) {
+          player.medkits = Math.max(0, player.medkits - 1);
+          player.hp = Math.min(player.maxHp, player.hp + 55);
+          spawnBurst(player.x, player.y, '#22C55E', 18);
+          addFloatText(player.x, player.y - 26, '+55 HP ✚', '#4ADE80', true);
+        }
+      } else if (kind === 'gloo') {
+        if (ok) {
+          player.gloos = Math.max(0, player.gloos - 1);
+          player.armor = Math.min(player.maxArmor, player.armor + 35);
+          const gx = player.x + Math.cos(player.angle) * 52;
+          const gy = player.y + Math.sin(player.angle) * 52;
+          glooWalls.push({ x: gx, y: gy, angle: player.angle + Math.PI / 2, hp: 100 });
+          spawnBurst(gx, gy, '#38BDF8', 18);
+          addFloatText(gx, gy - 20, '🧊 BOM KEO +35 GIÁP', '#38BDF8', true);
+        }
+      }
+      syncHud();
+      checkVictory();
+    }
+
+    function findNearestEnemy(maxRange = 9999) {
+      let best = null;
+      let bestD = maxRange;
+      for (const e of enemies) {
+        if (!e.alive) continue;
+        const d = dist(player, e);
+        if (d < bestD) { bestD = d; best = e; }
+      }
+      return best;
+    }
+
+    function triggerEngage() {
+      if (paused || !running) return;
+      // Check nearby unopened airdrop first
+      const drop = airdrops.find((a) => !a.opened && dist(player, a) < 72);
+      if (drop) {
+        openCombat('airdrop', drop);
+        return;
+      }
+      const target = findNearestEnemy(isArena ? 9999 : 460);
+      if (target) {
+        openCombat('enemy', target);
+      } else {
+        const far = findNearestEnemy(9999);
+        if (far) showBanner('📡 CHẠY LẠI GẦN CHẤM ĐỎ TRÊN RADAR ĐỂ KHÓA TÂM!', 1500);
+      }
+    }
+
+    /* ==================== INPUT HANDLERS ==================== */
+    function onKeyDown(e) {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+
+      if (activeCombat) {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          activeCombat.speakNow();
+        } else if (!activeCombat.isResolved() && /^[1-4]$/.test(e.key)) {
+          const btn = document.querySelector(`.cb-opt[data-idx="${Number(e.key) - 1}"]`);
+          if (btn) btn.click();
+        } else if (activeCombat.isResolved() && e.key === 'Enter') {
+          const cb = document.getElementById('cb-cont');
+          if (cb) cb.click();
+        }
+        return;
+      }
+
+      if (k === 'f' || e.code === 'Space') {
+        e.preventDefault();
+        triggerEngage();
+      } else if (k === 'h') {
+        if (player.medkits > 0 && player.hp < player.maxHp) openCombat('medkit', null);
+        else showBanner(player.medkits <= 0 ? 'Hết Medkit! Nhặt thêm trên bản đồ!' : 'Máu đang đầy 200/200!', 1200);
+      } else if (k === 'g') {
+        if (player.gloos > 0) openCombat('gloo', null);
+        else showBanner('Hết Bom Keo!', 1100);
+      }
+    }
+    function onKeyUp(e) {
+      keys[e.key.toLowerCase()] = false;
+    }
+    function onMouseMove(e) {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    }
+    function onCanvasClick(e) {
+      if (paused || !running) return;
+      const camX = player.x - canvas.width / 2;
+      const camY = player.y - canvas.height / 2;
+      const wx = e.clientX + camX;
+      const wy = e.clientY + camY;
+      // Check if clicked near an enemy
+      let hitEnemy = null;
+      for (const en of enemies) {
+        if (en.alive && Math.hypot(en.x - wx, en.y - wy) < 42) {
+          hitEnemy = en;
+          break;
+        }
+      }
+      if (hitEnemy) {
+        openCombat('enemy', hitEnemy);
+        return;
+      }
+      // Check clicked near an airdrop
+      const drop = airdrops.find((a) => !a.opened && Math.hypot(a.x - wx, a.y - wy) < 45 && dist(player, a) < 160);
+      if (drop) {
+        openCombat('airdrop', drop);
+        return;
+      }
+      // Otherwise engage nearest enemy in sight
+      triggerEngage();
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    canvas.addEventListener('mousemove', onMouseMove);
+    canvas.addEventListener('click', onCanvasClick);
+
+    document.getElementById('btn-engage').onclick = triggerEngage;
+    document.getElementById('btn-medkit').onclick = () => {
+      if (player.medkits > 0) openCombat('medkit', null);
+    };
+    document.getElementById('btn-gloo').onclick = () => {
+      if (player.gloos > 0) openCombat('gloo', null);
+    };
+    document.getElementById('btn-hud-exit').onclick = () => {
+      cleanup();
+      hooks.goLobby();
+    };
+
+    /* ==================== GAME LOOP (60FPS) ==================== */
+    function update(dt) {
+      if (paused) return;
+
+      // Movement in BR mode
+      if (!isArena) {
+        let mx = 0, my = 0;
+        if (keys['w'] || keys['arrowup']) my -= 1;
+        if (keys['s'] || keys['arrowdown']) my += 1;
+        if (keys['a'] || keys['arrowleft']) mx -= 1;
+        if (keys['d'] || keys['arrowright']) mx += 1;
+        if (mx || my) {
+          const len = Math.hypot(mx, my);
+          const sp = 215;
+          player.x = Math.max(150, Math.min(WORLD_SIZE - 150, player.x + (mx / len) * sp * dt));
+          player.y = Math.max(150, Math.min(WORLD_SIZE - 150, player.y + (my / len) * sp * dt));
+        }
+        // Aim toward mouse
+        player.angle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
+
+        // Auto pickup medkits
+        for (const m of medPickups) {
+          if (!m.taken && dist(player, m) < 34) {
+            m.taken = true;
+            player.medkits += 1;
+            Audio.heal();
+            addFloatText(m.x, m.y - 16, '+1 MEDKIT ✚', '#4ADE80');
+            syncHud();
+          }
+        }
+
+        // Auto-open airdrop when walking right onto it
+        for (const a of airdrops) {
+          if (!a.opened && dist(player, a) < 36) {
+            openCombat('airdrop', a);
+            return;
+          }
+        }
+
+        // Safe zone shrinking
+        if (bo.r > bo.targetR) bo.r = Math.max(bo.targetR, bo.r - bo.shrinkSpeed * dt);
+        if (dist(player, bo) > bo.r) {
+          bo.tickAcc += dt;
+          if (bo.tickAcc >= 1.2) {
+            bo.tickAcc = 0;
+            damagePlayer(6, 'Vòng Bo');
+          }
+        } else {
+          bo.tickAcc = 0;
+        }
+      } else {
+        // Arena modes (Clash Squad / AWM): auto-aim at current live enemy & trigger combat smoothly!
+        const live = findNearestEnemy(9999);
+        if (live) {
+          player.angle = Math.atan2(live.y - player.y, live.x - player.x);
+          live.x += Math.sin(performance.now() * 0.0022) * 38 * dt;
+          if (autoEngageCooldown > 0) {
+            autoEngageCooldown -= dt;
+          } else {
+            openCombat('enemy', live);
+            return;
+          }
+        }
+      }
+
+      // Update enemies in BR
+      if (!isArena) {
+        for (const e of enemies) {
+          if (!e.alive) continue;
+          // Gently steer inside safe zone
+          const dBo = dist(e, bo);
+          if (dBo > bo.r - 55) {
+            const ang = Math.atan2(bo.y - e.y, bo.x - e.x);
+            e.vx = Math.cos(ang) * 75;
+            e.vy = Math.sin(ang) * 75;
+          } else if (Math.random() < 0.015) {
+            const ang = Math.random() * Math.PI * 2;
+            e.vx = Math.cos(ang) * 58;
+            e.vy = Math.sin(ang) * 58;
+          }
+          e.x = Math.max(170, Math.min(WORLD_SIZE - 170, e.x + e.vx * dt));
+          e.y = Math.max(170, Math.min(WORLD_SIZE - 170, e.y + e.vy * dt));
+
+          // Auto engage if enemy gets very close
+          if (dist(player, e) < 110 && autoEngageCooldown <= 0) {
+            autoEngageCooldown = 1.6;
+            openCombat('enemy', e);
+            return;
+          }
+        }
+        if (autoEngageCooldown > 0) autoEngageCooldown -= dt;
+      }
+
+      // Update FX
+      shakeMag = Math.max(0, shakeMag - 28 * dt);
+      redFlash = Math.max(0, redFlash - 1.3 * dt);
+      for (let i = tracers.length - 1; i >= 0; i--) {
+        tracers[i].life -= dt;
+        if (tracers[i].life <= 0) tracers.splice(i, 1);
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const f = floatTexts[i];
+        f.y -= 36 * dt;
+        f.life -= dt;
+        if (f.life <= 0) floatTexts.splice(i, 1);
+      }
+      syncHud();
+    }
+
+    function drawWorld() {
+      const W = canvas.width;
+      const H = canvas.height;
+      const sx = shakeMag ? (Math.random() - 0.5) * shakeMag : 0;
+      const sy = shakeMag ? (Math.random() - 0.5) * shakeMag : 0;
+      const camX = player.x - W / 2 + sx;
+      const camY = player.y - H / 2 + sy;
+
+      // Ocean backdrop
+      ctx.fillStyle = '#0C4A6E';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      // Sandy beach perimeter
+      ctx.fillStyle = '#D6B87B';
+      ctx.beginPath();
+      ctx.roundRect(110, 110, WORLD_SIZE - 220, WORLD_SIZE - 220, 90);
+      ctx.fill();
+
+      // Bermuda grass island
+      ctx.fillStyle = '#3F6B3C';
+      ctx.beginPath();
+      ctx.roundRect(150, 150, WORLD_SIZE - 300, WORLD_SIZE - 300, 70);
+      ctx.fill();
+
+      // Tactical grass patches & roads
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let gx = 200; gx <= WORLD_SIZE - 200; gx += 200) {
+        ctx.beginPath(); ctx.moveTo(gx, 150); ctx.lineTo(gx, WORLD_SIZE - 150); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(150, gx); ctx.lineTo(WORLD_SIZE - 150, gx); ctx.stroke();
+      }
+      // Asphalt cross-roads
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 34;
+      ctx.beginPath();
+      ctx.moveTo(220, 920); ctx.lineTo(1580, 920);
+      ctx.moveTo(900, 220); ctx.lineTo(900, 1580);
+      ctx.stroke();
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([14, 14]);
+      ctx.beginPath();
+      ctx.moveTo(220, 920); ctx.lineTo(1580, 920);
+      ctx.moveTo(900, 220); ctx.lineTo(900, 1580);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Landmarks (Clock Tower, Peak, Pochinok, Factory)
+      for (const lm of LANDMARKS) {
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillRect(lm.x - lm.w / 2 + 8, lm.y - lm.h / 2 + 8, lm.w, lm.h);
+        ctx.fillStyle = lm.roof;
+        ctx.fillRect(lm.x - lm.w / 2, lm.y - lm.h / 2, lm.w, lm.h);
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(lm.x - lm.w / 2, lm.y - lm.h / 2, lm.w, lm.h);
+        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lm.name, lm.x, lm.y + 5);
+      }
+
+      // Trees & Rocks
+      for (const t of trees) {
+        if (t.kind === 'tree') {
+          ctx.fillStyle = 'rgba(0,0,0,0.22)';
+          ctx.beginPath(); ctx.arc(t.x + 4, t.y + 5, t.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#244A26';
+          ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#336935';
+          ctx.beginPath(); ctx.arc(t.x - 4, t.y - 4, t.r * 0.65, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#64748B';
+          ctx.beginPath(); ctx.arc(t.x, t.y, t.r * 0.72, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Gloo Walls (Bom Keo)
+      for (const g of glooWalls) {
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(g.angle);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.strokeStyle = '#E0F2FE';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-34, -9, 68, 18, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Medkits
+      for (const m of medPickups) {
+        if (m.taken) continue;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#16A34A';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(m.x - 12, m.y - 12, 24, 24, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#16A34A';
+        ctx.fillRect(m.x - 7, m.y - 2.5, 14, 5);
+        ctx.fillRect(m.x - 2.5, m.y - 7, 5, 14);
+      }
+
+      // Gold Airdrops (Thính)
+      const pulse = Math.sin(performance.now() * 0.006) * 5;
+      for (const a of airdrops) {
+        if (a.opened) continue;
+        // Beacon ring
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(a.x, a.y, 26 + pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#F59E0B';
+        ctx.strokeStyle = '#FEF08A';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(a.x - 16, a.y - 16, 32, 32);
+        ctx.strokeRect(a.x - 16, a.y - 16, 32, 32);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 10px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('THÍNH', a.x, a.y + 4);
+      }
+
+      // Enemies
+      const nearest = findNearestEnemy(isArena ? 9999 : 460);
+      for (const e of enemies) {
+        if (!e.alive) continue;
+        // Highlight lock-on ring on nearest target!
+        if (nearest && nearest.id === e.id) {
+          ctx.strokeStyle = '#EF4444';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(e.x, e.y, 26 + Math.sin(performance.now() * 0.01) * 3, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath(); ctx.arc(e.x + 3, e.y + 4, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#DC2626';
+        ctx.strokeStyle = '#FEF2F2';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Nameplate
+        ctx.fillStyle = 'rgba(15,23,42,0.8)';
+        ctx.fillRect(e.x - 36, e.y - 34, 72, 15);
+        ctx.fillStyle = '#FCA5A5';
+        ctx.font = '700 10px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.name, e.x, e.y - 23);
+      }
+
+      // Player Character
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.rotate(player.angle);
+      // Gun barrel
+      ctx.fillStyle = getWeapon().color;
+      ctx.fillRect(6, -3.5, 24, 7);
+      // Body
+      ctx.fillStyle = '#F59E0B';
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Visor
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(5, -7, 7, 14);
+      ctx.restore();
+
+      // Safe Zone Electric Blue Circle (Vòng Bo)
+      if (!isArena) {
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(bo.x, bo.y, bo.r, 0, Math.PI * 2); ctx.stroke();
+        // Outer storm tint ring
+        ctx.strokeStyle = 'rgba(14, 165, 233, 0.22)';
+        ctx.lineWidth = 600;
+        ctx.beginPath(); ctx.arc(bo.x, bo.y, bo.r + 300, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Bullet Tracers
+      for (const tr of tracers) {
+        ctx.strokeStyle = tr.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
+      }
+
+      // Particles
+      for (const p of particles) {
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = Math.max(0, p.life * 2);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating damage / headshot numbers
+      for (const f of floatTexts) {
+        ctx.globalAlpha = Math.min(1, f.life * 1.4);
+        ctx.font = f.big ? '800 22px "Barlow Condensed", "Be Vietnam Pro", sans-serif' : '800 14px "Be Vietnam Pro", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 4;
+        ctx.strokeText(f.text, f.x, f.y);
+        ctx.fillStyle = f.color;
+        ctx.fillText(f.text, f.x, f.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+
+      // AWM Scope Overlay in Sniper Mode
+      if (mode === 'awm') {
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, Math.min(W, H) * 0.34, 0, Math.PI * 2);
+        ctx.moveTo(W / 2 - 260, H / 2); ctx.lineTo(W / 2 + 260, H / 2);
+        ctx.moveTo(W / 2, H / 2 - 260); ctx.lineTo(W / 2, H / 2 + 260);
+        ctx.stroke();
+      }
+
+      // Red damage vignette
+      if (redFlash > 0) {
+        ctx.fillStyle = `rgba(220, 38, 38, ${redFlash * 0.45})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // Minimap
+      if (!isArena) drawMinimap();
+    }
+
+    function drawMinimap() {
+      const S = 144;
+      const scale = S / WORLD_SIZE;
+      mctx.fillStyle = '#0C4A6E';
+      mctx.fillRect(0, 0, S, S);
+      mctx.fillStyle = '#365E34';
+      mctx.fillRect(150 * scale, 150 * scale, (WORLD_SIZE - 300) * scale, (WORLD_SIZE - 300) * scale);
+
+      // Safe zone ring
+      mctx.strokeStyle = '#38BDF8';
+      mctx.lineWidth = 1.8;
+      mctx.beginPath(); mctx.arc(bo.x * scale, bo.y * scale, bo.r * scale, 0, Math.PI * 2); mctx.stroke();
+
+      // Airdrops
+      mctx.fillStyle = '#FACC15';
+      for (const a of airdrops) {
+        if (!a.opened) mctx.fillRect(a.x * scale - 2.5, a.y * scale - 2.5, 5, 5);
+      }
+      // Enemies
+      mctx.fillStyle = '#EF4444';
+      for (const e of enemies) {
+        if (e.alive) {
+          mctx.beginPath(); mctx.arc(e.x * scale, e.y * scale, 2.6, 0, Math.PI * 2); mctx.fill();
+        }
+      }
+      // Player dot
+      mctx.fillStyle = '#FFFFFF';
+      mctx.beginPath(); mctx.arc(player.x * scale, player.y * scale, 3.6, 0, Math.PI * 2); mctx.fill();
+    }
+
+    function loop(ts) {
+      if (!running) return;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      update(dt);
+      drawWorld();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function cleanup() {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      closeCombat();
+      resultOverlay.classList.add('hidden');
+      centerBanner.classList.add('hidden');
+      killFeedEl.innerHTML = '';
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      canvas.removeEventListener('mousemove', onMouseMove);
+      canvas.removeEventListener('click', onCanvasClick);
+      Audio.stopSpeak();
+    }
+
+    syncHud();
+    showBanner(
+      mode === 'br'
+        ? '🪂 ĐÃ NHẢY DÙ XUỐNG BERMUDA! CHẠY BO & KHÓA TÂM BẮN TỪ VỰNG!'
+        : mode === 'cs'
+          ? '⚔️ TỬ CHIẾN 4v4 BẮT ĐẦU! BẮN LIÊN THANH!'
+          : '🔭 BẮN TỈA AWM — NGHE THUẦN 100%!',
+      2200
+    );
+    if (isArena) autoEngageCooldown = 0.7;
+    rafId = requestAnimationFrame(loop);
+
+    return { cleanup };
+  }
+
+  window.FFEngine = { createMatch };
+})();

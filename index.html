@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A2 &amp; KET Vocab Games — 1.941 Từ Vựng Nghe Thực Chiến</title>
+  <meta name="description" content="2 web game học trọn 1.941 từ vựng nghe Cambridge A2 &amp; KET (đã lọc sạch tên riêng, có phát âm Anh–Anh, cụm đồng nghĩa &amp; ví dụ mẫu): KET Play và KET FIRE." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+      background: #0F172A;
+      color: #F8FAFC;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.2), transparent 45%);
+    }
+    .wrap { max-width: 1020px; width: 100%; }
+    header { text-align: center; margin-bottom: 2rem; }
+    .kicker {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #38BDF8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 0.7rem;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
+    }
+    .sub {
+      color: #CBD5E1;
+      font-size: 0.96rem;
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+    .card {
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover { transform: translateY(-5px); }
+
+    /* KET Play Card */
+    .card-play {
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 3px solid #38BDF8;
+      box-shadow: 0 12px 32px rgba(14, 165, 233, 0.25);
+    }
+    .card-play .banner {
+      background: linear-gradient(135deg, #0284C7, #10B981);
+      color: #FFFFFF;
+      padding: 1.4rem 1.5rem;
+    }
+    .card-play h2 { font-family: "Fredoka", "Be Vietnam Pro", sans-serif; font-size: 1.9rem; line-height: 1.1; }
+    .card-play .cta {
+      background: #0EA5E9;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #0284C7;
+    }
+
+    /* KET Fire Card */
+    .card-fire {
+      background: #111827;
+      color: #F8FAFC;
+      border: 3px solid #FACC15;
+      box-shadow: 0 12px 32px rgba(245, 158, 11, 0.25);
+    }
+    .card-fire .banner {
+      background: linear-gradient(135deg, #1E1B14, #B91C1C 65%, #EA580C);
+      color: #FFFFFF;
+      padding: 1.4rem 1.5rem;
+    }
+    .card-fire h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.15rem; letter-spacing: 0.8px; line-height: 1; color: #FACC15; }
+    .card-fire .cta {
+      background: linear-gradient(180deg, #FACC15, #F59E0B);
+      color: #0F172A;
+      box-shadow: 0 4px 0 #92400E;
+    }
+
+    .banner-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .ico { font-size: 2.5rem; }
+    .banner small { display: block; font-size: 0.84rem; opacity: 0.92; margin-top: 4px; font-weight: 600; }
+
+    .body {
+      padding: 1.3rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.9rem;
+    }
+    .features { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.88rem; }
+    .card-play .features { color: #334155; }
+    .card-fire .features { color: #CBD5E1; }
+
+    .cta {
+      margin-top: auto;
+      display: block;
+      text-align: center;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 1.8rem;
+      font-size: 0.8rem;
+      color: #94A3B8;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="kicker">Cambridge A2 Key (KET) Listening · 1.941 Từ Sạch</span>
+      <h1>Chọn Game Học Trọn 1.941 Từ Vựng Nghe A2 &amp; KET</h1>
+      <p class="sub">Đã lọc bỏ sạch tên riêng · Chia 2 bảng <strong>Lặp nhiều (871 từ)</strong> &amp; <strong>Lặp ít (1.070 từ)</strong> · Gom cụm đồng nghĩa · Phát âm Anh–Anh &amp; ví dụ nghe mẫu cho 100% từ.</p>
+    </header>
+
+    <main class="grid">
+      <a class="card card-play" href="./ket-play/">
+        <div class="banner">
+          <div class="banner-top">
+            <div>
+              <h2>KET Play</h2>
+              <small>Phong cách Games to Learn English · 6 Chế Độ</small>
+            </div>
+            <span class="ico" aria-hidden="true">🎮</span>
+          </div>
+        </div>
+        <div class="body">
+          <ul class="features">
+            <li>⚡ <strong>Fast English:</strong> Nghe nhanh bấm đúng, bật chế độ Nghe thuần</li>
+            <li>👾 <strong>Monster Vocab:</strong> Lộ trình 3 bước Nghe → Ghép → Phản xạ</li>
+            <li>🐝 <strong>Spelling Bee &amp; 🔗 Synonym Link:</strong> Đánh vần + ghép cụm đồng nghĩa</li>
+            <li>🎧 <strong>Context Listen &amp; 🚀 4-Hour Sprint:</strong> Nghe câu điền từ + lướt siêu tốc 4 giờ</li>
+          </ul>
+          <span class="cta">▶ VÀO CHƠI KET PLAY</span>
+        </div>
+      </a>
+
+      <a class="card card-fire" href="./ket-fire/">
+        <div class="banner">
+          <div class="banner-top">
+            <div>
+              <h2>KET FIRE</h2>
+              <small>Phong cách Free Fire Battle Royale · 3 Chế Độ</small>
+            </div>
+            <span class="ico" aria-hidden="true">🪂</span>
+          </div>
+        </div>
+        <div class="body">
+          <ul class="features">
+            <li>🪂 <strong>Sinh Tồn Bermuda 2D:</strong> Chạy bản đồ WASD, chạy Vòng Bo, mở Hòm Thính đồng nghĩa</li>
+            <li>⚔️ <strong>Tử Chiến 4v4:</strong> Đứng sau Bom Keo bắn liên thanh siêu nhanh ~15 từ/phút</li>
+            <li>🔭 <strong>Bắn Tỉa AWM:</strong> Ẩn chữ, nghe thuần 100% chuẩn đề nghe KET</li>
+            <li>💥 <strong>Headshot &lt;2.8s:</strong> Nâng cấp MP40 → SCAR → AK47 → AWM Vàng &amp; leo Rank!</li>
+          </ul>
+          <span class="cta">🔥 NHẢY DÙ VÀO KET FIRE</span>
+        </div>
+      </a>
+    </main>
+
+    <footer>
+      Chạy trực tiếp trên trình duyệt (PC &amp; Điện thoại) · Tự động lưu tiến độ trên máy · Không cần đăng nhập.
+    </footer>
+  </div>
+</body>
+</html>

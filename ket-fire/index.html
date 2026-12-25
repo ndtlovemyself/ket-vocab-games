@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KET FIRE — Free Fire Học Trọn 1.941 Từ Vựng A2/KET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== SCREEN 1: FREE FIRE TACTICAL LOBBY ==================== -->
+  <div id="lobby-screen" class="lobby-screen">
+    <header class="ff-topbar">
+      <div class="ff-profile">
+        <div class="ff-avatar" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="42" height="42">
+            <rect width="48" height="48" rx="8" fill="#1E293B"/>
+            <path d="M12 38 C12 29 36 29 36 38" fill="#F59E0B"/>
+            <circle cx="24" cy="20" r="9" fill="#FDE68A"/>
+            <path d="M14 18 Q24 9 34 18 L34 15 Q24 6 14 15 Z" fill="#EF4444"/>
+            <rect x="17" y="18" width="14" height="4" rx="2" fill="#0F172A"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ff-name-row">
+            <strong class="ff-brand">KET FIRE</strong>
+            <span class="ff-rank-badge" id="lobby-rank">🥉 ĐỒNG I</span>
+          </div>
+          <div class="ff-sub">Đảo Quân Sự · 1.941 Từ Sạch A2/KET</div>
+        </div>
+      </div>
+
+      <div class="ff-currencies">
+        <div class="ff-cur-pill" title="Tổng số từ đã thuộc">
+          <span class="cur-ico">🎯</span>
+          <span id="lobby-mastered">0 / 1.941</span>
+        </div>
+        <div class="ff-cur-pill gold" title="Tổng số lần BOOYAH!">
+          <span class="cur-ico">🏆</span>
+          <span id="lobby-booyah">0 BOOYAH</span>
+        </div>
+        <div class="ff-cur-pill red" title="Tổng mạng hạ gục (Headshot)">
+          <span class="cur-ico">💀</span>
+          <span id="lobby-kills">0 KILLS</span>
+        </div>
+      </div>
+
+      <div class="ff-top-actions">
+        <button type="button" class="ff-mini-btn" id="btn-speed">🔊 1.0x</button>
+        <button type="button" class="ff-mini-btn" id="btn-sfx">🎵 SFX</button>
+        <button type="button" class="ff-mini-btn accent" id="btn-armory">📖 KHO TỪ</button>
+        <a href="../ket-play/" class="ff-mini-btn" style="text-decoration:none;border-color:#38BDF8;color:#7DD3FC;" title="Đổi sang KET Play">🎮 KET PLAY</a>
+      </div>
+    </header>
+
+    <main class="lobby-main">
+      <!-- LEFT: TACTICAL LOADOUT & VOCAB AMMO SELECTOR -->
+      <section class="lobby-panel left-panel" aria-label="Chọn kho đạn từ vựng">
+        <div class="panel-title">
+          <span class="bar-accent"></span>
+          <h2>KHO ĐẠN TỪ VỰNG (AMMO LOADOUT)</h2>
+        </div>
+
+        <div class="ammo-grid" id="tier-grid" role="tablist">
+          <button type="button" class="ammo-btn active" data-tier="h">
+            <strong>★ LẶP NHIỀU (≥10)</strong>
+            <small>871 từ · 85% đề nghe</small>
+          </button>
+          <button type="button" class="ammo-btn" data-tier="l">
+            <strong>○ LẶP ÍT (1–9)</strong>
+            <small>1.070 từ mở rộng</small>
+          </button>
+          <button type="button" class="ammo-btn" data-tier="all">
+            <strong>⚡ TOÀN BỘ</strong>
+            <small>1.941 từ sạch</small>
+          </button>
+          <button type="button" class="ammo-btn danger" data-tier="mistakes">
+            <strong>💀 TRẢ THÙ TỪ SAI</strong>
+            <small id="lobby-err-sub">0 từ đang nợ máu</small>
+          </button>
+        </div>
+
+        <label class="field-lbl" for="lobby-topic">KHU VỰC ĐỔ BỘ (18 CHỦ ĐỀ)</label>
+        <select id="lobby-topic" class="ff-select"></select>
+
+        <div class="pool-status-box">
+          <div class="ps-row">
+            <span>Đạn sẵn sàng:</span>
+            <strong id="lobby-pool-cnt">871 từ</strong>
+          </div>
+          <div class="ps-bar-track"><div class="ps-bar-fill" id="lobby-pool-bar" style="width:0%"></div></div>
+          <div class="ps-row small">
+            <span id="lobby-pool-pct">Đã hạ gục: 0%</span>
+            <span>Xếp cụm đồng nghĩa · Có ví dụ</span>
+          </div>
+        </div>
+
+        <div class="weapon-showcase">
+          <div class="ws-title">CẤP SÚNG TĂNG THEO COMBO HEADSHOT</div>
+          <div class="ws-row">
+            <span class="gun-chip">1. MP40</span>
+            <span class="gun-chip">2. SCAR</span>
+            <span class="gun-chip">3. AK47 Rồng</span>
+            <span class="gun-chip gold">4. AWM Vàng</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER: FREE FIRE CHARACTER HERO STAGE -->
+      <section class="lobby-center" aria-label="Nhân vật chiến đấu">
+        <div class="hero-stage-ring">
+          <div class="hero-glow"></div>
+          <svg class="hero-soldier" viewBox="0 0 220 260" width="210" height="248" aria-hidden="true">
+            <!-- Ground shadow -->
+            <ellipse cx="110" cy="242" rx="68" ry="12" fill="rgba(0,0,0,0.45)"/>
+            <!-- Tactical cape / scarf -->
+            <path d="M84 96 L52 175 L88 164 Z" fill="#DC2626"/>
+            <!-- Legs -->
+            <path d="M88 164 L80 232 L98 232 L106 174 Z" fill="#1E293B"/>
+            <path d="M114 174 L124 232 L142 232 L132 164 Z" fill="#0F172A"/>
+            <!-- Boots -->
+            <rect x="76" y="226" width="25" height="12" rx="4" fill="#F59E0B"/>
+            <rect x="121" y="226" width="25" height="12" rx="4" fill="#F59E0B"/>
+            <!-- Armored Torso -->
+            <path d="M76 92 L144 92 L136 168 L84 168 Z" fill="#1E293B" stroke="#F59E0B" stroke-width="2.5"/>
+            <rect x="92" y="104" width="36" height="22" rx="4" fill="#334155"/>
+            <path d="M100 115 L120 115" stroke="#FACC15" stroke-width="3" stroke-linecap="round"/>
+            <!-- Head + Helmet + Bandana -->
+            <circle cx="110" cy="60" r="26" fill="#FDE68A"/>
+            <path d="M82 54 C82 32 138 32 138 54 L141 60 L79 60 Z" fill="#0F172A" stroke="#F59E0B" stroke-width="2.5"/>
+            <rect x="88" y="54" width="44" height="11" rx="4" fill="#0284C7" opacity="0.9"/>
+            <rect x="94" y="56" width="14" height="3" rx="1.5" fill="#7DD3FC"/>
+            <path d="M85 69 L135 69 L131 82 L89 82 Z" fill="#DC2626"/>
+            <!-- Rifle held across chest -->
+            <g transform="rotate(-12 120 132)">
+              <rect x="58" y="124" width="128" height="12" rx="3" fill="#0F172A" stroke="#94A3B8" stroke-width="1.5"/>
+              <rect x="92" y="121" width="48" height="16" rx="3" fill="#F59E0B"/>
+              <rect x="112" y="136" width="12" height="24" rx="2" fill="#334155" transform="rotate(14 118 144)"/>
+              <rect x="178" y="127" width="22" height="6" rx="2" fill="#E2E8F0"/>
+              <rect x="102" y="113" width="24" height="7" rx="2" fill="#38BDF8"/>
+            </g>
+          </svg>
+        </div>
+        <div class="hero-caption">
+          <span class="tag-live">● READY TO DROP</span>
+          <h1>NHẢY DÙ · BẮN TỪ VỰNG · GIÀNH BOOYAH!</h1>
+          <p>Trả lời nhanh <strong>&lt; 2.5s = HEADSHOT ĐỎ MÁU!</strong> · Mở Thính ghép đồng nghĩa · Dùng Bom Keo &amp; Medkit bằng tiếng Anh.</p>
+        </div>
+      </section>
+
+      <!-- RIGHT: 3 GAME MODES + BIG YELLOW START BUTTON -->
+      <section class="lobby-panel right-panel" aria-label="Chọn chế độ chơi">
+        <div class="panel-title">
+          <span class="bar-accent"></span>
+          <h2>CHẾ ĐỘ CHIẾN ĐẤU</h2>
+        </div>
+
+        <div class="mode-list" id="mode-list">
+          <button type="button" class="mode-card active" data-mode="br">
+            <div class="mc-head">
+              <span class="mc-ico">🪂</span>
+              <div>
+                <strong>SINH TỒN BERMUDA</strong>
+                <small>Battle Royale · 16 Địch · Vòng Bo · Thính</small>
+              </div>
+            </div>
+            <p>Chạy bản đồ 2D thật bằng WASD, chạy Bo, mở Hòm Thính đồng nghĩa, khóa tâm hạ địch giành BOOYAH!</p>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="cs">
+            <div class="mc-head">
+              <span class="mc-ico">⚔️</span>
+              <div>
+                <strong>TỬ CHIẾN 4v4 (CLASH SQUAD)</strong>
+                <small>Đối kháng liên thanh · Không cần chạy bản đồ</small>
+              </div>
+            </div>
+            <p>Đứng sau Bom Keo đọ súng trực diện 12 mạng liên tiếp. Tốc độ học siêu nhanh ~15 từ/phút!</p>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="awm">
+            <div class="mc-head">
+              <span class="mc-ico">🔭</span>
+              <div>
+                <strong>BẮN TỈA AWM (NGHE THUẦN)</strong>
+                <small>Ẩn chữ tiếng Anh · Nghe 100% chuẩn KET</small>
+              </div>
+            </div>
+            <p>Ống ngắm AWM xuyên đảo: chỉ nghe phát âm + câu ví dụ rồi bóp cò 1-shot-1-kill luyện tai siêu bén!</p>
+          </button>
+        </div>
+
+        <button type="button" class="ff-start-btn" id="btn-drop-in">
+          <span class="start-main">BẮT ĐẦU · NHẢY DÙ!</span>
+          <span class="start-sub" id="start-sub">Sinh Tồn Bermuda · 871 từ lặp nhiều</span>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== SCREEN 2: LIVE GAMEPLAY ARENA ==================== -->
+  <div id="game-screen" class="game-screen hidden">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD TOP-LEFT: RADAR MINIMAP + CONTROLS HINT -->
+    <div class="hud-tl">
+      <div class="minimap-frame" id="minimap-frame">
+        <canvas id="minimap-canvas" width="144" height="144"></canvas>
+        <div class="bo-timer" id="hud-bo-timer">BO THU: 00:35</div>
+      </div>
+      <div class="kill-feed" id="kill-feed" aria-live="polite"></div>
+    </div>
+
+    <!-- HUD TOP-CENTER: ALIVE & KILLS & STREAK -->
+    <div class="hud-tc">
+      <div class="ff-counter">
+        <span class="fc-lbl">CÒN SỐNG</span>
+        <strong class="fc-val" id="hud-alive">16</strong>
+      </div>
+      <div class="ff-counter red">
+        <span class="fc-lbl">HẠ GỤC</span>
+        <strong class="fc-val" id="hud-kills">0</strong>
+      </div>
+      <div class="ff-counter gold">
+        <span class="fc-lbl">HEADSHOT</span>
+        <strong class="fc-val" id="hud-hs">0</strong>
+      </div>
+      <div class="ff-counter cyan" id="hud-combo-box">
+        <span class="fc-lbl">COMBO</span>
+        <strong class="fc-val" id="hud-combo">x1</strong>
+      </div>
+    </div>
+
+    <!-- HUD TOP-RIGHT: EXIT & AUDIO -->
+    <div class="hud-tr">
+      <button type="button" class="hud-icon-btn" id="btn-hud-speed" title="Tốc độ đọc">🔊 1.0x</button>
+      <button type="button" class="hud-icon-btn" id="btn-hud-sfx" title="Bật/tắt âm thanh">🎵</button>
+      <button type="button" class="hud-icon-btn danger" id="btn-hud-exit">✕ Rời trận</button>
+    </div>
+
+    <!-- CENTER BANNER (KILL ANNOUNCEMENT / BO WARNING) -->
+    <div id="center-banner" class="center-banner hidden"></div>
+
+    <!-- HUD BOTTOM-LEFT: MEDKIT + GLOO WALL + D-PAD -->
+    <div class="hud-bl">
+      <div class="tactical-items">
+        <button type="button" class="tac-btn medkit" id="btn-medkit" title="Phím H: Trả lời 1 từ để hồi +45 HP">
+          <span class="tb-ico">✚</span>
+          <span class="tb-txt">MEDKIT <kbd>H</kbd></span>
+          <span class="tb-cnt" id="hud-medkits">2</span>
+        </button>
+        <button type="button" class="tac-btn gloo" id="btn-gloo" title="Phím G: Trả lời 1 từ để đặt Bom Keo chặn đạn">
+          <span class="tb-ico">🧊</span>
+          <span class="tb-txt">BOM KEO <kbd>G</kbd></span>
+          <span class="tb-cnt" id="hud-gloos">3</span>
+        </button>
+        <button type="button" class="tac-btn fire-now" id="btn-engage" title="Phím F / Space: Khóa tâm bắn kẻ địch gần nhất!">
+          <span class="tb-ico">🎯</span>
+          <span class="tb-txt">KHÓA TÂM <kbd>F</kbd></span>
+        </button>
+      </div>
+      <div class="move-hint" id="move-hint">Di chuyển: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc <kbd>↑↓←→</kbd> · Click địch / <kbd>F</kbd> để bắn · <kbd>H</kbd> hồi máu</div>
+    </div>
+
+    <!-- HUD BOTTOM-CENTER: HP / ARMOR BAR -->
+    <div class="hud-bc">
+      <div class="armor-bar-wrap">
+        <span class="bar-tag">🛡 GIÁP</span>
+        <div class="bar-track armor"><div class="bar-fill" id="hud-armor-fill" style="width:50%"></div></div>
+        <span class="bar-num" id="hud-armor-num">50</span>
+      </div>
+      <div class="hp-bar-wrap">
+        <span class="bar-tag hp">✚ HP</span>
+        <div class="bar-track hp"><div class="bar-fill" id="hud-hp-fill" style="width:100%"></div></div>
+        <span class="bar-num" id="hud-hp-num">200/200</span>
+      </div>
+    </div>
+
+    <!-- HUD BOTTOM-RIGHT: WEAPON CARD -->
+    <div class="hud-br">
+      <div class="weapon-card" id="hud-weapon-card">
+        <div class="wc-tier" id="hud-gun-tier">LV.1 · SMG</div>
+        <div class="wc-name" id="hud-gun-name">MP40</div>
+        <div class="wc-dmg" id="hud-gun-dmg">Sát thương: 100 · HS: 198</div>
+      </div>
+    </div>
+
+    <!-- ==================== VOCAB COMBAT LOCK-ON OVERLAY ==================== -->
+    <div id="combat-overlay" class="combat-overlay hidden" role="dialog" aria-modal="true">
+      <div class="combat-box" id="combat-box">
+        <div class="cb-header">
+          <span class="cb-badge" id="cb-badge">🎯 KHÓA TÂM BẮN ĐỊCH</span>
+          <span class="cb-hs-tag" id="cb-hs-tag">⚡ &lt;2.5s = HEADSHOT!</span>
+          <span class="cb-enemy" id="cb-enemy">Mục tiêu: Bot_Kiet</span>
+        </div>
+        <div class="cb-timer-bar"><div class="cb-timer-fill" id="cb-timer-fill"></div></div>
+
+        <div class="cb-prompt">
+          <button type="button" class="cb-speak-btn" id="cb-speak" aria-label="Nghe lại từ">🔊</button>
+          <div class="cb-word-block">
+            <div class="cb-word" id="cb-word">friend</div>
+            <div class="cb-meta" id="cb-meta"></div>
+            <div class="cb-clue hidden" id="cb-clue"></div>
+          </div>
+          <button type="button" class="cb-slow-btn" id="cb-slow" title="Nghe chậm 0.75x">🐢</button>
+        </div>
+
+        <div class="cb-options" id="cb-options"></div>
+        <div class="cb-result hidden" id="cb-result"></div>
+        <div class="cb-kbd">Bấm nhanh <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> để bóp cò · <kbd>Space</kbd> nghe lại</div>
+      </div>
+    </div>
+
+    <!-- ==================== BOOYAH / ELIMINATED RESULT MODAL ==================== -->
+    <div id="result-overlay" class="result-overlay hidden" role="dialog" aria-modal="true">
+      <div class="result-card" id="result-card"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ARMORY / WORD BANK MODAL ==================== -->
+  <div id="armory-modal" class="armory-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="armory-panel">
+      <div class="armory-head">
+        <div>
+          <h2>📖 KHO ĐẠN 1.941 TỪ VỰNG SẠCH A2/KET</h2>
+          <p>Bấm loa để nghe phát âm · Tích ✓ các từ đã thuộc</p>
+        </div>
+        <button type="button" class="hud-icon-btn danger" id="btn-close-armory">✕</button>
+      </div>
+      <div class="armory-tools">
+        <input type="search" id="armory-search" class="ff-input" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt, cụm đồng nghĩa..." />
+        <select id="armory-tier" class="ff-select sm">
+          <option value="all">Tất cả (1.941)</option>
+          <option value="h">Lặp nhiều ≥10 (871)</option>
+          <option value="l">Lặp ít 1–9 (1.070)</option>
+          <option value="mistakes">Từ hay sai 💀</option>
+          <option value="mastered">Đã hạ gục ✓</option>
+        </select>
+      </div>
+      <div class="armory-count" id="armory-count"></div>
+      <div class="armory-list" id="armory-list"></div>
+    </div>
+  </div>
+
+  <script src="vocab-data.js"></script>
+  <script src="sfx.js"></script>
+  <script src="store.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

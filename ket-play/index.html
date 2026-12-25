@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KET Play — Web Game Học Trọn 1.941 Từ Vựng Nghe A2 &amp; KET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <button type="button" class="brand-btn" id="btn-home" aria-label="Về trang chủ KET Play">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <rect width="36" height="36" rx="10" fill="#0EA5E9"/>
+            <path d="M9 22V14a9 9 0 0 1 18 0v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <rect x="6" y="19" width="6" height="9" rx="3" fill="#FDE047"/>
+            <rect x="24" y="19" width="6" height="9" rx="3" fill="#FDE047"/>
+            <circle cx="18" cy="24" r="2.2" fill="#fff"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>KET Play</strong>
+          <small>1.941 từ nghe A2/KET</small>
+        </span>
+      </button>
+
+      <div class="topbar-stats" aria-label="Tiến độ học tập">
+        <button type="button" class="stat-pill sprint-pill" id="btn-sprint-timer" title="Bấm để Bắt đầu / Tạm dừng đồng hồ 4 giờ">
+          <span class="pill-ico" aria-hidden="true">⏱</span>
+          <span id="sprint-clock">04:00:00</span>
+        </button>
+        <div class="stat-pill mastery-pill" title="Số từ đã thuộc trên tổng 1.941 từ">
+          <span class="pill-ico" aria-hidden="true">✓</span>
+          <span id="stat-mastered">0 / 1.941</span>
+        </div>
+        <div class="stat-pill streak-pill" title="Chuỗi trả lời đúng liên tiếp">
+          <span class="pill-ico" aria-hidden="true">🔥</span>
+          <span id="stat-streak">0</span>
+        </div>
+        <div class="stat-pill score-pill" title="Tổng điểm">
+          <span class="pill-ico" aria-hidden="true">⭐</span>
+          <span id="stat-score">0</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <button type="button" class="ctrl-btn" id="btn-speed" title="Tốc độ đọc tiếng Anh">🔊 1.0x</button>
+        <button type="button" class="ctrl-btn" id="btn-sfx" aria-pressed="true" title="Bật/tắt âm thanh hiệu ứng">🎵 SFX</button>
+        <button type="button" class="ctrl-btn btn-explorer" id="btn-explorer" title="Mở sổ tra cứu 1.941 từ">📖 Sổ từ</button>
+        <a href="../ket-fire/" class="ctrl-btn" style="text-decoration:none;background:#FEF3C7;border-color:#F59E0B;color:#92400E;" title="Đổi sang game Free Fire">🔥 KET FIRE</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main id="app-root" class="main-wrap" role="main" aria-live="polite"></main>
+
+  <!-- WORD EXPLORER MODAL -->
+  <div id="explorer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="explorer-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h2 id="explorer-title">Sổ Tra Cứu 1.941 Từ Sạch (Không Tên Riêng)</h2>
+          <p class="modal-sub">Bấm loa để nghe phát âm chuẩn · Tích ✓ để đánh dấu đã thuộc</p>
+        </div>
+        <button type="button" class="icon-close-btn" id="btn-close-explorer" aria-label="Đóng sổ tra cứu">✕</button>
+      </div>
+      <div class="explorer-toolbar">
+        <input type="search" id="explorer-search" class="search-input" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt hoặc cụm đồng nghĩa..." aria-label="Tìm từ vựng" />
+        <select id="explorer-topic" class="select-input" aria-label="Lọc theo chủ đề"></select>
+        <select id="explorer-tier" class="select-input" aria-label="Lọc theo mức độ lặp">
+          <option value="all">Tất cả (1.941)</option>
+          <option value="h">Lặp nhiều ≥10 (871)</option>
+          <option value="l">Lặp ít 1–9 (1.070)</option>
+          <option value="unmastered">Chưa thuộc</option>
+          <option value="mastered">Đã thuộc ✓</option>
+          <option value="mistakes">Hay sai ⚠</option>
+        </select>
+      </div>
+      <div id="explorer-count" class="explorer-count"></div>
+      <div id="explorer-list" class="explorer-list"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="vocab-data.js"></script>
+  <script src="audio.js"></script>
+  <script src="store.js"></script>
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
