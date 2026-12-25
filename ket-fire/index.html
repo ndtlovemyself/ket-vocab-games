@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KET FIRE — Free Fire Học Trọn 1.941 Từ Vựng A2/KET</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -51,7 +51,7 @@
         <button type="button" class="ff-mini-btn" id="btn-speed">🔊 1.0x</button>
         <button type="button" class="ff-mini-btn" id="btn-sfx">🎵 SFX</button>
         <button type="button" class="ff-mini-btn accent" id="btn-armory">📖 KHO TỪ</button>
-        <a href="../ket-play/" class="ff-mini-btn" style="text-decoration:none;border-color:#38BDF8;color:#7DD3FC;" title="Đổi sang KET Play">🎮 KET PLAY</a>
+        <a href="../" class="ff-mini-btn" style="text-decoration:none;border-color:#38BDF8;color:#7DD3FC;">🏠 ĐỔI GAME</a>
       </div>
     </header>
 
@@ -233,8 +233,9 @@
       </div>
     </div>
 
-    <!-- HUD TOP-RIGHT: EXIT & AUDIO -->
+    <!-- HUD TOP-RIGHT: EXIT & AUDIO & TOUCH TOGGLE -->
     <div class="hud-tr">
+      <button type="button" class="hud-icon-btn" id="btn-ff-touch" title="Bật/tắt tay cầm di động">📱</button>
       <button type="button" class="hud-icon-btn" id="btn-hud-speed" title="Tốc độ đọc">🔊 1.0x</button>
       <button type="button" class="hud-icon-btn" id="btn-hud-sfx" title="Bật/tắt âm thanh">🎵</button>
       <button type="button" class="hud-icon-btn danger" id="btn-hud-exit">✕ Rời trận</button>
@@ -284,6 +285,21 @@
         <div class="wc-tier" id="hud-gun-tier">LV.1 · SMG</div>
         <div class="wc-name" id="hud-gun-name">MP40</div>
         <div class="wc-dmg" id="hud-gun-dmg">Sát thương: 100 · HS: 198</div>
+      </div>
+    </div>
+
+    <!-- MOBILE FREE FIRE TOUCH CONTROLS -->
+    <div id="ff-mobile-controls" class="ff-mobile-controls hidden" aria-label="Tay cầm di động Free Fire">
+      <div class="ff-joy-zone" id="ff-joy-zone">
+        <div class="ff-joy-base" id="ff-joy-base">
+          <div class="ff-joy-knob" id="ff-joy-knob"></div>
+        </div>
+        <span class="ff-joy-lbl">CHẠY BO</span>
+      </div>
+      <div class="ff-mob-pad">
+        <button type="button" class="ff-mbtn ff-m-med" id="ff-m-med" aria-label="Dùng Medkit">✚<span id="ff-m-med-cnt">2</span></button>
+        <button type="button" class="ff-mbtn ff-m-gloo" id="ff-m-gloo" aria-label="Đặt Bom Keo">🧊<span id="ff-m-gloo-cnt">3</span></button>
+        <button type="button" class="ff-mbtn ff-m-fire" id="ff-m-fire" aria-label="Khóa tâm bắn địch">🎯<span>BẮN</span></button>
       </div>
     </div>
 

@@ -308,6 +308,16 @@
     let dragLook = false;
     let lastDrag = { x: 0, y: 0 };
 
+    // Mobile multi-touch state
+    let touchMode = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 900);
+    let joyVec = { x: 0, y: 0 };
+    let joyTouchId = null;
+    let lookTouchId = null;
+    let lookPrev = { x: 0, y: 0 };
+    let fireTouchId = null;
+    let firePrev = { x: 0, y: 0 };
+    let touchFiring = false;
+
     // 3D Enemies & FX
     const bots = [];
     const tracers = [];
@@ -443,6 +453,37 @@
     const elWordFlash = document.getElementById('k-word-flash');
     const elDmgFlash = document.getElementById('dmg-flash');
     const elLockPrompt = document.getElementById('lock-prompt');
+    const elFpsHud = document.getElementById('fps-hud');
+    const elMobCtrl = document.getElementById('mobile-controls');
+    const elTouchToggle = document.getElementById('btn-touch-toggle');
+    const elJoyZone = document.getElementById('joy-zone');
+    const elJoyBase = document.getElementById('joy-base');
+    const elJoyKnob = document.getElementById('joy-knob');
+    const elLookZone = document.getElementById('touch-look-zone');
+    const elMobFire = document.getElementById('m-fire');
+    const elMobScope = document.getElementById('m-scope');
+    const elMobJump = document.getElementById('m-jump');
+    const elMobSlide = document.getElementById('m-slide');
+    const elMobReload = document.getElementById('m-reload');
+
+    function applyTouchModeUI() {
+      elMobCtrl.classList.toggle('hidden', !touchMode);
+      elFpsHud.classList.toggle('touch-on', touchMode);
+      if (elTouchToggle) {
+        elTouchToggle.classList.toggle('yellow', touchMode);
+        elTouchToggle.textContent = touchMode ? '📱 Tay cầm: BẬT' : '📱 Tay cầm';
+      }
+      if (touchMode && inMatch) {
+        elLockPrompt.classList.add('hidden');
+      }
+    }
+    applyTouchModeUI();
+    if (elTouchToggle) {
+      elTouchToggle.addEventListener('click', () => {
+        touchMode = !touchMode;
+        applyTouchModeUI();
+      });
+    }
 
     let hitTo = null, popTo = null, wfTo = null;
 
@@ -568,6 +609,10 @@
     }
 
     function requestLock() {
+      if (touchMode) {
+        elLockPrompt.classList.add('hidden');
+        return;
+      }
       try {
         if (canvas.requestPointerLock) canvas.requestPointerLock();
       } catch (_) {}
@@ -600,16 +645,23 @@
       elKf.innerHTML = '';
       elWordFlash.classList.add('hidden');
       elScope.classList.add('hidden');
+      joyVec = { x: 0, y: 0 };
+      touchFiring = false;
+      elMobScope.classList.remove('active');
       inMatch = true;
+      applyTouchModeUI();
       syncHud();
-      requestLock();
+      if (!touchMode) requestLock();
     }
 
     function endMatch() {
       if (!inMatch) return;
       inMatch = false;
       mouseDown = false;
+      touchFiring = false;
+      joyVec = { x: 0, y: 0 };
       adsZoom = false;
+      elMobScope.classList.remove('active');
       elScope.classList.add('hidden');
       elLockPrompt.classList.add('hidden');
       if (document.pointerLockElement === canvas && document.exitPointerLock) {
@@ -628,10 +680,118 @@
 
     // Input listeners
     document.addEventListener('pointerlockchange', () => {
-      if (!inMatch) return;
+      if (!inMatch || touchMode) return;
       const locked = document.pointerLockElement === canvas;
       elLockPrompt.classList.toggle('hidden', locked);
       if (!locked) { mouseDown = false; adsZoom = false; }
+    });
+
+    // ===== MOBILE MULTI-TOUCH JOYSTICK & AIM/ACTION HANDLERS =====
+    function updateJoyFromPoint(clientX, clientY) {
+      const rect = elJoyBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.42;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) {
+        dx = (dx / d) * maxR;
+        dy = (dy / d) * maxR;
+      }
+      joyVec.x = dx / maxR;
+      joyVec.y = dy / maxR;
+      elJoyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    }
+    function resetJoy() {
+      joyTouchId = null;
+      joyVec = { x: 0, y: 0 };
+      elJoyKnob.style.transform = 'translate(0px, 0px)';
+    }
+
+    elJoyZone.addEventListener('pointerdown', (e) => {
+      if (!inMatch) return;
+      e.preventDefault();
+      joyTouchId = e.pointerId;
+      elJoyZone.setPointerCapture(e.pointerId);
+      updateJoyFromPoint(e.clientX, e.clientY);
+    });
+    elJoyZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyTouchId) return;
+      e.preventDefault();
+      updateJoyFromPoint(e.clientX, e.clientY);
+    });
+    elJoyZone.addEventListener('pointerup', (e) => { if (e.pointerId === joyTouchId) resetJoy(); });
+    elJoyZone.addEventListener('pointercancel', (e) => { if (e.pointerId === joyTouchId) resetJoy(); });
+
+    // Right-side 360° Touch Look Pad
+    elLookZone.addEventListener('pointerdown', (e) => {
+      if (!inMatch) return;
+      e.preventDefault();
+      lookTouchId = e.pointerId;
+      lookPrev = { x: e.clientX, y: e.clientY };
+      elLookZone.setPointerCapture(e.pointerId);
+    });
+    elLookZone.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== lookTouchId || !inMatch) return;
+      e.preventDefault();
+      const sens = adsZoom ? 0.0028 : 0.0056;
+      yaw -= (e.clientX - lookPrev.x) * sens;
+      pitch = Math.max(-1.35, Math.min(1.35, pitch - (e.clientY - lookPrev.y) * sens));
+      lookPrev = { x: e.clientX, y: e.clientY };
+    });
+    elLookZone.addEventListener('pointerup', (e) => { if (e.pointerId === lookTouchId) lookTouchId = null; });
+    elLookZone.addEventListener('pointercancel', (e) => { if (e.pointerId === lookTouchId) lookTouchId = null; });
+
+    // Fire Button (supports aiming while holding fire!)
+    elMobFire.addEventListener('pointerdown', (e) => {
+      if (!inMatch) return;
+      e.preventDefault();
+      fireTouchId = e.pointerId;
+      firePrev = { x: e.clientX, y: e.clientY };
+      elMobFire.setPointerCapture(e.pointerId);
+      elMobFire.classList.add('active');
+      touchFiring = true;
+      fireWeapon();
+    });
+    elMobFire.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== fireTouchId || !inMatch) return;
+      e.preventDefault();
+      const sens = adsZoom ? 0.0024 : 0.0046;
+      yaw -= (e.clientX - firePrev.x) * sens;
+      pitch = Math.max(-1.35, Math.min(1.35, pitch - (e.clientY - firePrev.y) * sens));
+      firePrev = { x: e.clientX, y: e.clientY };
+    });
+    const endFire = (e) => {
+      if (e.pointerId !== fireTouchId) return;
+      fireTouchId = null;
+      touchFiring = false;
+      elMobFire.classList.remove('active');
+    };
+    elMobFire.addEventListener('pointerup', endFire);
+    elMobFire.addEventListener('pointercancel', endFire);
+
+    elMobJump.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (inMatch && grounded) {
+        vel.y = 8.4;
+        grounded = false;
+        Audio.jump();
+      }
+    });
+    elMobSlide.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (inMatch && grounded) slideBoost = 0.48;
+    });
+    elMobScope.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!inMatch) return;
+      adsZoom = !adsZoom;
+      elMobScope.classList.toggle('active', adsZoom);
+    });
+    elMobReload.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (inMatch) triggerReload();
     });
 
     window.addEventListener('mousemove', (e) => {
@@ -739,8 +899,8 @@
         ammo = matchCls.ammo;
       }
 
-      // Auto-fire while mouse held
-      if (mouseDown && (matchCls.id === 'triggerman' || matchCls.id === 'smg')) {
+      // Auto-fire while mouse or mobile fire button held
+      if ((mouseDown || touchFiring) && (matchCls.id === 'triggerman' || matchCls.id === 'smg')) {
         fireWeapon();
       }
 
@@ -748,7 +908,7 @@
       if (keys['arrowleft']) yaw += 2.2 * dt;
       if (keys['arrowright']) yaw -= 2.2 * dt;
 
-      // Player Movement (Krunker snappy slide-hop feel)
+      // Player Movement (Keyboard + Mobile Analog Joystick)
       const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
       const move = new THREE.Vector3();
@@ -756,8 +916,12 @@
       if (keys['s'] || keys['arrowdown']) move.sub(fwd);
       if (keys['d']) move.add(right);
       if (keys['a']) move.sub(right);
+      if (Math.hypot(joyVec.x, joyVec.y) > 0.12) {
+        move.addScaledVector(fwd, -joyVec.y);
+        move.addScaledVector(right, joyVec.x);
+      }
       if (move.lengthSq() > 0) {
-        move.normalize();
+        if (move.lengthSq() > 1) move.normalize();
         const boost = slideBoost > 0 ? 1.48 : 1.0;
         const sp = matchCls.speed * boost * (adsZoom ? 0.65 : 1.0);
         const nx = pos.x + move.x * sp * dt;

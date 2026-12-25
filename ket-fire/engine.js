@@ -64,6 +64,72 @@
     const keys = {};
     let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
+    // Mobile touch joystick state
+    let ffTouchMode = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 900);
+    let ffJoy = { x: 0, y: 0 };
+    let ffJoyId = null;
+
+    const elGameScreen = document.getElementById('game-screen');
+    const elMobCtrl = document.getElementById('ff-mobile-controls');
+    const elTouchBtn = document.getElementById('btn-ff-touch');
+    const elJoyZone = document.getElementById('ff-joy-zone');
+    const elJoyBase = document.getElementById('ff-joy-base');
+    const elJoyKnob = document.getElementById('ff-joy-knob');
+
+    function syncTouchUI() {
+      elMobCtrl.classList.toggle('hidden', !ffTouchMode);
+      elGameScreen.classList.toggle('ff-touch-on', ffTouchMode);
+      if (elJoyZone) elJoyZone.classList.toggle('hidden', isArena);
+      if (elTouchBtn) elTouchBtn.style.borderColor = ffTouchMode ? '#FACC15' : '';
+    }
+    syncTouchUI();
+    if (elTouchBtn) {
+      elTouchBtn.onclick = () => {
+        ffTouchMode = !ffTouchMode;
+        syncTouchUI();
+      };
+    }
+
+    function updateFFJoy(cxIn, cyIn) {
+      const r = elJoyBase.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const maxR = r.width * 0.42;
+      let dx = cxIn - cx;
+      let dy = cyIn - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; }
+      ffJoy.x = dx / maxR;
+      ffJoy.y = dy / maxR;
+      elJoyKnob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    }
+    function resetFFJoy() {
+      ffJoyId = null;
+      ffJoy = { x: 0, y: 0 };
+      elJoyKnob.style.transform = 'translate(0px, 0px)';
+    }
+    const onJoyDown = (e) => {
+      if (paused || !running) return;
+      e.preventDefault();
+      ffJoyId = e.pointerId;
+      elJoyZone.setPointerCapture(e.pointerId);
+      updateFFJoy(e.clientX, e.clientY);
+    };
+    const onJoyMove = (e) => {
+      if (e.pointerId !== ffJoyId) return;
+      e.preventDefault();
+      updateFFJoy(e.clientX, e.clientY);
+    };
+    const onJoyUp = (e) => { if (e.pointerId === ffJoyId) resetFFJoy(); };
+    elJoyZone.addEventListener('pointerdown', onJoyDown);
+    elJoyZone.addEventListener('pointermove', onJoyMove);
+    elJoyZone.addEventListener('pointerup', onJoyUp);
+    elJoyZone.addEventListener('pointercancel', onJoyUp);
+
+    document.getElementById('ff-m-fire').onclick = () => triggerEngage();
+    document.getElementById('ff-m-med').onclick = () => { if (player.medkits > 0) openCombat('medkit', null); };
+    document.getElementById('ff-m-gloo').onclick = () => { if (player.gloos > 0) openCombat('gloo', null); };
+
     const isArena = mode === 'cs' || mode === 'awm';
     const totalEnemies = isArena ? 12 : 15;
 
@@ -223,6 +289,10 @@
       document.getElementById('hud-combo').textContent = `x${Math.max(1, player.combo)}`;
       document.getElementById('hud-medkits').textContent = String(player.medkits);
       document.getElementById('hud-gloos').textContent = String(player.gloos);
+      const mm = document.getElementById('ff-m-med-cnt');
+      const mg = document.getElementById('ff-m-gloo-cnt');
+      if (mm) mm.textContent = String(player.medkits);
+      if (mg) mg.textContent = String(player.gloos);
 
       const hpPct = Math.max(0, Math.round((player.hp * 100) / player.maxHp));
       const hpFill = document.getElementById('hud-hp-fill');
@@ -699,21 +769,32 @@
     function update(dt) {
       if (paused) return;
 
-      // Movement in BR mode
+      // Movement in BR mode (Keyboard + Mobile Analog Joystick)
       if (!isArena) {
         let mx = 0, my = 0;
         if (keys['w'] || keys['arrowup']) my -= 1;
         if (keys['s'] || keys['arrowdown']) my += 1;
         if (keys['a'] || keys['arrowleft']) mx -= 1;
         if (keys['d'] || keys['arrowright']) mx += 1;
+        if (Math.hypot(ffJoy.x, ffJoy.y) > 0.12) {
+          mx += ffJoy.x;
+          my += ffJoy.y;
+        }
         if (mx || my) {
           const len = Math.hypot(mx, my);
-          const sp = 215;
+          const scale = Math.min(1, len);
+          const sp = 215 * scale;
           player.x = Math.max(150, Math.min(WORLD_SIZE - 150, player.x + (mx / len) * sp * dt));
           player.y = Math.max(150, Math.min(WORLD_SIZE - 150, player.y + (my / len) * sp * dt));
+          if (ffTouchMode) player.angle = Math.atan2(my, mx);
         }
-        // Aim toward mouse
-        player.angle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
+        // Aim toward mouse on desktop (or nearest enemy on mobile)
+        if (!ffTouchMode) {
+          player.angle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
+        } else {
+          const near = findNearestEnemy(420);
+          if (near) player.angle = Math.atan2(near.y - player.y, near.x - player.x);
+        }
 
         // Auto pickup medkits
         for (const m of medPickups) {
@@ -1094,6 +1175,11 @@
       window.removeEventListener('keyup', onKeyUp);
       canvas.removeEventListener('mousemove', onMouseMove);
       canvas.removeEventListener('click', onCanvasClick);
+      elJoyZone.removeEventListener('pointerdown', onJoyDown);
+      elJoyZone.removeEventListener('pointermove', onJoyMove);
+      elJoyZone.removeEventListener('pointerup', onJoyUp);
+      elJoyZone.removeEventListener('pointercancel', onJoyUp);
+      resetFFJoy();
       Audio.stopSpeak();
     }
 

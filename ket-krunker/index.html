@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>KET KRUNKER — 3D Voxel FPS · Thuộc 30 Từ Mới Để Bắn Mỗi Trận</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,8 +55,9 @@
       </div>
     </div>
 
-    <!-- Top-Right: Quick Pause / Controls -->
+    <!-- Top-Right: Quick Pause / Mobile Touch Toggle -->
     <div class="k-hud-tr">
+      <button type="button" class="k-btn sm" id="btn-touch-toggle" title="Bật/tắt tay cầm cảm ứng di động">📱 Tay cầm</button>
       <button type="button" class="k-btn sm" id="btn-pause">⏸ ESC</button>
     </div>
 
@@ -77,6 +78,24 @@
         <span>/ <span id="k-ammo-max">30</span></span>
       </div>
       <div class="k-gun-lbl" id="k-gun-lbl">AK-47 · Nạp [R]</div>
+    </div>
+
+    <!-- MOBILE MULTI-TOUCH FPS CONTROLS -->
+    <div id="mobile-controls" class="mobile-controls hidden" aria-label="Bộ điều khiển cảm ứng di động">
+      <div id="touch-look-zone" class="touch-look-zone"></div>
+      <div id="joy-zone" class="joy-zone">
+        <div class="joy-base" id="joy-base">
+          <div class="joy-knob" id="joy-knob"></div>
+        </div>
+        <span class="joy-hint">DI CHUYỂN</span>
+      </div>
+      <div class="mob-actions">
+        <button type="button" class="mob-btn mob-scope" id="m-scope" aria-label="Ngắm Zoom">🔭<span>NGẮM</span></button>
+        <button type="button" class="mob-btn mob-reload" id="m-reload" aria-label="Nạp đạn">🔄<span>NẠP</span></button>
+        <button type="button" class="mob-btn mob-jump" id="m-jump" aria-label="Nhảy">⬆<span>NHẢY</span></button>
+        <button type="button" class="mob-btn mob-slide" id="m-slide" aria-label="Trượt nhanh">⚡<span>TRƯỢT</span></button>
+        <button type="button" class="mob-btn mob-fire" id="m-fire" aria-label="Bắn súng">🔥<span>BẮN</span></button>
+      </div>
     </div>
 
     <!-- Pointer-Lock Click-to-Resume Overlay -->
@@ -107,6 +126,7 @@
       <div class="k-top-btns">
         <button type="button" class="k-btn sm" id="btn-speed">🔊 1.0x</button>
         <button type="button" class="k-btn sm" id="btn-sfx">🎵 SFX</button>
+        <a href="../" class="k-btn sm" style="text-decoration:none;border-color:#38BDF8;color:#7DD3FC;">🏠 Đổi game</a>
       </div>
     </header>
 

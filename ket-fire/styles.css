@@ -371,6 +371,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   width: 100vw;
   height: 100vh;
   cursor: crosshair;
+  touch-action: none;
 }
 
 /* HUD TOP-LEFT */
@@ -910,6 +911,118 @@ kbd {
   display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: #0F172A;
 }
 .ar-chk.on { background: #22C55E; border-color: #22C55E; }
+
+/* ==================== MOBILE FREE FIRE TOUCH CONTROLS ==================== */
+.ff-mobile-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ff-joy-zone {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  width: 136px;
+  height: 136px;
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.ff-joy-base {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.5);
+  border: 2.5px solid rgba(250, 204, 21, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.45);
+}
+.ff-joy-knob {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FEF08A, #F59E0B);
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  transform: translate(0, 0);
+}
+.ff-joy-lbl {
+  margin-top: 4px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #FEF08A;
+  text-shadow: 0 1px 3px #000;
+}
+.ff-mob-pad {
+  position: fixed;
+  right: 14px;
+  bottom: 18px;
+  width: 175px;
+  height: 165px;
+  pointer-events: none;
+}
+.ff-mbtn {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-weight: 900;
+  background: rgba(15, 23, 42, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.ff-mbtn span { font-size: 0.62rem; margin-top: 2px; }
+.ff-mbtn:active { transform: scale(0.92); }
+.ff-m-fire {
+  right: 4px;
+  bottom: 8px;
+  width: 82px;
+  height: 82px;
+  font-size: 1.5rem;
+  background: radial-gradient(circle at 35% 30%, #F87171, #DC2626 70%, #991B1B);
+  border: 3px solid #FEF08A;
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.55);
+}
+.ff-m-med {
+  right: 98px;
+  bottom: 14px;
+  width: 56px;
+  height: 56px;
+  border-color: #22C55E;
+  color: #86EFAC;
+}
+.ff-m-gloo {
+  right: 68px;
+  bottom: 86px;
+  width: 56px;
+  height: 56px;
+  border-color: #38BDF8;
+  color: #BAE6FD;
+}
+
+/* Adjust HUD cleanly when Free Fire mobile touch controls are active */
+.game-screen.ff-touch-on .hud-bl { display: none; }
+.game-screen.ff-touch-on .hud-br { bottom: auto; top: 56px; right: 12px; }
+.game-screen.ff-touch-on .weapon-card { padding: 4px 9px; min-width: 118px; }
+.game-screen.ff-touch-on .wc-name { font-size: 1.25rem; }
+.game-screen.ff-touch-on .wc-dmg { display: none; }
+.game-screen.ff-touch-on .hud-bc { bottom: 16px; width: min(210px, 42vw); padding: 5px 8px; }
 
 @keyframes spinSlow { to { transform: rotate(360deg); } }
 @keyframes floatIdle { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-7px); } }
