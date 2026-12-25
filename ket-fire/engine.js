@@ -64,6 +64,31 @@
     const keys = {};
     let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
+    // Smooth camera & Shooting Mode (Cursor Lock / Emulator Aim) state
+    let ffShootMode = false;
+    let aimReticle = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    const cam = { x: 900, y: 920 };
+    const elShootBtn = document.getElementById('btn-ff-shootmode');
+
+    function setFFShootMode(on) {
+      ffShootMode = on;
+      canvas.style.cursor = on ? 'none' : 'crosshair';
+      if (elShootBtn) {
+        elShootBtn.textContent = on ? '🔒 F1: BẬT' : '🎯 F1';
+        elShootBtn.style.borderColor = on ? '#FACC15' : '';
+        elShootBtn.style.color = on ? '#FEF08A' : '';
+      }
+      if (on && !paused && canvas.requestPointerLock) {
+        try {
+          const p = canvas.requestPointerLock({ unadjustedMovement: true });
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+      } else if (!on && document.pointerLockElement === canvas && document.exitPointerLock) {
+        try { document.exitPointerLock(); } catch (_) {}
+      }
+    }
+    if (elShootBtn) elShootBtn.onclick = () => setFFShootMode(!ffShootMode);
+
     // Mobile touch joystick state
     let ffTouchMode = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 900);
     let ffJoy = { x: 0, y: 0 };
@@ -133,10 +158,13 @@
     const isArena = mode === 'cs' || mode === 'awm';
     const totalEnemies = isArena ? 12 : 15;
 
-    // Player state
+    // Player state (smooth velocity physics!)
     const player = {
       x: isArena ? 900 : 900 + (Math.random() - 0.5) * 320,
       y: isArena ? 1020 : 920 + (Math.random() - 0.5) * 320,
+      vx: 0,
+      vy: 0,
+      stepPhase: 0,
       r: 17,
       angle: -Math.PI / 2,
       hp: 200,
@@ -150,6 +178,8 @@
       headshots: 0,
       combo: 0
     };
+    cam.x = player.x;
+    cam.y = player.y;
 
     // Match tracking
     const usedWordIds = new Set();
@@ -411,11 +441,20 @@
       activeCombat = null;
       paused = false;
       combatOverlay.classList.add('hidden');
+      if (ffShootMode && running && canvas.requestPointerLock) {
+        try {
+          const p = canvas.requestPointerLock({ unadjustedMovement: true });
+          if (p && p.catch) p.catch(() => {});
+        } catch (_) {}
+      }
     }
 
     function openCombat(kind, targetRef) {
       if (paused || !running) return;
       paused = true;
+      if (document.pointerLockElement === canvas && document.exitPointerLock) {
+        try { document.exitPointerLock(); } catch (_) {}
+      }
       if (combatTimerInt) clearInterval(combatTimerInt);
       if (combatNextTo) clearTimeout(combatNextTo);
 
@@ -685,6 +724,12 @@
     /* ==================== INPUT HANDLERS ==================== */
     function onKeyDown(e) {
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.key === 'F1') {
+        e.preventDefault();
+        setFFShootMode(!ffShootMode);
+        showBanner(ffShootMode ? '🔒 SHOOTING MODE: BẬT (F1 ĐỂ TẮT)' : '🔓 SHOOTING MODE: TẮT', 1200);
+        return;
+      }
       const k = e.key.toLowerCase();
       keys[k] = true;
 
@@ -717,15 +762,28 @@
       keys[e.key.toLowerCase()] = false;
     }
     function onMouseMove(e) {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
+      if (document.pointerLockElement === canvas) {
+        if (Math.abs(e.movementX) < 160 && Math.abs(e.movementY) < 160) {
+          aimReticle.x = Math.max(24, Math.min(canvas.width - 24, aimReticle.x + e.movementX));
+          aimReticle.y = Math.max(24, Math.min(canvas.height - 24, aimReticle.y + e.movementY));
+        }
+        mouse.x = aimReticle.x;
+        mouse.y = aimReticle.y;
+      } else {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        aimReticle.x = e.clientX;
+        aimReticle.y = e.clientY;
+      }
     }
     function onCanvasClick(e) {
       if (paused || !running) return;
-      const camX = player.x - canvas.width / 2;
-      const camY = player.y - canvas.height / 2;
-      const wx = e.clientX + camX;
-      const wy = e.clientY + camY;
+      const camX = cam.x - canvas.width / 2;
+      const camY = cam.y - canvas.height / 2;
+      const clickX = ffShootMode ? aimReticle.x : e.clientX;
+      const clickY = ffShootMode ? aimReticle.y : e.clientY;
+      const wx = clickX + camX;
+      const wy = clickY + camY;
       // Check if clicked near an enemy
       let hitEnemy = null;
       for (const en of enemies) {
@@ -769,32 +827,59 @@
     function update(dt) {
       if (paused) return;
 
-      // Movement in BR mode (Keyboard + Mobile Analog Joystick)
+      // Smooth velocity-damped movement in BR mode (Keyboard + Mobile Analog Joystick)
       if (!isArena) {
         let mx = 0, my = 0;
         if (keys['w'] || keys['arrowup']) my -= 1;
         if (keys['s'] || keys['arrowdown']) my += 1;
         if (keys['a'] || keys['arrowleft']) mx -= 1;
         if (keys['d'] || keys['arrowright']) mx += 1;
-        if (Math.hypot(ffJoy.x, ffJoy.y) > 0.12) {
+        if (Math.hypot(ffJoy.x, ffJoy.y) > 0.1) {
           mx += ffJoy.x;
           my += ffJoy.y;
         }
-        if (mx || my) {
-          const len = Math.hypot(mx, my);
-          const scale = Math.min(1, len);
-          const sp = 215 * scale;
-          player.x = Math.max(150, Math.min(WORLD_SIZE - 150, player.x + (mx / len) * sp * dt));
-          player.y = Math.max(150, Math.min(WORLD_SIZE - 150, player.y + (my / len) * sp * dt));
-          if (ffTouchMode) player.angle = Math.atan2(my, mx);
+        const inLen = Math.hypot(mx, my);
+        const maxSp = 245;
+        let tvx = 0, tvy = 0;
+        if (inLen > 0.01) {
+          const scl = Math.min(1, inLen);
+          tvx = (mx / inLen) * maxSp * scl;
+          tvy = (my / inLen) * maxSp * scl;
         }
-        // Aim toward mouse on desktop (or nearest enemy on mobile)
+        const blend = 1 - Math.exp(-13 * dt);
+        player.vx += (tvx - player.vx) * blend;
+        player.vy += (tvy - player.vy) * blend;
+        player.x = Math.max(150, Math.min(WORLD_SIZE - 150, player.x + player.vx * dt));
+        player.y = Math.max(150, Math.min(WORLD_SIZE - 150, player.y + player.vy * dt));
+
+        const curSp = Math.hypot(player.vx, player.vy);
+        if (curSp > 25) {
+          player.stepPhase += dt * (curSp * 0.055);
+          if (Math.random() < 0.22) {
+            particles.push({
+              x: player.x + (Math.random() - 0.5) * 10,
+              y: player.y + (Math.random() - 0.5) * 10,
+              vx: -player.vx * 0.15, vy: -player.vy * 0.15,
+              r: 2.6, color: 'rgba(226,200,150,0.65)', life: 0.28
+            });
+          }
+        }
+        let targetAng = player.angle;
         if (!ffTouchMode) {
-          player.angle = Math.atan2(mouse.y - canvas.height / 2, mouse.x - canvas.width / 2);
+          targetAng = Math.atan2(mouse.y - (player.y - cam.y + canvas.height / 2), mouse.x - (player.x - cam.x + canvas.width / 2));
         } else {
           const near = findNearestEnemy(420);
-          if (near) player.angle = Math.atan2(near.y - player.y, near.x - player.x);
+          if (near) targetAng = Math.atan2(near.y - player.y, near.x - player.x);
+          else if (curSp > 25) targetAng = Math.atan2(player.vy, player.vx);
         }
+        let diff = targetAng - player.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        player.angle += diff * Math.min(1, dt * 18);
+
+        // Smooth camera follow lerp
+        cam.x += (player.x - cam.x) * Math.min(1, dt * 9.5);
+        cam.y += (player.y - cam.y) * Math.min(1, dt * 9.5);
 
         // Auto pickup medkits
         for (const m of medPickups) {
@@ -897,27 +982,47 @@
       const H = canvas.height;
       const sx = shakeMag ? (Math.random() - 0.5) * shakeMag : 0;
       const sy = shakeMag ? (Math.random() - 0.5) * shakeMag : 0;
-      const camX = player.x - W / 2 + sx;
-      const camY = player.y - H / 2 + sy;
+      const camX = cam.x - W / 2 + sx;
+      const camY = cam.y - H / 2 + sy;
+      const nowSec = performance.now() * 0.001;
 
-      // Ocean backdrop
-      ctx.fillStyle = '#0C4A6E';
+      // Tropical Ocean + Animated Surf Shimmer
+      ctx.fillStyle = '#075985';
       ctx.fillRect(0, 0, W, H);
 
       ctx.save();
       ctx.translate(-camX, -camY);
 
-      // Sandy beach perimeter
-      ctx.fillStyle = '#D6B87B';
+      const wave = Math.sin(nowSec * 2.2) * 5;
+      ctx.fillStyle = '#0284C7';
       ctx.beginPath();
-      ctx.roundRect(110, 110, WORLD_SIZE - 220, WORLD_SIZE - 220, 90);
+      ctx.roundRect(72 - wave, 72 - wave, WORLD_SIZE - 144 + wave * 2, WORLD_SIZE - 144 + wave * 2, 118);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(102 - wave * 0.6, 102 - wave * 0.6, WORLD_SIZE - 204 + wave * 1.2, WORLD_SIZE - 204 + wave * 1.2, 98);
+      ctx.stroke();
+
+      ctx.fillStyle = '#DFC184';
+      ctx.beginPath();
+      ctx.roundRect(112, 112, WORLD_SIZE - 224, WORLD_SIZE - 224, 88);
       ctx.fill();
 
-      // Bermuda grass island
-      ctx.fillStyle = '#3F6B3C';
+      const gGrad = ctx.createRadialGradient(900, 900, 120, 900, 900, 820);
+      gGrad.addColorStop(0, '#4C7E46');
+      gGrad.addColorStop(0.6, '#3D693A');
+      gGrad.addColorStop(1, '#315730');
+      ctx.fillStyle = gGrad;
       ctx.beginPath();
       ctx.roundRect(150, 150, WORLD_SIZE - 300, WORLD_SIZE - 300, 70);
       ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 2;
+      [220, 420, 620].forEach((rr) => {
+        ctx.beginPath(); ctx.arc(900, 920, rr, 0, Math.PI * 2); ctx.stroke();
+      });
 
       // Tactical grass patches & roads
       ctx.strokeStyle = 'rgba(255,255,255,0.06)';
@@ -942,19 +1047,35 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Landmarks (Clock Tower, Peak, Pochinok, Factory)
+      // Detailed Architectural Landmarks (Clock Tower, Peak, Pochinok, Factory)
       for (const lm of LANDMARKS) {
-        ctx.fillStyle = 'rgba(0,0,0,0.28)';
-        ctx.fillRect(lm.x - lm.w / 2 + 8, lm.y - lm.h / 2 + 8, lm.w, lm.h);
+        ctx.fillStyle = 'rgba(0,0,0,0.34)';
+        ctx.beginPath(); ctx.roundRect(lm.x - lm.w / 2 + 10, lm.y - lm.h / 2 + 10, lm.w, lm.h, 8); ctx.fill();
         ctx.fillStyle = lm.roof;
-        ctx.fillRect(lm.x - lm.w / 2, lm.y - lm.h / 2, lm.w, lm.h);
-        ctx.strokeStyle = '#1E293B';
+        ctx.beginPath(); ctx.roundRect(lm.x - lm.w / 2, lm.y - lm.h / 2, lm.w, lm.h, 6); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.fillRect(lm.x - lm.w / 2 + 10, lm.y - lm.h / 2 + 8, lm.w - 20, lm.h * 0.42);
+        if (lm.name === 'FACTORY') {
+          ctx.strokeStyle = '#FACC15';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(lm.x + 48, lm.y, 24, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#FACC15';
+          ctx.font = '900 18px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('H', lm.x + 48, lm.y + 6);
+        } else if (lm.name === 'CLOCK TOWER') {
+          ctx.fillStyle = '#FEF3C7';
+          ctx.beginPath(); ctx.arc(lm.x, lm.y - 26, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#0F172A'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(lm.x, lm.y - 26); ctx.lineTo(lm.x, lm.y - 34); ctx.moveTo(lm.x, lm.y - 26); ctx.lineTo(lm.x + 7, lm.y - 26); ctx.stroke();
+        }
+        ctx.strokeStyle = '#0F172A';
         ctx.lineWidth = 3;
         ctx.strokeRect(lm.x - lm.w / 2, lm.y - lm.h / 2, lm.w, lm.h);
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        ctx.font = '800 13px "Be Vietnam Pro", sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 12px "Be Vietnam Pro", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(lm.name, lm.x, lm.y + 5);
+        ctx.fillText(lm.name, lm.x, lm.y + lm.h / 2 - 12);
       }
 
       // Trees & Rocks
@@ -999,12 +1120,18 @@
         ctx.fillRect(m.x - 2.5, m.y - 7, 5, 14);
       }
 
-      // Gold Airdrops (Thính)
+      // Gold Airdrops (Thính) with Rising Red Smoke Flare
       const pulse = Math.sin(performance.now() * 0.006) * 5;
       for (const a of airdrops) {
         if (a.opened) continue;
-        // Beacon ring
-        ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+        for (let s = 0; s < 3; s++) {
+          const ph = ((nowSec * 0.7 + s * 0.33) % 1);
+          ctx.fillStyle = `rgba(239, 68, 68, ${(1 - ph) * 0.42})`;
+          ctx.beginPath();
+          ctx.arc(a.x + Math.sin(nowSec * 2 + s) * 8, a.y - 12 - ph * 46, 8 + ph * 14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
         ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(a.x, a.y, 26 + pulse, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = '#F59E0B';
@@ -1114,6 +1241,23 @@
         ctx.stroke();
       }
 
+      // Custom Neon Free Fire Crosshair when Shooting Mode (F1) is ON
+      if (ffShootMode && !paused) {
+        const rx = aimReticle.x;
+        const ry = aimReticle.y;
+        ctx.strokeStyle = '#FACC15';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 14, 0, Math.PI * 2);
+        ctx.moveTo(rx - 22, ry); ctx.lineTo(rx - 8, ry);
+        ctx.moveTo(rx + 8, ry); ctx.lineTo(rx + 22, ry);
+        ctx.moveTo(rx, ry - 22); ctx.lineTo(rx, ry - 8);
+        ctx.moveTo(rx, ry + 8); ctx.lineTo(rx, ry + 22);
+        ctx.stroke();
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath(); ctx.arc(rx, ry, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+
       // Red damage vignette
       if (redFlash > 0) {
         ctx.fillStyle = `rgba(220, 38, 38, ${redFlash * 0.45})`;
@@ -1179,6 +1323,7 @@
       elJoyZone.removeEventListener('pointermove', onJoyMove);
       elJoyZone.removeEventListener('pointerup', onJoyUp);
       elJoyZone.removeEventListener('pointercancel', onJoyUp);
+      setFFShootMode(false);
       resetFFJoy();
       Audio.stopSpeak();
     }

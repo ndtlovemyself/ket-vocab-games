@@ -55,20 +55,26 @@
       </div>
     </div>
 
-    <!-- Top-Right: Quick Pause / Mobile Touch Toggle -->
+    <!-- Top-Right: Shooting Mode / Mobile Touch / Pause -->
     <div class="k-hud-tr">
+      <button type="button" class="k-btn sm cyan" id="btn-shoot-mode" title="Phím F1: Bật/tắt Mouse Lock / Shooting Mode (chuẩn giả lập & PC)">🎯 Shooting [F1]</button>
       <button type="button" class="k-btn sm" id="btn-touch-toggle" title="Bật/tắt tay cầm cảm ứng di động">📱 Tay cầm</button>
-      <button type="button" class="k-btn sm" id="btn-pause">⏸ ESC</button>
+      <button type="button" class="k-btn sm" id="btn-pause">⚙ Cài đặt</button>
     </div>
 
-    <!-- Bottom-Left: Krunker HP & Class -->
+    <!-- Bottom-Left: Krunker HP, Speedometer & Class -->
     <div class="k-hud-bl">
-      <div class="k-class-tag" id="k-hud-class">TRGGERMAN</div>
+      <div class="k-bl-top">
+        <span class="k-class-tag" id="k-hud-class">TRGGERMAN</span>
+        <span class="k-speed-pill" id="k-speed-pill">⚡ 0.0 m/s</span>
+        <span class="k-fps-pill" id="k-fps-pill">60 FPS</span>
+        <span class="k-mode-pill" id="k-mode-pill">🔓 CURSOR</span>
+      </div>
       <div class="k-hp-row">
         <span class="k-hp-num" id="k-hp-num">100</span>
         <div class="k-hp-track"><div class="k-hp-fill" id="k-hp-fill" style="width:100%"></div></div>
       </div>
-      <div class="k-ctrl-mini"><kbd>WASD</kbd> Chạy · <kbd>Space</kbd> Nhảy · <kbd>Shift</kbd> Trượt · <kbd>Chuột trái</kbd> Bắn · <kbd>Chuột phải</kbd> Ngắm · <kbd>R</kbd> Nạp</div>
+      <div class="k-ctrl-mini"><kbd>F1</kbd> Mouse Lock / Shooting Mode · <kbd>WASD</kbd> Chạy · <kbd>Space</kbd> Nhảy · <kbd>Shift</kbd> Slide-Hop · <kbd>Chuột phải</kbd> Ngắm · <kbd>[ ]</kbd> Độ nhạy</div>
     </div>
 
     <!-- Bottom-Right: Giant Krunker Ammo Counter -->
@@ -98,13 +104,31 @@
       </div>
     </div>
 
-    <!-- Pointer-Lock Click-to-Resume Overlay -->
+    <!-- Pointer-Lock / Shooting Mode Settings Overlay -->
     <div id="lock-prompt" class="lock-prompt hidden">
       <div class="lock-box">
-        <h2>🔫 BẤM VÀO ĐÂY ĐỂ KHÓA CHUỘT &amp; BẮN!</h2>
-        <p>Di chuột ngắm 360° · <strong>WASD</strong> di chuyển · <strong>Space</strong> nhảy · <strong>Shift</strong> trượt tốc độ · <strong>Chuột trái</strong> bắn · <strong>Chuột phải</strong> ngắm Zoom</p>
+        <h2>🎯 CHẾ ĐỘ BẮN (MOUSE LOCK / SHOOTING MODE)</h2>
+        <p>Bấm <strong>VÀO SHOOTING MODE (F1)</strong> để khóa con trỏ chuột 1:1 (không gia tốc Windows) như Krunker &amp; giả lập BlueStacks/LDPlayer. Tự hỗ trợ chế độ giả lập nếu trình duyệt không cho khóa chuột!</p>
+        <div class="lock-settings">
+          <label class="ls-row">
+            <span>Độ nhạy chuột (Sensitivity): <strong id="sens-val">1.0x</strong></span>
+            <input type="range" id="sens-slider" min="0.3" max="3.0" step="0.1" value="1.0" />
+          </label>
+          <div class="ls-row inline">
+            <span>Chất lượng đồ họa 3D:</span>
+            <div class="gfx-pills" id="gfx-pills">
+              <button type="button" class="k-btn sm yellow" data-gfx="high">✨ Cao (Bóng đổ)</button>
+              <button type="button" class="k-btn sm" data-gfx="med">⚡ Trung bình</button>
+              <button type="button" class="k-btn sm" data-gfx="low">🚀 Siêu mượt</button>
+            </div>
+          </div>
+          <div class="ls-row inline">
+            <span>Kiểu khóa chuột:</span>
+            <button type="button" class="k-btn sm cyan" id="btn-emu-mode">🖥 Tự động (Raw Lock + Giả lập)</button>
+          </div>
+        </div>
         <div class="lock-actions">
-          <button type="button" class="k-btn yellow" id="btn-resume-lock">▶ TIẾP TỤC BẮN (3D FPS)</button>
+          <button type="button" class="k-btn yellow" id="btn-resume-lock">🎯 BẬT SHOOTING MODE (F1) &amp; BẮN!</button>
           <button type="button" class="k-btn danger" id="btn-quit-match">✕ Kết thúc trận</button>
         </div>
       </div>
