@@ -31,24 +31,36 @@
   }
 
   function speak(text, opts = {}) {
-    if (!('speechSynthesis' in window)) return;
     const clean = stripMarkdown(text).trim();
-    if (!clean) return;
+    if (!clean) {
+      if (opts.onEnd) opts.onEnd();
+      return;
+    }
+    const baseRate = (window.KETStore && window.KETStore.state.speed) || 1.0;
+    const mergedOpts = {
+      rate: opts.rate || baseRate,
+      onStart: opts.onStart,
+      onEnd: opts.onEnd
+    };
+    if (window.KETVoice && typeof window.KETVoice.speak === 'function') {
+      window.KETVoice.speak(clean, mergedOpts);
+      return;
+    }
+    if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(clean);
       const voice = pickEnglishVoice();
       if (voice) u.voice = voice;
       u.lang = voice ? voice.lang : 'en-GB';
-      const baseRate = (window.KETStore && window.KETStore.state.speed) || 1.0;
-      u.rate = opts.rate || baseRate;
+      u.rate = mergedOpts.rate;
       u.pitch = 1.0;
-      if (opts.onStart) u.onstart = opts.onStart;
-      if (opts.onEnd) u.onend = opts.onEnd;
-      if (opts.onEnd) u.onerror = opts.onEnd;
+      if (mergedOpts.onStart) u.onstart = mergedOpts.onStart;
+      if (mergedOpts.onEnd) u.onend = mergedOpts.onEnd;
+      if (mergedOpts.onEnd) u.onerror = mergedOpts.onEnd;
       window.speechSynthesis.speak(u);
     } catch (_) {
-      if (opts.onEnd) opts.onEnd();
+      if (mergedOpts.onEnd) mergedOpts.onEnd();
     }
   }
 
@@ -84,6 +96,10 @@
   window.KETAudio = {
     speak,
     stopSpeak() {
+      if (window.KETVoice && typeof window.KETVoice.stop === 'function') {
+        window.KETVoice.stop();
+        return;
+      }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     },
     playClick() {

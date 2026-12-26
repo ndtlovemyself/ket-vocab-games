@@ -405,7 +405,10 @@
     var maxPlays = isExam ? 2 : 999;
     var canPlay = playsUsed < maxPlays;
     var rate = Store.state.rate || 1.0;
-    var hasMp3 = Boolean(part.audioUrl || t.audioUrl);
+    var hasCustomMp3 = Boolean(part.audioUrl || t.audioUrl);
+    var hasStudioMp3 = Boolean(!hasCustomMp3 && typeof Audio.hasStudioAudio === "function" && Audio.hasStudioAudio(t.id, part.num));
+    var hasMp3 = hasCustomMp3 || hasStudioMp3;
+    if (typeof Audio.setContext === "function") Audio.setContext(t.id);
     var spkColors = speakerColorMap(part.script || []);
 
     var partTabs = t.parts.map(function (p, idx) {
@@ -499,7 +502,7 @@
         '</div>' +
         '<div class="ab-info">' +
           '<div class="ab-speaker" id="ab-speaker">' + esc(part.title || ("Part " + part.num)) + '</div>' +
-          '<div class="ab-sub" id="ab-sub">' + (hasMp3 ? "Audio MP3 chất lượng gốc" : "Giọng đọc AI đa vai Anh–Anh / Anh–Mỹ / Anh–Úc") + '</div>' +
+          '<div class="ab-sub" id="ab-sub">' + (hasCustomMp3 ? "Audio MP3 chất lượng gốc" : (hasStudioMp3 ? "✨ Giọng AI Studio đa vai Anh–Mỹ–Úc (HD)" : "Giọng đọc AI đa vai Anh–Anh / Anh–Mỹ / Anh–Úc")) + '</div>' +
           (hasMp3 ? '<input type="range" id="mp3-seek" class="mp3-seek" min="0" max="' + Math.max(1, Math.round(appState.mp3Dur)) + '" value="' + Math.round(appState.mp3Time) + '" aria-label="Tua âm thanh" />' : '') +
         '</div>' +
         '<span class="ab-plays">' + (isExam ? ("Lượt nghe: " + playsUsed + "/2") : ("Đã phát: " + playsUsed + " lượt")) + '</span>' +
@@ -553,6 +556,7 @@
       if (isExam && (Number(appState.playCounts[part.num]) || 0) >= 2) return;
       appState.playCounts[part.num] = (Number(appState.playCounts[part.num]) || 0) + 1;
       Audio.playPart(part, {
+        testId: t.id,
         testAudioUrl: t.audioUrl || "",
         onLine: function (info) {
           appState.playingLineIdx = info.idx;
@@ -652,6 +656,9 @@
         var ln = (part.script || [])[li];
         if (!ln) return;
         Audio.playLine(ln, {
+          testId: t.id,
+          partNum: part.num,
+          lineIdx: li,
           onEnd: function () {
             stage.querySelectorAll(".script-line").forEach(function (el) { el.classList.remove("playing"); });
           }
@@ -859,7 +866,7 @@
         var pn = Number(b.getAttribute("data-clip-pnum"));
         var qid = b.getAttribute("data-clip-qid");
         var part = t.parts.find(function (p) { return p.num === pn; });
-        if (part) Audio.playQuestionClip(part, qid);
+        if (part) Audio.playQuestionClip(part, qid, { testId: t.id });
       });
     });
     stage.querySelectorAll("[data-rep-lidx]").forEach(function (b) {
@@ -867,7 +874,7 @@
         var pn = Number(b.getAttribute("data-rep-pnum"));
         var li = Number(b.getAttribute("data-rep-lidx"));
         var part = t.parts.find(function (p) { return p.num === pn; });
-        if (part && part.script[li]) Audio.playLine(part.script[li]);
+        if (part && part.script[li]) Audio.playLine(part.script[li], { testId: t.id, partNum: pn, lineIdx: li });
       });
     });
 
@@ -1072,7 +1079,7 @@
 
       overlay.querySelector("#rd-close").addEventListener("click", closeDrill);
       overlay.querySelector("#rd-play").addEventListener("click", function () {
-        Audio.playQuestionClip(cur.part, cur.q.id);
+        Audio.playQuestionClip(cur.part, cur.q.id, { testId: cur.test.id });
       });
 
       function handleResult(ok) {

@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=202605guns" />
   <link rel="stylesheet" href="../shared/auth-sync.css?v=202605auth" />
+  <link rel="stylesheet" href="../shared/voice-engine.css?v=202606v1" />
 </head>
 <body>
   <!-- LIVE 3D WEBGL CANVAS (ORBITS MAP IN LOBBY, PLAYABLE FPS IN MATCH) -->
@@ -186,6 +187,7 @@
       <div class="k-top-btns">
         <button type="button" class="k-btn sm yellow" id="btn-top-armory" title="Mở kho 100 khẩu súng (chọn tối đa 3 súng, 20 từ mở thêm 1 súng)">🔫 Súng 3/100</button>
         <button type="button" class="k-btn sm green" id="btn-top-invite" title="Tạo phòng & lấy link mời bạn bè bắn chung!">📋 Mời bạn</button>
+        <button type="button" class="k-btn sm" id="btn-voice-studio" title="Chọn giọng đọc AI Studio / OmniVoice">🎙 Giọng AI</button>
         <button type="button" class="k-btn sm" id="btn-speed">🔊 1.0x</button>
         <button type="button" class="k-btn sm" id="btn-sfx">🎵 SFX</button>
       </div>
@@ -231,7 +233,9 @@
 
   <script src="three.min.js?v=202605hd"></script>
   <script src="vocab-data.js?v=202605hd"></script>
-  <script src="audio.js?v=202605guns"></script>
+  <script src="../shared/audio/vocab/manifest.js?v=202606v1"></script>
+  <script src="../shared/voice-engine.js?v=202606v1"></script>
+  <script src="audio.js?v=202606v1"></script>
   <script src="weapons.js?v=202605guns"></script>
   <script src="store.js?v=202605guns"></script>
   <script src="mp.js?v=202605guns"></script>

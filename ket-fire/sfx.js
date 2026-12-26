@@ -83,20 +83,29 @@
 
   window.FFAudio = {
     speak(text, rate) {
-      if (!('speechSynthesis' in window)) return;
       const clean = String(text || '').replace(/\*\*/g, '').trim();
       if (!clean) return;
+      const finalRate = rate || (window.FFStore ? window.FFStore.state.speed : 1.0);
+      if (window.KETVoice && typeof window.KETVoice.speak === 'function') {
+        window.KETVoice.speak(clean, { rate: finalRate });
+        return;
+      }
+      if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(clean);
         const v = pickVoice();
         if (v) u.voice = v;
         u.lang = v ? v.lang : 'en-GB';
-        u.rate = rate || (window.FFStore ? window.FFStore.state.speed : 1.0);
+        u.rate = finalRate;
         window.speechSynthesis.speak(u);
       } catch (_) {}
     },
     stopSpeak() {
+      if (window.KETVoice && typeof window.KETVoice.stop === 'function') {
+        window.KETVoice.stop();
+        return;
+      }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     },
     click() {

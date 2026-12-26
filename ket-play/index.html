@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=202605auth" />
   <link rel="stylesheet" href="../shared/auth-sync.css?v=202605auth" />
+  <link rel="stylesheet" href="../shared/voice-engine.css?v=202606v1" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -52,6 +53,7 @@
       </div>
 
       <div class="topbar-controls">
+        <button type="button" class="ctrl-btn" id="btn-voice-studio" title="Chọn giọng đọc AI Studio / OmniVoice">🎙 Giọng AI</button>
         <button type="button" class="ctrl-btn" id="btn-speed" title="Tốc độ đọc tiếng Anh">🔊 1.0x</button>
         <button type="button" class="ctrl-btn" id="btn-sfx" aria-pressed="true" title="Bật/tắt âm thanh hiệu ứng">🎵 SFX</button>
         <button type="button" class="ctrl-btn btn-explorer" id="btn-explorer" title="Mở sổ tra cứu 1.941 từ">📖 Sổ từ</button>
@@ -93,7 +95,9 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="vocab-data.js?v=202605auth"></script>
-  <script src="audio.js?v=202605auth"></script>
+  <script src="../shared/audio/vocab/manifest.js?v=202606v1"></script>
+  <script src="../shared/voice-engine.js?v=202606v1"></script>
+  <script src="audio.js?v=202606v1"></script>
   <script src="store.js?v=202605auth"></script>
   <script src="games.js?v=202605auth"></script>
   <script src="app.js?v=202605auth"></script>

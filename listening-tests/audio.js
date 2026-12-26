@@ -1,32 +1,32 @@
 /*
- * CEFR Listening A1–C2 — Dual Audio Engine
- * 1) Plays native <audio> if part.audioUrl or test.audioUrl is provided (custom MP3s).
- * 2) Synthesizes multi-speaker dialogues using Web Speech API (en-GB / en-US / en-AU).
- * Safe on headless browsers where speechSynthesis is unavailable.
+ * CEFR Listening A1–C2 — Studio Multi-Speaker Audio Engine
+ * Priority:
+ *  1) Custom teacher/admin MP3 (part.audioUrl or test.audioUrl)
+ *  2) Pre-rendered Studio Neural MP3 + synced line/question cue JSON (./audio/<testId>-p<num>.mp3)
+ *  3) Unified KETVoice multi-speaker fallback (OmniVoice Bridge -> Ranked Browser Neural TTS)
+ * Safe on headless browsers where speechSynthesis / Audio playback is unavailable.
  */
 (function () {
   "use strict";
 
-  var VOICE_PROFILES = {
-    female_uk: { lang: "en-GB", gender: "female", pitch: 1.08, rateMul: 0.98 },
-    male_uk:   { lang: "en-GB", gender: "male",   pitch: 0.88, rateMul: 0.96 },
-    female_us: { lang: "en-US", gender: "female", pitch: 1.06, rateMul: 1.00 },
-    male_us:   { lang: "en-US", gender: "male",   pitch: 0.90, rateMul: 0.98 },
-    female_au: { lang: "en-AU", gender: "female", pitch: 1.12, rateMul: 0.97 },
-    male_au:   { lang: "en-AU", gender: "male",   pitch: 0.86, rateMul: 0.95 }
-  };
-
+  var AUDIO_VER = "202606v1";
   var _rate = 1.0;
   var _audioEl = null;
   var _playing = false;
   var _paused = false;
   var _token = 0;
   var _pauseTimer = null;
+  var _clipEndTimer = null;
   var _lines = [];
   var _lineIdx = 0;
   var _callbacks = {};
-  var _mode = "tts"; // "tts" | "mp3"
-  var _voicesCache = [];
+  var _mode = "tts"; // "tts" | "mp3" | "studio"
+  var _activeTestId = "";
+  var _activePartNum = 0;
+  var _activeCues = null; // part cue object
+  var _clipRange = null; // [startSec, endSec]
+  var _lastEmittedLine = -1;
+  var _cueCache = {}; // testId -> Promise<cueMap>
 
   function hasTTS() {
     return typeof window !== "undefined" &&
@@ -34,73 +34,69 @@
       typeof window.SpeechSynthesisUtterance === "function";
   }
 
-  function refreshVoices() {
-    if (!hasTTS()) return [];
-    try {
-      var list = window.speechSynthesis.getVoices();
-      if (Array.isArray(list) && list.length) _voicesCache = list;
-    } catch (_e) {}
-    return _voicesCache;
+  function hasStudioAudio(testId, partNum) {
+    if (!testId || !window.LT_STUDIO_AUDIO || !window.LT_STUDIO_AUDIO.tests) return false;
+    var parts = window.LT_STUDIO_AUDIO.tests[testId];
+    if (!Array.isArray(parts)) return false;
+    return parts.indexOf(Number(partNum)) >= 0;
   }
 
-  if (hasTTS()) {
-    refreshVoices();
-    try {
-      if (typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
-        window.speechSynthesis.addEventListener("voiceschanged", refreshVoices);
-      }
-    } catch (_e) {}
+  function studioModeAllowed() {
+    return !(window.KETVoice && typeof window.KETVoice.getMode === "function" && window.KETVoice.getMode() === "browser");
   }
 
-  function pickVoice(profileKey) {
-    var prof = VOICE_PROFILES[profileKey] || VOICE_PROFILES.female_uk;
-    var voices = _voicesCache.length ? _voicesCache : refreshVoices();
-    if (!voices.length) return { voice: null, prof: prof };
-
-    var targetLang = prof.lang.toLowerCase();
-    var femaleHints = /female|samantha|victoria|karen|serena|martha|libby|sonia|hazel|susan|zira|aria|jenny|natasha|moira|tessa|kate|amy|emma|olivia/i;
-    var maleHints = /male|daniel|oliver|george|ryan|arthur|thomas|david|mark|guy|james|william|rishi|lee|gordon|brian|eric|andrew/i;
-
-    var langMatches = voices.filter(function (v) {
-      return String(v.lang || "").toLowerCase().indexOf(targetLang) === 0;
-    });
-    if (!langMatches.length) {
-      langMatches = voices.filter(function (v) {
-        return String(v.lang || "").toLowerCase().indexOf("en") === 0;
+  function loadCues(testId) {
+    if (!testId) return Promise.resolve(null);
+    if (_cueCache[testId]) return _cueCache[testId];
+    if (typeof fetch !== "function" || location.protocol === "file:") {
+      return Promise.resolve(null);
+    }
+    var ver = (window.LT_STUDIO_AUDIO && window.LT_STUDIO_AUDIO.version) || AUDIO_VER;
+    var p = fetch("./audio/cues/" + encodeURIComponent(testId) + ".json?v=" + ver)
+      .then(function (r) {
+        if (!r.ok) throw new Error("Cue HTTP " + r.status);
+        return r.json();
+      })
+      .catch(function () {
+        delete _cueCache[testId];
+        return null;
       });
-    }
-    if (!langMatches.length) return { voice: null, prof: prof };
-
-    var preferred = langMatches.filter(function (v) {
-      var nm = String(v.name || "");
-      return prof.gender === "female" ? femaleHints.test(nm) : maleHints.test(nm);
-    });
-    if (preferred.length) return { voice: preferred[0], prof: prof };
-
-    // Fallback: alternate voice index by gender if multiple voices exist
-    var idx = prof.gender === "male" && langMatches.length > 1 ? 1 : 0;
-    return { voice: langMatches[idx], prof: prof };
+    _cueCache[testId] = p;
+    return p;
   }
 
-  function clearTimer() {
-    if (_pauseTimer) {
-      clearTimeout(_pauseTimer);
-      _pauseTimer = null;
-    }
+  function setPreservesPitch(el) {
+    try {
+      el.preservesPitch = true;
+      el.mozPreservesPitch = true;
+      el.webkitPreservesPitch = true;
+    } catch (_e) {}
+  }
+
+  function clearTimers() {
+    if (_pauseTimer) { clearTimeout(_pauseTimer); _pauseTimer = null; }
+    if (_clipEndTimer) { clearTimeout(_clipEndTimer); _clipEndTimer = null; }
   }
 
   function stop() {
     _token += 1;
-    clearTimer();
+    clearTimers();
     _playing = false;
     _paused = false;
+    _clipRange = null;
+    _lastEmittedLine = -1;
     if (_audioEl) {
       try {
         _audioEl.pause();
-        _audioEl.currentTime = 0;
+        _audioEl.ontimeupdate = null;
+        _audioEl.onended = null;
+        _audioEl.onerror = null;
+        if (!_clipRange) _audioEl.currentTime = 0;
       } catch (_e) {}
     }
-    if (hasTTS()) {
+    if (window.KETVoice && typeof window.KETVoice.stop === "function") {
+      try { window.KETVoice.stop(); } catch (_e) {}
+    } else if (hasTTS()) {
       try { window.speechSynthesis.cancel(); } catch (_e) {}
     }
     if (typeof _callbacks.onState === "function") {
@@ -130,10 +126,10 @@
     }
 
     var line = _lines[_lineIdx];
+    var prevLine = _lineIdx > 0 ? _lines[_lineIdx - 1] : null;
     notifyProgress(_lineIdx, line);
 
-    if (!hasTTS()) {
-      // Headless fallback: simulate quick line progress without throwing
+    if (!window.KETVoice && !hasTTS()) {
       _pauseTimer = setTimeout(function () {
         if (myToken !== _token) return;
         _lineIdx += 1;
@@ -142,30 +138,54 @@
       return;
     }
 
-    var picked = pickVoice(line.voice || "female_uk");
-    var utt = new window.SpeechSynthesisUtterance(String(line.text || ""));
-    utt.lang = picked.prof.lang;
-    if (picked.voice) utt.voice = picked.voice;
-    utt.pitch = picked.prof.pitch;
-    utt.rate = Math.max(0.65, Math.min(1.4, _rate * picked.prof.rateMul));
+    var needChime = Boolean(
+      window.KETVoice &&
+      typeof window.KETVoice.playChime === "function" &&
+      window.KETVoice.isChimeEnabled &&
+      window.KETVoice.isChimeEnabled() &&
+      (_activePartNum === 1 || _activePartNum === 3) &&
+      (_lineIdx === 0 || (prevLine && prevLine.qId && line.qId && prevLine.qId !== line.qId))
+    );
 
     var finished = false;
     function next() {
       if (finished || myToken !== _token) return;
       finished = true;
       _lineIdx += 1;
+      var nextLine = _lines[_lineIdx];
+      var waitMs = (nextLine && line.qId && nextLine.qId && line.qId !== nextLine.qId) ? 580 : 280;
       _pauseTimer = setTimeout(function () {
         if (myToken !== _token || _paused) return;
         speakCurrentLine(myToken);
-      }, 320);
+      }, waitMs);
     }
 
-    utt.onend = next;
-    utt.onerror = next;
-    try {
-      window.speechSynthesis.speak(utt);
-    } catch (_e) {
-      next();
+    function launchSpeech() {
+      if (myToken !== _token) return;
+      var txt = String(line.text || "");
+      var prof = line.voice || "female_uk";
+      if (window.KETVoice && typeof window.KETVoice.speak === "function") {
+        window.KETVoice.speak(txt, {
+          profile: prof,
+          rate: _rate,
+          skipSprite: true,
+          onEnd: next
+        });
+        return;
+      }
+      var utt = new window.SpeechSynthesisUtterance(txt);
+      utt.lang = prof.indexOf("us") >= 0 ? "en-US" : (prof.indexOf("au") >= 0 ? "en-AU" : "en-GB");
+      utt.rate = Math.max(0.65, Math.min(1.4, _rate));
+      utt.onend = next;
+      utt.onerror = next;
+      try { window.speechSynthesis.speak(utt); } catch (_e) { next(); }
+    }
+
+    if (needChime) {
+      try { window.KETVoice.playChime(); } catch (_e) {}
+      _pauseTimer = setTimeout(launchSpeech, 360);
+    } else {
+      launchSpeech();
     }
   }
 
@@ -184,82 +204,249 @@
     speakCurrentLine(_token);
   }
 
-  function playMp3(url, opts) {
-    stop();
-    _callbacks = opts || {};
-    _mode = "mp3";
-    _lines = [];
+  function attachMp3Element(url, opts, isStudio, fallbackFn) {
+    var myToken = _token;
     if (!_audioEl) _audioEl = new Audio();
-    _audioEl.src = url;
+    setPreservesPitch(_audioEl);
+
+    var sameSrc = _audioEl.getAttribute("data-src-key") === url;
+    if (!sameSrc) {
+      _audioEl.setAttribute("data-src-key", url);
+      _audioEl.src = url;
+    }
     _audioEl.playbackRate = _rate;
-    _audioEl.ontimeupdate = function () {
-      if (typeof _callbacks.onTime === "function") {
-        _callbacks.onTime({
-          currentTime: _audioEl.currentTime || 0,
-          duration: isFinite(_audioEl.duration) ? _audioEl.duration : 0
-        });
-      }
-    };
-    _audioEl.onended = function () {
+
+    function finishPlayback(endedNaturally) {
+      if (myToken !== _token) return;
+      clearTimers();
       _playing = false;
       _paused = false;
+      _clipRange = null;
+      _lastEmittedLine = -1;
+      try { _audioEl.pause(); } catch (_e) {}
+      _audioEl.ontimeupdate = null;
+      _audioEl.onended = null;
+      _audioEl.onerror = null;
       if (typeof _callbacks.onState === "function") {
-        _callbacks.onState({ playing: false, paused: false, lineIdx: -1, total: 0, mode: "mp3", ended: true });
+        _callbacks.onState({ playing: false, paused: false, lineIdx: -1, total: _lines.length, mode: _mode, ended: endedNaturally });
       }
-      if (typeof _callbacks.onEnd === "function") _callbacks.onEnd();
+      if (endedNaturally && typeof _callbacks.onEnd === "function") _callbacks.onEnd();
+    }
+
+    function syncLineFromTime(t) {
+      if (!isStudio || !_activeCues || !Array.isArray(_activeCues.lines)) return;
+      var cLines = _activeCues.lines;
+      for (var i = 0; i < cLines.length; i++) {
+        var c = cLines[i];
+        if (t >= c.s - 0.05 && t <= c.e + 0.14) {
+          if (_lastEmittedLine !== c.i) {
+            _lastEmittedLine = c.i;
+            _lineIdx = c.i;
+            notifyProgress(c.i, _lines[c.i] || null);
+          }
+          break;
+        }
+      }
+    }
+
+    _audioEl.ontimeupdate = function () {
+      if (myToken !== _token) return;
+      var cur = _audioEl.currentTime || 0;
+      var dur = isFinite(_audioEl.duration) ? _audioEl.duration : ((_activeCues && _activeCues.dur) || 0);
+      if (typeof _callbacks.onTime === "function") {
+        _callbacks.onTime({ currentTime: cur, duration: dur });
+      }
+      syncLineFromTime(cur);
+      if (_clipRange && cur >= _clipRange[1] - 0.01) {
+        finishPlayback(true);
+      }
     };
+
+    _audioEl.onended = function () {
+      finishPlayback(true);
+    };
+
     _audioEl.onerror = function () {
+      if (myToken !== _token) return;
+      clearTimers();
+      if (typeof fallbackFn === "function") {
+        fallbackFn();
+        return;
+      }
       _playing = false;
       _paused = false;
       if (typeof _callbacks.onError === "function") _callbacks.onError("Không phát được file MP3 này.");
     };
 
+    function startAtTarget() {
+      if (myToken !== _token) return;
+      if (_clipRange) {
+        try { _audioEl.currentTime = Math.max(0, _clipRange[0]); } catch (_e) {}
+        var sliceDur = Math.max(0.2, (_clipRange[1] - _clipRange[0]) / _rate);
+        _clipEndTimer = setTimeout(function () {
+          finishPlayback(true);
+        }, Math.ceil(sliceDur * 1000) + 450);
+      } else {
+        try { _audioEl.currentTime = 0; } catch (_e) {}
+      }
+      _audioEl.playbackRate = _rate;
+      _playing = true;
+      _paused = false;
+      if (typeof _callbacks.onState === "function") {
+        _callbacks.onState({ playing: true, paused: false, lineIdx: 0, total: _lines.length, mode: _mode });
+      }
+      var p = _audioEl.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () {
+          if (myToken !== _token) return;
+          if (typeof fallbackFn === "function") {
+            fallbackFn();
+            return;
+          }
+          _playing = false;
+          if (typeof _callbacks.onError === "function") {
+            _callbacks.onError("Trình duyệt chặn tự phát âm thanh. Hãy bấm lại nút Phát.");
+          }
+        });
+      }
+    }
+
+    if (sameSrc && _audioEl.readyState >= 1) {
+      startAtTarget();
+    } else {
+      _audioEl.onloadedmetadata = function () {
+        _audioEl.onloadedmetadata = null;
+        startAtTarget();
+      };
+      _audioEl.load();
+    }
+  }
+
+  function playMp3(url, opts, isStudio, fallbackFn) {
+    stop();
+    _callbacks = opts || {};
+    _mode = isStudio ? "studio" : "mp3";
+    _lines = isStudio && Array.isArray(opts.scriptLines) ? opts.scriptLines : [];
+    _clipRange = opts.clipRange || null;
+    attachMp3Element(url, opts, isStudio, fallbackFn);
+  }
+
+  function playStudioPart(testId, part, opts, clipRange) {
+    var ver = (window.LT_STUDIO_AUDIO && window.LT_STUDIO_AUDIO.version) || AUDIO_VER;
+    var url = "./audio/" + encodeURIComponent(testId) + "-p" + Number(part.num) + ".mp3?v=" + ver;
+    _activeTestId = testId;
+    _activePartNum = Number(part.num);
+
+    stop();
+    var myToken = _token;
+    _callbacks = opts || {};
+    _mode = "studio";
+    _lines = Array.isArray(part.script) ? part.script : [];
+    _clipRange = clipRange || null;
     _playing = true;
     _paused = false;
-    if (typeof _callbacks.onState === "function") {
-      _callbacks.onState({ playing: true, paused: false, lineIdx: 0, total: 0, mode: "mp3" });
+
+    function fallback() {
+      if (myToken !== _token) return;
+      var lines = opts.fallbackLines || part.script || [];
+      playLines(lines, opts);
     }
-    var p = _audioEl.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(function () {
-        _playing = false;
-        if (typeof _callbacks.onError === "function") {
-          _callbacks.onError("Trình duyệt chặn tự phát âm thanh. Hãy bấm lại nút Phát.");
+
+    loadCues(testId).then(function (allCues) {
+      if (myToken !== _token) return;
+      _activeCues = (allCues && allCues[String(part.num)]) || null;
+      if (opts.needCue && !_activeCues) {
+        fallback();
+        return;
+      }
+      if (typeof opts.resolveRange === "function") {
+        var r = opts.resolveRange(_activeCues);
+        if (!r) {
+          fallback();
+          return;
         }
-      });
-    }
+        _clipRange = r;
+      }
+      attachMp3Element(url, opts, true, fallback);
+    });
   }
 
   function playPart(part, opts) {
     opts = opts || {};
-    var mp3 = (part && part.audioUrl) || opts.testAudioUrl || "";
-    if (mp3) {
-      playMp3(mp3, opts);
+    var tid = opts.testId || _activeTestId || "";
+    if (tid) _activeTestId = tid;
+    if (part && part.num) _activePartNum = Number(part.num);
+
+    var customMp3 = (part && part.audioUrl) || opts.testAudioUrl || "";
+    if (customMp3) {
+      playMp3(customMp3, opts, false, null);
+      return;
+    }
+    if (tid && part && hasStudioAudio(tid, part.num) && studioModeAllowed()) {
+      playStudioPart(tid, part, Object.assign({}, opts, {
+        fallbackLines: (part && part.script) || []
+      }), null);
       return;
     }
     playLines((part && part.script) || [], opts);
   }
 
   function playQuestionClip(part, qId, opts) {
+    opts = opts || {};
     if (!part || !Array.isArray(part.script)) return;
+    var tid = opts.testId || _activeTestId || "";
+    if (tid) _activeTestId = tid;
+    _activePartNum = Number(part.num || 0);
+
     var clip = part.script.filter(function (ln) { return ln.qId === qId; });
     if (!clip.length) {
       playPart(part, opts);
+      return;
+    }
+    if (tid && hasStudioAudio(tid, part.num) && studioModeAllowed()) {
+      playStudioPart(tid, part, Object.assign({}, opts, {
+        needCue: true,
+        fallbackLines: clip,
+        resolveRange: function (cue) {
+          if (!cue || !cue.qRanges || !cue.qRanges[qId]) return null;
+          var r = cue.qRanges[qId];
+          return [Math.max(0, Number(r[0]) - 0.08), Number(r[1]) + 0.14];
+        }
+      }), null);
       return;
     }
     playLines(clip, opts);
   }
 
   function playLine(line, opts) {
+    opts = opts || {};
     if (!line) return;
+    var tid = opts.testId || _activeTestId || "";
+    var pnum = Number(opts.partNum || _activePartNum || 0);
+    var lidx = typeof opts.lineIdx === "number" ? opts.lineIdx : -1;
+
+    if (tid && pnum > 0 && lidx >= 0 && hasStudioAudio(tid, pnum) && studioModeAllowed()) {
+      var fakePart = { num: pnum, script: [line] };
+      playStudioPart(tid, fakePart, Object.assign({}, opts, {
+        needCue: true,
+        fallbackLines: [line],
+        resolveRange: function (cue) {
+          if (!cue || !Array.isArray(cue.lines)) return null;
+          var hit = cue.lines.find(function (c) { return c.i === lidx; });
+          if (!hit) return null;
+          return [Math.max(0, Number(hit.s) - 0.05), Number(hit.e) + 0.12];
+        }
+      }), null);
+      return;
+    }
     playLines([line], opts);
   }
 
   function pause() {
     if (!_playing || _paused) return;
     _paused = true;
-    clearTimer();
-    if (_mode === "mp3" && _audioEl) {
+    clearTimers();
+    if ((_mode === "mp3" || _mode === "studio") && _audioEl) {
       try { _audioEl.pause(); } catch (_e) {}
     } else if (hasTTS()) {
       try { window.speechSynthesis.pause(); } catch (_e) {}
@@ -272,7 +459,7 @@
   function resume() {
     if (!_playing || !_paused) return;
     _paused = false;
-    if (_mode === "mp3" && _audioEl) {
+    if ((_mode === "mp3" || _mode === "studio") && _audioEl) {
       var p = _audioEl.play();
       if (p && typeof p.catch === "function") p.catch(function () {});
     } else if (hasTTS()) {
@@ -297,14 +484,22 @@
     if (!isFinite(r) || r < 0.5 || r > 1.8) r = 1.0;
     _rate = r;
     if (_audioEl) {
-      try { _audioEl.playbackRate = _rate; } catch (_e) {}
+      try {
+        setPreservesPitch(_audioEl);
+        _audioEl.playbackRate = _rate;
+      } catch (_e) {}
     }
   }
 
   function seek(seconds) {
-    if (_mode === "mp3" && _audioEl && isFinite(seconds)) {
+    if ((_mode === "mp3" || _mode === "studio") && _audioEl && isFinite(seconds)) {
       try { _audioEl.currentTime = Math.max(0, seconds); } catch (_e) {}
     }
+  }
+
+  function setContext(testId) {
+    _activeTestId = testId || "";
+    if (_activeTestId) loadCues(_activeTestId);
   }
 
   function getState() {
@@ -313,6 +508,8 @@
 
   window.LTAudio = {
     hasTTS: hasTTS,
+    hasStudioAudio: hasStudioAudio,
+    setContext: setContext,
     playPart: playPart,
     playQuestionClip: playQuestionClip,
     playLine: playLine,
