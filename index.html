@@ -55,7 +55,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 1.15rem;
     }
     .card {
@@ -126,6 +126,27 @@
       background: linear-gradient(180deg, #FDE047, #F59E0B);
       color: #0F172A;
       box-shadow: 0 4px 0 #92400E;
+    }
+
+    /* CEFR Listening A1–C2 Card */
+    .card-listening {
+      background: #101B2E;
+      color: #F8FAFC;
+      border: 3px solid #A855F7;
+      box-shadow: 0 12px 32px rgba(168, 85, 247, 0.24);
+    }
+    .card-listening .banner {
+      background: linear-gradient(135deg, #1E3A8A, #6D28D9 62%, #0284C7);
+      color: #FFFFFF;
+      padding: 1.4rem 1.5rem;
+    }
+    .card-listening h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.05rem; letter-spacing: 0.6px; line-height: 1; color: #FFFFFF; }
+    .card-listening h2 span { color: #FDE047; }
+    .card-listening .features { color: #CBD5E1; }
+    .card-listening .cta {
+      background: linear-gradient(180deg, #38BDF8, #0284C7);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #075985;
     }
 
     .banner-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
@@ -235,6 +256,27 @@
           <span class="cta">🧱 NẠP 30 TỪ &amp; BẮN KRUNKER 3D</span>
         </div>
       </a>
+
+      <a class="card card-listening" href="./listening-tests/">
+        <div class="banner">
+          <div class="banner-top">
+            <div>
+              <h2>LISTENING <span>A1–C2</span></h2>
+              <small>30 Đề Luyện Nghe Chuẩn Cambridge · 12 Đề Free · Full 20k</small>
+            </div>
+            <span class="ico" aria-hidden="true">🎧</span>
+          </div>
+        </div>
+        <div class="body">
+          <ul class="features">
+            <li>📚 <strong>Đủ 6 cấp độ A1 → C2 (30 đề gốc · 360 câu):</strong> 3 Part chuẩn Cambridge, giọng đọc AI đa vai Anh–Anh/Mỹ/Úc &amp; Audioscript tô sáng dẫn chứng!</li>
+            <li>🎁 <strong>Miễn phí 2 đề/cấp (12 đề free):</strong> Mở khóa trọn đời toàn bộ 30+ đề chỉ <strong>20.000đ</strong> qua mã VietQR (duyệt nhanh 1 click).</li>
+            <li>🔍 <strong>Chỉ lỗi sai &amp; Cách sửa chi tiết:</strong> Giải thích từng đáp án sai, nút nghe lại đúng đoạn chứa đáp án &amp; từ vựng cần nhớ.</li>
+            <li>🗺 <strong>Tự tạo Lộ trình học 7 ngày:</strong> Đo 6 kỹ năng yếu nhất, liên kết game khắc phục &amp; luyện sửa lỗi sai ngay!</li>
+          </ul>
+          <span class="cta">🎧 VÀO LUYỆN NGHE A1–C2</span>
+        </div>
+      </a>
     </main>
 
     <footer>
@@ -242,6 +284,6 @@
     </footer>
   </div>
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202605guns"></script>
+  <script src="./shared/auth-sync.js?v=202606lt"></script>
 </body>
 </html>

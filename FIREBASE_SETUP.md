@@ -1,6 +1,6 @@
-# Hướng dẫn bật Đăng nhập Google &amp; Thống kê lượt truy cập (Firebase miễn phí 0đ)
+# Hướng dẫn bật Đăng nhập Google, Thống kê &amp; Thanh toán VIP 20.000đ (Firebase miễn phí 0đ)
 
-Hệ thống đã tích hợp sẵn ở **cả 4 trang** (`index.html`, `ket-play/`, `ket-fire/`, `ket-krunker/`) và trang quản trị **`admin.html`**. Hiện tại web chạy ở chế độ an toàn (**chưa khóa người chơi**) cho đến khi bạn dán cấu hình Firebase thật vào `shared/firebase-config.js`.
+Hệ thống đã tích hợp sẵn ở **cả 5 trang** (`index.html`, `ket-play/`, `ket-fire/`, `ket-krunker/`, `listening-tests/`) và trang quản trị **`admin.html`**.
 
 ## 5 bước cài đặt nhanh (~3 phút)
 
@@ -12,17 +12,14 @@ Hệ thống đã tích hợp sẵn ở **cả 4 trang** (`index.html`, `ket-pla
 ### Bước 2 — Bật Đăng nhập Google (Authentication)
 1. Menu trái → **Build → Authentication → Get started**.
 2. Tab **Sign-in method** → chọn **Google** → bật **Enable** → chọn Support email → **Save**.
-3. Tab **Settings → Authorized domains** → bấm **Add domain** → thêm:
-   - `ndtlovemyself.github.io`
-   (giữ nguyên `localhost` để test cục bộ).
+3. Tab **Settings → Authorized domains** → bấm **Add domain** → thêm `ndtlovemyself.github.io`.
 
 ### Bước 3 — Tạo cơ sở dữ liệu Cloud Firestore
 1. Menu trái → **Build → Firestore Database → Create database**.
-2. Chọn **Start in production mode** → Next.
-3. Chọn vùng gần Việt Nam: **`asia-southeast1` (Singapore)** → Create.
+2. Chọn **Start in production mode** → vùng **`asia-southeast1` (Singapore)** → Create.
 
-### Bước 4 — Dán Firestore Security Rules
-Mở tab **Rules** trong Firestore, thay `your_gmail@gmail.com` bằng **Gmail của bạn (chữ thường)** rồi bấm **Publish**:
+### Bước 4 — Dán Firestore Security Rules (bảo mật VIP 20.000đ &amp; nạp đề riêng)
+Mở tab **Rules** trong Firestore, thay `your_gmail@gmail.com` bằng **Gmail quản trị (chữ thường)** rồi bấm **Publish**:
 
 ```javascript
 rules_version = '2';
@@ -32,7 +29,7 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email.lower() in [
-          "your_gmail@gmail.com"
+          "nguyenducthinh1128@gmail.com"
         ];
     }
 
@@ -40,6 +37,36 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if request.auth != null
         && (request.auth.uid == uid || isAdmin());
+    }
+
+    // Quyền VIP 20.000đ: học viên chỉ được đọc quyền của mình, CHỈ Admin được cấp/hủy
+    match /entitlements/{uid} {
+      allow read: if request.auth != null
+        && (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Yêu cầu xác nhận đã chuyển khoản 20.000đ: học viên tạo & đọc đơn của mình, Admin duyệt/từ chối
+    match /payment_requests/{reqId} {
+      allow read: if request.auth != null
+        && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasAll(['uid', 'email', 'amount', 'txCode', 'status']);
+      allow update, delete: if isAdmin();
+    }
+
+    // Cấu hình VietQR nhận tiền 20.000đ: mọi người đọc để hiện mã QR, CHỈ Admin sửa
+    match /config/payment {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Đề nghe bổ sung do Admin tự nạp: mọi người đọc, CHỈ Admin thêm/xóa
+    match /custom_tests/{testId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Bộ đếm lượt truy cập: mọi người mở web được tăng bộ đếm, chỉ Admin được đọc
@@ -58,18 +85,12 @@ service cloud.firestore {
 }
 ```
 
-### Bước 5 — Dán 6 dòng cấu hình vào `shared/firebase-config.js`
-1. Vào **Project Settings (biểu tượng bánh răng) → Your apps → Web (`</>`)**.
-2. Đặt nickname app (ví dụ: `ket-web`) → **Register app** (không cần chọn Hosting).
-3. Copy 6 giá trị `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId` dán vào file `shared/firebase-config.js`.
-4. Điền Gmail quản trị vào mảng `adminEmails` trong `shared/firebase-config.js`.
-5. Commit và push lên GitHub Pages (hoặc gửi thẳng 6 dòng config + Gmail cho Antigravity để cập nhật và đẩy tự động).
+### Bước 5 — Cài đặt STK VietQR 20.000đ ngay trên `admin.html`
+1. Mở `admin.html` và đăng nhập Gmail quản trị.
+2. Ở mục **🏦 Cấu hình VietQR nhận tiền 20.000đ**: chọn ngân hàng VN, nhập Số tài khoản, Tên chủ TK, số tiền (`20000`), tiền tố mã CK (`KETVIP`), xem trước QR và bấm **💾 Lưu cấu hình VietQR**.
+3. Khi học viên hoàn thành 2 đề miễn phí/cấp ở `listening-tests/` và chuyển khoản 20.000đ, đơn sẽ hiện ở mục **💳 Duyệt thanh toán 20.000đ** → bấm **✓ Duyệt &amp; Mở VIP** 1 click là xong!
+4. Có thể tự bổ sung đề nghe hoặc file MP3 riêng tại mục **🎧 Nạp đề nghe / MP3 riêng**.
 
-## Xem trước ngay lập tức (chưa cần Firebase)
-- Xem cổng đăng nhập Google: thêm `?preview_auth=1` vào bất kỳ URL nào, hoặc bấm nút **👁 Xem thử** ở góc dưới phải.
-- Xem bảng thống kê quản trị (dữ liệu mẫu): mở `admin.html?demo=1`.
-
-## Hạn mức miễn phí (Firebase Spark Plan)
-- Đăng nhập Google: không giới hạn người dùng thực tế (~50.000 MAU/tháng miễn phí).
-- Firestore: 50.000 lượt đọc/ngày, 20.000 lượt ghi/ngày, 1 GB lưu trữ — dư sức cho hàng trăm học sinh mỗi ngày.
-- Tự đồng bộ gộp (union) từ đã thuộc giữa thiết bị cũ và đám mây; tách biệt sạch dữ liệu khi đổi tài khoản Google trên cùng máy tính.
+## Xem trước nhanh
+- Thử giao diện quản trị VIP + duyệt thanh toán: `admin.html?demo=1`
+- Trang luyện nghe CEFR A1–C2: `listening-tests/`

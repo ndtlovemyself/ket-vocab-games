@@ -11,7 +11,8 @@
   var STORAGE_KEYS = [
     "ket_play_v1_state",
     "ket_fire_br_v1",
-    "ket_krunker_v1"
+    "ket_krunker_v1",
+    "ket_listening_v1"
   ];
   var TOTAL_VOCAB = 1941;
   var ACTIVE_UID_KEY = "ket_active_uid";
@@ -70,6 +71,7 @@
     if (p.indexOf("/ket-play") >= 0 || p.indexOf("/web-game") >= 0) return "ket-play";
     if (p.indexOf("/ket-fire") >= 0) return "ket-fire";
     if (p.indexOf("/ket-krunker") >= 0) return "ket-krunker";
+    if (p.indexOf("/listening-tests") >= 0) return "listening-tests";
     return "hub";
   }
 
@@ -250,6 +252,70 @@
         ? (localObj.gateMode || cloudObj.gateMode)
         : "30";
       if (!localObj.nickname && cloudObj.nickname) out.nickname = cloudObj.nickname;
+    } else if (key === "ket_listening_v1") {
+      // Merge attempts keeping best score/pct and latest answers
+      var mergedAtt = Object.assign({}, cloudObj.attempts || {});
+      var lAtt = localObj.attempts && typeof localObj.attempts === "object" ? localObj.attempts : {};
+      Object.keys(lAtt).forEach(function (tid) {
+        var la = lAtt[tid];
+        var ca = mergedAtt[tid];
+        if (!ca) {
+          mergedAtt[tid] = la;
+          return;
+        }
+        var bestPct = numMax(la.bestPct, ca.bestPct);
+        var bestScore = bestPct === (Number(la.bestPct) || 0) && (Number(la.bestPct) || 0) >= (Number(ca.bestPct) || 0)
+          ? Number(la.bestScore) || 0
+          : Number(ca.bestScore) || 0;
+        var pickLatest = (Number(la.lastAt) || 0) >= (Number(ca.lastAt) || 0) ? la : ca;
+        mergedAtt[tid] = Object.assign({}, pickLatest, {
+          bestPct: bestPct,
+          bestScore: bestScore,
+          total: numMax(la.total, ca.total),
+          count: numMax(la.count, ca.count)
+        });
+      });
+      out.attempts = mergedAtt;
+
+      // Merge wrongBank keeping latest mastery status
+      var mergedWb = Object.assign({}, cloudObj.wrongBank || {});
+      var lWb = localObj.wrongBank && typeof localObj.wrongBank === "object" ? localObj.wrongBank : {};
+      Object.keys(lWb).forEach(function (qid) {
+        var lw = lWb[qid];
+        var cw = mergedWb[qid];
+        if (!cw) {
+          mergedWb[qid] = lw;
+        } else {
+          mergedWb[qid] = {
+            testId: lw.testId || cw.testId,
+            level: lw.level || cw.level,
+            skill: lw.skill || cw.skill,
+            count: numMax(lw.count, cw.count),
+            mastered: (Number(lw.lastAt) || 0) >= (Number(cw.lastAt) || 0) ? Boolean(lw.mastered) : Boolean(cw.mastered),
+            lastAt: numMax(lw.lastAt, cw.lastAt)
+          };
+        }
+      });
+      out.wrongBank = mergedWb;
+
+      // Union roadmapChecks
+      var mergedChk = Object.assign({}, cloudObj.roadmapChecks || {});
+      var lChk = localObj.roadmapChecks && typeof localObj.roadmapChecks === "object" ? localObj.roadmapChecks : {};
+      Object.keys(lChk).forEach(function (k2) { if (lChk[k2]) mergedChk[k2] = true; });
+      out.roadmapChecks = mergedChk;
+
+      // Keep most recent history entries deduplicated by testId+ts
+      var histMap = Object.create(null);
+      var combinedHist = (Array.isArray(cloudObj.history) ? cloudObj.history : []).concat(
+        Array.isArray(localObj.history) ? localObj.history : []
+      );
+      combinedHist.forEach(function (h) {
+        if (!h || !h.testId) return;
+        histMap[h.testId + "_" + (h.ts || 0)] = h;
+      });
+      out.history = Object.keys(histMap).map(function (hk) { return histMap[hk]; })
+        .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
+        .slice(-120);
     }
     return out;
   }
@@ -258,6 +324,35 @@
     var play = safeParse(localStorage.getItem("ket_play_v1_state")) || {};
     var fire = safeParse(localStorage.getItem("ket_fire_br_v1")) || {};
     var krunker = safeParse(localStorage.getItem("ket_krunker_v1")) || {};
+    var listening = safeParse(localStorage.getItem("ket_listening_v1")) || {};
+
+    var ltAtt = listening.attempts && typeof listening.attempts === "object" ? listening.attempts : {};
+    var ltIds = Object.keys(ltAtt).filter(function (tid) { return ltAtt[tid] && (Number(ltAtt[tid].count) || 0) > 0; });
+    var ltTotalAttempts = 0;
+    var ltPctSum = 0;
+    var ltFreeDone = 0;
+    ltIds.forEach(function (tid) {
+      ltTotalAttempts += Number(ltAtt[tid].count) || 0;
+      ltPctSum += Number(ltAtt[tid].bestPct) || 0;
+      if (/-t[12]$/.test(tid)) ltFreeDone += 1;
+    });
+    var ltHist = Array.isArray(listening.history) ? listening.history : [];
+    var ltSkOk = {};
+    var ltSkTot = {};
+    ltHist.forEach(function (h) {
+      if (!h || !h.bySkill) return;
+      Object.keys(h.bySkill).forEach(function (sk) {
+        ltSkOk[sk] = (ltSkOk[sk] || 0) + (Number(h.bySkill[sk].ok) || 0);
+        ltSkTot[sk] = (ltSkTot[sk] || 0) + (Number(h.bySkill[sk].total) || 0);
+      });
+    });
+    var weakestSkill = "";
+    var weakestPct = 101;
+    Object.keys(ltSkTot).forEach(function (sk) {
+      if (!ltSkTot[sk]) return;
+      var p = Math.round(((ltSkOk[sk] || 0) / ltSkTot[sk]) * 100);
+      if (p < weakestPct) { weakestPct = p; weakestSkill = sk; }
+    });
 
     var uniqueSet = Object.create(null);
     var lists = [play.mastered, fire.mastered, krunker.mastered];
@@ -308,6 +403,13 @@
         batchCount: Array.isArray(krunker.batchIds) ? krunker.batchIds.length : 0,
         passedCount: Array.isArray(krunker.passedInBatch) ? krunker.passedInBatch.length : 0,
         matchUnlocked: Boolean(krunker.matchUnlocked)
+      },
+      ketListening: {
+        testsCompleted: ltIds.length,
+        avgAccuracy: ltIds.length ? Math.round(ltPctSum / ltIds.length) : 0,
+        totalAttempts: ltTotalAttempts,
+        weakestSkill: weakestSkill,
+        freeDone: ltFreeDone
       },
       rawJson: rawJson
     };
@@ -668,6 +770,7 @@
         ketPlay: snap.ketPlay,
         ketFire: snap.ketFire,
         ketKrunker: snap.ketKrunker,
+        ketListening: snap.ketListening,
         rawJson: snap.rawJson
       }, { merge: true });
       var now = new Date();

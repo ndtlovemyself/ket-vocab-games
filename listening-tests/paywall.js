@@ -1,0 +1,402 @@
+/*
+ * CEFR Listening A1–C2 — Free Tier (2 tests/level = 12 free),
+ * 20.000đ VietQR Paywall, Firestore Entitlements & Custom Admin Tests Loader.
+ */
+(function () {
+  "use strict";
+
+  var DEFAULT_PRICE = 20000;
+  var FREE_PER_LEVEL = 2;
+
+  var DEFAULT_PAYMENT_CFG = {
+    bankId: "",
+    bankName: "",
+    accountNo: "",
+    accountName: "",
+    amount: DEFAULT_PRICE,
+    notePrefix: "KETVIP",
+    contactZalo: ""
+  };
+
+  var _entitlement = { active: false, loaded: false, plan: "free", note: "" };
+  var _payCfg = Object.assign({}, DEFAULT_PAYMENT_CFG);
+  var _requests = [];
+  var _customTests = [];
+  var _simulateFree = false;
+  var _onUpdateCbs = [];
+
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatVnd(n) {
+    return (Number(n) || DEFAULT_PRICE).toLocaleString("vi-VN") + "đ";
+  }
+
+  function getAuth() {
+    return window.KETAuth || null;
+  }
+
+  function getFb() {
+    var a = getAuth();
+    return a && a._fb ? a._fb : null;
+  }
+
+  function getUser() {
+    var a = getAuth();
+    return a && typeof a.getUser === "function" ? a.getUser() : null;
+  }
+
+  function isAdminReal() {
+    var a = getAuth();
+    var u = getUser();
+    return Boolean(a && typeof a.isAdmin === "function" && u && a.isAdmin(u));
+  }
+
+  function isVipActive() {
+    if (_simulateFree) return false;
+    return Boolean(_entitlement.active || isAdminReal());
+  }
+
+  function isTestUnlocked(test) {
+    if (!test) return false;
+    if (test.free === true || Number(test.index) <= FREE_PER_LEVEL) return true;
+    return isVipActive();
+  }
+
+  function getTxCode() {
+    var u = getUser();
+    var prefix = String(_payCfg.notePrefix || "KETVIP").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8) || "KETVIP";
+    var suffix = u && u.uid ? u.uid.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase() : "GUEST";
+    return prefix + " " + suffix;
+  }
+
+  function buildVietQrUrl(cfg, txCode) {
+    cfg = cfg || _payCfg;
+    var bankId = String(cfg.bankId || "").trim();
+    var acc = String(cfg.accountNo || "").trim().replace(/\s+/g, "");
+    if (!bankId || !acc) return "";
+    var amt = Number(cfg.amount) || DEFAULT_PRICE;
+    var name = String(cfg.accountName || "").trim();
+    return "https://img.vietqr.io/image/" + encodeURIComponent(bankId) + "-" + encodeURIComponent(acc) +
+      "-compact2.png?amount=" + encodeURIComponent(String(amt)) +
+      "&addInfo=" + encodeURIComponent(txCode || getTxCode()) +
+      (name ? "&accountName=" + encodeURIComponent(name) : "");
+  }
+
+  function emitChange() {
+    _onUpdateCbs.forEach(function (fn) {
+      try { fn(); } catch (_e) {}
+    });
+  }
+
+  function onChange(cb) {
+    if (typeof cb === "function") _onUpdateCbs.push(cb);
+  }
+
+  function setSimulateFree(val) {
+    _simulateFree = Boolean(val);
+    emitChange();
+  }
+
+  async function refreshFromCloud() {
+    var fb = getFb();
+    if (!fb) {
+      _entitlement.loaded = true;
+      emitChange();
+      return;
+    }
+    var fs = fb.fsMod;
+    var db = fb.db;
+    var user = getUser();
+
+    var jobs = [
+      fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
+        if (snap.exists()) {
+          _payCfg = Object.assign({}, DEFAULT_PAYMENT_CFG, snap.data() || {});
+          if (!Number(_payCfg.amount) || Number(_payCfg.amount) < 1000) _payCfg.amount = DEFAULT_PRICE;
+        }
+      }).catch(function () {}),
+      fs.getDocs(fs.collection(db, "custom_tests")).then(function (qs) {
+        var list = [];
+        qs.forEach(function (d) {
+          var data = d.data() || {};
+          if (data && data.id && data.level && Array.isArray(data.parts)) {
+            data._docId = d.id;
+            data.isCustom = true;
+            list.push(data);
+          }
+        });
+        _customTests = list;
+      }).catch(function () {})
+    ];
+
+    if (user && user.uid) {
+      jobs.push(
+        fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
+          if (snap.exists()) {
+            var d = snap.data() || {};
+            _entitlement = {
+              active: Boolean(d.active),
+              loaded: true,
+              plan: d.plan || (d.active ? "vip_20k" : "free"),
+              note: d.note || ""
+            };
+          } else {
+            _entitlement = { active: false, loaded: true, plan: "free", note: "" };
+          }
+        }).catch(function () {
+          _entitlement.loaded = true;
+        })
+      );
+      jobs.push(
+        fs.getDocs(fs.query(
+          fs.collection(db, "payment_requests"),
+          fs.where("uid", "==", user.uid)
+        )).then(function (qs) {
+          var list = [];
+          qs.forEach(function (d) {
+            var row = d.data() || {};
+            row.id = d.id;
+            list.push(row);
+          });
+          list.sort(function (a, b) {
+            var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+            var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+            return tb - ta;
+          });
+          _requests = list;
+        }).catch(function () {})
+      );
+    } else {
+      _entitlement = { active: false, loaded: true, plan: "free", note: "" };
+      _requests = [];
+    }
+
+    await Promise.all(jobs);
+    emitChange();
+  }
+
+  async function submitPaymentRequest(noteText) {
+    var fb = getFb();
+    var user = getUser();
+    if (!fb || !user) {
+      return { ok: false, message: "Bạn cần đăng nhập Google và bật Firebase thật để gửi yêu cầu duyệt 20.000đ." };
+    }
+    try {
+      var fs = fb.fsMod;
+      var payload = {
+        uid: user.uid,
+        email: user.email || "",
+        displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên"),
+        amount: Number(_payCfg.amount) || DEFAULT_PRICE,
+        txCode: getTxCode(),
+        note: String(noteText || "").trim().slice(0, 200),
+        status: "pending",
+        createdAt: fs.serverTimestamp()
+      };
+      var docRef = await fs.addDoc(fs.collection(fb.db, "payment_requests"), payload);
+      payload.id = docRef.id;
+      payload.createdAt = { seconds: Math.floor(Date.now() / 1000) };
+      _requests.unshift(payload);
+      emitChange();
+      return { ok: true, id: docRef.id };
+    } catch (err) {
+      return { ok: false, message: "Gửi yêu cầu thất bại: " + (err && err.message ? err.message : "kiểm tra Firestore Rules.") };
+    }
+  }
+
+  function copyText(txt, btnEl) {
+    var orig = btnEl ? btnEl.textContent : "";
+    function done() {
+      if (btnEl) {
+        btnEl.textContent = "✓ Đã copy";
+        setTimeout(function () { btnEl.textContent = orig; }, 1600);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_e) {}
+      ta.remove();
+      done();
+    }
+  }
+
+  function closeModal() {
+    var m = document.getElementById("paywall-modal");
+    if (m) m.remove();
+  }
+
+  function openUpgradeModal(triggerTest) {
+    closeModal();
+    var txCode = getTxCode();
+    var price = Number(_payCfg.amount) || DEFAULT_PRICE;
+    var qrUrl = buildVietQrUrl(_payCfg, txCode);
+    var latestPending = _requests.find(function (r) { return r.status === "pending"; });
+    var latestRejected = !latestPending ? _requests.find(function (r) { return r.status === "rejected"; }) : null;
+    var hasBank = Boolean(_payCfg.bankId && _payCfg.accountNo);
+    var user = getUser();
+
+    var overlay = document.createElement("div");
+    overlay.id = "paywall-modal";
+    overlay.className = "lt-modal-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "pw-title");
+
+    var triggerText = triggerTest
+      ? 'Đề <strong>' + esc(triggerTest.level) + ' · ' + esc(triggerTest.title) + '</strong> thuộc gói Full VIP.'
+      : 'Mỗi cấp độ có <strong>2 đề miễn phí</strong> (tổng 12 đề free từ A1 đến C2).';
+
+    var bankBlock = hasBank
+      ? (
+        '<div class="pw-qr-grid">' +
+          '<div class="pw-qr-box">' +
+            '<img src="' + esc(qrUrl) + '" alt="Mã VietQR chuyển khoản ' + esc(formatVnd(price)) + '" loading="lazy" />' +
+            '<small>Quét bằng app Ngân hàng / MoMo / ZaloPay</small>' +
+          '</div>' +
+          '<div class="pw-info-list">' +
+            '<div class="pw-row"><span>Ngân hàng</span><strong>' + esc(_payCfg.bankName || _payCfg.bankId) + '</strong></div>' +
+            '<div class="pw-row"><span>Số tài khoản</span><strong class="pw-mono">' + esc(_payCfg.accountNo) + '</strong><button type="button" class="lt-btn xs" data-copy="' + esc(_payCfg.accountNo) + '">Copy</button></div>' +
+            (_payCfg.accountName ? '<div class="pw-row"><span>Chủ tài khoản</span><strong>' + esc(_payCfg.accountName) + '</strong></div>' : '') +
+            '<div class="pw-row"><span>Số tiền</span><strong class="pw-price">' + esc(formatVnd(price)) + '</strong><button type="button" class="lt-btn xs" data-copy="' + esc(String(price)) + '">Copy</button></div>' +
+            '<div class="pw-row"><span>Nội dung CK</span><strong class="pw-code">' + esc(txCode) + '</strong><button type="button" class="lt-btn xs" data-copy="' + esc(txCode) + '">Copy</button></div>' +
+          '</div>' +
+        '</div>'
+      )
+      : (
+        '<div class="lt-banner warn"><span>' +
+          '<strong>Admin chưa điền STK VietQR trên trang quản trị.</strong> ' +
+          'Vào <code>admin.html</code> → mục <strong>Cấu hình VietQR 20.000đ</strong> để nhập ngân hàng &amp; số tài khoản (sẽ hiện mã QR tự động ngay tại đây). ' +
+          'Học viên vẫn có thể bấm gửi yêu cầu kích hoạt bên dưới.' +
+        '</span></div>'
+      );
+
+    var reqStatusHtml = "";
+    if (latestPending) {
+      reqStatusHtml = '<div class="lt-banner info"><span>⏳ <strong>Đã gửi yêu cầu duyệt!</strong> Mã chuyển khoản: <code>' + esc(latestPending.txCode) + '</code>. Admin sẽ duyệt trong <code>admin.html</code> và mở Full ngay cho Gmail của bạn.</span></div>';
+    } else if (latestRejected) {
+      reqStatusHtml = '<div class="lt-banner err"><span>✕ Yêu cầu gần nhất bị từ chối. Vui lòng kiểm tra lại đúng số tiền ' + esc(formatVnd(price)) + ' và nội dung CK <code>' + esc(txCode) + '</code> rồi gửi lại.</span></div>';
+    }
+
+    var loginNotice = !user && getAuth() && getAuth().configured
+      ? '<div class="lt-banner warn">⚠ Vui lòng đăng nhập Google trước để hệ thống gắn gói VIP vào đúng tài khoản của bạn.</div>'
+      : '';
+
+    overlay.innerHTML =
+      '<div class="lt-modal-card">' +
+        '<div class="lt-modal-head">' +
+          '<div>' +
+            '<span class="pw-kicker">MỞ KHÓA TRỌN ĐỜI · CHỈ 1 LẦN DUY NHẤT</span>' +
+            '<h2 id="pw-title">👑 Gói Full Listening A1–C2 — ' + esc(formatVnd(price)) + '</h2>' +
+          '</div>' +
+          '<button type="button" class="lt-btn xs" id="pw-close" aria-label="Đóng">✕</button>' +
+        '</div>' +
+        '<p class="pw-sub">' + triggerText + ' Nâng cấp để mở khóa <strong>toàn bộ 30+ đề từ A1 đến C2</strong> (bao gồm đề mới Admin bổ sung), không giới hạn lượt làm.</p>' +
+        '<div class="pw-perks">' +
+          '<span>✓ 18 đề VIP A1–C2 + đề mới</span>' +
+          '<span>✓ Chỉ lỗi sai &amp; cách sửa chi tiết</span>' +
+          '<span>✓ Lộ trình 7 ngày tự động</span>' +
+          '<span>✓ Đồng bộ trên mọi thiết bị</span>' +
+        '</div>' +
+        loginNotice +
+        reqStatusHtml +
+        bankBlock +
+        '<div class="pw-form">' +
+          '<label for="pw-note">Ghi chú (tùy chọn — VD: tên người chuyển hoặc giờ CK):</label>' +
+          '<input type="text" id="pw-note" class="lt-input" maxlength="200" placeholder="VD: Nguyen Van A da CK luc 09:30" />' +
+          '<div class="pw-actions">' +
+            '<button type="button" class="lt-btn amber" id="pw-submit">✅ Tôi đã chuyển khoản ' + esc(formatVnd(price)) + ' — Gửi Admin duyệt</button>' +
+            '<button type="button" class="lt-btn sky" id="pw-recheck">↻ Kiểm tra lại trạng thái VIP</button>' +
+          '</div>' +
+          (_payCfg.contactZalo ? '<small class="pw-contact">Hỗ trợ duyệt nhanh: <strong>' + esc(_payCfg.contactZalo) + '</strong></small>' : '') +
+          '<div id="pw-feedback"></div>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) closeModal();
+    });
+    overlay.querySelector("#pw-close").addEventListener("click", closeModal);
+    overlay.querySelectorAll("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        copyText(btn.getAttribute("data-copy"), btn);
+      });
+    });
+
+    var fbBox = overlay.querySelector("#pw-feedback");
+    overlay.querySelector("#pw-submit").addEventListener("click", async function () {
+      var btn = this;
+      btn.disabled = true;
+      var noteVal = overlay.querySelector("#pw-note").value;
+      var res = await submitPaymentRequest(noteVal);
+      if (res.ok) {
+        fbBox.className = "lt-banner ok";
+        fbBox.textContent = "✓ Đã gửi yêu cầu thành công! Admin sẽ bấm duyệt 1 click trong admin.html để mở khóa vĩnh viễn.";
+        btn.textContent = "✓ Đã gửi yêu cầu duyệt";
+      } else {
+        btn.disabled = false;
+        fbBox.className = "lt-banner warn";
+        fbBox.textContent = res.message;
+      }
+    });
+
+    overlay.querySelector("#pw-recheck").addEventListener("click", async function () {
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = "Đang kiểm tra...";
+      await refreshFromCloud();
+      btn.disabled = false;
+      btn.textContent = "↻ Kiểm tra lại trạng thái VIP";
+      if (isVipActive()) {
+        fbBox.className = "lt-banner ok";
+        fbBox.textContent = "🎉 Tài khoản đã được mở khóa FULL VIP! Đang cập nhật danh sách đề...";
+        setTimeout(closeModal, 900);
+      } else {
+        fbBox.className = "lt-banner info";
+        fbBox.textContent = "Tài khoản hiện vẫn ở gói Miễn phí (2 đề/cấp). Nếu vừa CK, vui lòng chờ Admin duyệt.";
+      }
+    });
+
+    function onEsc(e) {
+      if (e.key === "Escape") {
+        closeModal();
+        window.removeEventListener("keydown", onEsc);
+      }
+    }
+    window.addEventListener("keydown", onEsc);
+  }
+
+  window.LTPaywall = {
+    DEFAULT_PRICE: DEFAULT_PRICE,
+    FREE_PER_LEVEL: FREE_PER_LEVEL,
+    formatVnd: formatVnd,
+    buildVietQrUrl: buildVietQrUrl,
+    getTxCode: getTxCode,
+    getConfig: function () { return _payCfg; },
+    getEntitlement: function () { return _entitlement; },
+    getRequests: function () { return _requests; },
+    getCustomTests: function () { return _customTests; },
+    isAdminReal: isAdminReal,
+    isSimulateFree: function () { return _simulateFree; },
+    setSimulateFree: setSimulateFree,
+    isVipActive: isVipActive,
+    isTestUnlocked: isTestUnlocked,
+    refresh: refreshFromCloud,
+    onChange: onChange,
+    openUpgradeModal: openUpgradeModal,
+    closeModal: closeModal
+  };
+})();

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Trị &amp; Lượt Truy Cập — A2 &amp; KET Vocab Games</title>
+  <title>Quản Trị, Lượt Truy Cập &amp; VIP 20k — A2–C2 Vocab &amp; Listening</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -21,6 +21,7 @@
       --amber: #F59E0B;
       --green: #22C55E;
       --red: #EF4444;
+      --purple: #A855F7;
     }
     body {
       font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
@@ -32,19 +33,13 @@
         radial-gradient(circle at 86% 88%, rgba(245, 158, 11, 0.14), transparent 40%);
       padding: 1.25rem 1rem 4rem;
     }
-    .wrap { max-width: 1220px; margin: 0 auto; }
+    .wrap { max-width: 1260px; margin: 0 auto; }
 
-    /* Header */
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-      padding: 1rem 1.25rem;
-      border-radius: 18px;
-      background: var(--panel);
-      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+      padding: 1rem 1.25rem; border-radius: 18px;
+      background: var(--panel); border: 1px solid var(--border);
       margin-bottom: 1.2rem;
     }
     .brand-row { display: flex; align-items: center; gap: 0.85rem; }
@@ -52,220 +47,114 @@
       width: 44px; height: 44px; border-radius: 13px;
       display: flex; align-items: center; justify-content: center;
       background: linear-gradient(135deg, #0EA5E9, #F59E0B);
-      font-size: 1.35rem;
-      flex-shrink: 0;
+      font-size: 1.35rem; flex-shrink: 0;
     }
-    .brand-title {
-      font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif;
-      font-size: 1.7rem;
-      letter-spacing: 0.4px;
-      line-height: 1;
-    }
+    .brand-title { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 1.7rem; letter-spacing: 0.4px; line-height: 1; }
     .brand-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
     .top-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 0.55rem 0.95rem;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+      padding: 0.52rem 0.9rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      font-family: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: none;
+      cursor: pointer; transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
     }
-    .btn:hover { background: rgba(51, 65, 85, 0.95); border-color: rgba(56, 189, 248, 0.5); }
+    .btn.xs { padding: 0.32rem 0.6rem; font-size: 0.72rem; border-radius: 8px; }
+    .btn:hover:not(:disabled) { background: rgba(51, 65, 85, 0.95); border-color: rgba(56, 189, 248, 0.5); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn.primary { background: linear-gradient(180deg, #0EA5E9, #0284C7); border-color: #38BDF8; color: #FFFFFF; }
-    .btn.primary:hover { filter: brightness(1.08); }
     .btn.amber { background: linear-gradient(180deg, #FBBF24, #D97706); border-color: #FDE68A; color: #0F172A; }
-    .btn.green { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.5); color: #86EFAC; }
+    .btn.green { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.55); color: #86EFAC; }
+    .btn.red { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
     .btn.active { box-shadow: 0 0 0 2px #FBBF24; }
 
-    /* Banners & Panels */
     .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 1.35rem;
-      margin-bottom: 1.2rem;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.3rem; margin-bottom: 1.2rem;
     }
     .banner {
       display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
-      padding: 0.85rem 1.15rem;
-      border-radius: 14px;
-      margin-bottom: 1.1rem;
-      font-size: 0.84rem;
-      line-height: 1.45;
+      padding: 0.85rem 1.1rem; border-radius: 14px; margin-bottom: 1rem;
+      font-size: 0.84rem; line-height: 1.45;
     }
     .banner.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); color: #FDE68A; }
     .banner.info { background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #BAE6FD; }
+    .banner.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.45); color: #BBF7D0; }
     .banner.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(248, 113, 113, 0.45); color: #FECACA; }
 
-    .sec-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-    .sec-head h2 { font-size: 1.08rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-    .sec-head small { color: var(--muted); font-size: 0.8rem; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.95rem; }
+    .sec-head h2 { font-size: 1.06rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .sec-head small { color: var(--muted); font-size: 0.78rem; }
 
-    /* Setup Steps */
-    .setup-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-    @media (max-width: 1080px) {
-      .setup-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-    }
-    .step-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 0.95rem;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      color: #CBD5E1;
-    }
-    .step-num {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.5);
-      color: #7DD3FC; font-weight: 800; font-size: 0.76rem; margin-bottom: 0.45rem;
-    }
-    .step-card strong { color: #F8FAFC; display: inline; }
-    .step-card .step-title { color: #F8FAFC; display: block; margin-bottom: 4px; font-size: 0.86rem; }
-    .step-card code {
-      background: rgba(15, 23, 42, 0.8);
-      padding: 1px 5px;
-      border-radius: 5px;
-      color: #FDE68A;
-      font-size: 0.76rem;
-    }
+    .setup-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
+    @media (max-width: 1080px) { .setup-grid { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); } }
+    .step-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 0.95rem; font-size: 0.81rem; line-height: 1.5; color: #CBD5E1; }
+    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 999px; background: rgba(56, 189, 248, 0.2); border: 1px solid rgba(56, 189, 248, 0.5); color: #7DD3FC; font-weight: 800; font-size: 0.76rem; margin-bottom: 0.45rem; }
+    .step-card .step-title { color: #F8FAFC; display: block; margin-bottom: 4px; font-size: 0.85rem; }
+    .step-card code { background: rgba(15, 23, 42, 0.8); padding: 1px 5px; border-radius: 5px; color: #FDE68A; font-size: 0.75rem; }
     .step-card a { color: #38BDF8; font-weight: 700; text-decoration: none; }
-    .step-card a:hover { text-decoration: underline; }
     .rules-pre {
-      background: #070C18;
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-radius: 12px;
-      padding: 0.9rem 1rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.75rem;
-      line-height: 1.5;
-      color: #CBD5E1;
-      overflow-x: auto;
-      max-height: none;
-      margin-top: 0.6rem;
+      background: #070C18; border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 12px;
+      padding: 0.9rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem; line-height: 1.5; color: #CBD5E1; overflow-x: auto; margin-top: 0.6rem;
     }
 
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 0.9rem;
-      margin-bottom: 1.2rem;
-    }
-    .kpi-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.15rem 1.2rem;
-      position: relative;
-      overflow: hidden;
-    }
-    .kpi-card::after {
-      content: "";
-      position: absolute;
-      inset: 0 auto auto 0;
-      width: 100%; height: 3px;
-      background: var(--accent, var(--sky));
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin-bottom: 1.2rem; }
+    .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.2rem; position: relative; overflow: hidden; }
+    .kpi-card::after { content: ""; position: absolute; inset: 0 auto auto 0; width: 100%; height: 3px; background: var(--accent, var(--sky)); }
     .kpi-card.amber { --accent: var(--amber); }
     .kpi-card.green { --accent: var(--green); }
-    .kpi-card.purple { --accent: #A855F7; }
-    .kpi-lbl { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
-    .kpi-val {
-      font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif;
-      font-size: 2.3rem;
-      line-height: 1.1;
-      margin: 0.35rem 0 0.4rem;
-      color: var(--text);
-    }
+    .kpi-card.purple { --accent: var(--purple); }
+    .kpi-lbl { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .kpi-val { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.25rem; line-height: 1.1; margin: 0.3rem 0 0.35rem; color: var(--text); }
     .kpi-sub { font-size: 0.76rem; color: #CBD5E1; line-height: 1.4; }
     .page-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0.45rem; }
-    .pchip {
-      font-size: 0.68rem; font-weight: 700;
-      padding: 2px 7px; border-radius: 999px;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      color: #CBD5E1;
-    }
+    .pchip { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.22); color: #CBD5E1; }
 
-    /* 14-day Bar Chart */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; white-space: nowrap; }
+    .badge.vip { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
+    .badge.free { background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.3); color: #CBD5E1; }
+    .badge.pending { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #BAE6FD; }
+    .badge.approved { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.5); color: #86EFAC; }
+    .badge.rejected { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.5); color: #FECACA; }
+
     .chart-wrap {
-      display: grid;
-      grid-template-columns: repeat(14, minmax(0, 1fr));
-      gap: 0.45rem;
-      align-items: end;
-      height: 195px;
-      padding: 1.25rem 0.5rem 0.25rem;
-      border-radius: 13px;
-      background: rgba(9, 14, 26, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 0.45rem;
+      align-items: end; height: 185px; padding: 1.25rem 0.5rem 0.25rem;
+      border-radius: 13px; background: rgba(9, 14, 26, 0.55); border: 1px solid rgba(148, 163, 184, 0.14);
     }
-    .bar-col {
-      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-      height: 100%; gap: 6px; min-width: 0;
-    }
-    .bar-val { font-size: 0.69rem; font-weight: 700; color: #BAE6FD; min-height: 14px; }
-    .bar-track {
-      width: 100%; max-width: 38px; flex: 1;
-      display: flex; align-items: flex-end; justify-content: center;
-    }
-    .bar-fill {
-      width: 100%; min-height: 4px;
-      border-radius: 7px 7px 3px 3px;
-      background: linear-gradient(180deg, #38BDF8, #0284C7);
-      transition: height 0.35s ease, filter 0.15s ease;
-    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; min-width: 0; }
+    .bar-val { font-size: 0.68rem; font-weight: 700; color: #BAE6FD; min-height: 14px; }
+    .bar-track { width: 100%; max-width: 38px; flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+    .bar-fill { width: 100%; min-height: 4px; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg, #38BDF8, #0284C7); }
     .bar-fill.today { background: linear-gradient(180deg, #FDE047, #F59E0B); }
-    .bar-fill:hover { filter: brightness(1.2); }
-    .bar-lbl { font-size: 0.66rem; color: var(--muted); white-space: nowrap; }
+    .bar-lbl { font-size: 0.65rem; color: var(--muted); white-space: nowrap; }
 
-    /* Table Toolbar & Table */
-    .tbl-tools { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.9rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .qr-admin-grid { display: grid; grid-template-columns: 1fr 220px; gap: 1rem; align-items: start; }
+    .qr-preview-box { background: #FFFFFF; color: #0F172A; border-radius: 12px; padding: 0.7rem; text-align: center; }
+    .qr-preview-box img { width: 100%; border-radius: 6px; display: block; }
+    .qr-preview-box small { display: block; font-size: 0.7rem; font-weight: 700; color: #334155; margin-top: 4px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.74rem; font-weight: 700; color: #CBD5E1; }
+
+    .tbl-tools { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.85rem; }
     .input {
-      background: #0B1222;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 0.55rem 0.85rem;
-      font-family: inherit;
-      font-size: 0.83rem;
-      outline: none;
+      background: #0B1222; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 0.52rem 0.8rem; font-family: inherit; font-size: 0.82rem; outline: none;
     }
     .input:focus { border-color: var(--sky); }
     .input.search { flex: 1; min-width: 220px; }
+    textarea.input { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.76rem; line-height: 1.45; min-height: 170px; width: 100%; resize: vertical; }
 
     .tbl-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 0.82rem; }
-    th, td { padding: 0.72rem 0.8rem; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
-    th {
-      background: rgba(15, 23, 42, 0.92);
-      color: #CBD5E1;
-      font-size: 0.73rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
-    }
-    th:hover { color: #38BDF8; }
-    tbody tr.learner-row { cursor: pointer; transition: background 0.12s ease; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 0.8rem; }
+    th, td { padding: 0.68rem 0.75rem; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.14); vertical-align: middle; }
+    th { background: rgba(15, 23, 42, 0.92); color: #CBD5E1; font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+    th[data-sort] { cursor: pointer; user-select: none; }
+    th[data-sort]:hover { color: #38BDF8; }
+    tbody tr.learner-row { cursor: pointer; }
     tbody tr.learner-row:hover { background: rgba(30, 41, 59, 0.55); }
     .user-cell { display: flex; align-items: center; gap: 9px; }
     .u-ava {
@@ -274,43 +163,31 @@
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .u-name { font-weight: 700; color: #F8FAFC; display: block; }
-    .u-mail { font-size: 0.72rem; color: var(--muted); }
-    .prog-bar {
-      width: 96px; height: 7px; border-radius: 999px;
-      background: rgba(148, 163, 184, 0.2); overflow: hidden; margin-top: 3px;
-    }
+    .u-mail { font-size: 0.71rem; color: var(--muted); }
+    .prog-bar { width: 92px; height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; margin-top: 3px; }
     .prog-fill { height: 100%; background: linear-gradient(90deg, #0EA5E9, #22C55E); border-radius: 999px; }
-    .detail-row td { background: rgba(9, 14, 26, 0.78); padding: 0.95rem 1rem; }
-    .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
-    .detail-card {
-      background: var(--panel-2);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 12px;
-      padding: 0.75rem 0.9rem;
-      font-size: 0.78rem;
-      line-height: 1.55;
-      color: #CBD5E1;
-    }
-    .detail-card strong { color: #FDE68A; display: block; margin-bottom: 4px; font-size: 0.82rem; }
-    .empty-row { text-align: center; color: var(--muted); padding: 1.8rem !important; }
+    .detail-row td { background: rgba(9, 14, 26, 0.78); padding: 0.9rem 1rem; }
+    .detail-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; }
+    .detail-card { background: var(--panel-2); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px; padding: 0.72rem 0.85rem; font-size: 0.77rem; line-height: 1.5; color: #CBD5E1; }
+    .detail-card strong { color: #FDE68A; display: block; margin-bottom: 4px; font-size: 0.81rem; }
+    .empty-row { text-align: center; color: var(--muted); padding: 1.4rem !important; }
+    .custom-list { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.8rem; }
+    .custom-item { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap; padding: 0.65rem 0.85rem; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border); font-size: 0.8rem; }
 
-    /* Auth Gate Card inside Admin */
-    .auth-card {
-      max-width: 460px; margin: 3rem auto; text-align: center;
-      padding: 2rem 1.75rem;
-    }
+    .auth-card { max-width: 460px; margin: 3rem auto; text-align: center; padding: 2rem 1.75rem; }
     .auth-card h2 { font-size: 1.35rem; margin-bottom: 0.5rem; }
     .auth-card p { color: #CBD5E1; font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.2rem; }
-
     .hidden { display: none !important; }
-    @media (max-width: 980px) {
+
+    @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .detail-grid { grid-template-columns: 1fr; }
+      .detail-grid { grid-template-columns: repeat(2, 1fr); }
+      .qr-admin-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 600px) {
-      .kpi-grid { grid-template-columns: 1fr; }
-      .chart-wrap { gap: 3px; height: 155px; overflow-x: auto; }
-      .bar-lbl { font-size: 0.58rem; }
+    @media (max-width: 640px) {
+      .kpi-grid, .form-grid, .detail-grid { grid-template-columns: 1fr; }
+      .chart-wrap { gap: 3px; height: 150px; overflow-x: auto; }
+      .bar-lbl { font-size: 0.56rem; }
     }
   </style>
 </head>
@@ -320,62 +197,30 @@
       <div class="brand-row">
         <div class="brand-ico" aria-hidden="true">📊</div>
         <div>
-          <div class="brand-title">A2 &amp; KET · QUẢN TRỊ &amp; LƯỢT TRUY CẬP</div>
+          <div class="brand-title">A2–C2 · QUẢN TRỊ, THỐNG KÊ &amp; VIP 20.000Đ</div>
           <div class="brand-sub" id="hdr-sub">Đang kiểm tra kết nối Firebase...</div>
         </div>
       </div>
       <div class="top-actions">
-        <a class="btn" href="./index.html">← Về trang chọn game</a>
+        <a class="btn" href="./index.html">← Trang chủ</a>
+        <a class="btn" href="./listening-tests/">🎧 Listening A1–C2</a>
         <button type="button" class="btn hidden" id="btn-refresh">↻ Làm mới</button>
         <button type="button" class="btn green hidden" id="btn-export-csv">⬇ Xuất CSV</button>
         <button type="button" class="btn hidden" id="btn-signout">↪ Đăng xuất</button>
       </div>
     </header>
 
-    <!-- SETUP MODE PANEL (when firebase-config.js still has PASTE_*) -->
+    <!-- SETUP MODE PANEL -->
     <section id="setup-section" class="panel hidden">
       <div class="banner warn">
         <div>
-          <strong>⚠ Chưa kết nối Firebase thật.</strong> Trang web hiện đang mở tự do để không khóa người chơi. Dán 6 dòng cấu hình Firebase miễn phí (0đ) vào <code>shared/firebase-config.js</code> để bật <strong>bắt buộc đăng nhập Google</strong>, <strong>lưu tiến độ đám mây</strong> và <strong>đếm lượt truy cập thực tế</strong>.
+          <strong>⚠ Chưa kết nối Firebase thật.</strong> Dán 6 dòng cấu hình vào <code>shared/firebase-config.js</code> để bật đăng nhập Google, thống kê, duyệt VietQR 20.000đ và nạp đề nghe riêng.
         </div>
-        <button type="button" class="btn amber" id="btn-toggle-demo">👁 Xem thử giao diện Thống kê (Dữ liệu mẫu)</button>
+        <button type="button" class="btn amber" id="btn-toggle-demo">👁 Xem thử giao diện Quản trị (Dữ liệu mẫu)</button>
       </div>
 
       <div class="sec-head">
-        <h2>🚀 Cài đặt Firebase Spark miễn phí trong 3 phút</h2>
-        <small>Chi tiết đầy đủ trong file <code>FIREBASE_SETUP.md</code></small>
-      </div>
-
-      <div class="setup-grid">
-        <div class="step-card">
-          <span class="step-num">1</span>
-          <strong class="step-title">Tạo Project miễn phí</strong>
-          Mở <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a> → Add project → chọn gói <strong>Spark (0đ)</strong>.
-        </div>
-        <div class="step-card">
-          <span class="step-num">2</span>
-          <strong class="step-title">Bật đăng nhập Google</strong>
-          Build → Authentication → Sign-in method → bật <strong>Google</strong>. Vào Settings → Authorized domains → thêm <code>ndtlovemyself.github.io</code>.
-        </div>
-        <div class="step-card">
-          <span class="step-num">3</span>
-          <strong class="step-title">Tạo Firestore Database</strong>
-          Build → Firestore Database → Create database → chọn <strong>Start in production mode</strong>, vùng <code>asia-southeast1</code> (Singapore).
-        </div>
-        <div class="step-card">
-          <span class="step-num">4</span>
-          <strong class="step-title">Dán Firestore Rules</strong>
-          Mở tab <strong>Rules</strong>, thay <code>YOUR_GMAIL@gmail.com</code> bằng Gmail của bạn rồi bấm Publish.
-        </div>
-        <div class="step-card">
-          <span class="step-num">5</span>
-          <strong class="step-title">Dán 6 dòng Web Config</strong>
-          Project Settings → Your apps → Web (<code>&lt;/&gt;</code>) → copy vào <code>shared/firebase-config.js</code> và điền <code>adminEmails</code> (hoặc gửi thẳng cho Antigravity bật giúp).
-        </div>
-      </div>
-
-      <div class="sec-head" style="margin-top:0.4rem;margin-bottom:0.25rem;">
-        <h2 style="font-size:0.94rem;">🔐 Firestore Security Rules (chép dán trực tiếp)</h2>
+        <h2>🔐 Firestore Security Rules mới nhất (có VIP 20k, VietQR &amp; Đề riêng)</h2>
         <button type="button" class="btn primary" id="btn-copy-rules">📋 Copy Rules</button>
       </div>
       <pre class="rules-pre" id="rules-code">rules_version = '2';
@@ -385,17 +230,41 @@ service cloud.firestore {
       return request.auth != null
         &amp;&amp; request.auth.token.email_verified == true
         &amp;&amp; request.auth.token.email.lower() in [
-          "your_gmail@gmail.com"
+          "nguyenducthinh1128@gmail.com"
         ];
     }
 
-    // Dữ liệu học tập: chỉ chính học viên đó hoặc Admin được đọc/ghi
     match /users/{uid} {
       allow read, write: if request.auth != null
         &amp;&amp; (request.auth.uid == uid || isAdmin());
     }
 
-    // Bộ đếm lượt truy cập: mọi người mở web được tăng bộ đếm, chỉ Admin được đọc
+    match /entitlements/{uid} {
+      allow read: if request.auth != null
+        &amp;&amp; (request.auth.uid == uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    match /payment_requests/{reqId} {
+      allow read: if request.auth != null
+        &amp;&amp; (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if request.auth != null
+        &amp;&amp; request.resource.data.uid == request.auth.uid
+        &amp;&amp; request.resource.data.status == 'pending'
+        &amp;&amp; request.resource.data.keys().hasAll(['uid', 'email', 'amount', 'txCode', 'status']);
+      allow update, delete: if isAdmin();
+    }
+
+    match /config/payment {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /custom_tests/{testId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /analytics/summary {
       allow read: if isAdmin();
       allow create, update: if request.resource.data.keys()
@@ -411,10 +280,10 @@ service cloud.firestore {
 }</pre>
     </section>
 
-    <!-- AUTH REQUIRED / DENIED CARD (when configured) -->
+    <!-- AUTH REQUIRED / DENIED CARD -->
     <section id="auth-gate-section" class="panel auth-card hidden">
       <h2 id="ag-title">Đăng nhập Google Quản trị</h2>
-      <p id="ag-desc">Vui lòng đăng nhập bằng Gmail quản trị đã khai báo trong <code>shared/firebase-config.js</code> để xem số lượt truy cập và tiến độ học viên.</p>
+      <p id="ag-desc">Vui lòng đăng nhập bằng Gmail quản trị đã khai báo trong <code>shared/firebase-config.js</code>.</p>
       <button type="button" class="ka-google-btn" id="btn-admin-google">
         <svg viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
@@ -427,13 +296,14 @@ service cloud.firestore {
       <div id="ag-err" class="banner err hidden" style="margin-top:1rem;margin-bottom:0;text-align:left;"></div>
     </section>
 
-    <!-- DASHBOARD BODY (Live or Demo) -->
+    <!-- DASHBOARD -->
     <main id="dashboard-section" class="hidden">
       <div id="demo-banner" class="banner info hidden">
-        <span><strong>👁 ĐANG XEM DỮ LIỆU MẪU MINH HỌA</strong> — Sau khi cấu hình Firebase thật, toàn bộ số lượt truy cập, biểu đồ 14 ngày và bảng học viên sẽ đọc trực tiếp từ Firestore theo thời gian thực.</span>
+        <span><strong>👁 ĐANG XEM DỮ LIỆU MẪU MINH HỌA</strong> — Toàn bộ thao tác duyệt VIP 20k, lưu VietQR và nạp đề ở chế độ mẫu chạy trong bộ nhớ (không chạm Firestore thật).</span>
         <button type="button" class="btn" id="btn-close-demo">Ẩn dữ liệu mẫu</button>
       </div>
 
+      <!-- KPIs -->
       <section class="kpi-grid" aria-label="Chỉ số tổng quan">
         <article class="kpi-card">
           <div class="kpi-lbl">Tổng lượt truy cập</div>
@@ -447,17 +317,112 @@ service cloud.firestore {
           <div class="kpi-sub" id="kpi-today-date">Ngày --</div>
         </article>
         <article class="kpi-card green">
-          <div class="kpi-lbl">Học viên đã đăng nhập Google</div>
+          <div class="kpi-lbl">Học viên &amp; VIP 20k</div>
           <div class="kpi-val" id="kpi-learners">0</div>
-          <div class="kpi-sub" id="kpi-active-sub">Hoạt động 7 ngày qua: 0</div>
+          <div class="kpi-sub" id="kpi-active-sub">Hoạt động 7 ngày: 0 · VIP: 0</div>
         </article>
         <article class="kpi-card purple">
-          <div class="kpi-lbl">Trung bình từ đã thuộc</div>
-          <div class="kpi-val" id="kpi-avg-mastered">0</div>
-          <div class="kpi-sub" id="kpi-avg-pct">0% trên tổng 1.941 từ sạch</div>
+          <div class="kpi-lbl">Yêu cầu duyệt 20.000đ</div>
+          <div class="kpi-val" id="kpi-pending-pay">0</div>
+          <div class="kpi-sub" id="kpi-avg-sub">TB từ thuộc: 0 (0%)</div>
         </article>
       </section>
 
+      <!-- PAYMENT APPROVALS -->
+      <section class="panel" id="payments-section" aria-label="Duyệt thanh toán 20.000đ">
+        <div class="sec-head">
+          <h2>💳 Duyệt thanh toán gói Full VIP 20.000đ</h2>
+          <small id="pay-count-lbl">0 yêu cầu</small>
+        </div>
+        <div id="pay-msg" class="banner hidden"></div>
+        <div class="tbl-scroll" style="margin-bottom:0.85rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Học viên</th>
+                <th>Mã CK</th>
+                <th>Số tiền</th>
+                <th>Ghi chú</th>
+                <th>Trạng thái</th>
+                <th>Thao tác 1 click</th>
+              </tr>
+            </thead>
+            <tbody id="pay-tbody"></tbody>
+          </table>
+        </div>
+        <div class="tbl-tools" style="margin-bottom:0;">
+          <input type="text" id="manual-vip-input" class="input search" placeholder="Cấp VIP thủ công: nhập Gmail hoặc UID học viên..." />
+          <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp VIP thủ công</button>
+        </div>
+      </section>
+
+      <!-- VIETQR CONFIG -->
+      <section class="panel" id="vietqr-section" aria-label="Cấu hình VietQR nhận tiền 20.000đ">
+        <div class="sec-head">
+          <h2>🏦 Cấu hình VietQR nhận tiền 20.000đ</h2>
+          <small>Học viên sẽ thấy đúng mã QR này khi bấm Mở khóa Full trên <code>listening-tests/</code></small>
+        </div>
+        <div id="qr-msg" class="banner hidden"></div>
+        <div class="qr-admin-grid">
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfg-bank">Ngân hàng (VietQR BIN/Code)</label>
+              <select id="cfg-bank" class="input">
+                <option value="">-- Chọn ngân hàng --</option>
+                <option value="MB">MBBank (MB)</option>
+                <option value="VCB">Vietcombank (VCB)</option>
+                <option value="TCB">Techcombank (TCB)</option>
+                <option value="ACB">ACB</option>
+                <option value="BIDV">BIDV</option>
+                <option value="ICB">VietinBank (ICB)</option>
+                <option value="VPB">VPBank (VPB)</option>
+                <option value="TPB">TPBank (TPB)</option>
+                <option value="STB">Sacombank (STB)</option>
+                <option value="MSB">MSB</option>
+                <option value="OCB">OCB</option>
+                <option value="SHB">SHB</option>
+                <option value="VIB">VIB</option>
+                <option value="HDB">HDBank (HDB)</option>
+                <option value="LPB">LPBank (LPB)</option>
+                <option value="CAKE">CAKE by VPBank</option>
+                <option value="TIMO">Timo by BVBank</option>
+                <option value="SCB">SCB</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfg-acc-no">Số tài khoản nhận tiền</label>
+              <input type="text" id="cfg-acc-no" class="input" placeholder="VD: 0987654321" />
+            </div>
+            <div class="field">
+              <label for="cfg-acc-name">Tên chủ tài khoản (không dấu)</label>
+              <input type="text" id="cfg-acc-name" class="input" placeholder="VD: NGUYEN VAN A" />
+            </div>
+            <div class="field">
+              <label for="cfg-amount">Giá gói Full (VNĐ)</label>
+              <input type="number" id="cfg-amount" class="input" value="20000" min="1000" step="1000" />
+            </div>
+            <div class="field">
+              <label for="cfg-prefix">Tiền tố nội dung CK</label>
+              <input type="text" id="cfg-prefix" class="input" value="KETVIP" maxlength="10" />
+            </div>
+            <div class="field">
+              <label for="cfg-zalo">Zalo / SĐT hỗ trợ (tùy chọn)</label>
+              <input type="text" id="cfg-zalo" class="input" placeholder="VD: Zalo 09xx.xxx.xxx" />
+            </div>
+            <div style="grid-column:1/-1;display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.25rem;">
+              <button type="button" class="btn primary" id="btn-save-qr">💾 Lưu cấu hình VietQR</button>
+              <button type="button" class="btn" id="btn-preview-qr">👁 Cập nhật xem trước QR</button>
+            </div>
+          </div>
+          <div class="qr-preview-box">
+            <img id="qr-preview-img" src="" alt="Xem trước mã VietQR" class="hidden" />
+            <div id="qr-preview-empty" style="padding:2.2rem 0.5rem;font-size:0.78rem;color:#475569;">Chọn ngân hàng &amp; nhập STK để xem trước mã VietQR</div>
+            <small id="qr-preview-lbl">Chưa có STK</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14-DAY CHART -->
       <section class="panel" aria-label="Biểu đồ 14 ngày gần nhất">
         <div class="sec-head">
           <h2>📈 Lượt truy cập 14 ngày gần nhất</h2>
@@ -466,9 +431,10 @@ service cloud.firestore {
         <div class="chart-wrap" id="chart-14"></div>
       </section>
 
+      <!-- LEARNERS TABLE -->
       <section class="panel" aria-label="Danh sách học viên Google">
         <div class="sec-head">
-          <h2>👥 Quản lý dữ liệu học tập từng tài khoản Google</h2>
+          <h2>👥 Quản lý học viên Google &amp; Quyền VIP Listening</h2>
           <small id="learner-count-lbl">0 học viên</small>
         </div>
         <div class="tbl-tools">
@@ -476,6 +442,7 @@ service cloud.firestore {
           <select id="sort-learner" class="input" aria-label="Sắp xếp">
             <option value="uniqueMastered:desc">Từ thuộc nhiều nhất</option>
             <option value="lastSeen:desc">Hoạt động gần nhất</option>
+            <option value="listening:desc">Đề Listening nhiều nhất</option>
             <option value="kills:desc">Tổng Kills cao nhất</option>
             <option value="name:asc">Tên A → Z</option>
           </select>
@@ -485,10 +452,12 @@ service cloud.firestore {
             <thead>
               <tr>
                 <th data-sort="name">Học viên</th>
-                <th data-sort="uniqueMastered">Đã thuộc / 1.941</th>
+                <th data-sort="uniqueMastered">Từ / 1.941</th>
                 <th data-sort="ketPlay">KET Play</th>
                 <th data-sort="ketFire">KET FIRE</th>
                 <th data-sort="ketKrunker">KRUNKER.KET</th>
+                <th data-sort="listening">Listening A1–C2</th>
+                <th>Quyền VIP</th>
                 <th data-sort="lastSeen">Lần cuối</th>
               </tr>
             </thead>
@@ -496,21 +465,48 @@ service cloud.firestore {
           </table>
         </div>
       </section>
+
+      <!-- CUSTOM LISTENING TESTS IMPORTER -->
+      <section class="panel" id="custom-tests-section" aria-label="Nạp đề nghe / MP3 riêng">
+        <div class="sec-head">
+          <h2>🎧 Nạp đề nghe / MP3 riêng (Admin bổ sung ngoài 30 đề gốc)</h2>
+          <button type="button" class="btn xs" id="btn-fill-sample-json">📋 Điền JSON mẫu</button>
+        </div>
+        <div id="ct-msg" class="banner hidden"></div>
+        <div class="field" style="margin-bottom:0.65rem;">
+          <label for="ct-json">Dán JSON đề thi (có <code>id</code>, <code>level</code>, <code>title</code>, <code>topic</code>, <code>free</code>, <code>parts[]</code> — có thể gắn <code>audioUrl</code> MP3 riêng):</label>
+          <textarea id="ct-json" class="input" placeholder='{ "id": "a2-custom-1", "level": "A2", "free": false, ... }'></textarea>
+        </div>
+        <button type="button" class="btn primary" id="btn-save-custom-test">➕ Kiểm tra &amp; Lưu đề riêng lên Firestore</button>
+        <div class="custom-list" id="custom-tests-list"></div>
+      </section>
     </main>
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202605guns"></script>
+  <script src="./shared/auth-sync.js?v=202606lt"></script>
   <script>
     (function () {
       "use strict";
 
       var TOTAL_VOCAB = 1941;
+      var BANK_NAMES = {
+        MB: "MBBank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",
+        BIDV: "BIDV", ICB: "VietinBank", VPB: "VPBank", TPB: "TPBank",
+        STB: "Sacombank", MSB: "MSB", OCB: "OCB", SHB: "SHB",
+        VIB: "VIB", HDB: "HDBank", LPB: "LPBank", CAKE: "CAKE by VPBank",
+        TIMO: "Timo by BVBank", SCB: "SCB"
+      };
+
       var state = {
         demo: false,
         summary: { totalVisits: 0, uniqueBrowsers: 0, pages: {} },
         daily: [],
         learners: [],
+        entitlements: {},     // { [uid]: { active, plan, grantedAt } }
+        paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
+        payCfg: { bankId: "", bankName: "", accountNo: "", accountName: "", amount: 20000, notePrefix: "KETVIP", contactZalo: "" },
+        customTests: [],
         expandedUid: null,
         sortKey: "uniqueMastered",
         sortDir: "desc"
@@ -519,29 +515,32 @@ service cloud.firestore {
       var $ = function (id) { return document.getElementById(id); };
 
       function esc(s) {
-        return String(s || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function formatVnd(n) {
+        return (Number(n) || 20000).toLocaleString("vi-VN") + "đ";
+      }
+
+      function showBoxMsg(id, kind, text) {
+        var el = $(id);
+        if (!el) return;
+        el.className = "banner " + kind;
+        el.textContent = text;
+        el.classList.remove("hidden");
       }
 
       function dayKeyOffset(offsetDays) {
         var d = new Date();
         d.setDate(d.getDate() - offsetDays);
         try {
-          return new Intl.DateTimeFormat("en-CA", {
-            timeZone: "Asia/Ho_Chi_Minh",
-            year: "numeric", month: "2-digit", day: "2-digit"
-          }).format(d);
-        } catch (_e) {
-          return d.toISOString().slice(0, 10);
-        }
+          return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+        } catch (_e) { return d.toISOString().slice(0, 10); }
       }
 
       function shortDay(key) {
-        var parts = String(key || "").split("-");
-        return parts.length === 3 ? parts[2] + "/" + parts[1] : key;
+        var p = String(key || "").split("-");
+        return p.length === 3 ? p[2] + "/" + p[1] : key;
       }
 
       function tsToMs(v) {
@@ -555,18 +554,16 @@ service cloud.firestore {
 
       function formatAgo(ms) {
         if (!ms) return "Chưa rõ";
-        var diff = Math.max(0, Date.now() - ms);
-        var min = Math.floor(diff / 60000);
+        var min = Math.floor(Math.max(0, Date.now() - ms) / 60000);
         if (min < 1) return "Vừa xong";
         if (min < 60) return min + " phút trước";
         var hr = Math.floor(min / 60);
         if (hr < 24) return hr + " giờ trước";
-        var day = Math.floor(hr / 24);
-        return day + " ngày trước";
+        return Math.floor(hr / 24) + " ngày trước";
       }
 
       function buildDemoData() {
-        var counts = [4, 7, 12, 9, 15, 18, 14, 21, 19, 26, 22, 31, 28, 34];
+        var counts = [4, 7, 12, 9, 15, 18, 14, 21, 19, 26, 22, 31, 28, 38];
         var daily = [];
         var total = 0;
         for (var i = 13; i >= 0; i--) {
@@ -575,48 +572,50 @@ service cloud.firestore {
           daily.push({ date: dayKeyOffset(i), total: c, uniqueBrowsers: Math.max(1, Math.round(c * 0.58)) });
         }
         var now = Date.now();
-        var learners = [
-          {
-            uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com",
-            photoURL: "", uniqueMastered: 642, mistakesCount: 18, lastPage: "ket-krunker",
-            lastSeenMs: now - 14 * 60000,
-            ketPlay: { mastered: 420, score: 12850, bestStreak: 27, mistakes: 11 },
-            ketFire: { mastered: 310, kills: 84, headshots: 39, booyahs: 6, mistakes: 7 },
-            ketKrunker: { mastered: 270, kr: 5400, totalKills: 92, totalHs: 31, matches: 9, passedCount: 20, batchCount: 30 }
-          },
-          {
-            uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com",
-            photoURL: "", uniqueMastered: 390, mistakesCount: 24, lastPage: "ket-fire",
-            lastSeenMs: now - 3 * 3600000,
-            ketPlay: { mastered: 210, score: 6320, bestStreak: 16, mistakes: 14 },
-            ketFire: { mastered: 265, kills: 61, headshots: 24, booyahs: 4, mistakes: 10 },
-            ketKrunker: { mastered: 150, kr: 2800, totalKills: 48, totalHs: 14, matches: 5, passedCount: 10, batchCount: 30 }
-          },
-          {
-            uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com",
-            photoURL: "", uniqueMastered: 915, mistakesCount: 9, lastPage: "ket-play",
-            lastSeenMs: now - 26 * 3600000,
-            ketPlay: { mastered: 871, score: 24100, bestStreak: 44, mistakes: 5 },
-            ketFire: { mastered: 190, kills: 29, headshots: 11, booyahs: 2, mistakes: 4 },
-            ketKrunker: { mastered: 120, kr: 2100, totalKills: 30, totalHs: 8, matches: 4, passedCount: 30, batchCount: 30 }
-          },
-          {
-            uid: "demo-4", displayName: "Phạm Gia Huy", email: "giahuy.demo@gmail.com",
-            photoURL: "", uniqueMastered: 120, mistakesCount: 15, lastPage: "ket-krunker",
-            lastSeenMs: now - 4 * 86400000,
-            ketPlay: { mastered: 60, score: 1750, bestStreak: 9, mistakes: 9 },
-            ketFire: { mastered: 45, kills: 11, headshots: 3, booyahs: 0, mistakes: 6 },
-            ketKrunker: { mastered: 90, kr: 1600, totalKills: 22, totalHs: 6, matches: 3, passedCount: 0, batchCount: 30 }
-          }
-        ];
         return {
           summary: {
             totalVisits: total,
-            uniqueBrowsers: 118,
-            pages: { hub: 94, "ket-krunker": 88, "ket-fire": 49, "ket-play": 29 }
+            uniqueBrowsers: 129,
+            pages: { hub: 96, "ket-krunker": 88, "ket-fire": 49, "ket-play": 29, "listening-tests": 44 }
           },
           daily: daily,
-          learners: learners
+          learners: [
+            {
+              uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com",
+              uniqueMastered: 642, lastPage: "listening-tests", lastSeenMs: now - 14 * 60000,
+              ketPlay: { mastered: 420, score: 12850, bestStreak: 27, mistakes: 11 },
+              ketFire: { mastered: 310, kills: 84, headshots: 39, booyahs: 6, mistakes: 7 },
+              ketKrunker: { mastered: 270, kr: 5400, totalKills: 92, totalHs: 31, matches: 9, passedCount: 20, batchCount: 30 },
+              ketListening: { testsCompleted: 4, avgAccuracy: 78, totalAttempts: 5, weakestSkill: "distractor", freeDone: 2 }
+            },
+            {
+              uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com",
+              uniqueMastered: 390, lastPage: "listening-tests", lastSeenMs: now - 90 * 60000,
+              ketPlay: { mastered: 210, score: 6320, bestStreak: 16, mistakes: 14 },
+              ketFire: { mastered: 265, kills: 61, headshots: 24, booyahs: 4, mistakes: 10 },
+              ketKrunker: { mastered: 150, kr: 2800, totalKills: 48, totalHs: 14, matches: 5, passedCount: 10, batchCount: 30 },
+              ketListening: { testsCompleted: 2, avgAccuracy: 67, totalAttempts: 2, weakestSkill: "paraphrase", freeDone: 2 }
+            },
+            {
+              uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com",
+              uniqueMastered: 915, lastPage: "ket-play", lastSeenMs: now - 26 * 3600000,
+              ketPlay: { mastered: 871, score: 24100, bestStreak: 44, mistakes: 5 },
+              ketFire: { mastered: 190, kills: 29, headshots: 11, booyahs: 2, mistakes: 4 },
+              ketKrunker: { mastered: 120, kr: 2100, totalKills: 30, totalHs: 8, matches: 4, passedCount: 30, batchCount: 30 },
+              ketListening: { testsCompleted: 6, avgAccuracy: 88, totalAttempts: 7, weakestSkill: "inference", freeDone: 2 }
+            }
+          ],
+          entitlements: {
+            "demo-3": { active: true, plan: "vip_20k" }
+          },
+          paymentRequests: [
+            { id: "req-demo-1", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", txCode: "KETVIP DEMO02", amount: 20000, note: "Em vừa chuyển MB 20k lúc 09:20 ạ", status: "pending", createdMs: now - 8 * 60000 },
+            { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", status: "approved", createdMs: now - 2 * 86400000 }
+          ],
+          payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0987654321", accountName: "NGUYEN VAN DEMO", amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 09xx.xxx.xxx" },
+          customTests: [
+            { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
+          ]
         };
       }
 
@@ -630,7 +629,7 @@ service cloud.firestore {
         $("kpi-unique-browsers").textContent = (Number(s.uniqueBrowsers) || 0).toLocaleString("vi-VN");
 
         var pages = s.pages || {};
-        var pageLabels = { hub: "Hub", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play" };
+        var pageLabels = { hub: "Hub", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening" };
         $("kpi-page-chips").innerHTML = Object.keys(pageLabels).map(function (k) {
           return '<span class="pchip">' + pageLabels[k] + ": " + (Number(pages[k]) || 0) + "</span>";
         }).join("");
@@ -641,44 +640,191 @@ service cloud.firestore {
         $("kpi-today-date").textContent = "Ngày " + shortDay(todayKey) + " (giờ VN)";
 
         var learners = state.learners || [];
-        var active7 = learners.filter(function (u) {
-          return u.lastSeenMs && (Date.now() - u.lastSeenMs) <= 7 * 86400000;
-        }).length;
+        var active7 = learners.filter(function (u) { return u.lastSeenMs && (Date.now() - u.lastSeenMs) <= 7 * 86400000; }).length;
+        var vipCount = Object.keys(state.entitlements).filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].active; }).length;
         $("kpi-learners").textContent = learners.length.toLocaleString("vi-VN");
-        $("kpi-active-sub").textContent = "Hoạt động 7 ngày qua: " + active7;
+        $("kpi-active-sub").textContent = "7 ngày qua: " + active7 + " · VIP: " + vipCount;
 
-        var avg = learners.length
-          ? Math.round(learners.reduce(function (sum, u) { return sum + (Number(u.uniqueMastered) || 0); }, 0) / learners.length)
-          : 0;
-        $("kpi-avg-mastered").textContent = avg.toLocaleString("vi-VN");
-        $("kpi-avg-pct").textContent = ((avg / TOTAL_VOCAB) * 100).toFixed(1) + "% trên tổng 1.941 từ sạch";
+        var pendingPay = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
+        $("kpi-pending-pay").textContent = pendingPay.toLocaleString("vi-VN");
+        var avg = learners.length ? Math.round(learners.reduce(function (sum, u) { return sum + (Number(u.uniqueMastered) || 0); }, 0) / learners.length) : 0;
+        $("kpi-avg-sub").textContent = "TB từ thuộc: " + avg + " (" + ((avg / TOTAL_VOCAB) * 100).toFixed(1) + "%)";
 
         renderChart(todayKey);
+        renderPayments();
+        fillQrForm();
         renderTable();
+        renderCustomTests();
+      }
+
+      function renderPayments() {
+        var rows = state.paymentRequests || [];
+        $("pay-count-lbl").textContent = rows.length + " yêu cầu (" + rows.filter(function (r) { return r.status === "pending"; }).length + " chờ duyệt)";
+        if (!rows.length) {
+          $("pay-tbody").innerHTML = '<tr><td colspan="6" class="empty-row">Chưa có học viên nào gửi yêu cầu chuyển khoản 20.000đ.</td></tr>';
+          return;
+        }
+        $("pay-tbody").innerHTML = rows.map(function (r) {
+          var stBadge = r.status === "approved"
+            ? '<span class="badge approved">✓ Đã duyệt</span>'
+            : r.status === "rejected"
+              ? '<span class="badge rejected">✕ Từ chối</span>'
+              : '<span class="badge pending">⏳ Chờ duyệt</span>';
+          var acts = r.status === "pending"
+            ? '<button type="button" class="btn xs green" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '">✓ Duyệt &amp; Mở VIP</button> ' +
+              '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '">✕ Từ chối</button>'
+            : '<small style="color:#94A3B8;">Đã xử lý</small>';
+          return '<tr>' +
+            '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
+            '<td><code>' + esc(r.txCode) + '</code></td>' +
+            '<td><strong>' + esc(formatVnd(r.amount)) + '</strong></td>' +
+            '<td>' + esc(r.note || "—") + '</td>' +
+            '<td>' + stBadge + '</td>' +
+            '<td>' + acts + '</td>' +
+          '</tr>';
+        }).join("");
+
+        $("pay-tbody").querySelectorAll("[data-pay-ok]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            approvePayment(b.getAttribute("data-pay-ok"), b.getAttribute("data-pay-uid"));
+          });
+        });
+        $("pay-tbody").querySelectorAll("[data-pay-no]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            rejectPayment(b.getAttribute("data-pay-no"));
+          });
+        });
+      }
+
+      async function setEntitlement(uid, active, note) {
+        if (!uid) return;
+        if (state.demo) {
+          state.entitlements[uid] = { active: Boolean(active), plan: active ? "vip_20k" : "free", note: note || "" };
+          renderDashboard();
+          return;
+        }
+        var api = window.KETAuth;
+        var fs = api._fb.fsMod;
+        await fs.setDoc(fs.doc(api._fb.db, "entitlements", uid), {
+          active: Boolean(active),
+          plan: active ? "vip_20k" : "free",
+          note: note || "",
+          updatedAt: fs.serverTimestamp()
+        }, { merge: true });
+        state.entitlements[uid] = { active: Boolean(active), plan: active ? "vip_20k" : "free" };
+        renderDashboard();
+      }
+
+      async function approvePayment(reqId, uid) {
+        try {
+          if (state.demo) {
+            state.paymentRequests = state.paymentRequests.map(function (r) {
+              return r.id === reqId ? Object.assign({}, r, { status: "approved" }) : r;
+            });
+            await setEntitlement(uid, true, "Duyệt demo");
+            showBoxMsg("pay-msg", "ok", "✓ (Demo) Đã duyệt yêu cầu và cấp quyền FULL VIP cho UID " + uid);
+            return;
+          }
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          await Promise.all([
+            fs.setDoc(fs.doc(api._fb.db, "entitlements", uid), {
+              active: true, plan: "vip_20k", requestId: reqId, grantedAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp()
+            }, { merge: true }),
+            fs.setDoc(fs.doc(api._fb.db, "payment_requests", reqId), {
+              status: "approved", reviewedAt: fs.serverTimestamp()
+            }, { merge: true })
+          ]);
+          state.entitlements[uid] = { active: true, plan: "vip_20k" };
+          state.paymentRequests = state.paymentRequests.map(function (r) {
+            return r.id === reqId ? Object.assign({}, r, { status: "approved" }) : r;
+          });
+          showBoxMsg("pay-msg", "ok", "✓ Đã duyệt 20.000đ và mở khóa FULL VIP vĩnh viễn!");
+          renderDashboard();
+        } catch (err) {
+          showBoxMsg("pay-msg", "err", "Lỗi duyệt: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      async function rejectPayment(reqId) {
+        try {
+          if (state.demo) {
+            state.paymentRequests = state.paymentRequests.map(function (r) {
+              return r.id === reqId ? Object.assign({}, r, { status: "rejected" }) : r;
+            });
+            showBoxMsg("pay-msg", "warn", "(Demo) Đã đánh dấu từ chối yêu cầu " + reqId);
+            renderDashboard();
+            return;
+          }
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          await fs.setDoc(fs.doc(api._fb.db, "payment_requests", reqId), {
+            status: "rejected", reviewedAt: fs.serverTimestamp()
+          }, { merge: true });
+          state.paymentRequests = state.paymentRequests.map(function (r) {
+            return r.id === reqId ? Object.assign({}, r, { status: "rejected" }) : r;
+          });
+          showBoxMsg("pay-msg", "warn", "Đã từ chối yêu cầu.");
+          renderDashboard();
+        } catch (err) {
+          showBoxMsg("pay-msg", "err", "Lỗi cập nhật: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      function fillQrForm() {
+        var c = state.payCfg || {};
+        $("cfg-bank").value = c.bankId || "";
+        $("cfg-acc-no").value = c.accountNo || "";
+        $("cfg-acc-name").value = c.accountName || "";
+        $("cfg-amount").value = c.amount || 20000;
+        $("cfg-prefix").value = c.notePrefix || "KETVIP";
+        $("cfg-zalo").value = c.contactZalo || "";
+        updateQrPreview();
+      }
+
+      function updateQrPreview() {
+        var bankId = $("cfg-bank").value.trim();
+        var acc = $("cfg-acc-no").value.trim().replace(/\s+/g, "");
+        var name = $("cfg-acc-name").value.trim();
+        var amt = Number($("cfg-amount").value) || 20000;
+        var prefix = $("cfg-prefix").value.trim() || "KETVIP";
+        var img = $("qr-preview-img");
+        var empty = $("qr-preview-empty");
+        var lbl = $("qr-preview-lbl");
+        if (!bankId || !acc) {
+          img.classList.add("hidden");
+          empty.classList.remove("hidden");
+          lbl.textContent = "Chưa có STK";
+          return;
+        }
+        var url = "https://img.vietqr.io/image/" + encodeURIComponent(bankId) + "-" + encodeURIComponent(acc) +
+          "-compact2.png?amount=" + encodeURIComponent(String(amt)) +
+          "&addInfo=" + encodeURIComponent(prefix + " DEMO") +
+          (name ? "&accountName=" + encodeURIComponent(name) : "");
+        img.src = url;
+        img.classList.remove("hidden");
+        empty.classList.add("hidden");
+        lbl.textContent = (BANK_NAMES[bankId] || bankId) + " · " + acc + " · " + formatVnd(amt);
       }
 
       function renderChart(todayKey) {
         var maxVal = Math.max(1, state.daily.reduce(function (m, d) { return Math.max(m, Number(d.total) || 0); }, 0));
         var sum14 = state.daily.reduce(function (s, d) { return s + (Number(d.total) || 0); }, 0);
         $("chart-total-14").textContent = "Tổng 14 ngày: " + sum14.toLocaleString("vi-VN") + " lượt";
-
         $("chart-14").innerHTML = state.daily.map(function (d) {
           var v = Number(d.total) || 0;
           var h = Math.max(4, Math.round((v / maxVal) * 100));
-          var isToday = d.date === todayKey;
-          return (
-            '<div class="bar-col" title="' + esc(d.date) + ": " + v + ' lượt">' +
+          return '<div class="bar-col" title="' + esc(d.date) + ": " + v + ' lượt">' +
             '<span class="bar-val">' + (v > 0 ? v : "") + "</span>" +
-            '<div class="bar-track"><div class="bar-fill' + (isToday ? " today" : "") + '" style="height:' + h + '%"></div></div>' +
-            '<span class="bar-lbl">' + esc(shortDay(d.date)) + "</span>" +
-            "</div>"
-          );
+            '<div class="bar-track"><div class="bar-fill' + (d.date === todayKey ? " today" : "") + '" style="height:' + h + '%"></div></div>' +
+            '<span class="bar-lbl">' + esc(shortDay(d.date)) + "</span></div>";
         }).join("");
       }
 
       function sortValue(u, key) {
         if (key === "name") return String(u.displayName || u.email || "").toLowerCase();
         if (key === "lastSeen") return Number(u.lastSeenMs) || 0;
+        if (key === "listening") return Number(u.ketListening && u.ketListening.testsCompleted) || 0;
         if (key === "kills") return (Number(u.ketFire && u.ketFire.kills) || 0) + (Number(u.ketKrunker && u.ketKrunker.totalKills) || 0);
         if (key === "ketPlay") return Number(u.ketPlay && u.ketPlay.mastered) || 0;
         if (key === "ketFire") return Number(u.ketFire && u.ketFire.mastered) || 0;
@@ -690,59 +836,69 @@ service cloud.firestore {
         var q = String($("search-learner").value || "").trim().toLowerCase();
         var rows = state.learners.filter(function (u) {
           if (!q) return true;
-          return String(u.displayName || "").toLowerCase().indexOf(q) >= 0 ||
-            String(u.email || "").toLowerCase().indexOf(q) >= 0;
+          return String(u.displayName || "").toLowerCase().indexOf(q) >= 0 || String(u.email || "").toLowerCase().indexOf(q) >= 0;
         });
-
         rows.sort(function (a, b) {
           var va = sortValue(a, state.sortKey);
           var vb = sortValue(b, state.sortKey);
           var cmp = typeof va === "string" ? va.localeCompare(vb, "vi") : (va - vb);
           return state.sortDir === "asc" ? cmp : -cmp;
         });
-
         $("learner-count-lbl").textContent = rows.length + " học viên" + (q ? " (đang lọc)" : "");
-
         if (!rows.length) {
-          $("learner-tbody").innerHTML = '<tr><td colspan="6" class="empty-row">Chưa có học viên nào khớp bộ lọc.</td></tr>';
+          $("learner-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Chưa có học viên nào khớp bộ lọc.</td></tr>';
           return;
         }
 
         var html = "";
         rows.forEach(function (u) {
           var name = u.displayName || (u.email ? u.email.split("@")[0] : "Học viên");
-          var initial = String(name).charAt(0).toUpperCase();
           var ava = u.photoURL
             ? '<img class="u-ava" src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" />'
-            : '<span class="u-ava">' + esc(initial) + "</span>";
+            : '<span class="u-ava">' + esc(String(name).charAt(0).toUpperCase()) + "</span>";
           var um = Number(u.uniqueMastered) || 0;
           var pct = Math.min(100, Math.round((um / TOTAL_VOCAB) * 100));
           var p = u.ketPlay || {};
           var f = u.ketFire || {};
           var k = u.ketKrunker || {};
+          var lt = u.ketListening || {};
+          var isVip = Boolean(state.entitlements[u.uid] && state.entitlements[u.uid].active);
 
           html +=
             '<tr class="learner-row" data-uid="' + esc(u.uid) + '">' +
-            '<td><div class="user-cell">' + ava + '<div><span class="u-name">' + esc(name) + '</span><span class="u-mail">' + esc(u.email) + "</span></div></div></td>" +
-            '<td><strong>' + um + "</strong> / 1.941 (" + pct + '%)<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div></td>' +
-            "<td>" + (p.mastered || 0) + " từ · ⭐ " + (p.score || 0) + "</td>" +
-            "<td>" + (f.mastered || 0) + " từ · 🏆 " + (f.booyahs || 0) + " · 💀 " + (f.kills || 0) + "</td>" +
-            "<td>" + (k.mastered || 0) + " từ · " + (k.matches || 0) + " trận · " + (k.kr || 0) + " KR</td>" +
-            "<td>" + esc(formatAgo(u.lastSeenMs)) + "</td>" +
-            "</tr>";
+              '<td><div class="user-cell">' + ava + '<div><span class="u-name">' + esc(name) + '</span><span class="u-mail">' + esc(u.email) + '</span></div></div></td>' +
+              '<td><strong>' + um + '</strong> (' + pct + '%)<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div></td>' +
+              '<td>' + (p.mastered || 0) + ' từ · ⭐ ' + (p.score || 0) + '</td>' +
+              '<td>' + (f.mastered || 0) + ' từ · 🏆 ' + (f.booyahs || 0) + '</td>' +
+              '<td>' + (k.mastered || 0) + ' từ · ' + (k.matches || 0) + ' trận</td>' +
+              '<td>' + (lt.testsCompleted || 0) + ' đề · ' + (lt.avgAccuracy || 0) + '%</td>' +
+              '<td>' + (isVip ? '<span class="badge vip">👑 VIP</span> ' : '<span class="badge free">Free</span> ') +
+                '<button type="button" class="btn xs ' + (isVip ? "red" : "green") + '" data-toggle-vip="' + esc(u.uid) + '" data-next-vip="' + (isVip ? "0" : "1") + '">' + (isVip ? "Hủy" : "Cấp VIP") + '</button></td>' +
+              '<td>' + esc(formatAgo(u.lastSeenMs)) + '</td>' +
+            '</tr>';
 
           if (state.expandedUid === u.uid) {
-            html +=
-              '<tr class="detail-row"><td colspan="6"><div class="detail-grid">' +
-              '<div class="detail-card"><strong>🎮 KET Play</strong>Từ đã thuộc: ' + (p.mastered || 0) + "<br>Điểm cao: " + (p.score || 0) + "<br>Chuỗi kỷ lục: " + (p.bestStreak || 0) + "<br>Từ hay sai: " + (p.mistakes || 0) + "</div>" +
-              '<div class="detail-card"><strong>🪂 KET FIRE</strong>Từ đã thuộc: ' + (f.mastered || 0) + "<br>BOOYAH: " + (f.booyahs || 0) + "<br>Kills / Headshot: " + (f.kills || 0) + " / " + (f.headshots || 0) + "<br>Từ hay sai: " + (f.mistakes || 0) + "</div>" +
-              '<div class="detail-card"><strong>🧱 KRUNKER.KET</strong>Từ đã thuộc: ' + (k.mastered || 0) + "<br>KR: " + (k.kr || 0) + " · Trận: " + (k.matches || 0) + "<br>Kills / HS: " + (k.totalKills || 0) + " / " + (k.totalHs || 0) + "<br>Băng đạn hiện tại: " + (k.passedCount || 0) + " / " + (k.batchCount || 30) + "</div>" +
-              "</div></td></tr>";
+            html += '<tr class="detail-row"><td colspan="8"><div class="detail-grid">' +
+              '<div class="detail-card"><strong>🎮 KET Play</strong>Từ: ' + (p.mastered || 0) + '<br>Điểm: ' + (p.score || 0) + '<br>Chuỗi: ' + (p.bestStreak || 0) + '</div>' +
+              '<div class="detail-card"><strong>🪂 KET FIRE</strong>Từ: ' + (f.mastered || 0) + '<br>BOOYAH: ' + (f.booyahs || 0) + '<br>Kills/HS: ' + (f.kills || 0) + '/' + (f.headshots || 0) + '</div>' +
+              '<div class="detail-card"><strong>🧱 KRUNKER.KET</strong>Từ: ' + (k.mastered || 0) + '<br>KR: ' + (k.kr || 0) + ' · Trận: ' + (k.matches || 0) + '</div>' +
+              '<div class="detail-card"><strong>🎧 Listening A1–C2</strong>Đã làm: ' + (lt.testsCompleted || 0) + ' đề<br>Độ chính xác TB: ' + (lt.avgAccuracy || 0) + '%<br>Điểm yếu nhất: ' + esc(lt.weakestSkill || "—") + '</div>' +
+            '</div></td></tr>';
           }
         });
 
         $("learner-tbody").innerHTML = html;
-        Array.prototype.forEach.call($("learner-tbody").querySelectorAll(".learner-row"), function (tr) {
+        $("learner-tbody").querySelectorAll("[data-toggle-vip]").forEach(function (b) {
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var uid = b.getAttribute("data-toggle-vip");
+            var next = b.getAttribute("data-next-vip") === "1";
+            setEntitlement(uid, next, next ? "Admin cấp trực tiếp" : "Admin thu hồi").then(function () {
+              showBoxMsg("pay-msg", "ok", next ? "✓ Đã cấp VIP cho UID " + uid : "Đã hủy VIP cho UID " + uid);
+            });
+          });
+        });
+        $("learner-tbody").querySelectorAll(".learner-row").forEach(function (tr) {
           tr.addEventListener("click", function () {
             var uid = tr.getAttribute("data-uid");
             state.expandedUid = state.expandedUid === uid ? null : uid;
@@ -751,34 +907,53 @@ service cloud.firestore {
         });
       }
 
+      function renderCustomTests() {
+        var list = state.customTests || [];
+        if (!list.length) {
+          $("custom-tests-list").innerHTML = '<small style="color:#94A3B8;">Chưa có đề bổ sung nào ngoài 30 đề gốc.</small>';
+          return;
+        }
+        $("custom-tests-list").innerHTML = list.map(function (t) {
+          return '<div class="custom-item">' +
+            '<div><strong>' + esc(t.level) + ' · ' + esc(t.title) + '</strong> <span class="badge ' + (t.free ? "approved" : "vip") + '">' + (t.free ? "Free" : "VIP") + '</span><br><small style="color:#94A3B8;">ID: <code>' + esc(t.id) + '</code> · ' + esc(t.topic || "") + '</small></div>' +
+            '<button type="button" class="btn xs red" data-del-ct="' + esc(t.id) + '">🗑 Xóa</button>' +
+          '</div>';
+        }).join("");
+        $("custom-tests-list").querySelectorAll("[data-del-ct]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var id = b.getAttribute("data-del-ct");
+            if (state.demo) {
+              state.customTests = state.customTests.filter(function (x) { return x.id !== id; });
+              renderCustomTests();
+              return;
+            }
+            var api = window.KETAuth;
+            await api._fb.fsMod.deleteDoc(api._fb.fsMod.doc(api._fb.db, "custom_tests", id));
+            state.customTests = state.customTests.filter(function (x) { return x.id !== id; });
+            renderCustomTests();
+          });
+        });
+      }
+
       function exportCsv() {
-        var header = ["Ten hoc vien", "Email", "Tu da thuoc (gop)", "Ty le (%)", "KET Play tu", "KET Play diem", "KET FIRE tu", "KET FIRE kills", "KET FIRE booyahs", "Krunker tu", "Krunker KR", "Krunker tran", "Krunker kills", "Trang cuoi", "Lan cuoi"];
+        var header = ["Ten hoc vien", "Email", "VIP", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "Lan cuoi"];
         var lines = [header.join(",")];
         state.learners.forEach(function (u) {
-          var p = u.ketPlay || {};
-          var f = u.ketFire || {};
-          var k = u.ketKrunker || {};
-          var pct = (((Number(u.uniqueMastered) || 0) / TOTAL_VOCAB) * 100).toFixed(1);
+          var isVip = Boolean(state.entitlements[u.uid] && state.entitlements[u.uid].active);
+          var lt = u.ketListening || {};
           var row = [
-            u.displayName || "", u.email || "", u.uniqueMastered || 0, pct,
-            p.mastered || 0, p.score || 0,
-            f.mastered || 0, f.kills || 0, f.booyahs || 0,
-            k.mastered || 0, k.kr || 0, k.matches || 0, k.totalKills || 0,
-            u.lastPage || "", u.lastSeenMs ? new Date(u.lastSeenMs).toLocaleString("vi-VN") : ""
-          ].map(function (cell) {
-            return '"' + String(cell).replace(/"/g, '""') + '"';
-          });
+            u.displayName || "", u.email || "", isVip ? "VIP" : "FREE", u.uniqueMastered || 0,
+            (u.ketPlay && u.ketPlay.mastered) || 0, (u.ketFire && u.ketFire.mastered) || 0,
+            (u.ketKrunker && u.ketKrunker.mastered) || 0, lt.testsCompleted || 0, lt.avgAccuracy || 0,
+            u.lastSeenMs ? new Date(u.lastSeenMs).toLocaleString("vi-VN") : ""
+          ].map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; });
           lines.push(row.join(","));
         });
         var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
-        a.href = url;
-        a.download = "ket-vocab-hoc-vien-" + dayKeyOffset(0) + ".csv";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
+        a.href = url; a.download = "ket-vocab-hoc-vien-" + dayKeyOffset(0) + ".csv";
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
       }
 
       async function loadLiveFirestore() {
@@ -799,18 +974,38 @@ service cloud.firestore {
                 var d = snap.exists() ? snap.data() : {};
                 return { date: k, total: Number(d.total) || 0, uniqueBrowsers: Number(d.uniqueBrowsers) || 0 };
               });
-            }))
+            })),
+            fs.getDocs(fs.collection(db, "entitlements")).catch(function () { return { docs: [] }; }),
+            fs.getDocs(fs.collection(db, "payment_requests")).catch(function () { return { docs: [] }; }),
+            fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return { exists: function () { return false; } }; }),
+            fs.getDocs(fs.collection(db, "custom_tests")).catch(function () { return { docs: [] }; })
           ]);
 
-          var sumSnap = results[0];
-          state.summary = sumSnap.exists() ? sumSnap.data() : { totalVisits: 0, uniqueBrowsers: 0, pages: {} };
-          state.learners = results[1].docs.map(function (docSnap) {
-            var d = docSnap.data() || {};
-            d.uid = d.uid || docSnap.id;
+          state.summary = results[0].exists() ? results[0].data() : { totalVisits: 0, uniqueBrowsers: 0, pages: {} };
+          state.learners = results[1].docs.map(function (ds) {
+            var d = ds.data() || {};
+            d.uid = d.uid || ds.id;
             d.lastSeenMs = tsToMs(d.lastSeenAt || d.updatedAt);
             return d;
           });
           state.daily = results[2];
+
+          var entMap = {};
+          results[3].docs.forEach(function (ds) { entMap[ds.id] = ds.data() || {}; });
+          state.entitlements = entMap;
+
+          state.paymentRequests = results[4].docs.map(function (ds) {
+            var d = ds.data() || {};
+            d.id = ds.id;
+            d.createdMs = tsToMs(d.createdAt);
+            return d;
+          }).sort(function (a, b) { return b.createdMs - a.createdMs; });
+
+          if (results[5].exists()) state.payCfg = Object.assign({}, state.payCfg, results[5].data() || {});
+          state.customTests = results[6].docs.map(function (ds) {
+            var d = ds.data() || {}; d.id = d.id || ds.id; return d;
+          });
+
           state.demo = false;
           $("hdr-sub").textContent = "Đã kết nối Firebase thật · Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN");
           renderDashboard();
@@ -818,78 +1013,158 @@ service cloud.firestore {
           $("hdr-sub").textContent = "Lỗi đọc Firestore";
           $("auth-gate-section").classList.remove("hidden");
           $("ag-title").textContent = "Không đọc được dữ liệu Firestore";
-          $("ag-desc").textContent = "Kiểm tra lại Firestore Rules đã publish chưa và Gmail quản trị đã khớp với biến isAdmin() trong Rules chưa.";
+          $("ag-desc").textContent = "Kiểm tra Firestore Rules mới nhất đã publish trên Firebase Console chưa.";
           $("ag-err").textContent = err && err.message ? err.message : String(err);
           $("ag-err").classList.remove("hidden");
         }
       }
 
-      function enableDemo() {
-        var d = buildDemoData();
-        state.demo = true;
-        state.summary = d.summary;
-        state.daily = d.daily;
-        state.learners = d.learners;
-        $("btn-toggle-demo").classList.add("active");
-        $("btn-toggle-demo").textContent = "👁 Đang xem dữ liệu mẫu";
-        renderDashboard();
-      }
-
-      function disableDemo() {
-        state.demo = false;
-        $("dashboard-section").classList.add("hidden");
-        $("btn-export-csv").classList.add("hidden");
-        $("btn-toggle-demo").classList.remove("active");
-        $("btn-toggle-demo").textContent = "👁 Xem thử giao diện Thống kê (Dữ liệu mẫu)";
-      }
-
-      // Wire static UI controls
+      // Wire events
       $("btn-copy-rules").addEventListener("click", function () {
         var text = $("rules-code").textContent;
-        var done = function () {
-          $("btn-copy-rules").textContent = "✓ Đã copy Rules!";
-          setTimeout(function () { $("btn-copy-rules").textContent = "📋 Copy Rules"; }, 2200);
-        };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
-        } else {
-          fallbackCopy();
-        }
-        function fallbackCopy() {
-          var ta = document.createElement("textarea");
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          ta.remove();
-          done();
-        }
+        var done = function () { $("btn-copy-rules").textContent = "✓ Đã copy Rules!"; setTimeout(function () { $("btn-copy-rules").textContent = "📋 Copy Rules"; }, 2200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fb);
+        else fb();
+        function fb() { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }
       });
 
       $("btn-toggle-demo").addEventListener("click", function () {
-        if (state.demo) disableDemo();
-        else enableDemo();
+        if (state.demo) { state.demo = false; $("dashboard-section").classList.add("hidden"); return; }
+        var d = buildDemoData();
+        Object.assign(state, d, { demo: true });
+        renderDashboard();
       });
-      $("btn-close-demo").addEventListener("click", disableDemo);
+      $("btn-close-demo").addEventListener("click", function () { state.demo = false; $("dashboard-section").classList.add("hidden"); });
       $("btn-export-csv").addEventListener("click", exportCsv);
       $("btn-refresh").addEventListener("click", loadLiveFirestore);
-      $("btn-signout").addEventListener("click", function () {
-        if (window.KETAuth && window.KETAuth.signOut) window.KETAuth.signOut();
-      });
+      $("btn-signout").addEventListener("click", function () { if (window.KETAuth) window.KETAuth.signOut(); });
       $("search-learner").addEventListener("input", renderTable);
       $("sort-learner").addEventListener("change", function () {
-        var parts = this.value.split(":");
-        state.sortKey = parts[0];
-        state.sortDir = parts[1] || "desc";
-        renderTable();
+        var p = this.value.split(":"); state.sortKey = p[0]; state.sortDir = p[1] || "desc"; renderTable();
       });
-      Array.prototype.forEach.call(document.querySelectorAll("th[data-sort]"), function (th) {
+      document.querySelectorAll("th[data-sort]").forEach(function (th) {
         th.addEventListener("click", function () {
           var key = th.getAttribute("data-sort");
           if (state.sortKey === key) state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
           else { state.sortKey = key; state.sortDir = key === "name" ? "asc" : "desc"; }
           renderTable();
         });
+      });
+
+      $("btn-manual-vip").addEventListener("click", function () {
+        var raw = $("manual-vip-input").value.trim();
+        if (!raw) return;
+        var found = state.learners.find(function (u) {
+          return u.uid === raw || String(u.email || "").toLowerCase() === raw.toLowerCase();
+        });
+        var targetUid = found ? found.uid : raw;
+        setEntitlement(targetUid, true, "Cấp thủ công: " + raw).then(function () {
+          $("manual-vip-input").value = "";
+          showBoxMsg("pay-msg", "ok", "✓ Đã cấp FULL VIP cho " + (found ? found.email : targetUid));
+        }).catch(function (err) {
+          showBoxMsg("pay-msg", "err", "Lỗi cấp VIP: " + (err && err.message ? err.message : String(err)));
+        });
+      });
+
+      ["cfg-bank", "cfg-acc-no", "cfg-acc-name", "cfg-amount", "cfg-prefix"].forEach(function (id) {
+        $(id).addEventListener("input", updateQrPreview);
+        $(id).addEventListener("change", updateQrPreview);
+      });
+      $("btn-preview-qr").addEventListener("click", updateQrPreview);
+
+      $("btn-save-qr").addEventListener("click", async function () {
+        var bankId = $("cfg-bank").value.trim();
+        var cfgObj = {
+          bankId: bankId,
+          bankName: BANK_NAMES[bankId] || bankId,
+          accountNo: $("cfg-acc-no").value.trim().replace(/\s+/g, ""),
+          accountName: $("cfg-acc-name").value.trim().toUpperCase(),
+          amount: Math.max(1000, Number($("cfg-amount").value) || 20000),
+          notePrefix: ($("cfg-prefix").value.trim() || "KETVIP").toUpperCase(),
+          contactZalo: $("cfg-zalo").value.trim()
+        };
+        if (!cfgObj.bankId || !cfgObj.accountNo) {
+          showBoxMsg("qr-msg", "warn", "Vui lòng chọn Ngân hàng và nhập Số tài khoản.");
+          return;
+        }
+        state.payCfg = cfgObj;
+        updateQrPreview();
+        if (state.demo) {
+          showBoxMsg("qr-msg", "ok", "✓ (Demo) Đã lưu cấu hình VietQR " + cfgObj.bankName + " · " + cfgObj.accountNo + " · " + formatVnd(cfgObj.amount));
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "config", "payment"), cfgObj, { merge: true });
+          showBoxMsg("qr-msg", "ok", "✓ Đã lưu cấu hình VietQR lên Firestore! Học viên sẽ thấy mã QR mới ngay.");
+        } catch (err) {
+          showBoxMsg("qr-msg", "err", "Lỗi lưu VietQR: " + (err && err.message ? err.message : String(err)));
+        }
+      });
+
+      $("btn-fill-sample-json").addEventListener("click", function () {
+        $("ct-json").value = JSON.stringify({
+          id: "a2-custom-1",
+          level: "A2",
+          index: 6,
+          free: false,
+          title: "Weekend Museum Tour",
+          topic: "Culture & Travel",
+          durationMin: 8,
+          parts: [
+            {
+              num: 1,
+              type: "mcq",
+              title: "Short Conversation",
+              instructions: "Choose the correct answer.",
+              audioUrl: "",
+              script: [
+                { qId: "a2-custom-1-q1", speaker: "Ben", voice: "male_uk", text: "Shall we meet at the museum at nine? Actually, it opens at ten on Sundays." }
+              ],
+              questions: [
+                {
+                  id: "a2-custom-1-q1",
+                  num: 1,
+                  type: "mcq",
+                  skill: "distractor",
+                  prompt: "What time does the museum open on Sunday?",
+                  options: ["9:00", "10:00", "11:00"],
+                  answer: 1,
+                  evidence: "opens at ten on Sundays",
+                  whyWrong: { "0": "9 giờ là giờ Ben đề xuất ban đầu trước khi sửa lại.", "2": "Không có thông tin 11 giờ trong đoạn thoại." },
+                  fixTip: "Nghe tiếp sau từ 'Actually' để bắt thông tin đúng cuối cùng.",
+                  vocabTags: ["open", "Sunday", "actually"]
+                }
+              ]
+            }
+          ]
+        }, null, 2);
+      });
+
+      $("btn-save-custom-test").addEventListener("click", async function () {
+        var raw = $("ct-json").value.trim();
+        if (!raw) { showBoxMsg("ct-msg", "warn", "Chưa có dữ liệu JSON."); return; }
+        var obj;
+        try { obj = JSON.parse(raw); } catch (e) { showBoxMsg("ct-msg", "err", "JSON không hợp lệ: " + e.message); return; }
+        if (!obj.id || !/^(A1|A2|B1|B2|C1|C2)$/.test(String(obj.level || "")) || !obj.title || !Array.isArray(obj.parts) || !obj.parts.length) {
+          showBoxMsg("ct-msg", "err", "Thiếu trường bắt buộc: id, level (A1–C2), title, parts[].");
+          return;
+        }
+        if (state.demo) {
+          state.customTests = state.customTests.filter(function (x) { return x.id !== obj.id; }).concat([obj]);
+          renderCustomTests();
+          showBoxMsg("ct-msg", "ok", "✓ (Demo) Đã thêm đề " + obj.id + " vào cấp " + obj.level);
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "custom_tests", obj.id), obj);
+          state.customTests = state.customTests.filter(function (x) { return x.id !== obj.id; }).concat([obj]);
+          renderCustomTests();
+          showBoxMsg("ct-msg", "ok", "✓ Đã lưu đề riêng " + obj.id + " lên Firestore! Trang listening-tests/ sẽ hiện ngay.");
+        } catch (err) {
+          showBoxMsg("ct-msg", "err", "Lỗi lưu đề: " + (err && err.message ? err.message : String(err)));
+        }
       });
 
       $("btn-admin-google").addEventListener("click", function () {
@@ -900,7 +1175,8 @@ service cloud.firestore {
         });
       });
 
-      function onAuthState(detail) {
+      document.addEventListener("ket-auth-user", function (e) {
+        var detail = e.detail;
         var api = window.KETAuth;
         if (!api || !api.configured) return;
         $("setup-section").classList.add("hidden");
@@ -912,32 +1188,22 @@ service cloud.firestore {
           $("btn-export-csv").classList.add("hidden");
           $("btn-signout").classList.add("hidden");
           $("auth-gate-section").classList.remove("hidden");
-          $("ag-title").textContent = "Đăng nhập Google Quản trị";
-          $("ag-desc").textContent = "Dùng đúng Gmail quản trị đã khai báo trong shared/firebase-config.js để xem lượt truy cập và tiến độ học viên.";
           $("btn-admin-google").classList.remove("hidden");
           return;
         }
-
         $("btn-signout").classList.remove("hidden");
         if (!detail.isAdmin) {
-          $("hdr-sub").textContent = "Tài khoản không có quyền quản trị: " + (user.email || "");
+          $("hdr-sub").textContent = "Không có quyền quản trị: " + (user.email || "");
           $("dashboard-section").classList.add("hidden");
-          $("btn-refresh").classList.add("hidden");
-          $("btn-export-csv").classList.add("hidden");
           $("auth-gate-section").classList.remove("hidden");
           $("ag-title").textContent = "⛔ Chỉ dành cho Admin";
-          $("ag-desc").textContent = "Bạn đang đăng nhập bằng " + (user.email || "") + ". Email này không nằm trong danh sách adminEmails của shared/firebase-config.js.";
+          $("ag-desc").textContent = "Tài khoản " + (user.email || "") + " không nằm trong adminEmails.";
           $("btn-admin-google").classList.add("hidden");
           return;
         }
-
         $("auth-gate-section").classList.add("hidden");
         $("btn-refresh").classList.remove("hidden");
         loadLiveFirestore();
-      }
-
-      document.addEventListener("ket-auth-user", function (e) {
-        onAuthState(e.detail);
       });
 
       document.addEventListener("DOMContentLoaded", function () {
@@ -946,7 +1212,10 @@ service cloud.firestore {
           $("hdr-sub").textContent = "Chế độ cài đặt — Chưa dán cấu hình Firebase";
           $("setup-section").classList.remove("hidden");
           var params = new URLSearchParams(location.search || "");
-          if (params.get("demo") === "1") enableDemo();
+          if (params.get("demo") === "1") {
+            Object.assign(state, buildDemoData(), { demo: true });
+            renderDashboard();
+          }
         } else {
           $("hdr-sub").textContent = "Đang xác thực tài khoản Google...";
         }
