@@ -40,14 +40,28 @@
       .replace(/"/g, "&quot;");
   }
 
+  function fmtShortDate(dateStr) {
+    var p = String(dateStr || "").split("-");
+    return p.length === 3 ? p[2] + "/" + p[1] : dateStr;
+  }
+
   function getMergedCatalog() {
-    var base = M.CATALOG.slice();
+    var seen = Object.create(null);
+    var out = [];
+    function pushUnique(item) {
+      if (!item || !item.id || seen[item.id]) return;
+      seen[item.id] = true;
+      out.push(item);
+    }
+
+    (M.CATALOG || []).forEach(pushUnique);
+    if (typeof M.getDailyCatalog === "function") {
+      (M.getDailyCatalog() || []).forEach(pushUnique);
+    }
     var custom = Paywall.getCustomTests() || [];
     custom.forEach(function (ct) {
       if (!ct || !ct.id) return;
-      var exists = base.some(function (b) { return b.id === ct.id; });
-      if (exists) return;
-      base.push({
+      pushUnique({
         id: ct.id,
         level: String(ct.level || "A2").toUpperCase(),
         index: Number(ct.index) || 99,
@@ -62,13 +76,24 @@
         isCustom: true
       });
     });
-    return base;
+    return out;
   }
 
   function findTestObject(testId) {
     var custom = Paywall.getCustomTests() || [];
     var foundC = custom.find(function (t) { return t.id === testId; });
     if (foundC) return Promise.resolve(foundC);
+
+    if (typeof M.getDailyCatalog === "function") {
+      var foundD = (M.getDailyCatalog() || []).find(function (t) { return t.id === testId; });
+      if (foundD && foundD.dailyDate) {
+        return M.loadDailyBatch(foundD.dailyDate).then(function (list) {
+          var obj = list.find(function (t) { return t.id === testId; });
+          if (!obj) throw new Error("Không tìm thấy dữ liệu đề hằng ngày " + testId);
+          return obj;
+        });
+      }
+    }
 
     var cat = M.findTestMeta(testId);
     if (!cat) return Promise.reject(new Error("Không tìm thấy đề " + testId));
@@ -84,6 +109,11 @@
     var stats = Store.getStats(catalog);
     var isVip = Paywall.isVipActive();
     var priceTxt = Paywall.formatVnd(Paywall.getConfig().amount);
+
+    var subEl = document.querySelector(".lt-brand-sub");
+    if (subEl) {
+      subEl.textContent = catalog.length + " đề gốc chuẩn Cambridge · 2 đề Free/cấp · Tự cập nhật 3h sáng";
+    }
 
     var doneEl = document.getElementById("st-done");
     var avgEl = document.getElementById("st-avg");
@@ -184,12 +214,23 @@
     }).join("");
 
     var lvTests = catalog.filter(function (c) { return c.level === activeLv; });
-    lvTests.sort(function (a, b) { return (a.index || 99) - (b.index || 99); });
+    var latestDate = typeof M.getLatestDailyDate === "function" ? M.getLatestDailyDate() : "";
+    lvTests.sort(function (a, b) {
+      var rankA = (a.free === true || (!a.isDaily && !a.isCustom && Number(a.index) <= M.FREE_PER_LEVEL)) ? 0 : a.isDaily ? 1 : a.isCustom ? 3 : 2;
+      var rankB = (b.free === true || (!b.isDaily && !b.isCustom && Number(b.index) <= M.FREE_PER_LEVEL)) ? 0 : b.isDaily ? 1 : b.isCustom ? 3 : 2;
+      if (rankA !== rankB) return rankA - rankB;
+      if (rankA === 1) {
+        var cmpD = String(b.dailyDate || "").localeCompare(String(a.dailyDate || ""));
+        if (cmpD !== 0) return cmpD;
+      }
+      return (Number(a.index) || 99) - (Number(b.index) || 99);
+    });
 
     var filtered = lvTests.filter(function (t) {
       var att = Store.state.attempts[t.id];
       var done = Boolean(att && att.count > 0);
-      var isFree = t.free === true || Number(t.index) <= M.FREE_PER_LEVEL;
+      var isFree = t.free === true || (!t.isDaily && !t.isCustom && Number(t.index) <= M.FREE_PER_LEVEL);
+      if (appState.filter === "latest") return Boolean(latestDate && t.isDaily && t.dailyDate === latestDate);
       if (appState.filter === "free") return isFree;
       if (appState.filter === "vip") return !isFree;
       if (appState.filter === "todo") return !done;
@@ -197,15 +238,27 @@
       return true;
     });
 
-    var filters = [
-      { id: "all", lbl: "Tất cả (" + lvTests.length + ")" },
+    var filterItems = [
+      { id: "all", lbl: "Tất cả (" + lvTests.length + ")" }
+    ];
+    if (latestDate) {
+      filterItems.push({ id: "latest", lbl: "🆕 Mới nhất (" + fmtShortDate(latestDate) + ")" });
+    }
+    filterItems.push(
       { id: "free", lbl: "🆓 Miễn phí" },
       { id: "vip", lbl: "👑 VIP " + priceTxt },
       { id: "todo", lbl: "Chưa làm" },
       { id: "done", lbl: "Đã làm" }
-    ].map(function (f) {
+    );
+    var filters = filterItems.map(function (f) {
       return '<button type="button" class="chip-btn ' + (appState.filter === f.id ? "active" : "") + '" data-filter="' + f.id + '">' + esc(f.lbl) + '</button>';
     }).join("");
+
+    var dailyMan = typeof M.getDailyManifest === "function" ? M.getDailyManifest() : null;
+    var latestBatch = dailyMan && Array.isArray(dailyMan.batches) && dailyMan.batches[0];
+    var dailyBannerHtml = latestBatch
+      ? '<div class="lt-banner ok"><span>✨ <strong>Đề nghe mới tự động (' + esc(fmtShortDate(latestBatch.date)) + '):</strong> đã cập nhật <strong>+' + (Number(latestBatch.count) || (latestBatch.tests ? latestBatch.tests.length : 10)) + ' đề A1–C2</strong>! Mỗi ngày tự thêm lúc 3:00 sáng.</span><button type="button" class="lt-btn xs sky" id="lib-filter-latest">🆕 Xem đề mới nhất</button></div>'
+      : '';
 
     var promoHtml = isVip
       ? '<div class="lt-banner ok"><span>👑 <strong>Bạn đang có quyền FULL VIP!</strong> Đã mở khóa vĩnh viễn toàn bộ ' + catalog.length + ' đề nghe từ A1 đến C2.</span><button type="button" class="lt-btn xs sky" id="lib-open-roadmap">🗺 Xem lộ trình 7 ngày</button></div>'
@@ -214,16 +267,20 @@
     var cardsHtml = filtered.length
       ? filtered.map(function (t) {
         var unlocked = Paywall.isTestUnlocked(t);
-        var isFree = t.free === true || Number(t.index) <= M.FREE_PER_LEVEL;
+        var isFree = t.free === true || (!t.isDaily && !t.isCustom && Number(t.index) <= M.FREE_PER_LEVEL);
         var att = Store.state.attempts[t.id];
         var done = Boolean(att && att.count > 0);
+        var idxLbl = t.isDaily
+          ? (esc(t.level) + " · " + esc(fmtShortDate(t.dailyDate)))
+          : (esc(t.level) + " · Đề #" + (t.index > 50 ? "Mới" : t.index));
         return '<article class="test-card ' + (unlocked ? "" : "locked") + '">' +
           '<div class="tc-top">' +
             '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
               '<span class="tc-badge ' + (isFree ? "free" : "vip") + '">' + (isFree ? "🆓 MIỄN PHÍ" : (unlocked ? "👑 VIP · ĐÃ MỞ" : "🔒 VIP " + esc(priceTxt))) + '</span>' +
+              (t.isDaily ? '<span class="tc-badge daily">🆕 Mới ' + esc(fmtShortDate(t.dailyDate)) + '</span>' : '') +
               (t.isCustom ? '<span class="tc-badge custom">🆕 Đề bổ sung</span>' : '') +
             '</div>' +
-            '<span class="tc-idx">' + esc(t.level) + ' · Đề #' + (t.index > 50 ? "Mới" : t.index) + '</span>' +
+            '<span class="tc-idx">' + idxLbl + '</span>' +
           '</div>' +
           '<h2 class="tc-title">' + esc(t.title) + '</h2>' +
           '<p class="tc-topic">Chủ đề: ' + esc(t.topic) + '</p>' +
@@ -238,6 +295,7 @@
 
     stage.innerHTML =
       promoHtml +
+      dailyBannerHtml +
       '<div class="level-tabs" role="tablist" aria-label="Chọn cấp độ CEFR">' + tabsHtml + '</div>' +
       '<section class="lt-panel">' +
         '<div class="level-header">' +
@@ -267,6 +325,8 @@
     });
     var upBtn = stage.querySelector("#lib-upgrade-btn");
     if (upBtn) upBtn.addEventListener("click", function () { Paywall.openUpgradeModal(null); });
+    var flBtn = stage.querySelector("#lib-filter-latest");
+    if (flBtn) flBtn.addEventListener("click", function () { appState.filter = "latest"; renderLibrary(); });
     var rm1 = stage.querySelector("#lib-open-roadmap");
     if (rm1) rm1.addEventListener("click", renderRoadmapView);
     var rm2 = stage.querySelector("#lib-open-rm-2");
@@ -1075,9 +1135,16 @@
     openRoadmap: renderRoadmapView,
     openLibrary: renderLibrary,
     openUpgrade: function (t) { Paywall.openUpgradeModal(t || null); },
+    getMergedCatalog: getMergedCatalog,
     getState: function () { return appState; }
   };
 
   renderLibrary();
   Paywall.refresh();
+  if (typeof M.loadDailyManifest === "function") {
+    M.loadDailyManifest().then(function () {
+      syncTopbar();
+      if (appState.view === "library") renderLibrary();
+    });
+  }
 })();

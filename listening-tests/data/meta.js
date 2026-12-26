@@ -6,8 +6,9 @@
   "use strict";
 
   window.LTData = window.LTData || {};
+  window.LTDailyTests = window.LTDailyTests || {};
 
-  var ASSET_VER = "202606lt";
+  var ASSET_VER = "202606lt3";
 
   var LEVELS = [
     {
@@ -195,6 +196,91 @@
   ];
 
   var _loadingPromises = {};
+  var _dailyManifest = { updatedAt: "", totalDailyTests: 0, batches: [] };
+  var _dailyCatalog = [];
+  var _dailyBatchPromises = {};
+
+  function loadDailyManifest() {
+    var url = "./data/daily-manifest.json?ts=" + Math.floor(Date.now() / 60000);
+    if (typeof fetch !== "function") return Promise.resolve([]);
+    return fetch(url)
+      .then(function (r) {
+        if (!r.ok) return null;
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data || !Array.isArray(data.batches)) return [];
+        var sorted = data.batches.slice().sort(function (a, b) {
+          return String(b.date || "").localeCompare(String(a.date || ""));
+        });
+        _dailyManifest = {
+          updatedAt: data.updatedAt || "",
+          totalDailyTests: Number(data.totalDailyTests) || 0,
+          batches: sorted
+        };
+        var flat = [];
+        sorted.forEach(function (batch) {
+          var bDate = String(batch.date || "");
+          (Array.isArray(batch.tests) ? batch.tests : []).forEach(function (t) {
+            if (!t || !t.id) return;
+            flat.push(Object.assign({}, t, {
+              free: false,
+              isDaily: true,
+              dailyDate: t.dailyDate || bDate
+            }));
+          });
+        });
+        _dailyCatalog = flat;
+        if (!_dailyManifest.totalDailyTests) _dailyManifest.totalDailyTests = flat.length;
+        return _dailyCatalog;
+      })
+      .catch(function () {
+        return [];
+      });
+  }
+
+  function loadDailyBatch(dateStr) {
+    var d = String(dateStr || "").trim();
+    if (!d) return Promise.reject(new Error("Thiếu ngày đợt đề hằng ngày."));
+    if (Array.isArray(window.LTDailyTests[d])) {
+      return Promise.resolve(window.LTDailyTests[d]);
+    }
+    if (_dailyBatchPromises[d]) return _dailyBatchPromises[d];
+
+    _dailyBatchPromises[d] = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "./data/daily/" + encodeURIComponent(d) + ".js?v=" + encodeURIComponent(d);
+      s.async = true;
+      s.onload = function () {
+        if (Array.isArray(window.LTDailyTests[d])) {
+          resolve(window.LTDailyTests[d]);
+        } else {
+          delete _dailyBatchPromises[d];
+          reject(new Error("Dữ liệu đợt đề ngày " + d + " không hợp lệ."));
+        }
+      };
+      s.onerror = function () {
+        delete _dailyBatchPromises[d];
+        reject(new Error("Không tải được đợt đề ngày " + d + "."));
+      };
+      document.head.appendChild(s);
+    });
+    return _dailyBatchPromises[d];
+  }
+
+  function getDailyCatalog() {
+    return _dailyCatalog;
+  }
+
+  function getDailyManifest() {
+    return _dailyManifest;
+  }
+
+  function getLatestDailyDate() {
+    return _dailyManifest.batches && _dailyManifest.batches.length
+      ? String(_dailyManifest.batches[0].date || "")
+      : "";
+  }
 
   function getLevelMeta(level) {
     var id = String(level || "").toUpperCase();
@@ -258,6 +344,11 @@
     getLevelMeta: getLevelMeta,
     findTestMeta: findTestMeta,
     loadLevel: loadLevel,
-    loadAllLevels: loadAllLevels
+    loadAllLevels: loadAllLevels,
+    loadDailyManifest: loadDailyManifest,
+    loadDailyBatch: loadDailyBatch,
+    getDailyCatalog: getDailyCatalog,
+    getDailyManifest: getDailyManifest,
+    getLatestDailyDate: getLatestDailyDate
   };
 })();
