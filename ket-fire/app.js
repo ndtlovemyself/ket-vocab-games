@@ -10,6 +10,53 @@
   const codeInput = document.getElementById('ff-room-code');
   const pvpBox = document.getElementById('ff-pvp-box');
   const pvpStatus = document.getElementById('ff-pvp-status');
+  const ffInvModal = document.getElementById('ff-invite-modal');
+  const ffInvCodeIn = document.getElementById('ff-inv-code-input');
+  const ffInvUrlIn = document.getElementById('ff-inv-url-input');
+  const ffInvStatus = document.getElementById('ff-inv-status');
+  const ffInvNewBtn = document.getElementById('ff-inv-new-code');
+  const ffInvPresets = document.getElementById('ff-inv-presets');
+
+  function showFfInvStatus(msg, isErr = false) {
+    if (!ffInvStatus) return;
+    ffInvStatus.textContent = msg;
+    ffInvStatus.classList.remove('hidden', 'err');
+    if (isErr) ffInvStatus.classList.add('err');
+  }
+
+  function updateFfInvFields(code, syncLobbyCode = true) {
+    const c = window.FFNet.cleanCode(code) || window.FFNet.genRoomCode();
+    if (syncLobbyCode && codeInput) codeInput.value = c;
+    if (ffInvCodeIn) ffInvCodeIn.value = c;
+    if (ffInvUrlIn) ffInvUrlIn.value = window.FFNet.getInviteUrl(c);
+    return c;
+  }
+
+  function openFfInviteModal(fixedCode = '', autoCopy = false) {
+    if (!ffInvModal || !window.FFNet) return;
+    const locked = Boolean(fixedCode);
+    if (ffInvCodeIn) ffInvCodeIn.readOnly = locked;
+    if (ffInvNewBtn) ffInvNewBtn.classList.toggle('hidden', locked);
+    if (ffInvPresets) ffInvPresets.classList.toggle('hidden', locked);
+    const code = locked
+      ? updateFfInvFields(fixedCode, false)
+      : updateFfInvFields((codeInput && codeInput.value) || window.FFNet.genRoomCode(), true);
+    if (ffInvStatus) ffInvStatus.classList.add('hidden');
+    ffInvModal.classList.remove('hidden');
+    if (autoCopy) {
+      const res = window.FFNet.copyInvite(code);
+      if (ffInvUrlIn) {
+        ffInvUrlIn.value = res.url;
+        ffInvUrlIn.focus();
+        ffInvUrlIn.select();
+      }
+      showFfInvStatus(`✓ Đã copy link mời phòng [${res.code}]! Gửi link cho bạn bè vào bắn chung!`, false);
+    }
+  }
+
+  function closeFfInviteModal() {
+    if (ffInvModal) ffInvModal.classList.add('hidden');
+  }
 
   let activeMatch = null;
   let activeNet = null;
@@ -141,7 +188,8 @@
           nickname,
           goLobby: showLobby,
           restart: () => startPvpMatch(info.roomCode, false),
-          onMatchStatsChanged: syncLobby
+          onMatchStatsChanged: syncLobby,
+          openInviteModal: openFfInviteModal
         });
       },
       onPlayersUpdate(list) { if (entered && activeMatch) activeMatch.onNetPlayers(list); },
@@ -215,6 +263,56 @@
     ffInvUrl.addEventListener('click', () => {
       ffInvUrl.focus();
       ffInvUrl.select();
+    });
+  }
+
+  const bTopInv = document.getElementById('btn-ff-top-invite');
+  const bCloseInv = document.getElementById('btn-ff-close-invite');
+  const bInvCopy = document.getElementById('ff-inv-copy-btn');
+  if (bTopInv) bTopInv.addEventListener('click', () => { Audio.click(); openFfInviteModal('', false); });
+  if (bCloseInv) bCloseInv.addEventListener('click', closeFfInviteModal);
+  if (ffInvModal) ffInvModal.addEventListener('click', (e) => { if (e.target === ffInvModal) closeFfInviteModal(); });
+  if (ffInvCodeIn) {
+    ffInvCodeIn.addEventListener('input', () => {
+      if (ffInvCodeIn.readOnly) return;
+      const c = window.FFNet.cleanCode(ffInvCodeIn.value);
+      if (ffInvUrlIn) ffInvUrlIn.value = c ? window.FFNet.getInviteUrl(c) : '';
+      if (c && codeInput) codeInput.value = c;
+    });
+  }
+  if (ffInvNewBtn) {
+    ffInvNewBtn.addEventListener('click', () => {
+      Audio.click();
+      const c = updateFfInvFields(window.FFNet.genRoomCode(), true);
+      showFfInvStatus(`🎲 Đã tạo mã phòng mới [${c}] — bấm Copy để gửi bạn!`, false);
+    });
+  }
+  document.querySelectorAll('[data-ff-preset]').forEach((b) => {
+    b.addEventListener('click', () => {
+      Audio.click();
+      const c = updateFfInvFields(b.dataset.ffPreset, true);
+      showFfInvStatus(`🌐 Đã chọn phòng công khai [${c}] — bấm Copy để gửi bạn!`, false);
+    });
+  });
+  if (bInvCopy) {
+    bInvCopy.addEventListener('click', () => {
+      Audio.click();
+      const c = ffInvCodeIn && ffInvCodeIn.readOnly
+        ? window.FFNet.cleanCode(ffInvCodeIn.value)
+        : updateFfInvFields(ffInvCodeIn ? ffInvCodeIn.value : '', true);
+      const res = window.FFNet.copyInvite(c);
+      if (ffInvUrlIn) {
+        ffInvUrlIn.value = res.url;
+        ffInvUrlIn.focus();
+        ffInvUrlIn.select();
+      }
+      showFfInvStatus(`✓ Đã copy link mời phòng [${res.code}]! Gửi link cho bạn bè vào bắn chung!`, false);
+    });
+  }
+  if (ffInvUrlIn) {
+    ffInvUrlIn.addEventListener('click', () => {
+      ffInvUrlIn.focus();
+      ffInvUrlIn.select();
     });
   }
 

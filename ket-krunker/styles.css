@@ -472,7 +472,38 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--k-yellow);
   transition: opacity 0.12s;
 }
 
-.k-hud-tl { position: fixed; top: 14px; left: 14px; display: flex; flex-direction: column; gap: 6px; max-width: 360px; }
+.k-hud-tl { position: fixed; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 6px; max-width: 340px; }
+.k-radar-wrap {
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+}
+#k-radar { display: block; width: 132px; height: 132px; }
+
+.dmg-arc {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 180px;
+  height: 180px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 21;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.72));
+}
+
+.k-gun-svg {
+  color: rgba(255, 255, 255, 0.92);
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 2px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
 .k-killfeed { display: flex; flex-direction: column; gap: 4px; }
 .k-kf-item {
   background: rgba(15, 23, 42, 0.78);
@@ -875,10 +906,13 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--k-yellow);
 }
 .k-class-tag {
   font-family: var(--font-ff);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: var(--k-yellow);
-  text-shadow: 2px 2px 0 #0F172A;
+  background: rgba(15, 23, 42, 0.82);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(251, 192, 45, 0.45);
   letter-spacing: 0.8px;
 }
 .k-speed-pill, .k-fps-pill, .k-mode-pill {
@@ -1011,6 +1045,7 @@ kbd {
   justify-content: center;
   padding: 1rem;
 }
+#invite-modal { z-index: 65; }
 .end-card {
   width: 100%;
   max-width: 680px;
@@ -1215,9 +1250,11 @@ kbd {
   .k-timer-box { padding: 2px 14px; }
   .k-timer-box span { font-size: 1.55rem; }
   .k-hud-tl { top: 52px; left: 10px; max-width: 240px; }
+  .k-radar-wrap, #k-radar { width: 92px; height: 92px; }
   .k-ctrl-mini { display: none; }
-  .fps-hud.touch-on .k-hud-bl { top: 52px; }
+  .fps-hud.touch-on .k-hud-bl { top: 52px; left: 112px; }
   .fps-hud.touch-on .k-hud-br { top: 52px; }
+  .fps-hud.touch-on .k-gun-svg { display: none; }
   .fps-hud.touch-on .k-hud-tl { top: 128px; }
 }
 @media (max-width: 640px) {

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=202605hd" />
 </head>
 <body>
   <!-- ==================== SCREEN 1: FREE FIRE TACTICAL LOBBY ==================== -->
@@ -48,6 +48,7 @@
       </div>
 
       <div class="ff-top-actions">
+        <button type="button" class="ff-mini-btn green-btn" id="btn-ff-top-invite">📋 Mời bạn</button>
         <button type="button" class="ff-mini-btn" id="btn-speed">🔊 1.0x</button>
         <button type="button" class="ff-mini-btn" id="btn-sfx">🎵 SFX</button>
         <button type="button" class="ff-mini-btn accent" id="btn-armory">📖 KHO TỪ</button>
@@ -390,11 +391,40 @@
     </div>
   </div>
 
-  <script src="vocab-data.js"></script>
-  <script src="sfx.js"></script>
-  <script src="store.js"></script>
-  <script src="mp.js"></script>
-  <script src="engine.js"></script>
-  <script src="app.js"></script>
+  <!-- ==================== INVITE FRIEND MODAL ==================== -->
+  <div id="ff-invite-modal" class="armory-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ff-inv-title">
+    <div class="armory-panel ff-inv-modal-panel">
+      <div class="armory-head">
+        <div>
+          <h2 id="ff-inv-title">🌐 MỜI BẠN BÈ BẮN PVP BERMUDA</h2>
+          <p>Gửi link này để bạn bè nhảy thẳng vào cùng phòng Bermuda!</p>
+        </div>
+        <button type="button" class="hud-icon-btn danger" id="btn-ff-close-invite" aria-label="Đóng">✕</button>
+      </div>
+      <div class="ff-inv-modal-row" id="ff-inv-code-row">
+        <label class="ff-inv-lbl" for="ff-inv-code-input">Mã phòng:</label>
+        <input type="text" id="ff-inv-code-input" class="ff-input code" maxlength="8" placeholder="MÃ PHÒNG" />
+        <button type="button" class="ff-mini-btn accent" id="ff-inv-new-code">🎲 Tạo mã mới</button>
+      </div>
+      <div class="ff-inv-modal-row" id="ff-inv-presets">
+        <span class="ff-inv-lbl">Hoặc chọn nhanh phòng công khai:</span>
+        <button type="button" class="ff-mini-btn" data-ff-preset="PUB1">PUB1</button>
+        <button type="button" class="ff-mini-btn" data-ff-preset="PUB2">PUB2</button>
+      </div>
+      <div class="ff-inv-modal-row ff-inv-link-wrap">
+        <input type="text" id="ff-inv-url-input" class="ff-input ff-inv-url" readonly />
+        <button type="button" class="ff-mini-btn green-btn" id="ff-inv-copy-btn">📋 COPY LINK MỜI BẠN</button>
+      </div>
+      <div id="ff-inv-status" class="ff-pvp-status hidden"></div>
+      <p class="ff-inv-tip">Gửi link HTTPS này qua Zalo / Messenger / Discord → bạn mở link là tự điền sẵn mã phòng!</p>
+    </div>
+  </div>
+
+  <script src="vocab-data.js?v=202605hd"></script>
+  <script src="sfx.js?v=202605hd"></script>
+  <script src="store.js?v=202605hd"></script>
+  <script src="mp.js?v=202605hd"></script>
+  <script src="engine.js?v=202605hd"></script>
+  <script src="app.js?v=202605hd"></script>
 </body>
 </html>

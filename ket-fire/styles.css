@@ -374,6 +374,37 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   background: rgba(15, 23, 42, 0.92);
   border-color: #22C55E;
 }
+#ff-invite-modal { z-index: 65; }
+.ff-inv-modal-panel {
+  max-width: 620px;
+  padding: 1.25rem 1.4rem;
+  gap: 0.8rem;
+  border-color: #38BDF8;
+}
+.ff-inv-modal-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.ff-inv-modal-row .ff-input.code {
+  width: 140px;
+  flex: 0 0 140px;
+}
+.ff-inv-lbl {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #CBD5E1;
+}
+.ff-inv-link-wrap .ff-inv-url {
+  flex: 1;
+  min-width: 220px;
+}
+.ff-inv-tip {
+  font-size: 0.78rem;
+  color: #CBD5E1;
+  line-height: 1.45;
+}
 .ff-pvp-status {
   padding: 0.45rem 0.65rem;
   border-radius: 6px;

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=202605hd" />
 </head>
 <body>
   <!-- LIVE 3D WEBGL CANVAS (ORBITS MAP IN LOBBY, PLAYABLE FPS IN MATCH) -->
@@ -31,6 +31,12 @@
       <span class="ch-dot"></span>
     </div>
     <div id="hitmarker" class="hitmarker hidden">✕</div>
+    <div id="dmg-arc" class="dmg-arc hidden" aria-hidden="true">
+      <svg viewBox="0 0 180 180" width="180" height="180">
+        <path d="M 42 36 Q 90 6 138 36 L 130 46 Q 90 20 50 46 Z" fill="#EF4444" />
+        <polygon points="90,2 99,22 81,22" fill="#EF4444" />
+      </svg>
+    </div>
     <div id="kill-popup" class="kill-popup hidden"></div>
     <div id="respawn-banner" class="respawn-banner hidden"></div>
     <div id="k-wait-pill" class="k-wait-pill hidden"></div>
@@ -38,8 +44,11 @@
     <!-- Red Damage Vignette -->
     <div id="dmg-flash" class="dmg-flash"></div>
 
-    <!-- Top-Left: Kill Feed, Word Flash & PvP Chat -->
+    <!-- Top-Left: Circular Tactical Radar, Kill Feed, Word Flash & PvP Chat -->
     <div class="k-hud-tl">
+      <div class="k-radar-wrap" id="k-radar-wrap">
+        <canvas id="k-radar" width="132" height="132"></canvas>
+      </div>
       <div id="k-killfeed" class="k-killfeed"></div>
       <div id="k-word-flash" class="k-word-flash hidden"></div>
       <div id="k-chat-log" class="k-chat-log"></div>
@@ -100,8 +109,9 @@
       <div class="k-ctrl-mini"><kbd>F1</kbd> Shooting Mode · <kbd>WASD</kbd> Chạy · <kbd>Space</kbd> Nhảy · <kbd>Shift</kbd> Slide-Hop · <kbd>TAB</kbd> Bảng điểm · <kbd>T</kbd> Chat · <kbd>[ ]</kbd> Độ nhạy</div>
     </div>
 
-    <!-- Bottom-Right: Giant Krunker Ammo Counter -->
+    <!-- Bottom-Right: Weapon Silhouette & Giant Krunker Ammo Counter -->
     <div class="k-hud-br">
+      <div id="k-gun-svg" class="k-gun-svg"></div>
       <div class="k-ammo-row">
         <strong id="k-ammo">30</strong>
         <span>/ <span id="k-ammo-max">30</span></span>
@@ -140,8 +150,8 @@
           <div class="ls-row inline">
             <span>Chất lượng đồ họa 3D:</span>
             <div class="gfx-pills" id="gfx-pills">
-              <button type="button" class="k-btn sm yellow" data-gfx="high">✨ Cao (Bóng đổ)</button>
-              <button type="button" class="k-btn sm" data-gfx="med">⚡ Trung bình</button>
+              <button type="button" class="k-btn sm yellow" data-gfx="high">✨ Ultra HD</button>
+              <button type="button" class="k-btn sm" data-gfx="med">⚡ Cao</button>
               <button type="button" class="k-btn sm" data-gfx="low">🚀 Siêu mượt</button>
             </div>
           </div>
@@ -212,13 +222,14 @@
     </div>
   </div>
 
-  <script src="three.min.js"></script>
-  <script src="vocab-data.js"></script>
-  <script src="audio.js"></script>
-  <script src="store.js"></script>
-  <script src="mp.js"></script>
-  <script src="gate.js"></script>
-  <script src="fps3d.js"></script>
-  <script src="app.js"></script>
+  <script src="three.min.js?v=202605hd"></script>
+  <script src="vocab-data.js?v=202605hd"></script>
+  <script src="audio.js?v=202605hd"></script>
+  <script src="store.js?v=202605hd"></script>
+  <script src="mp.js?v=202605hd"></script>
+  <script src="gate.js?v=202605hd"></script>
+  <script src="gfx-hd.js?v=202605hd"></script>
+  <script src="fps3d.js?v=202605hd"></script>
+  <script src="app.js?v=202605hd"></script>
 </body>
 </html>

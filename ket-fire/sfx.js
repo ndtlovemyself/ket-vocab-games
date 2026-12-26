@@ -40,41 +40,45 @@
 
   function noiseBurst(dur, freq, q, vol, delay = 0) {
     if (!sfxOn()) return;
-    const c = getCtx();
-    if (!c) return;
-    const t0 = c.currentTime + delay;
-    const bufSize = Math.floor(c.sampleRate * dur);
-    const buf = c.createBuffer(1, bufSize, c.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    const filt = c.createBiquadFilter();
-    filt.type = 'bandpass';
-    filt.frequency.setValueAtTime(freq, t0);
-    filt.Q.setValueAtTime(q, t0);
-    const g = c.createGain();
-    g.gain.setValueAtTime(vol, t0);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    src.connect(filt).connect(g).connect(c.destination);
-    src.start(t0);
+    try {
+      const c = getCtx();
+      if (!c) return;
+      const t0 = c.currentTime + delay;
+      const bufSize = Math.floor(c.sampleRate * dur);
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filt = c.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(freq, t0);
+      filt.Q.setValueAtTime(q, t0);
+      const g = c.createGain();
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      src.connect(filt).connect(g).connect(c.destination);
+      src.start(t0);
+    } catch (_) {}
   }
 
   function oscTone(freq, freqEnd, dur, type, vol, delay = 0) {
     if (!sfxOn()) return;
-    const c = getCtx();
-    if (!c) return;
-    const t0 = c.currentTime + delay;
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(freq, t0);
-    if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
-    g.gain.setValueAtTime(vol, t0);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-    o.connect(g).connect(c.destination);
-    o.start(t0);
-    o.stop(t0 + dur + 0.02);
+    try {
+      const c = getCtx();
+      if (!c) return;
+      const t0 = c.currentTime + delay;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t0);
+      if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      o.connect(g).connect(c.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.02);
+    } catch (_) {}
   }
 
   window.FFAudio = {

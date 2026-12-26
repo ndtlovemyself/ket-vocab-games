@@ -82,9 +82,11 @@
       elInviteBtn.onclick = () => {
         blurFocus();
         if (!roomInfo) return;
+        if (ffShootMode) setFFShootMode(false);
         const res = window.FFNet.copyInvite(roomInfo.roomCode);
         showBanner(`📋 ĐÃ COPY LINK PHÒNG [${res.code}]!`, 2000);
         pushKillFeed(`🔗 Link mời: ${res.url}`, false);
+        if (hooks && hooks.openInviteModal) hooks.openInviteModal(roomInfo.roomCode, true);
       };
     }
 

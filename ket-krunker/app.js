@@ -9,8 +9,6 @@
   const fpsHud = document.getElementById('fps-hud');
   const endOverlay = document.getElementById('end-overlay');
   const endCard = document.getElementById('end-card');
-
-  const engine = Fps3D.initEngine();
   let detachGateKeys = null;
   let activeNet = null;
   let syncGateInvite = null;
@@ -19,14 +17,18 @@
   const invCodeInput = document.getElementById('inv-code-input');
   const invUrlInput = document.getElementById('inv-url-input');
   const invCopyStatus = document.getElementById('inv-copy-status');
+  const invNewBtn = document.getElementById('inv-new-code');
+  const invPresetsWrap = document.querySelector('#invite-modal .inv-presets');
 
-  function updateInviteModalFields(code) {
+  function updateInviteModalFields(code, savePending = true) {
     const c = window.KNet.cleanCode(code) || window.KNet.genRoomCode();
-    Store.state.pendingRoom = c;
-    Store.save();
+    if (savePending) {
+      Store.state.pendingRoom = c;
+      Store.save();
+    }
     if (invCodeInput) invCodeInput.value = c;
     if (invUrlInput) invUrlInput.value = window.KNet.getInviteUrl(c);
-    if (syncGateInvite) syncGateInvite();
+    if (savePending && syncGateInvite) syncGateInvite();
     return c;
   }
 
@@ -37,14 +39,30 @@
     if (isErr) invCopyStatus.classList.add('err');
   }
 
-  function openInviteModal() {
+  function openInviteModal(fixedCode = '', autoCopy = false) {
     if (!inviteModal || !window.KNet) return;
+    const inGameInvite = Boolean(fixedCode);
+    if (invCodeInput) invCodeInput.readOnly = inGameInvite;
+    if (invNewBtn) invNewBtn.classList.toggle('hidden', inGameInvite);
+    if (invPresetsWrap) invPresetsWrap.classList.toggle('hidden', inGameInvite);
     const urlRoom = window.KNet.readRoomFromUrl();
-    const cur = window.KNet.cleanCode(Store.state.pendingRoom) || urlRoom || window.KNet.genRoomCode();
-    updateInviteModalFields(cur);
+    const cur = inGameInvite
+      ? updateInviteModalFields(fixedCode, false)
+      : updateInviteModalFields(window.KNet.cleanCode(Store.state.pendingRoom) || urlRoom || window.KNet.genRoomCode(), true);
     if (invCopyStatus) invCopyStatus.classList.add('hidden');
     inviteModal.classList.remove('hidden');
+    if (autoCopy) {
+      const res = window.KNet.copyInvite(cur);
+      if (invUrlInput) {
+        invUrlInput.value = res.url;
+        invUrlInput.focus();
+        invUrlInput.select();
+      }
+      showInvStatus(`✓ Đã copy link mời phòng [${res.code}]! Gửi link cho bạn bè ngay!`, false);
+    }
   }
+
+  const engine = Fps3D.initEngine({ openInviteModal });
 
   function closeInviteModal() {
     if (!inviteModal) return;
@@ -243,6 +261,7 @@
   }
   if (invCodeInput) {
     invCodeInput.addEventListener('input', () => {
+      if (invCodeInput.readOnly) return;
       const c = window.KNet.cleanCode(invCodeInput.value);
       if (invUrlInput) invUrlInput.value = c ? window.KNet.getInviteUrl(c) : '';
       if (c) {
@@ -271,7 +290,10 @@
   if (btnInvCopy) {
     btnInvCopy.addEventListener('click', () => {
       Audio.click();
-      const c = updateInviteModalFields(invCodeInput ? invCodeInput.value : Store.state.pendingRoom);
+      const locked = invCodeInput && invCodeInput.readOnly;
+      const c = locked
+        ? window.KNet.cleanCode(invCodeInput.value)
+        : updateInviteModalFields(invCodeInput ? invCodeInput.value : Store.state.pendingRoom, true);
       const res = window.KNet.copyInvite(c);
       if (invUrlInput) {
         invUrlInput.value = res.url;
