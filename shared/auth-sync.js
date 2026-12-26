@@ -215,6 +215,40 @@
         out.passedInBatch = lPassed;
         out.matchUnlocked = Boolean(localObj.matchUnlocked || (cBatch.length === lBatch.length && cloudObj.matchUnlocked));
       }
+      // Mode 100-word Marathon progress merge
+      var lB100 = Array.isArray(localObj.batch100Ids) ? localObj.batch100Ids : [];
+      var cB100 = Array.isArray(cloudObj.batch100Ids) ? cloudObj.batch100Ids : [];
+      var lP100 = Array.isArray(localObj.passed100) ? localObj.passed100 : [];
+      var cP100 = Array.isArray(cloudObj.passed100) ? cloudObj.passed100 : [];
+      if (cB100.length > 0 && (lB100.length === 0 || cP100.length > lP100.length)) {
+        out.batch100Ids = cB100;
+        out.passed100 = cP100;
+        out.unlocked100 = Boolean(cloudObj.unlocked100 || localObj.unlocked100);
+      } else {
+        out.batch100Ids = lB100;
+        out.passed100 = lP100;
+        out.unlocked100 = Boolean(localObj.unlocked100 || (cB100.length === lB100.length && cloudObj.unlocked100));
+      }
+      // 100-Gun Arsenal unlocks (union) & active 20-word unlock progress
+      out.unlockedGunIds = unionStrings(localObj.unlockedGunIds, cloudObj.unlockedGunIds);
+      var lGP = Array.isArray(localObj.gunUnlockPassed) ? localObj.gunUnlockPassed : [];
+      var cGP = Array.isArray(cloudObj.gunUnlockPassed) ? cloudObj.gunUnlockPassed : [];
+      if (cloudObj.gunUnlockTargetId && (!localObj.gunUnlockTargetId || cGP.length > lGP.length)) {
+        out.gunUnlockTargetId = cloudObj.gunUnlockTargetId;
+        out.gunUnlockBatchIds = Array.isArray(cloudObj.gunUnlockBatchIds) ? cloudObj.gunUnlockBatchIds : [];
+        out.gunUnlockPassed = cGP;
+      } else {
+        out.gunUnlockTargetId = localObj.gunUnlockTargetId || "";
+        out.gunUnlockBatchIds = Array.isArray(localObj.gunUnlockBatchIds) ? localObj.gunUnlockBatchIds : [];
+        out.gunUnlockPassed = lGP;
+      }
+      if (Array.isArray(localObj.loadout30) && localObj.loadout30.length) out.loadout30 = localObj.loadout30.slice(0, 3);
+      else if (Array.isArray(cloudObj.loadout30) && cloudObj.loadout30.length) out.loadout30 = cloudObj.loadout30.slice(0, 3);
+      if (Array.isArray(localObj.loadout100) && localObj.loadout100.length) out.loadout100 = localObj.loadout100.slice(0, 3);
+      else if (Array.isArray(cloudObj.loadout100) && cloudObj.loadout100.length) out.loadout100 = cloudObj.loadout100.slice(0, 3);
+      out.gateMode = localObj.gateMode === "100" || cloudObj.gateMode === "100"
+        ? (localObj.gateMode || cloudObj.gateMode)
+        : "30";
       if (!localObj.nickname && cloudObj.nickname) out.nickname = cloudObj.nickname;
     }
     return out;

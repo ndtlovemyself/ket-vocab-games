@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KET KRUNKER — 3D Voxel FPS · Thuộc 30 Từ Mới Để Bắn Mỗi Trận</title>
+  <title>KET KRUNKER — 3D PBR FPS · Chế Độ 30/100 Từ · Kho 100 Súng</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=202605hd" />
+  <link rel="stylesheet" href="styles.css?v=202605guns" />
   <link rel="stylesheet" href="../shared/auth-sync.css?v=202605auth" />
 </head>
 <body>
@@ -107,11 +107,12 @@
         <span class="k-hp-num" id="k-hp-num">100</span>
         <div class="k-hp-track"><div class="k-hp-fill" id="k-hp-fill" style="width:100%"></div></div>
       </div>
-      <div class="k-ctrl-mini"><kbd>F1</kbd> Shooting Mode · <kbd>WASD</kbd> Chạy · <kbd>Space</kbd> Nhảy · <kbd>Shift</kbd> Slide-Hop · <kbd>TAB</kbd> Bảng điểm · <kbd>T</kbd> Chat · <kbd>[ ]</kbd> Độ nhạy</div>
+      <div class="k-ctrl-mini"><kbd>1-3</kbd> Đổi súng · <kbd>X</kbd> Đổi nhanh · <kbd>F1</kbd> Shooting Mode · <kbd>WASD</kbd> Chạy · <kbd>Space</kbd> Nhảy · <kbd>Shift</kbd> Slide-Hop · <kbd>TAB</kbd> Điểm · <kbd>T</kbd> Chat</div>
     </div>
 
-    <!-- Bottom-Right: Weapon Silhouette & Giant Krunker Ammo Counter -->
+    <!-- Bottom-Right: Weapon Silhouette, 3-Slot Hotbar & Giant Ammo Counter -->
     <div class="k-hud-br">
+      <div id="k-weapon-slots" class="k-weapon-slots" aria-label="Đổi súng 1-2-3"></div>
       <div id="k-gun-svg" class="k-gun-svg"></div>
       <div class="k-ammo-row">
         <strong id="k-ammo">30</strong>
@@ -132,6 +133,7 @@
       <div class="mob-actions">
         <button type="button" class="mob-btn mob-scope" id="m-scope" aria-label="Ngắm Zoom">🔭<span>NGẮM</span></button>
         <button type="button" class="mob-btn mob-reload" id="m-reload" aria-label="Nạp đạn">🔄<span>NẠP</span></button>
+        <button type="button" class="mob-btn mob-swap" id="m-swap" aria-label="Đổi súng">🔁<span>ĐỔI</span></button>
         <button type="button" class="mob-btn mob-jump" id="m-jump" aria-label="Nhảy">⬆<span>NHẢY</span></button>
         <button type="button" class="mob-btn mob-slide" id="m-slide" aria-label="Trượt nhanh">⚡<span>TRƯỢT</span></button>
         <button type="button" class="mob-btn mob-fire" id="m-fire" aria-label="Bắn súng">🔥<span>BẮN</span></button>
@@ -174,7 +176,7 @@
     <header class="k-topbar">
       <div class="k-brand">
         <span class="k-logo">KRUNKER<span>.KET</span></span>
-        <span class="k-tag">3D VOXEL FPS · 30 TỪ MỚI / TRẬN</span>
+        <span class="k-tag">3D PBR FPS · 30 / 100 TỪ · 100 SÚNG</span>
       </div>
       <div class="k-stats">
         <div class="k-stat-box"><span>ĐÃ THUỘC</span><strong id="st-mastered">0 / 1.941</strong></div>
@@ -182,6 +184,7 @@
         <div class="k-stat-box"><span>TRẬN ĐÃ BẮN</span><strong id="st-matches">0</strong></div>
       </div>
       <div class="k-top-btns">
+        <button type="button" class="k-btn sm yellow" id="btn-top-armory" title="Mở kho 100 khẩu súng (chọn tối đa 3 súng, 20 từ mở thêm 1 súng)">🔫 Súng 3/100</button>
         <button type="button" class="k-btn sm green" id="btn-top-invite" title="Tạo phòng & lấy link mời bạn bè bắn chung!">📋 Mời bạn</button>
         <button type="button" class="k-btn sm" id="btn-speed">🔊 1.0x</button>
         <button type="button" class="k-btn sm" id="btn-sfx">🎵 SFX</button>
@@ -223,16 +226,20 @@
     </div>
   </div>
 
+  <!-- ==================== 100-GUN ARMORY & 20-WORD UNLOCK MODAL ==================== -->
+  <div id="armory-modal" class="end-overlay hidden" role="dialog" aria-modal="true" aria-label="Kho 100 khẩu súng"></div>
+
   <script src="three.min.js?v=202605hd"></script>
   <script src="vocab-data.js?v=202605hd"></script>
-  <script src="audio.js?v=202605hd"></script>
-  <script src="store.js?v=202605hd"></script>
-  <script src="mp.js?v=202605hd"></script>
-  <script src="gate.js?v=202605hd"></script>
-  <script src="gfx-hd.js?v=202605hd"></script>
-  <script src="fps3d.js?v=202605hd"></script>
-  <script src="app.js?v=202605hd"></script>
+  <script src="audio.js?v=202605guns"></script>
+  <script src="weapons.js?v=202605guns"></script>
+  <script src="store.js?v=202605guns"></script>
+  <script src="mp.js?v=202605guns"></script>
+  <script src="gfx-hd.js?v=202605guns"></script>
+  <script src="gate.js?v=202605guns"></script>
+  <script src="fps3d.js?v=202605guns"></script>
+  <script src="app.js?v=202605guns"></script>
   <script src="../shared/firebase-config.js?v=202605live"></script>
-  <script src="../shared/auth-sync.js?v=202605auth"></script>
+  <script src="../shared/auth-sync.js?v=202605guns"></script>
 </body>
 </html>

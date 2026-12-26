@@ -132,18 +132,20 @@
     const gunGroup = new THREE.Group();
     camera.add(gunGroup);
     let muzzleFlash = null;
+    let rotaryGroup = null;
     let muzzleTipLocal = new THREE.Vector3(0, 0.04, -0.95);
     const gunSmokes = [];
     const muzzleLight = new THREE.PointLight(0xFFA030, 0, 10);
     muzzleLight.position.set(0.28, -0.08, -1.25);
     camera.add(muzzleLight);
 
-    function buildGunModel(clsId) {
-      const built = HD.buildWeaponViewmodel(gunGroup, clsId);
+    function buildGunModel(weaponSpec) {
+      const built = HD.buildWeaponViewmodel(gunGroup, weaponSpec);
       muzzleFlash = built.muzzleFlash;
+      rotaryGroup = built.rotaryGroup || null;
       muzzleTipLocal = built.muzzleTipLocal;
       const svgEl = document.getElementById('k-gun-svg');
-      if (svgEl) svgEl.innerHTML = HD.getWeaponSvg(clsId);
+      if (svgEl) svgEl.innerHTML = HD.getWeaponSvg(weaponSpec);
     }
 
     function spawnGunSmoke() {
@@ -181,10 +183,17 @@
     let inMatch = false;
     let matchWords = [];
     let wordCursor = 0;
-    let matchCls = Store.getClass();
+    let loadout = Store.getLoadoutWeapons ? Store.getLoadoutWeapons() : [Store.getClass()];
+    let activeSlot = 0;
+    let slotAmmo = loadout.map((w) => w.ammo);
+    let curWeapon = loadout[0];
+    let matchCls = curWeapon;
+    let gateMode = '30';
+    let lastWheelSwap = 0;
     let matchCallbacks = null;
     let matchTimeLeft = 120;
     let hp = 100;
+    let maxHp = 100;
     let ammo = 30;
     let reloading = false;
     let reloadEnd = 0;
@@ -326,6 +335,8 @@
     const elMobJump = document.getElementById('m-jump');
     const elMobSlide = document.getElementById('m-slide');
     const elMobReload = document.getElementById('m-reload');
+    const elMobSwap = document.getElementById('m-swap');
+    const elWeaponSlots = document.getElementById('k-weapon-slots');
 
     if (elSensSlider) {
       elSensSlider.value = String(mouseSens);
@@ -924,6 +935,52 @@
 
     let hitTo = null, popTo = null, wfTo = null;
 
+    function renderWeaponSlots() {
+      if (!elWeaponSlots) return;
+      elWeaponSlots.innerHTML = loadout
+        .map((w, idx) => {
+          const shortN = String(w.name || '').split(' ').slice(0, 2).join(' ');
+          const am = slotAmmo[idx] !== undefined ? slotAmmo[idx] : w.ammo;
+          return `<button type="button" class="kw-slot ${idx === activeSlot ? 'active' : ''}" data-slot="${idx}" title="Phím ${idx + 1}: ${String(w.name || '').replace(/"/g, '')}">
+            <span class="kw-key">${idx + 1}</span>
+            <span class="kw-name">${shortN}</span>
+            <span class="kw-am">${am}</span>
+          </button>`;
+        })
+        .join('');
+      elWeaponSlots.querySelectorAll('[data-slot]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          blurFocus();
+          switchSlot(Number(b.dataset.slot));
+        });
+      });
+    }
+
+    function switchSlot(idx) {
+      if (!inMatch || !loadout.length) return;
+      const target = Math.max(0, Math.min(loadout.length - 1, idx));
+      if (target === activeSlot) return;
+      slotAmmo[activeSlot] = ammo;
+      activeSlot = target;
+      curWeapon = loadout[activeSlot];
+      matchCls = curWeapon;
+      ammo = slotAmmo[activeSlot] !== undefined ? slotAmmo[activeSlot] : curWeapon.ammo;
+      reloading = false;
+      adsZoom = false;
+      recoilKick = 0.14;
+      if (elMobScope) elMobScope.classList.remove('active');
+      buildGunModel(curWeapon);
+      Audio.weaponSwap();
+      showKillPopup(`[${activeSlot + 1}] ${curWeapon.name.toUpperCase()}`, false);
+      syncHud();
+    }
+
+    function cycleSlot(dir = 1) {
+      if (!inMatch || loadout.length <= 1) return;
+      switchSlot((activeSlot + dir + loadout.length) % loadout.length);
+    }
+
     function syncHud() {
       const m = Math.floor(Math.max(0, matchTimeLeft) / 60);
       const s = Math.floor(Math.max(0, matchTimeLeft) % 60);
@@ -932,17 +989,20 @@
       elHs.textContent = String(headshots);
       elScore.textContent = String(score);
       elHpNum.textContent = String(Math.max(0, Math.round(hp)));
-      const hpPct = Math.max(0, Math.round((hp * 100) / matchCls.hp));
+      const hpPct = Math.max(0, Math.round((hp * 100) / maxHp));
       elHpFill.style.width = hpPct + '%';
       elHpFill.classList.toggle('low', hpPct < 35);
       elAmmo.textContent = reloading ? '...' : String(ammo);
-      elAmmoMax.textContent = String(matchCls.ammo);
-      elGunLbl.textContent = reloading ? 'ĐANG NẠP ĐẠN...' : `${matchCls.gun} · Nạp [R]`;
-      elClass.textContent = matchCls.name;
+      elAmmoMax.textContent = String(curWeapon.ammo);
+      elGunLbl.textContent = reloading ? 'ĐANG NẠP ĐẠN...' : `${curWeapon.name} · Nạp [R]`;
+      elClass.textContent = gateMode === '100'
+        ? `👑 100 TỪ · ${String(curWeapon.cat || 'AR').toUpperCase()}`
+        : `${String(curWeapon.cat || 'AR').toUpperCase()} · ${activeSlot + 1}/${loadout.length}`;
       if (elSpeedPill) {
         const horizSpeed = Math.hypot(vel.x, vel.z);
         elSpeedPill.textContent = `⚡ ${horizSpeed.toFixed(1)} m/s`;
       }
+      renderWeaponSlots();
     }
 
     function flashHit(isHs) {
@@ -977,9 +1037,9 @@
     }
 
     function triggerReload() {
-      if (reloading || ammo >= matchCls.ammo) return;
+      if (reloading || ammo >= curWeapon.ammo) return;
       reloading = true;
-      reloadEnd = performance.now() + 1000;
+      reloadEnd = performance.now() + (curWeapon.reloadMs || 1050);
       Audio.reload();
       syncHud();
     }
@@ -987,21 +1047,24 @@
     function fireWeapon() {
       if (!inMatch || reloading || (mpMode && performance.now() < mpDeadUntil)) return;
       const now = performance.now();
-      if (now - lastShot < matchCls.fireMs) return;
+      if (now - lastShot < curWeapon.fireMs) return;
       if (ammo <= 0) { triggerReload(); return; }
 
       lastShot = now;
       ammo -= 1;
-      recoilKick = matchCls.id === 'hunter' ? 0.25 : matchCls.id === 'vince' ? 0.23 : 0.085;
-      flashAlpha = 1.0;
-      muzzleLight.intensity = 7.2;
+      slotAmmo[activeSlot] = ammo;
+      recoilKick = curWeapon.cat === 'sniper' ? 0.25 : curWeapon.cat === 'shotgun' ? 0.23 : curWeapon.cat === 'pistol' ? 0.12 : 0.082;
+      flashAlpha = curWeapon.silenced ? 0.55 : 1.0;
+      muzzleLight.color.setHex(curWeapon.glowCol || 0xFFA030);
+      muzzleLight.intensity = curWeapon.silenced ? 2.4 : 7.0;
       if (muzzleFlash) {
         muzzleFlash.rotation.z = Math.random() * Math.PI * 2;
         const sc = 0.92 + Math.random() * 0.42;
         muzzleFlash.scale.set(sc, sc, sc);
       }
+      if (rotaryGroup) rotaryGroup.rotation.z += 0.95;
       spawnGunSmoke();
-      Audio.shoot(matchCls.id);
+      Audio.shoot(curWeapon);
       ejectShell();
 
       elCrosshair.classList.add('recoil');
@@ -1020,14 +1083,17 @@
         }
       }
       const muzzleWorld = new THREE.Vector3(0.24, -0.18, -0.95).applyMatrix4(camera.matrixWorld);
-      const pellets = matchCls.id === 'vince' ? 5 : 1;
+      const pellets = curWeapon.pellets || 1;
+      const baseSpread = curWeapon.spread || 0;
+      const gunLabel = curWeapon.name || 'AK-47';
+      const defaultTracer = curWeapon.tracerCol || 0xFEF08A;
       let anyHit = false;
       let anyHs = false;
 
       for (let p = 0; p < pellets; p++) {
-        const spread = pellets > 1 ? (adsZoom ? 0.032 : 0.055) : 0;
-        const ox = p === 0 ? 0 : (Math.random() - 0.5) * spread * 2;
-        const oy = p === 0 ? 0 : (Math.random() - 0.5) * spread * 2;
+        const spread = baseSpread > 0 ? (adsZoom ? baseSpread * 0.58 : baseSpread) : 0;
+        const ox = p === 0 && pellets > 1 ? 0 : (Math.random() - 0.5) * spread * 2;
+        const oy = p === 0 && pellets > 1 ? 0 : (Math.random() - 0.5) * spread * 2;
         raycaster.setFromCamera(new THREE.Vector2(ox, oy), camera);
         const wallHits = raycaster.intersectObjects(worldMeshes, false);
         const wallDist = wallHits.length ? wallHits[0].distance : 999;
@@ -1037,11 +1103,11 @@
           const hit = enemyHits[0];
           const isHs = Boolean(hit.object.userData.isHead);
           const dmg = pellets > 1
-            ? Math.round((isHs ? matchCls.hsDmg : matchCls.dmg) / (pellets * 0.68))
-            : (isHs ? matchCls.hsDmg : matchCls.dmg);
-          const col = isHs ? 0xFACC15 : 0xFFFFFF;
+            ? Math.round((isHs ? curWeapon.hsDmg : curWeapon.dmg) / (pellets * 0.68))
+            : (isHs ? curWeapon.hsDmg : curWeapon.dmg);
+          const col = isHs ? 0xFACC15 : (curWeapon.glowCol || 0xFFFFFF);
           spawnTracer(muzzleWorld, hit.point, col);
-          spawnSparks(hit.point, isHs ? 0xEF4444 : 0xFACC15, pellets > 1 ? 5 : (isHs ? 18 : 9));
+          spawnSparks(hit.point, isHs ? 0xEF4444 : (curWeapon.glowCol || 0xFACC15), pellets > 1 ? 5 : (isHs ? 18 : 9));
           if (mpMode && mpNet && p === 0) {
             mpNet.sendShot([muzzleWorld.x, muzzleWorld.y, muzzleWorld.z], [hit.point.x, hit.point.y, hit.point.z], col);
           }
@@ -1053,7 +1119,7 @@
             const rp = remotePlayers.get(rid);
             if (rp && rp.alive) {
               rp.hitFlash = 0.14;
-              if (mpNet) mpNet.sendHit(rid, dmg, isHs, matchCls.gun);
+              if (mpNet) mpNet.sendHit(rid, dmg, isHs, gunLabel);
             }
           } else {
             const b = bots[hit.object.userData.botIdx];
@@ -1069,19 +1135,19 @@
               kills += 1;
               streak += 1;
               if (isHs) headshots += 1;
-              const pts = isHs ? 150 : 100;
+              const pts = (isHs ? 150 : 100) * (gateMode === '100' ? 2 : 1);
               score += pts;
               showKillPopup(isHs ? `💥 HEADSHOT! +${pts}` : `+${pts} KILL`, isHs);
-              pushKill(`[${mpNickname}] ${matchCls.gun} ${isHs ? '🎯HS' : '▸'} ${b.name} (${b.word.w})`, isHs, b.word);
+              pushKill(`[${mpNickname}] ${gunLabel} ${isHs ? '🎯HS' : '▸'} ${b.name} (${b.word.w})`, isHs, b.word);
             }
           }
         } else {
           const endPt = wallHits.length
             ? wallHits[0].point
             : raycaster.ray.origin.clone().add(raycaster.ray.direction.clone().multiplyScalar(58));
-          spawnTracer(muzzleWorld, endPt, 0xFEF08A);
+          spawnTracer(muzzleWorld, endPt, defaultTracer);
           if (mpMode && mpNet && p === 0) {
-            mpNet.sendShot([muzzleWorld.x, muzzleWorld.y, muzzleWorld.z], [endPt.x, endPt.y, endPt.z], 0xFEF08A);
+            mpNet.sendShot([muzzleWorld.x, muzzleWorld.y, muzzleWorld.z], [endPt.x, endPt.y, endPt.z], defaultTracer);
           }
           if (wallHits.length) spawnSparks(wallHits[0].point, 0xE2E8F0, pellets > 1 ? 3 : 6);
         }
@@ -1095,11 +1161,20 @@
       syncHud();
     }
 
-    function startMatch(words30, callbacks) {
-      matchWords = Store.shuffle(words30);
+    function startMatch(wordsBatch, callbacks) {
+      matchWords = Store.shuffle(wordsBatch);
       wordCursor = 0;
-      matchCls = Store.getClass();
       matchCallbacks = callbacks || {};
+      gateMode = matchCallbacks.gateMode === '100' ? '100' : '30';
+      loadout = Array.isArray(matchCallbacks.loadout) && matchCallbacks.loadout.length
+        ? matchCallbacks.loadout.slice(0, 3)
+        : (Store.getLoadoutWeapons ? Store.getLoadoutWeapons(gateMode) : [Store.getClass()]);
+      activeSlot = 0;
+      slotAmmo = loadout.map((w) => w.ammo);
+      curWeapon = loadout[0];
+      matchCls = curWeapon;
+      maxHp = Math.max.apply(null, loadout.map((w) => w.hp || 100));
+
       mpMode = matchCallbacks.mode === 'pvp';
       mpNet = mpMode ? matchCallbacks.net : null;
       mpRoomInfo = mpMode ? matchCallbacks.roomInfo : null;
@@ -1110,9 +1185,11 @@
       mpPlayersList = mpNet ? mpNet.getState().players : [];
       chatOpen = false;
 
-      matchTimeLeft = mpMode && mpRoomInfo ? (mpRoomInfo.timeLeft || 180) : 120;
-      hp = matchCls.hp;
-      ammo = matchCls.ammo;
+      matchTimeLeft = mpMode && mpRoomInfo
+        ? (mpRoomInfo.timeLeft || (gateMode === '100' ? 300 : 180))
+        : (gateMode === '100' ? 240 : 120);
+      hp = maxHp;
+      ammo = curWeapon.ammo;
       reloading = false;
       kills = 0;
       headshots = 0;
@@ -1133,7 +1210,7 @@
       joyVec = { x: 0, y: 0 };
       touchFiring = false;
 
-      buildGunModel(matchCls.id);
+      buildGunModel(curWeapon);
       clearBots();
       clearRemotePlayers();
 
@@ -1157,9 +1234,10 @@
       if (elSbBtn) elSbBtn.classList.toggle('hidden', !mpMode);
       if (elPlayersPill) elPlayersPill.classList.toggle('hidden', !mpMode);
       if (elMapTag) {
+        const modeTag = gateMode === '100' ? '👑 100 TỪ · x2 KR' : '30 TỪ';
         elMapTag.textContent = mpMode && mpRoomInfo
-          ? `🌐 PHÒNG ${mpRoomInfo.roomCode} · PVP ONLINE`
-          : 'SANDSTORM · LUYỆN TẬP BOT';
+          ? `🌐 PHÒNG ${mpRoomInfo.roomCode} · ${modeTag}`
+          : `SANDSTORM · ${modeTag}`;
       }
 
       inMatch = true;
@@ -1217,12 +1295,13 @@
       }
 
       const wordsCopy = matchWords.slice();
+      const finishedMode = gateMode;
       clearBots();
       clearRemotePlayers();
       mpMode = false;
       mpNet = null;
       if (matchCallbacks && matchCallbacks.onEnd) {
-        matchCallbacks.onEnd({ kills, headshots, score, board, words: wordsCopy });
+        matchCallbacks.onEnd({ kills, headshots, score, board, words: wordsCopy, gateMode: finishedMode });
       }
     }
 
@@ -1347,6 +1426,15 @@
       }
 
       const k = e.key.toLowerCase();
+      if (/^[1-3]$/.test(k)) {
+        const sIdx = Number(k) - 1;
+        if (sIdx < loadout.length) switchSlot(sIdx);
+        return;
+      }
+      if (k === 'x') {
+        cycleSlot(1);
+        return;
+      }
       if (e.code === 'Space' || ['arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
         e.preventDefault();
       }
@@ -1496,6 +1584,19 @@
       e.preventDefault();
       if (inMatch) triggerReload();
     });
+    if (elMobSwap) {
+      elMobSwap.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (inMatch) cycleSlot(1);
+      });
+    }
+    window.addEventListener('wheel', (e) => {
+      if (!inMatch || touchMode || loadout.length <= 1) return;
+      const now = performance.now();
+      if (now - lastWheelSwap < 120) return;
+      lastWheelSwap = now;
+      cycleSlot(e.deltaY > 0 ? 1 : -1);
+    }, { passive: true });
 
     document.getElementById('btn-resume-lock').addEventListener('click', enterShootingMode);
     document.getElementById('btn-pause').addEventListener('click', () => exitShootingMode(true));
@@ -1545,9 +1646,9 @@
         return;
       }
 
-      gunGroup.visible = !(adsZoom && matchCls.id === 'hunter');
-      elScope.classList.toggle('hidden', !(adsZoom && matchCls.id === 'hunter'));
-      elCrosshair.classList.toggle('hidden', adsZoom && matchCls.id === 'hunter');
+      gunGroup.visible = !(adsZoom && curWeapon.scope);
+      elScope.classList.toggle('hidden', !(adsZoom && curWeapon.scope));
+      elCrosshair.classList.toggle('hidden', adsZoom && curWeapon.scope);
 
       // Match timer (Host is authoritative in PvP!)
       if (!mpMode || (mpRoomInfo && mpRoomInfo.isHost)) {
@@ -1564,8 +1665,9 @@
       const isDead = mpMode && ts < mpDeadUntil;
       if (mpMode && mpDeadUntil > 0 && ts >= mpDeadUntil) {
         mpDeadUntil = 0;
-        hp = matchCls.hp;
-        ammo = matchCls.ammo;
+        hp = maxHp;
+        slotAmmo = loadout.map((w) => w.ammo);
+        ammo = curWeapon.ammo;
         reloading = false;
         mpMyWord = nextBatchWord();
         const sp = pickSafestSpawn();
@@ -1577,17 +1679,18 @@
           mpNet.sendLocalState({
             x: pos.x, y: pos.y, z: pos.z, yaw, pitch,
             crouch: false, moving: false, alive: true,
-            word: mpMyWord, clsId: matchCls.id
+            word: mpMyWord, clsId: curWeapon.id
           });
         }
       }
 
       if (reloading && ts >= reloadEnd) {
         reloading = false;
-        ammo = matchCls.ammo;
+        ammo = curWeapon.ammo;
+        slotAmmo[activeSlot] = ammo;
       }
 
-      if (!isDead && (mouseDown || touchFiring) && (matchCls.id === 'triggerman' || matchCls.id === 'smg')) {
+      if (!isDead && (mouseDown || touchFiring) && curWeapon.auto) {
         fireWeapon();
       }
 
@@ -1676,8 +1779,8 @@
       targetRoll = -strafeInput * (adsZoom ? 0.008 : 0.024);
       curRoll += (targetRoll - curRoll) * Math.min(1, dt * 11);
 
-      if (!mpMode && hp < matchCls.hp && ts - lastHurtTs > 4000) {
-        hp = Math.min(matchCls.hp, hp + 14 * dt);
+      if (!mpMode && hp < maxHp && ts - lastHurtTs > 4000) {
+        hp = Math.min(maxHp, hp + 14 * dt);
       }
 
       const speedFovBoost = Math.min(6, Math.max(0, (hSpeed - 10) * 0.7));
@@ -1821,8 +1924,9 @@
               if (hp <= 0) {
                 b.kills += 1;
                 streak = 0;
-                hp = matchCls.hp;
-                ammo = matchCls.ammo;
+                hp = maxHp;
+                slotAmmo = loadout.map((w) => w.ammo);
+                ammo = curWeapon.ammo;
                 const sp = SPAWNS[Math.floor(Math.random() * SPAWNS.length)];
                 pos.set(sp[0], 1.75, sp[2]);
                 vel.set(0, 0, 0);
@@ -1890,6 +1994,17 @@
       onNetDamaged,
       onNetKill,
       onNetTimer,
+      // Expose safe read-only state hook for verification
+      getMatchDebug: () => ({
+        inMatch,
+        gateMode,
+        activeSlot,
+        weaponId: curWeapon.id,
+        weaponName: curWeapon.name,
+        ammo,
+        slotAmmo: slotAmmo.slice(),
+        loadoutIds: loadout.map((w) => w.id)
+      }),
       pushSystemNotice,
       pushChat
     };

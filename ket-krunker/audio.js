@@ -109,20 +109,40 @@
     unlock() {
       [523, 659, 784, 1046].forEach((f, i) => osc(f, f * 1.02, 0.2, 'triangle', 0.15, i * 0.075));
     },
-    shoot(cls) {
-      if (cls === 'hunter') {
-        noise(0.22, 850, 0.65, 0.36, 0);
-        osc(155, 38, 0.22, 'sawtooth', 0.22, 0);
-      } else if (cls === 'vince') {
-        noise(0.18, 620, 0.5, 0.38, 0);
-        osc(120, 42, 0.18, 'square', 0.18, 0);
-      } else if (cls === 'smg') {
-        noise(0.06, 1750, 1.3, 0.2, 0);
-        osc(260, 110, 0.055, 'square', 0.09, 0);
+    shoot(weaponOrCls) {
+      const cat = typeof weaponOrCls === 'object' && weaponOrCls ? weaponOrCls.cat : weaponOrCls;
+      const p = (typeof weaponOrCls === 'object' && weaponOrCls && weaponOrCls.pitch) ? weaponOrCls.pitch : 1.0;
+      const sil = Boolean(typeof weaponOrCls === 'object' && weaponOrCls && weaponOrCls.silenced);
+      const vMul = sil ? 0.56 : 1.0;
+      if (cat === 'hunter' || cat === 'sniper') {
+        noise(sil ? 0.14 : 0.22, (sil ? 1450 : 850) * p, sil ? 1.4 : 0.65, 0.36 * vMul, 0);
+        osc(155 * p, 38 * p, 0.22, 'sawtooth', 0.22 * vMul, 0);
+      } else if (cat === 'vince' || cat === 'shotgun') {
+        noise(0.18, 620 * p, 0.5, 0.38 * vMul, 0);
+        osc(120 * p, 42 * p, 0.18, 'square', 0.18 * vMul, 0);
+      } else if (cat === 'smg') {
+        noise(0.06, (sil ? 2400 : 1750) * p, sil ? 2.0 : 1.3, 0.2 * vMul, 0);
+        osc(260 * p, 110 * p, 0.055, 'square', 0.09 * vMul, 0);
+      } else if (cat === 'lmg') {
+        noise(0.095, 980 * p, 0.85, 0.28 * vMul, 0);
+        osc(185 * p, 62 * p, 0.085, 'sawtooth', 0.14 * vMul, 0);
+      } else if (cat === 'dmr') {
+        noise(sil ? 0.1 : 0.14, (sil ? 1650 : 1120) * p, sil ? 1.8 : 0.9, 0.28 * vMul, 0);
+        osc(190 * p, 58 * p, 0.13, 'triangle', 0.17 * vMul, 0);
+      } else if (cat === 'pistol') {
+        noise(sil ? 0.055 : 0.08, (sil ? 2600 : 1600) * p, sil ? 2.2 : 1.1, 0.22 * vMul, 0);
+        osc(280 * p, 95 * p, 0.07, 'triangle', 0.14 * vMul, 0);
+      } else if (cat === 'special') {
+        osc(820 * p, 190 * p, 0.14, 'sawtooth', 0.16 * vMul, 0);
+        osc(1240 * p, 320 * p, 0.1, 'sine', 0.14 * vMul, 0.02);
       } else {
-        noise(0.085, 1320, 1.0, 0.24, 0);
-        osc(210, 75, 0.075, 'square', 0.12, 0);
+        noise(sil ? 0.065 : 0.085, (sil ? 2100 : 1320) * p, sil ? 1.8 : 1.0, 0.24 * vMul, 0);
+        osc(210 * p, 75 * p, 0.075, 'square', 0.12 * vMul, 0);
       }
+    },
+    weaponSwap() {
+      osc(520, 780, 0.045, 'triangle', 0.11, 0);
+      osc(960, 640, 0.04, 'sine', 0.09, 0.04);
     },
     hitmarker() { osc(1500, 900, 0.04, 'triangle', 0.16, 0); },
     headshot() {

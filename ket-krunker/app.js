@@ -9,6 +9,7 @@
   const fpsHud = document.getElementById('fps-hud');
   const endOverlay = document.getElementById('end-overlay');
   const endCard = document.getElementById('end-card');
+  const armoryModal = document.getElementById('armory-modal');
   let detachGateKeys = null;
   let activeNet = null;
   let syncGateInvite = null;
@@ -62,7 +63,21 @@
     }
   }
 
+  function openArmoryModal(opts = {}) {
+    if (!armoryModal || !Gate.openArmoryModal) return;
+    Gate.openArmoryModal(armoryModal, {
+      startUnlock: Boolean(opts.startUnlock),
+      syncTopbar,
+      onChange: () => {
+        syncTopbar();
+        if (opts.onChange) opts.onChange();
+        else if (!menuOverlay.classList.contains('hidden')) showMenu();
+      }
+    });
+  }
+
   const engine = Fps3D.initEngine({ openInviteModal });
+  window.KApp = { openArmoryModal, getEngineDebug: () => engine.getMatchDebug ? engine.getMatchDebug() : null };
 
   function closeInviteModal() {
     if (!inviteModal) return;
@@ -82,6 +97,10 @@
     document.getElementById('st-mastered').textContent = `${Store.masteredSet.size.toLocaleString('vi-VN')} / ${Store.DATA.words.length.toLocaleString('vi-VN')}`;
     document.getElementById('st-kr').textContent = Store.state.kr.toLocaleString('vi-VN');
     document.getElementById('st-matches').textContent = String(Store.state.matches);
+    const armBtn = document.getElementById('btn-top-armory');
+    if (armBtn && window.KWeapons) {
+      armBtn.textContent = `🔫 Súng ${Store.state.unlockedGunIds.length}/${window.KWeapons.LIST.length}`;
+    }
     document.getElementById('btn-speed').textContent = `🔊 ${Store.state.speed.toFixed(2).replace(/\.00$/, '.0')}x`;
     const sb = document.getElementById('btn-sfx');
     sb.textContent = Store.state.sfx ? '🎵 SFX' : '🔇 Tắt';
@@ -99,22 +118,27 @@
       startFpsMatch: launchFpsMatch,
       startPvpMatch: launchPvpMatch,
       openInviteModal,
+      openArmoryModal,
       registerInviteSync: (fn) => { syncGateInvite = fn; }
     });
   }
 
-  function launchFpsMatch(words30) {
+  function launchFpsMatch(wordsBatch, opts = {}) {
+    const gm = opts.gateMode === '100' ? '100' : Store.state.gateMode;
+    const lo = Array.isArray(opts.loadout) && opts.loadout.length ? opts.loadout : Store.getLoadoutWeapons(gm);
     if (detachGateKeys) { detachGateKeys(); detachGateKeys = null; }
     if (activeNet) { activeNet.disconnect(); activeNet = null; }
     menuOverlay.classList.add('hidden');
     endOverlay.classList.add('hidden');
     fpsHud.classList.remove('hidden');
 
-    engine.startMatch(words30, {
+    engine.startMatch(wordsBatch, {
       mode: 'solo',
+      gateMode: gm,
+      loadout: lo,
       onEnd(res) {
         fpsHud.classList.add('hidden');
-        Store.consumeMatchUnlock(res);
+        Store.consumeMatchUnlock(res, res.gateMode || gm);
         syncTopbar();
         renderEndScreen(res);
       }
@@ -123,7 +147,9 @@
 
   function launchPvpMatch(cfg) {
     if (activeNet) { activeNet.disconnect(); activeNet = null; }
-    const cls = Store.getClass();
+    const gm = cfg.gateMode === '100' ? '100' : Store.state.gateMode;
+    const lo = Array.isArray(cfg.loadout) && cfg.loadout.length ? cfg.loadout : Store.getLoadoutWeapons(gm);
+    const primary = lo[0] || Store.getClass();
     let entered = false;
 
     const net = window.KNet.createClient({
@@ -153,6 +179,8 @@
 
         engine.startMatch(cfg.words30, {
           mode: 'pvp',
+          gateMode: gm,
+          loadout: lo,
           net,
           roomInfo: info,
           nickname: cfg.nickname,
@@ -160,7 +188,7 @@
           onEnd(res) {
             if (activeNet) { activeNet.disconnect(); activeNet = null; }
             fpsHud.classList.add('hidden');
-            Store.consumeMatchUnlock(res);
+            Store.consumeMatchUnlock(res, res.gateMode || gm);
             syncTopbar();
             renderEndScreen(res);
           }
@@ -181,8 +209,8 @@
       cfg.roomCode,
       {
         name: cfg.nickname,
-        clsId: cls.id,
-        maxHp: cls.hp,
+        clsId: primary.id,
+        maxHp: Math.max.apply(null, lo.map((w) => w.hp || 100)),
         word: cfg.words30[0] || null
       },
       Boolean(cfg.forceJoinOnly)
@@ -190,6 +218,9 @@
   }
 
   function renderEndScreen(res) {
+    const gm = res.gateMode === '100' ? '100' : '30';
+    const wCount = res.words.length || (gm === '100' ? 100 : 30);
+    const krEarned = (res.score || 0) * (gm === '100' ? 2 : 1);
     const rank = res.board.findIndex((r) => r.me) + 1;
     const rowsHtml = res.board
       .map(
@@ -215,23 +246,23 @@
     endCard.innerHTML = `
       <div class="end-title">${rank === 1 ? '🏆 #1 VICTORY · KRUNKER PRO!' : `🏁 HẠNG #${rank} · HẾT TRẬN!`}</div>
       <p style="text-align:center;color:#CBD5E1;font-size:0.86rem;">
-        Hạ gục <strong>${res.kills}</strong> địch (<strong>${res.headshots}</strong> Headshot) · Nhận <strong>+${res.score} KR</strong> · Đã khóa chặt <strong>30 từ mới</strong> vào kho đã thuộc!
+        Hạ gục <strong>${res.kills}</strong> địch (<strong>${res.headshots}</strong> Headshot) · Nhận <strong>+${krEarned.toLocaleString('vi-VN')} KR${gm === '100' ? ' (x2 Marathon!)' : ''}</strong> · Đã khóa chặt <strong>${wCount} từ mới</strong> vào kho đã thuộc!
       </p>
       <table class="lb-table">
         <thead><tr><th>Hạng</th><th>Người chơi</th><th>Kills</th><th>Headshot</th><th>Điểm</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
       <div>
-        <div style="font-size:0.74rem;font-weight:800;color:#86EFAC;margin-bottom:4px;">✓ 30 TỪ MỚI BẠN ĐÃ CHINH PHỤC TRONG TRẬN NÀY (BẤM LOA NGHE LẠI):</div>
+        <div style="font-size:0.74rem;font-weight:800;color:#86EFAC;margin-bottom:4px;">✓ ${wCount} TỪ MỚI BẠN ĐÃ CHINH PHỤC TRONG TRẬN NÀY (BẤM LOA NGHE LẠI):</div>
         <div class="word-recap-grid">${wordsHtml}</div>
       </div>
-      <button type="button" class="play-mega-btn" id="btn-next30" style="font-size:1.65rem;padding:0.8rem 1rem;">
-        🔐 NẠP 30 TỪ MỚI CHO TRẬN TIẾP THEO →
+      <button type="button" class="play-mega-btn" id="btn-next-batch" style="font-size:1.55rem;padding:0.8rem 1rem;">
+        🔐 NẠP ${gm === '100' ? '100' : '30'} TỪ MỚI CHO TRẬN TIẾP THEO →
       </button>
     `;
     endOverlay.classList.remove('hidden');
     endCard.querySelectorAll('[data-say]').forEach((b) => b.addEventListener('click', () => Audio.speak(b.dataset.say)));
-    endCard.querySelector('#btn-next30').addEventListener('click', () => {
+    endCard.querySelector('#btn-next-batch').addEventListener('click', () => {
       Audio.click();
       showMenu();
     });
@@ -251,6 +282,14 @@
     syncTopbar();
     if (Store.state.sfx) Audio.click();
   });
+
+  const btnTopArmory = document.getElementById('btn-top-armory');
+  if (btnTopArmory) {
+    btnTopArmory.addEventListener('click', () => {
+      Audio.click();
+      openArmoryModal();
+    });
+  }
 
   const btnTopInvite = document.getElementById('btn-top-invite');
   if (btnTopInvite) btnTopInvite.addEventListener('click', () => { Audio.click(); openInviteModal(); });
