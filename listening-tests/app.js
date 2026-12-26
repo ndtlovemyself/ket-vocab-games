@@ -112,7 +112,7 @@
 
     var subEl = document.querySelector(".lt-brand-sub");
     if (subEl) {
-      subEl.textContent = catalog.length + " đề gốc chuẩn Cambridge · 2 đề Free/cấp · Tự cập nhật 3h sáng";
+      subEl.textContent = catalog.length + " đề gốc chuẩn Cambridge · 2 đề Free/cấp · Tự cập nhật đề mới hàng tuần";
     }
 
     var doneEl = document.getElementById("st-done");
@@ -257,7 +257,7 @@
     var dailyMan = typeof M.getDailyManifest === "function" ? M.getDailyManifest() : null;
     var latestBatch = dailyMan && Array.isArray(dailyMan.batches) && dailyMan.batches[0];
     var dailyBannerHtml = latestBatch
-      ? '<div class="lt-banner ok"><span>✨ <strong>Đề nghe mới tự động (' + esc(fmtShortDate(latestBatch.date)) + '):</strong> đã cập nhật <strong>+' + (Number(latestBatch.count) || (latestBatch.tests ? latestBatch.tests.length : 10)) + ' đề A1–C2</strong>! Mỗi ngày tự thêm lúc 3:00 sáng.</span><button type="button" class="lt-btn xs sky" id="lib-filter-latest">🆕 Xem đề mới nhất</button></div>'
+      ? '<div class="lt-banner ok"><span>✨ <strong>Đề nghe mới tự động (' + esc(fmtShortDate(latestBatch.date)) + '):</strong> đã cập nhật <strong>+' + (Number(latestBatch.count) || (latestBatch.tests ? latestBatch.tests.length : 60)) + ' đề A1–C2</strong>! Tự động cập nhật khi quota tuần đầy 100%.</span><button type="button" class="lt-btn xs sky" id="lib-filter-latest">🆕 Xem đề mới nhất</button></div>'
       : '';
 
     var promoHtml = isVip
