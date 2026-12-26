@@ -8,12 +8,12 @@
  */
 
 window.KET_FIREBASE_CONFIG = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
+  apiKey: "AIzaSyCVcYGtS38oK5q1-Ir-CqsKeBFfPE1nMHM",
+  authDomain: "ket-vocab-games.firebaseapp.com",
+  projectId: "ket-vocab-games",
+  storageBucket: "ket-vocab-games.firebasestorage.app",
+  messagingSenderId: "777168318376",
+  appId: "1:777168318376:web:f2656ea400b2920412b79d"
 };
 
 window.KET_AUTH_SETTINGS = {
@@ -22,7 +22,7 @@ window.KET_AUTH_SETTINGS = {
 
   // Danh sách Gmail được phép vào trang quản trị admin.html xem thống kê & danh sách người học
   adminEmails: [
-    "PASTE_YOUR_GMAIL@gmail.com"
+    "nguyenducthinh1128@gmail.com"
   ],
 
   // Tên hiển thị trên màn hình đăng nhập Google
