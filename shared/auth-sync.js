@@ -1,0 +1,887 @@
+/*
+ * A2 & KET Vocab Games — Mandatory Google Sign-In Gate, Firestore Study Sync
+ * and Live Visitor Analytics (Firebase Spark Plan 0đ).
+ *
+ * Classic script (safe on file://). Dynamically imports Firebase Modular ESM
+ * only when window.KET_FIREBASE_CONFIG has real values (not PASTE_*).
+ */
+(function () {
+  "use strict";
+
+  var STORAGE_KEYS = [
+    "ket_play_v1_state",
+    "ket_fire_br_v1",
+    "ket_krunker_v1"
+  ];
+  var TOTAL_VOCAB = 1941;
+  var ACTIVE_UID_KEY = "ket_active_uid";
+  var BROWSER_FLAG_KEY = "ket_browser_counted_v1";
+  var SETUP_DISMISS_KEY = "ket_setup_pill_dismissed";
+  var MAX_NICK_LEN = 16;
+
+  var cfg = window.KET_FIREBASE_CONFIG || {};
+  var settings = window.KET_AUTH_SETTINGS || {};
+  var firebaseVersion = settings.firebaseVersion || "10.14.1";
+  var requireLogin = settings.requireLogin !== false;
+  var siteName = settings.siteName || "A2 & KET Vocab Games";
+
+  var GOOGLE_SVG =
+    '<svg viewBox="0 0 48 48" aria-hidden="true">' +
+    '<path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/>' +
+    '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>' +
+    '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>' +
+    '<path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>' +
+    "</svg>";
+
+  var pageKey = detectPage();
+  var configured = isConfigured();
+  var gateEl = null;
+  var gateKeyHandler = null;
+  var prevBodyOverflow = "";
+  var pillWrapEl = null;
+  var syncDotEl = null;
+  var syncStatusTextEl = null;
+  var currentUser = null;
+  var fb = null; // { auth, db, authMod, fsMod }
+  var syncTimer = null;
+  var syncInFlight = false;
+  var syncQueued = false;
+  var rawSetItem = Storage.prototype.setItem;
+  var storageHooked = false;
+  var internalWrite = false;
+  var lastSyncedText = "Chưa đồng bộ";
+
+  function isConfigured() {
+    var apiKey = String(cfg.apiKey || "").trim();
+    var projectId = String(cfg.projectId || "").trim();
+    if (!apiKey || !projectId) return false;
+    if (apiKey.indexOf("PASTE_") === 0) return false;
+    if (projectId.indexOf("PASTE_") === 0) return false;
+    return true;
+  }
+
+  function detectPage() {
+    var bodyAttr = document.body && document.body.getAttribute("data-ka-page");
+    var htmlAttr = document.documentElement && document.documentElement.getAttribute("data-ka-page");
+    var attr = bodyAttr || htmlAttr;
+    if (attr) return attr;
+    var p = (location.pathname || "").toLowerCase();
+    if (p.indexOf("admin.html") >= 0) return "admin";
+    if (p.indexOf("/ket-play") >= 0 || p.indexOf("/web-game") >= 0) return "ket-play";
+    if (p.indexOf("/ket-fire") >= 0) return "ket-fire";
+    if (p.indexOf("/ket-krunker") >= 0) return "ket-krunker";
+    return "hub";
+  }
+
+  function getAdminUrl() {
+    if (pageKey === "hub" || pageKey === "admin") return "./admin.html";
+    return "../admin.html";
+  }
+
+  function getTodayKey() {
+    try {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(new Date());
+    } catch (_e) {
+      var d = new Date();
+      var y = d.getFullYear();
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + day;
+    }
+  }
+
+  function isInAppWebView() {
+    var ua = navigator.userAgent || "";
+    return /Zalo|FBAN|FBAV|Messenger|Instagram|Line\/|TikTok|Bytedance|wv\)/i.test(ua);
+  }
+
+  function getAdminEmails() {
+    var list = Array.isArray(settings.adminEmails) ? settings.adminEmails : [];
+    return list
+      .map(function (e) { return String(e || "").trim().toLowerCase(); })
+      .filter(function (e) { return e && e.indexOf("paste_") !== 0 && e.indexOf("@") > 0; });
+  }
+
+  function isAdminUser(user) {
+    if (!user || !user.email) return false;
+    var admins = getAdminEmails();
+    return admins.indexOf(String(user.email).trim().toLowerCase()) >= 0;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function safeParse(str) {
+    if (!str || typeof str !== "string") return null;
+    try {
+      var obj = JSON.parse(str);
+      return obj && typeof obj === "object" ? obj : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function unionStrings(a, b) {
+    var set = Object.create(null);
+    var out = [];
+    var lists = [a, b];
+    for (var i = 0; i < lists.length; i++) {
+      var arr = Array.isArray(lists[i]) ? lists[i] : [];
+      for (var j = 0; j < arr.length; j++) {
+        var k = String(arr[j]);
+        if (!set[k]) {
+          set[k] = true;
+          out.push(arr[j]);
+        }
+      }
+    }
+    return out;
+  }
+
+  function mergeMistakes(a, b) {
+    var out = {};
+    var maps = [a, b];
+    for (var i = 0; i < maps.length; i++) {
+      var m = maps[i];
+      if (!m || typeof m !== "object") continue;
+      var keys = Object.keys(m);
+      for (var j = 0; j < keys.length; j++) {
+        var k = keys[j];
+        var val = Number(m[k]) || 0;
+        if (val > (out[k] || 0)) out[k] = val;
+      }
+    }
+    return out;
+  }
+
+  function numMax(a, b) {
+    return Math.max(Number(a) || 0, Number(b) || 0);
+  }
+
+  function isGenericNick(nick) {
+    var n = String(nick || "").trim().toLowerCase();
+    return !n || /^(player|guest|soldier|bot|người chơi|ket_\w+|user\d*)$/i.test(n);
+  }
+
+  function mergeGameData(localObj, cloudObj, key) {
+    var hasLocal = localObj && typeof localObj === "object";
+    var hasCloud = cloudObj && typeof cloudObj === "object";
+    if (!hasLocal && !hasCloud) return null;
+    if (!hasLocal) return JSON.parse(JSON.stringify(cloudObj));
+    if (!hasCloud) return JSON.parse(JSON.stringify(localObj));
+
+    var out = Object.assign({}, cloudObj, localObj);
+    out.mastered = unionStrings(localObj.mastered, cloudObj.mastered);
+
+    if (key === "ket_play_v1_state") {
+      out.mistakes = mergeMistakes(localObj.mistakes, cloudObj.mistakes);
+      out.score = numMax(localObj.score, cloudObj.score);
+      out.streak = numMax(localObj.streak, cloudObj.streak);
+      out.bestStreak = numMax(localObj.bestStreak, cloudObj.bestStreak);
+      if (typeof localObj.sprintSec === "number" && typeof cloudObj.sprintSec === "number") {
+        out.sprintSec = Math.min(localObj.sprintSec, cloudObj.sprintSec);
+      }
+    } else if (key === "ket_fire_br_v1") {
+      out.mistakes = mergeMistakes(localObj.mistakes, cloudObj.mistakes);
+      out.kills = numMax(localObj.kills, cloudObj.kills);
+      out.headshots = numMax(localObj.headshots, cloudObj.headshots);
+      out.booyahs = numMax(localObj.booyahs, cloudObj.booyahs);
+      if (!localObj.nickname && cloudObj.nickname) out.nickname = cloudObj.nickname;
+    } else if (key === "ket_krunker_v1") {
+      out.kr = numMax(localObj.kr, cloudObj.kr);
+      out.totalKills = numMax(localObj.totalKills, cloudObj.totalKills);
+      out.totalHs = numMax(localObj.totalHs, cloudObj.totalHs);
+      out.matches = numMax(localObj.matches, cloudObj.matches);
+      var lBatch = Array.isArray(localObj.batchIds) ? localObj.batchIds : [];
+      var cBatch = Array.isArray(cloudObj.batchIds) ? cloudObj.batchIds : [];
+      var lPassed = Array.isArray(localObj.passedInBatch) ? localObj.passedInBatch : [];
+      var cPassed = Array.isArray(cloudObj.passedInBatch) ? cloudObj.passedInBatch : [];
+      if (cBatch.length > 0 && (lBatch.length === 0 || cPassed.length > lPassed.length)) {
+        out.batchIds = cBatch;
+        out.passedInBatch = cPassed;
+        out.matchUnlocked = Boolean(cloudObj.matchUnlocked || localObj.matchUnlocked);
+      } else {
+        out.batchIds = lBatch;
+        out.passedInBatch = lPassed;
+        out.matchUnlocked = Boolean(localObj.matchUnlocked || (cBatch.length === lBatch.length && cloudObj.matchUnlocked));
+      }
+      if (!localObj.nickname && cloudObj.nickname) out.nickname = cloudObj.nickname;
+    }
+    return out;
+  }
+
+  function computeUserSnapshot() {
+    var play = safeParse(localStorage.getItem("ket_play_v1_state")) || {};
+    var fire = safeParse(localStorage.getItem("ket_fire_br_v1")) || {};
+    var krunker = safeParse(localStorage.getItem("ket_krunker_v1")) || {};
+
+    var uniqueSet = Object.create(null);
+    var lists = [play.mastered, fire.mastered, krunker.mastered];
+    for (var i = 0; i < lists.length; i++) {
+      var arr = Array.isArray(lists[i]) ? lists[i] : [];
+      for (var j = 0; j < arr.length; j++) {
+        uniqueSet[String(arr[j])] = true;
+      }
+    }
+
+    var mistakeSet = Object.create(null);
+    [play.mistakes, fire.mistakes].forEach(function (map) {
+      if (!map || typeof map !== "object") return;
+      Object.keys(map).forEach(function (k) {
+        if ((Number(map[k]) || 0) > 0) mistakeSet[k] = true;
+      });
+    });
+
+    var rawJson = {};
+    STORAGE_KEYS.forEach(function (k) {
+      var v = localStorage.getItem(k);
+      if (v && safeParse(v)) rawJson[k] = v;
+    });
+
+    return {
+      uniqueMastered: Object.keys(uniqueSet).length,
+      mistakesCount: Object.keys(mistakeSet).length,
+      ketPlay: {
+        mastered: Array.isArray(play.mastered) ? play.mastered.length : 0,
+        score: Number(play.score) || 0,
+        streak: Number(play.streak) || 0,
+        bestStreak: Number(play.bestStreak) || 0,
+        mistakes: play.mistakes && typeof play.mistakes === "object" ? Object.keys(play.mistakes).length : 0
+      },
+      ketFire: {
+        mastered: Array.isArray(fire.mastered) ? fire.mastered.length : 0,
+        kills: Number(fire.kills) || 0,
+        headshots: Number(fire.headshots) || 0,
+        booyahs: Number(fire.booyahs) || 0,
+        mistakes: fire.mistakes && typeof fire.mistakes === "object" ? Object.keys(fire.mistakes).length : 0
+      },
+      ketKrunker: {
+        mastered: Array.isArray(krunker.mastered) ? krunker.mastered.length : 0,
+        kr: Number(krunker.kr) || 0,
+        totalKills: Number(krunker.totalKills) || 0,
+        totalHs: Number(krunker.totalHs) || 0,
+        matches: Number(krunker.matches) || 0,
+        batchCount: Array.isArray(krunker.batchIds) ? krunker.batchIds.length : 0,
+        passedCount: Array.isArray(krunker.passedInBatch) ? krunker.passedInBatch.length : 0,
+        matchUnlocked: Boolean(krunker.matchUnlocked)
+      },
+      rawJson: rawJson
+    };
+  }
+
+  function showToast(text, duration) {
+    var existing = document.querySelector(".ka-toast");
+    if (existing) existing.remove();
+    var el = document.createElement("div");
+    el.className = "ka-toast";
+    el.textContent = text;
+    document.body.appendChild(el);
+    window.setTimeout(function () {
+      if (el.parentNode) el.remove();
+    }, duration || 2800);
+  }
+
+  function isGameplayActive() {
+    var fpsHud = document.getElementById("fps-hud");
+    if (fpsHud && !fpsHud.classList.contains("hidden")) return true;
+    var gameScreen = document.getElementById("game-screen");
+    if (gameScreen && !gameScreen.classList.contains("hidden")) return true;
+    return false;
+  }
+
+  function updatePillVisibility() {
+    if (!pillWrapEl) return;
+    if (isGameplayActive()) {
+      pillWrapEl.classList.add("ka-hidden-in-game");
+    } else {
+      pillWrapEl.classList.remove("ka-hidden-in-game");
+    }
+  }
+
+  function watchGameplayVisibility() {
+    var targets = [
+      document.getElementById("fps-hud"),
+      document.getElementById("game-screen")
+    ].filter(Boolean);
+    if (!targets.length || typeof MutationObserver !== "function") return;
+    var observer = new MutationObserver(updatePillVisibility);
+    targets.forEach(function (t) {
+      observer.observe(t, { attributes: true, attributeFilter: ["class"] });
+    });
+  }
+
+  function blockKeyBehindGate(e) {
+    if (!gateEl) return;
+    if (gateEl.contains(e.target)) return;
+    e.stopPropagation();
+    if (e.key === " " || e.key === "Tab" || e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "F1") {
+      e.preventDefault();
+    }
+  }
+
+  function removeLoginGate() {
+    if (gateEl && gateEl.parentNode) gateEl.parentNode.removeChild(gateEl);
+    gateEl = null;
+    if (gateKeyHandler) {
+      window.removeEventListener("keydown", gateKeyHandler, true);
+      window.removeEventListener("keyup", gateKeyHandler, true);
+      gateKeyHandler = null;
+    }
+    document.body.style.overflow = prevBodyOverflow;
+  }
+
+  function renderLoginGate(previewMode, opts) {
+    removeLoginGate();
+    opts = opts || {};
+    var allowClose = Boolean(previewMode || opts.allowClose);
+
+    var overlay = document.createElement("div");
+    overlay.className = "ka-gate-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "ka-gate-title");
+
+    var card = document.createElement("div");
+    card.className = "ka-gate-card";
+
+    var webviewWarning = isInAppWebView()
+      ? '<div class="ka-gate-msg warn">⚠ Bạn đang mở bằng trình duyệt trong app (Zalo/Messenger/FB). Hãy bấm <strong>⋮ → Mở bằng Chrome / Safari</strong> để đăng nhập Google ổn định.</div>'
+      : "";
+
+    var previewTop = previewMode
+      ? '<div class="ka-preview-badge">👁 Bản xem thử giao diện cổng Google</div>'
+      : "";
+
+    var footHtml = previewMode
+      ? 'Đang ở chế độ xem thử (chưa khóa web thật). <a href="' + escapeHtml(getAdminUrl()) + '">⚙ Hướng dẫn bật Firebase thật</a>'
+      : 'Đăng nhập bảo mật bằng Google · Dữ liệu học tập chỉ thuộc về tài khoản của bạn. <a href="' + escapeHtml(getAdminUrl()) + '">Quản trị</a>';
+
+    card.innerHTML =
+      (allowClose ? '<button type="button" class="ka-gate-close" id="ka-gate-close" aria-label="Đóng">✕</button>' : "") +
+      previewTop +
+      '<div class="ka-gate-logo" aria-hidden="true">🎓</div>' +
+      '<h1 class="ka-gate-title" id="ka-gate-title">Đăng nhập Google để học</h1>' +
+      '<p class="ka-gate-sub">Vào <strong>' + escapeHtml(siteName) + '</strong> bằng tài khoản Google để tự động lưu và đồng bộ trọn bộ <strong>1.941 từ vựng A2/KET</strong> trên mọi thiết bị.</p>' +
+      '<div class="ka-gate-perks">' +
+      '<div class="ka-perk"><span>☁️</span>Lưu tiến độ đám mây</div>' +
+      '<div class="ka-perk"><span>📊</span>Thống kê 3 game</div>' +
+      '<div class="ka-perk"><span>📱</span>Chơi chéo PC &amp; ĐT</div>' +
+      "</div>" +
+      '<button type="button" class="ka-google-btn" id="ka-google-signin-btn">' +
+      GOOGLE_SVG +
+      "<span>Đăng nhập bằng Google</span>" +
+      "</button>" +
+      webviewWarning +
+      '<div id="ka-gate-status"></div>' +
+      '<div class="ka-gate-foot">' + footHtml + "</div>";
+
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    gateEl = overlay;
+
+    prevBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    gateKeyHandler = blockKeyBehindGate;
+    window.addEventListener("keydown", gateKeyHandler, true);
+    window.addEventListener("keyup", gateKeyHandler, true);
+
+    var closeBtn = card.querySelector("#ka-gate-close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        removeLoginGate();
+      });
+    }
+
+    var signBtn = card.querySelector("#ka-google-signin-btn");
+    var statusBox = card.querySelector("#ka-gate-status");
+
+    function setGateMsg(kind, text) {
+      if (!statusBox) return;
+      statusBox.className = "ka-gate-msg " + kind;
+      statusBox.textContent = text;
+    }
+
+    if (opts.initialError) setGateMsg("err", opts.initialError);
+
+    signBtn.addEventListener("click", function () {
+      if (previewMode) {
+        setGateMsg(
+          "info",
+          "Đây là bản xem thử. Sau khi dán cấu hình Firebase miễn phí vào shared/firebase-config.js, nút này sẽ mở cửa sổ đăng nhập Google thật và bắt buộc đăng nhập trước khi chơi."
+        );
+        return;
+      }
+      signBtn.disabled = true;
+      setGateMsg("info", "Đang mở cửa sổ đăng nhập Google...");
+      signInGoogle().catch(function (err) {
+        signBtn.disabled = false;
+        var code = (err && err.code) || "";
+        if (code === "auth/popup-closed-by-user") {
+          setGateMsg("warn", "Bạn đã đóng cửa sổ đăng nhập. Bấm lại để tiếp tục.");
+        } else if (code === "auth/unauthorized-domain") {
+          setGateMsg("err", "Tên miền chưa được thêm vào Firebase Authentication → Authorized domains.");
+        } else {
+          setGateMsg("err", "Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối."));
+        }
+      });
+    });
+  }
+
+  function renderSetupPill() {
+    if (pageKey === "admin") return;
+    if (sessionStorage.getItem(SETUP_DISMISS_KEY) === "1") return;
+    if (pillWrapEl && pillWrapEl.parentNode) pillWrapEl.parentNode.removeChild(pillWrapEl);
+
+    var pill = document.createElement("div");
+    pill.className = "ka-setup-pill";
+    pill.setAttribute("role", "region");
+    pill.setAttribute("aria-label", "Trạng thái đăng nhập Google");
+    pill.innerHTML =
+      '<span class="ka-setup-dot" aria-hidden="true"></span>' +
+      '<span class="ka-setup-label">Chưa bật Google Login</span>' +
+      '<button type="button" class="ka-setup-btn" id="ka-btn-preview">👁 Xem thử</button>' +
+      '<a class="ka-setup-btn amber" href="' + escapeHtml(getAdminUrl()) + '">⚙ Hướng dẫn</a>' +
+      '<button type="button" class="ka-setup-x" id="ka-btn-dismiss" aria-label="Ẩn thông báo">✕</button>';
+
+    document.body.appendChild(pill);
+    pillWrapEl = pill;
+
+    pill.querySelector("#ka-btn-preview").addEventListener("click", function () {
+      renderLoginGate(true);
+    });
+    pill.querySelector("#ka-btn-dismiss").addEventListener("click", function () {
+      sessionStorage.setItem(SETUP_DISMISS_KEY, "1");
+      pill.remove();
+      pillWrapEl = null;
+    });
+
+    updatePillVisibility();
+    watchGameplayVisibility();
+  }
+
+  function renderUserPill(user) {
+    if (pillWrapEl && pillWrapEl.parentNode) pillWrapEl.parentNode.removeChild(pillWrapEl);
+
+    var wrap = document.createElement("div");
+    wrap.className = "ka-user-pill-wrap";
+
+    var snap = computeUserSnapshot();
+    var displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Học viên");
+    var initial = String(displayName).charAt(0).toUpperCase();
+    var avatarHtml = user.photoURL
+      ? '<img class="ka-avatar" src="' + escapeHtml(user.photoURL) + '" alt="" referrerpolicy="no-referrer" />'
+      : '<span class="ka-avatar" aria-hidden="true">' + escapeHtml(initial) + "</span>";
+    var adminLink = isAdminUser(user)
+      ? '<a class="ka-menu-item" href="' + escapeHtml(getAdminUrl()) + '">📊 Quản trị &amp; Lượt truy cập</a>'
+      : "";
+
+    wrap.innerHTML =
+      '<div class="ka-user-menu hidden" id="ka-user-menu">' +
+      '<div class="ka-menu-head">' +
+      "<strong>" + escapeHtml(displayName) + "</strong>" +
+      "<small>" + escapeHtml(user.email || "") + "</small>" +
+      "</div>" +
+      '<div class="ka-menu-stat">' +
+      "<span>Đã thuộc: <strong id=\"ka-menu-mastered\">" + snap.uniqueMastered + " / 1.941</strong></span>" +
+      '<span id="ka-sync-status">' + escapeHtml(lastSyncedText) + "</span>" +
+      "</div>" +
+      adminLink +
+      '<button type="button" class="ka-menu-item" id="ka-btn-sync-now">☁ Đồng bộ ngay</button>' +
+      '<button type="button" class="ka-menu-item danger" id="ka-btn-signout">↪ Đăng xuất Google</button>' +
+      "</div>" +
+      '<button type="button" class="ka-user-pill" id="ka-user-pill-btn" aria-expanded="false">' +
+      avatarHtml +
+      '<span class="ka-pill-name">' + escapeHtml(displayName) + "</span>" +
+      '<span class="ka-sync-dot" id="ka-sync-dot" title="Trạng thái đồng bộ đám mây"></span>' +
+      "</button>";
+
+    document.body.appendChild(wrap);
+    pillWrapEl = wrap;
+    syncDotEl = wrap.querySelector("#ka-sync-dot");
+    syncStatusTextEl = wrap.querySelector("#ka-sync-status");
+
+    var menu = wrap.querySelector("#ka-user-menu");
+    var btn = wrap.querySelector("#ka-user-pill-btn");
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = menu.classList.toggle("hidden");
+      btn.setAttribute("aria-expanded", String(!open));
+      var mEl = wrap.querySelector("#ka-menu-mastered");
+      if (mEl) mEl.textContent = computeUserSnapshot().uniqueMastered + " / " + TOTAL_VOCAB;
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!wrap.contains(e.target)) {
+        menu.classList.add("hidden");
+        btn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    wrap.querySelector("#ka-btn-sync-now").addEventListener("click", function () {
+      syncNow().then(function () {
+        showToast("☁ Đã đồng bộ tiến độ học lên đám mây!");
+      }).catch(function () {
+        showToast("⚠ Đồng bộ thất bại, sẽ tự thử lại.");
+      });
+    });
+
+    wrap.querySelector("#ka-btn-signout").addEventListener("click", function () {
+      signOutGoogle();
+    });
+
+    updatePillVisibility();
+    watchGameplayVisibility();
+  }
+
+  function setSyncVisual(state, text) {
+    lastSyncedText = text || lastSyncedText;
+    if (syncDotEl) {
+      syncDotEl.className = "ka-sync-dot" + (state === "syncing" ? " syncing" : state === "err" ? " err" : "");
+    }
+    if (syncStatusTextEl) syncStatusTextEl.textContent = lastSyncedText;
+  }
+
+  function applyNicknameFromGoogle(user) {
+    if (!user || !user.displayName) return;
+    var cleanName = String(user.displayName).trim().slice(0, MAX_NICK_LEN);
+    if (!cleanName) return;
+
+    internalWrite = true;
+    try {
+      ["ket_fire_br_v1", "ket_krunker_v1"].forEach(function (k) {
+        var obj = safeParse(localStorage.getItem(k));
+        if (!obj) return;
+        if (isGenericNick(obj.nickname)) {
+          obj.nickname = cleanName;
+          rawSetItem.call(localStorage, k, JSON.stringify(obj));
+        }
+      });
+    } finally {
+      internalWrite = false;
+    }
+  }
+
+  function hookStorageSync() {
+    if (storageHooked) return;
+    storageHooked = true;
+    Storage.prototype.setItem = function (key, value) {
+      rawSetItem.call(this, key, value);
+      if (this === localStorage && !internalWrite && currentUser && STORAGE_KEYS.indexOf(key) >= 0) {
+        scheduleSync();
+      }
+    };
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden" && currentUser && syncTimer) {
+        window.clearTimeout(syncTimer);
+        syncTimer = null;
+        syncNow().catch(function () {});
+      }
+    });
+
+    window.addEventListener("pagehide", function () {
+      if (currentUser && syncTimer) {
+        window.clearTimeout(syncTimer);
+        syncTimer = null;
+        syncNow().catch(function () {});
+      }
+    });
+  }
+
+  function scheduleSync() {
+    setSyncVisual("syncing", "Đang chờ lưu...");
+    if (syncTimer) window.clearTimeout(syncTimer);
+    syncTimer = window.setTimeout(function () {
+      syncTimer = null;
+      syncNow().catch(function () {});
+    }, 1500);
+  }
+
+  async function syncNow() {
+    if (!fb || !currentUser) return null;
+    if (syncInFlight) {
+      syncQueued = true;
+      return null;
+    }
+    syncInFlight = true;
+    setSyncVisual("syncing", "Đang đồng bộ...");
+    try {
+      var snap = computeUserSnapshot();
+      var fs = fb.fsMod;
+      var ref = fs.doc(fb.db, "users", currentUser.uid);
+      await fs.setDoc(ref, {
+        uid: currentUser.uid,
+        email: currentUser.email || "",
+        displayName: currentUser.displayName || "",
+        photoURL: currentUser.photoURL || "",
+        lastPage: pageKey,
+        lastSeenAt: fs.serverTimestamp(),
+        updatedAt: fs.serverTimestamp(),
+        uniqueMastered: snap.uniqueMastered,
+        mistakesCount: snap.mistakesCount,
+        ketPlay: snap.ketPlay,
+        ketFire: snap.ketFire,
+        ketKrunker: snap.ketKrunker,
+        rawJson: snap.rawJson
+      }, { merge: true });
+      var now = new Date();
+      var hh = String(now.getHours()).padStart(2, "0");
+      var mm = String(now.getMinutes()).padStart(2, "0");
+      setSyncVisual("ok", "Đã lưu " + hh + ":" + mm);
+      document.dispatchEvent(new CustomEvent("ket-auth-synced", { detail: snap }));
+      return snap;
+    } catch (err) {
+      setSyncVisual("err", "Lỗi đồng bộ");
+      throw err;
+    } finally {
+      syncInFlight = false;
+      if (syncQueued) {
+        syncQueued = false;
+        scheduleSync();
+      }
+    }
+  }
+
+  async function recordPageVisit() {
+    if (!fb || pageKey === "admin") return;
+    var dayKey = getTodayKey();
+    var sessKey = "ket_visit_tracked_" + dayKey + "_" + pageKey;
+    if (sessionStorage.getItem(sessKey) === "1") return;
+    sessionStorage.setItem(sessKey, "1");
+
+    try {
+      var fs = fb.fsMod;
+      var isNewBrowser = localStorage.getItem(BROWSER_FLAG_KEY) !== "1";
+      var summaryPayload = {
+        totalVisits: fs.increment(1),
+        pages: {},
+        lastVisitAt: fs.serverTimestamp()
+      };
+      summaryPayload.pages[pageKey] = fs.increment(1);
+      if (isNewBrowser) summaryPayload.uniqueBrowsers = fs.increment(1);
+
+      var dailyPayload = {
+        date: dayKey,
+        total: fs.increment(1),
+        pages: {},
+        updatedAt: fs.serverTimestamp()
+      };
+      dailyPayload.pages[pageKey] = fs.increment(1);
+      if (isNewBrowser) dailyPayload.uniqueBrowsers = fs.increment(1);
+
+      await Promise.all([
+        fs.setDoc(fs.doc(fb.db, "analytics", "summary"), summaryPayload, { merge: true }),
+        fs.setDoc(fs.doc(fb.db, "analytics_daily", dayKey), dailyPayload, { merge: true })
+      ]);
+
+      if (isNewBrowser) localStorage.setItem(BROWSER_FLAG_KEY, "1");
+    } catch (_err) {
+      // Do not block learners if analytics write fails (e.g. ad blocker / rules)
+    }
+  }
+
+  async function reconcileUserStorage(user) {
+    var fs = fb.fsMod;
+    var prevUid = localStorage.getItem(ACTIVE_UID_KEY) || "";
+    var switchedAccount = Boolean(prevUid && prevUid !== user.uid);
+
+    if (switchedAccount) {
+      internalWrite = true;
+      try {
+        STORAGE_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+      } finally {
+        internalWrite = false;
+      }
+    }
+    rawSetItem.call(localStorage, ACTIVE_UID_KEY, user.uid);
+
+    var cloudRaw = {};
+    var hasCloudDoc = false;
+    try {
+      var docSnap = await fs.getDoc(fs.doc(fb.db, "users", user.uid));
+      if (docSnap.exists()) {
+        hasCloudDoc = true;
+        var data = docSnap.data() || {};
+        if (data.rawJson && typeof data.rawJson === "object") {
+          cloudRaw = data.rawJson;
+        }
+      }
+    } catch (_err) {
+      setSyncVisual("err", "Không đọc được cloud");
+      return;
+    }
+
+    var localChanged = false;
+    internalWrite = true;
+    try {
+      STORAGE_KEYS.forEach(function (k) {
+        var beforeStr = localStorage.getItem(k);
+        var localObj = safeParse(beforeStr);
+        var cloudObj = safeParse(cloudRaw[k]);
+        var merged = mergeGameData(localObj, cloudObj, k);
+        if (!merged) return;
+        var mergedStr = JSON.stringify(merged);
+        if (mergedStr !== beforeStr) {
+          rawSetItem.call(localStorage, k, mergedStr);
+          if (cloudObj) localChanged = true;
+        }
+      });
+    } finally {
+      internalWrite = false;
+    }
+
+    applyNicknameFromGoogle(user);
+
+    // Reload once if cloud brought newer data into an active game page
+    var reloadFlag = "ket_reloaded_" + pageKey;
+    if ((localChanged || switchedAccount) && pageKey !== "hub" && pageKey !== "admin" && sessionStorage.getItem(reloadFlag) !== "1") {
+      sessionStorage.setItem(reloadFlag, "1");
+      await syncNow().catch(function () {});
+      location.reload();
+      return;
+    }
+
+    if (!hasCloudDoc || localChanged || true) {
+      await syncNow().catch(function () {});
+    }
+  }
+
+  async function signInGoogle() {
+    if (!fb) throw new Error("Firebase chưa được cấu hình.");
+    var provider = new fb.authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try {
+      return await fb.authMod.signInWithPopup(fb.auth, provider);
+    } catch (err) {
+      var code = (err && err.code) || "";
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment" ||
+        isInAppWebView()
+      ) {
+        return fb.authMod.signInWithRedirect(fb.auth, provider);
+      }
+      throw err;
+    }
+  }
+
+  async function signOutGoogle() {
+    if (!fb) return;
+    if (syncTimer) {
+      window.clearTimeout(syncTimer);
+      syncTimer = null;
+      await syncNow().catch(function () {});
+    }
+    await fb.authMod.signOut(fb.auth);
+    sessionStorage.removeItem("ket_reloaded_" + pageKey);
+    showToast("Đã đăng xuất Google.");
+  }
+
+  async function initLiveFirebase() {
+    var base = "https://www.gstatic.com/firebasejs/" + firebaseVersion + "/";
+    try {
+      var mods = await Promise.all([
+        import(base + "firebase-app.js"),
+        import(base + "firebase-auth.js"),
+        import(base + "firebase-firestore.js")
+      ]);
+      var appMod = mods[0];
+      var authMod = mods[1];
+      var fsMod = mods[2];
+
+      var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
+      var auth = authMod.getAuth(app);
+      var db = fsMod.getFirestore(app);
+      fb = { app: app, auth: auth, db: db, authMod: authMod, fsMod: fsMod };
+
+      window.KETAuth._fb = fb;
+      document.dispatchEvent(new CustomEvent("ket-auth-ready", { detail: window.KETAuth }));
+
+      // Handle redirect sign-in result if returning from mobile/WebView redirect
+      authMod.getRedirectResult(auth).catch(function () {});
+
+      // Count visit once per session/day (runs even before login)
+      recordPageVisit();
+      hookStorageSync();
+
+      authMod.onAuthStateChanged(auth, async function (user) {
+        currentUser = user || null;
+        if (!user) {
+          if (pillWrapEl && pillWrapEl.parentNode) {
+            pillWrapEl.parentNode.removeChild(pillWrapEl);
+            pillWrapEl = null;
+          }
+          document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: { user: null, isAdmin: false } }));
+          if (requireLogin && pageKey !== "admin") {
+            renderLoginGate(false);
+          }
+          return;
+        }
+
+        removeLoginGate();
+        renderUserPill(user);
+        await reconcileUserStorage(user);
+        var snap = computeUserSnapshot();
+        var mEl = document.getElementById("ka-menu-mastered");
+        if (mEl) mEl.textContent = snap.uniqueMastered + " / " + TOTAL_VOCAB;
+        document.dispatchEvent(new CustomEvent("ket-auth-user", {
+          detail: { user: user, isAdmin: isAdminUser(user), snapshot: snap }
+        }));
+      });
+    } catch (err) {
+      if (pageKey !== "admin") {
+        renderLoginGate(true, {
+          initialError: "Không tải được Firebase SDK (" + (err && err.message ? err.message : "offline") + "). Kiểm tra kết nối mạng."
+        });
+      }
+      document.dispatchEvent(new CustomEvent("ket-auth-error", { detail: err }));
+    }
+  }
+
+  function init() {
+    if (!configured) {
+      document.dispatchEvent(new CustomEvent("ket-auth-ready", { detail: window.KETAuth }));
+      var params = new URLSearchParams(location.search || "");
+      if (params.get("preview_auth") === "1" && pageKey !== "admin") {
+        renderLoginGate(true);
+      }
+      renderSetupPill();
+      return;
+    }
+    initLiveFirebase();
+  }
+
+  window.KETAuth = {
+    configured: configured,
+    pageKey: pageKey,
+    totalVocab: TOTAL_VOCAB,
+    _fb: null,
+    getUser: function () { return currentUser; },
+    isAdmin: function (u) { return isAdminUser(u || currentUser); },
+    getAdminUrl: getAdminUrl,
+    computeUserSnapshot: computeUserSnapshot,
+    openPreviewGate: function () { renderLoginGate(true); },
+    signIn: signInGoogle,
+    signOut: signOutGoogle,
+    syncNow: syncNow,
+    getTodayKey: getTodayKey
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

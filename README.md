@@ -6,3 +6,11 @@ Bộ 3 web game học trọn **1.941 từ vựng nghe Cambridge A2 & KET** (đã
 - **KRUNKER.KET (3D Voxel FPS PvP Online · Thuộc 30 từ mới/trận):** https://ndtlovemyself.github.io/ket-vocab-games/ket-krunker/
 - **KET FIRE (Free Fire 2D PvP Online · Bermuda / Tử Chiến / AWM):** https://ndtlovemyself.github.io/ket-vocab-games/ket-fire/
 - **KET Play (6 chế độ kiểu Games to Learn English):** https://ndtlovemyself.github.io/ket-vocab-games/ket-play/
+
+## Đăng nhập Google, Đồng bộ tiến độ &amp; Thống kê lượt truy cập
+
+Bộ web đã tích hợp sẵn **Firebase Auth (Google Sign-In) + Cloud Firestore (gói Spark miễn phí 0đ)**:
+
+- **Trang quản trị &amp; xem lượt truy cập:** https://ndtlovemyself.github.io/ket-vocab-games/admin.html (xem thử giao diện bằng `admin.html?demo=1`)
+- **Xem trước cổng đăng nhập Google:** thêm `?preview_auth=1` vào cuối URL bất kỳ game nào
+- **Hướng dẫn kích hoạt trong 3 phút:** [FIREBASE_SETUP.md](./FIREBASE_SETUP.md) (chỉ cần dán 6 dòng config vào `shared/firebase-config.js`)

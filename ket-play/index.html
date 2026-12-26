@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-ka-page="ket-play">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=202605auth" />
+  <link rel="stylesheet" href="../shared/auth-sync.css?v=202605auth" />
 </head>
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
@@ -54,7 +55,6 @@
         <button type="button" class="ctrl-btn" id="btn-speed" title="Tốc độ đọc tiếng Anh">🔊 1.0x</button>
         <button type="button" class="ctrl-btn" id="btn-sfx" aria-pressed="true" title="Bật/tắt âm thanh hiệu ứng">🎵 SFX</button>
         <button type="button" class="ctrl-btn btn-explorer" id="btn-explorer" title="Mở sổ tra cứu 1.941 từ">📖 Sổ từ</button>
-        <a href="../ket-fire/" class="ctrl-btn" style="text-decoration:none;background:#FEF3C7;border-color:#F59E0B;color:#92400E;" title="Đổi sang game Free Fire">🔥 KET FIRE</a>
       </div>
     </div>
   </header>
@@ -92,10 +92,12 @@
   <!-- TOAST NOTIFICATION -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="vocab-data.js"></script>
-  <script src="audio.js"></script>
-  <script src="store.js"></script>
-  <script src="games.js"></script>
-  <script src="app.js"></script>
+  <script src="vocab-data.js?v=202605auth"></script>
+  <script src="audio.js?v=202605auth"></script>
+  <script src="store.js?v=202605auth"></script>
+  <script src="games.js?v=202605auth"></script>
+  <script src="app.js?v=202605auth"></script>
+  <script src="../shared/firebase-config.js?v=202605auth"></script>
+  <script src="../shared/auth-sync.js?v=202605auth"></script>
 </body>
 </html>

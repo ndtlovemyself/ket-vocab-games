@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-ka-page="hub">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=202605auth" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -237,8 +238,10 @@
     </main>
 
     <footer>
-      Chạy trực tiếp trên trình duyệt (PC &amp; Điện thoại) · Tự động lưu tiến độ trên máy · Không cần đăng nhập.
+      Chạy trực tiếp trên trình duyệt (PC &amp; Điện thoại) · Đồng bộ tiến độ học bằng Google (Firebase) · <a href="./admin.html" style="color:#38BDF8;font-weight:700;text-decoration:none;">📊 Quản trị &amp; Lượt truy cập</a>
     </footer>
   </div>
+  <script src="./shared/firebase-config.js?v=202605auth"></script>
+  <script src="./shared/auth-sync.js?v=202605auth"></script>
 </body>
 </html>
