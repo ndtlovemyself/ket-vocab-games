@@ -204,6 +204,7 @@
       <div class="top-actions">
         <a class="btn" href="./index.html">← Trang chủ</a>
         <a class="btn" href="./listening-tests/">🎧 Listening A1–C2</a>
+        <button type="button" class="btn hidden" id="btn-show-rules">🔐 Firestore Rules</button>
         <button type="button" class="btn hidden" id="btn-refresh">↻ Làm mới</button>
         <button type="button" class="btn green hidden" id="btn-export-csv">⬇ Xuất CSV</button>
         <button type="button" class="btn hidden" id="btn-signout">↪ Đăng xuất</button>
@@ -212,7 +213,7 @@
 
     <!-- SETUP MODE PANEL -->
     <section id="setup-section" class="panel hidden">
-      <div class="banner warn">
+      <div id="setup-warn-banner" class="banner warn">
         <div>
           <strong>⚠ Chưa kết nối Firebase thật.</strong> Dán 6 dòng cấu hình vào <code>shared/firebase-config.js</code> để bật đăng nhập Google, thống kê, duyệt VietQR 20.000đ và nạp đề nghe riêng.
         </div>
@@ -221,8 +222,13 @@
 
       <div class="sec-head">
         <h2>🔐 Firestore Security Rules mới nhất (có VIP 20k, VietQR &amp; Đề riêng)</h2>
-        <button type="button" class="btn primary" id="btn-copy-rules">📋 Copy Rules</button>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a class="btn" href="https://console.firebase.google.com/project/ket-vocab-games/firestore" target="_blank" rel="noopener">↗ Mở Firebase Console</a>
+          <button type="button" class="btn primary" id="btn-copy-rules">📋 Copy Rules</button>
+          <button type="button" class="btn hidden" id="btn-hide-rules">✕ Ẩn</button>
+        </div>
       </div>
+      <p style="font-size:0.8rem;color:#CBD5E1;margin-bottom:0.45rem;">Bấm <strong>Copy Rules</strong> → mở <strong>Firebase Console → Firestore Database → Rules</strong> → xóa nội dung cũ, dán bộ mới và bấm <strong>Publish</strong>.</p>
       <pre class="rules-pre" id="rules-code">rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -256,12 +262,12 @@ service cloud.firestore {
     }
 
     match /config/payment {
-      allow read: if true;
+      allow read: if request.auth != null;
       allow write: if isAdmin();
     }
 
     match /custom_tests/{testId} {
-      allow read: if true;
+      allow read: if request.auth != null;
       allow write: if isAdmin();
     }
 
@@ -505,7 +511,7 @@ service cloud.firestore {
         learners: [],
         entitlements: {},     // { [uid]: { active, plan, grantedAt } }
         paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
-        payCfg: { bankId: "", bankName: "", accountNo: "", accountName: "", amount: 20000, notePrefix: "KETVIP", contactZalo: "" },
+        payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0876526310", accountName: "NGUYEN DUC THINH", amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
         customTests: [],
         expandedUid: null,
         sortKey: "uniqueMastered",
@@ -528,6 +534,23 @@ service cloud.firestore {
         el.className = "banner " + kind;
         el.textContent = text;
         el.classList.remove("hidden");
+      }
+
+      function openRulesPanel() {
+        $("setup-section").classList.remove("hidden");
+        $("setup-warn-banner").classList.toggle("hidden", Boolean(window.KETAuth && window.KETAuth.configured));
+        $("btn-hide-rules").classList.toggle("hidden", !(window.KETAuth && window.KETAuth.configured));
+        $("setup-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function handleFirestoreErr(boxId, label, err) {
+        var msg = err && err.message ? err.message : String(err);
+        if (/permission|insufficient/i.test(msg)) {
+          openRulesPanel();
+          showBoxMsg(boxId, "err", "Thiếu quyền Firestore Rules! Hãy bấm nút 🔐 Firestore Rules ở góc trên → Copy Rules → dán vào Firebase Console → Publish rồi bấm lưu lại.");
+          return;
+        }
+        showBoxMsg(boxId, "err", label + ": " + msg);
       }
 
       function dayKeyOffset(offsetDays) {
@@ -742,7 +765,7 @@ service cloud.firestore {
           showBoxMsg("pay-msg", "ok", "✓ Đã duyệt 20.000đ và mở khóa FULL VIP vĩnh viễn!");
           renderDashboard();
         } catch (err) {
-          showBoxMsg("pay-msg", "err", "Lỗi duyệt: " + (err && err.message ? err.message : String(err)));
+          handleFirestoreErr("pay-msg", "Lỗi duyệt", err);
         }
       }
 
@@ -767,7 +790,7 @@ service cloud.firestore {
           showBoxMsg("pay-msg", "warn", "Đã từ chối yêu cầu.");
           renderDashboard();
         } catch (err) {
-          showBoxMsg("pay-msg", "err", "Lỗi cập nhật: " + (err && err.message ? err.message : String(err)));
+          handleFirestoreErr("pay-msg", "Lỗi cập nhật", err);
         }
       }
 
@@ -1020,6 +1043,13 @@ service cloud.firestore {
       }
 
       // Wire events
+      $("btn-show-rules").addEventListener("click", function () {
+        if ($("setup-section").classList.contains("hidden")) openRulesPanel();
+        else $("setup-section").classList.add("hidden");
+      });
+      $("btn-hide-rules").addEventListener("click", function () {
+        $("setup-section").classList.add("hidden");
+      });
       $("btn-copy-rules").addEventListener("click", function () {
         var text = $("rules-code").textContent;
         var done = function () { $("btn-copy-rules").textContent = "✓ Đã copy Rules!"; setTimeout(function () { $("btn-copy-rules").textContent = "📋 Copy Rules"; }, 2200); };
@@ -1062,7 +1092,7 @@ service cloud.firestore {
           $("manual-vip-input").value = "";
           showBoxMsg("pay-msg", "ok", "✓ Đã cấp FULL VIP cho " + (found ? found.email : targetUid));
         }).catch(function (err) {
-          showBoxMsg("pay-msg", "err", "Lỗi cấp VIP: " + (err && err.message ? err.message : String(err)));
+          handleFirestoreErr("pay-msg", "Lỗi cấp VIP", err);
         });
       });
 
@@ -1098,7 +1128,7 @@ service cloud.firestore {
           await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "config", "payment"), cfgObj, { merge: true });
           showBoxMsg("qr-msg", "ok", "✓ Đã lưu cấu hình VietQR lên Firestore! Học viên sẽ thấy mã QR mới ngay.");
         } catch (err) {
-          showBoxMsg("qr-msg", "err", "Lỗi lưu VietQR: " + (err && err.message ? err.message : String(err)));
+          handleFirestoreErr("qr-msg", "Lỗi lưu VietQR", err);
         }
       });
 
@@ -1163,7 +1193,7 @@ service cloud.firestore {
           renderCustomTests();
           showBoxMsg("ct-msg", "ok", "✓ Đã lưu đề riêng " + obj.id + " lên Firestore! Trang listening-tests/ sẽ hiện ngay.");
         } catch (err) {
-          showBoxMsg("ct-msg", "err", "Lỗi lưu đề: " + (err && err.message ? err.message : String(err)));
+          handleFirestoreErr("ct-msg", "Lỗi lưu đề", err);
         }
       });
 
@@ -1184,6 +1214,7 @@ service cloud.firestore {
         if (!user) {
           $("hdr-sub").textContent = "Chưa đăng nhập Google quản trị";
           $("dashboard-section").classList.add("hidden");
+          $("btn-show-rules").classList.add("hidden");
           $("btn-refresh").classList.add("hidden");
           $("btn-export-csv").classList.add("hidden");
           $("btn-signout").classList.add("hidden");
@@ -1195,6 +1226,7 @@ service cloud.firestore {
         if (!detail.isAdmin) {
           $("hdr-sub").textContent = "Không có quyền quản trị: " + (user.email || "");
           $("dashboard-section").classList.add("hidden");
+          $("btn-show-rules").classList.add("hidden");
           $("auth-gate-section").classList.remove("hidden");
           $("ag-title").textContent = "⛔ Chỉ dành cho Admin";
           $("ag-desc").textContent = "Tài khoản " + (user.email || "") + " không nằm trong adminEmails.";
@@ -1202,6 +1234,7 @@ service cloud.firestore {
           return;
         }
         $("auth-gate-section").classList.add("hidden");
+        $("btn-show-rules").classList.remove("hidden");
         $("btn-refresh").classList.remove("hidden");
         loadLiveFirestore();
       });

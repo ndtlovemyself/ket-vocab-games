@@ -57,15 +57,15 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // Cấu hình VietQR nhận tiền 20.000đ: mọi người đọc để hiện mã QR, CHỈ Admin sửa
+    // Cấu hình VietQR nhận tiền 20.000đ: chỉ người đã đăng nhập đọc để hiện mã QR, CHỈ Admin sửa
     match /config/payment {
-      allow read: if true;
+      allow read: if request.auth != null;
       allow write: if isAdmin();
     }
 
-    // Đề nghe bổ sung do Admin tự nạp: mọi người đọc, CHỈ Admin thêm/xóa
+    // Đề nghe bổ sung do Admin tự nạp: chỉ người đã đăng nhập đọc, CHỈ Admin thêm/xóa
     match /custom_tests/{testId} {
-      allow read: if true;
+      allow read: if request.auth != null;
       allow write: if isAdmin();
     }
 

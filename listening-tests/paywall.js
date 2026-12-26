@@ -9,13 +9,13 @@
   var FREE_PER_LEVEL = 2;
 
   var DEFAULT_PAYMENT_CFG = {
-    bankId: "",
-    bankName: "",
-    accountNo: "",
-    accountName: "",
+    bankId: "MB",
+    bankName: "MBBank",
+    accountNo: "0876526310",
+    accountName: "NGUYEN DUC THINH",
     amount: DEFAULT_PRICE,
     notePrefix: "KETVIP",
-    contactZalo: ""
+    contactZalo: "0876526310"
   };
 
   var _entitlement = { active: false, loaded: false, plan: "free", note: "" };
@@ -262,7 +262,7 @@
       ? (
         '<div class="pw-qr-grid">' +
           '<div class="pw-qr-box">' +
-            '<img src="' + esc(qrUrl) + '" alt="Mã VietQR chuyển khoản ' + esc(formatVnd(price)) + '" loading="lazy" />' +
+            '<img src="' + esc(qrUrl) + '" alt="Mã VietQR chuyển khoản ' + esc(formatVnd(price)) + '" width="192" height="220" />' +
             '<small>Quét bằng app Ngân hàng / MoMo / ZaloPay</small>' +
           '</div>' +
           '<div class="pw-info-list">' +
