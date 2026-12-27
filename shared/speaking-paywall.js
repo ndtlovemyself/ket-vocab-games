@@ -22,6 +22,7 @@
   var _requests = [];
   var _simulateFree = false;
   var _listeners = [];
+  var _activeProofState = null;
 
   function esc(s) {
     return String(s || "")
@@ -155,7 +156,11 @@
     emit();
   }
 
-  async function submitRequest(planObj, noteText, finalAmount, referralCode) {
+  async function submitRequest(planObj, noteText, finalAmount, referralCode, proof) {
+    var proofApi = window.KETProof;
+    if (!proofApi || !proofApi.isSafeDataUrl(proof && proof.dataUrl)) {
+      return { ok: false, message: "⚠ Bạn bắt buộc phải đính kèm ảnh chụp minh chứng chuyển khoản trước khi gửi duyệt." };
+    }
     var fb = getFb();
     var user = getUser();
     if (!fb || !user) {
@@ -173,6 +178,12 @@
         product: planObj.productId,
         productLabel: planObj.label,
         note: String(noteText || "").trim().slice(0, 200),
+        proofImage: proof.dataUrl,
+        proofMeta: {
+          width: Number(proof.width) || 0,
+          height: Number(proof.height) || 0,
+          sizeKb: Number(proof.sizeKb) || 0
+        },
         status: "pending",
         createdAt: fs.serverTimestamp()
       };
@@ -210,6 +221,11 @@
   }
 
   function closeModal() {
+    if (_activeProofState && typeof _activeProofState._cleanupPaste === "function") {
+      _activeProofState._cleanupPaste();
+      _activeProofState._cleanupPaste = null;
+    }
+    _activeProofState = null;
     var old = document.getElementById("sp-paywall-modal");
     if (old) old.remove();
   }
@@ -217,6 +233,8 @@
   function openUpgradeModal(dataCfg, opts) {
     closeModal();
     opts = opts || {};
+    var proofState = { dataUrl: "", width: 0, height: 0, sizeKb: 0, error: "", busy: false, _cleanupPaste: null };
+    _activeProofState = proofState;
     var otherUnlocked = isSubjectUnlocked(dataCfg.otherSubjectKey);
     var singlePlan = {
       key: "single",
@@ -293,8 +311,11 @@
           '</div>'
         : '';
 
+      var sentProofBtn = (pending && window.KETProof && window.KETProof.isSafeDataUrl(pending.proofImage))
+        ? ' <button type="button" class="sp-btn xs" id="sp-view-sent-proof" style="margin-left:6px;">🔍 Xem ảnh CK đã gửi</button>'
+        : '';
       var statusHtml = pending
-        ? '<div class="sp-banner info"><span>⏳ Đã gửi yêu cầu duyệt! Mã CK: <code>' + esc(pending.txCode) + '</code>. Admin sẽ mở khóa trong trang quản trị.</span></div>'
+        ? '<div class="sp-banner info"><span>⏳ Đã gửi yêu cầu duyệt! Mã CK: <code>' + esc(pending.txCode) + '</code>. Admin sẽ mở khóa trong trang quản trị.' + sentProofBtn + '</span></div>'
         : rejected
           ? '<div class="sp-banner err"><span>✕ Yêu cầu trước chưa được duyệt. Kiểm tra đúng số tiền ' + esc(formatVnd(plan.amount)) + ' và nội dung ' + esc(plan.txCode) + ' rồi gửi lại.</span></div>'
           : '';
@@ -335,6 +356,7 @@
             '</div>' +
           '</div>' +
           '<div class="pw-form">' +
+            '<div id="sp-proof-slot"></div>' +
             '<label for="sp-pw-note">Ghi chú chuyển khoản (tùy chọn):</label>' +
             '<input type="text" id="sp-pw-note" class="sp-input" maxlength="200" placeholder="VD: Ten nguoi chuyen, gio CK" />' +
             '<div class="pw-actions">' +
@@ -375,10 +397,42 @@
       }
 
       var fbBox = overlay.querySelector("#sp-pw-fb");
+      var proofSlot = overlay.querySelector("#sp-proof-slot");
+      if (window.KETProof && proofSlot) {
+        window.KETProof.mountUploader(proofSlot, proofState, {
+          idPrefix: "sp",
+          pasteTarget: overlay,
+          onChange: function (st) {
+            if (st && st.dataUrl && fbBox && fbBox.className.indexOf("warn") >= 0) {
+              fbBox.className = "";
+              fbBox.textContent = "";
+            }
+          }
+        });
+      }
+      var viewSentBtn = overlay.querySelector("#sp-view-sent-proof");
+      if (viewSentBtn && pending && window.KETProof) {
+        viewSentBtn.addEventListener("click", function () {
+          window.KETProof.openLightbox(pending.proofImage, {
+            title: "Ảnh minh chứng CK đã gửi",
+            txCode: pending.txCode,
+            amount: pending.amount
+          });
+        });
+      }
+
       overlay.querySelector("#sp-pw-submit").addEventListener("click", async function () {
+        if (!window.KETProof || !window.KETProof.isSafeDataUrl(proofState.dataUrl)) {
+          if (window.KETProof && proofSlot) {
+            window.KETProof.highlightError(proofSlot, "Bạn bắt buộc phải tải ảnh minh chứng chuyển khoản trước khi gửi duyệt.");
+          }
+          fbBox.className = "sp-banner warn";
+          fbBox.textContent = "⚠ Vui lòng đính kèm ảnh chụp bill chuyển khoản trước khi bấm gửi duyệt.";
+          return;
+        }
         var btn = this;
         btn.disabled = true;
-        var res = await submitRequest(plan, overlay.querySelector("#sp-pw-note").value, finalAmount, activeCode);
+        var res = await submitRequest(plan, overlay.querySelector("#sp-pw-note").value, finalAmount, activeCode, proofState);
         if (res.ok) {
           fbBox.className = "sp-banner ok";
           fbBox.textContent = "✓ Đã gửi yêu cầu duyệt! Admin sẽ mở khóa trong vài phút.";

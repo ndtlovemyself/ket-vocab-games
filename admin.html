@@ -370,7 +370,10 @@ service cloud.firestore {
       allow create: if request.auth != null
         &amp;&amp; request.resource.data.uid == request.auth.uid
         &amp;&amp; request.resource.data.status == 'pending'
-        &amp;&amp; request.resource.data.keys().hasAll(['uid', 'email', 'amount', 'txCode', 'status']);
+        &amp;&amp; request.resource.data.keys().hasAll(['uid', 'email', 'amount', 'txCode', 'status', 'proofImage'])
+        &amp;&amp; request.resource.data.proofImage is string
+        &amp;&amp; request.resource.data.proofImage.size() &gt;= 100
+        &amp;&amp; request.resource.data.proofImage.size() &lt;= 450000;
       allow update: if isAdmin()
         || (isCTV()
           &amp;&amp; resource.data.status == 'pending'
@@ -549,6 +552,7 @@ service cloud.firestore {
                 <th>Mã CK</th>
                 <th>Số tiền</th>
                 <th>Ghi chú</th>
+                <th>Minh chứng CK</th>
                 <th>Trạng thái</th>
                 <th>Thao tác 1 click</th>
               </tr>
@@ -859,6 +863,7 @@ service cloud.firestore {
   <script src="./shared/auth-sync.js?v=202606ctv1"></script>
   <script src="./shared/referral.js?v=202606ctv1"></script>
   <script src="./shared/monthly-vip.js?v=202606mv1"></script>
+  <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script>
     (function () {
       "use strict";
@@ -1032,11 +1037,11 @@ service cloud.firestore {
             "demo-3": { active: true, plan: "vip_20k", quizKtdl: true, quizDldl: false, speakingTa12: true, speakingTa34: false }
           },
           paymentRequests: [
-            { id: "req-demo-sp-combo", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "speaking_ta_combo", productLabel: "Combo Full Speaking TA 1–4", txCode: "COMBOTA DEMO02", amount: 15000, note: "Chuyển combo Speaking 15k", status: "pending", createdMs: now - 2 * 60000 },
-            { id: "req-demo-combo", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo Full 2 môn Du lịch (285 câu)", txCode: "COMBODL DEMO01", amount: 15000, note: "Em chuyển combo 2 môn 15k ạ", status: "pending", createdMs: now - 4 * 60000 },
-            { id: "req-demo-ktdl", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Mở Full Kinh tế Du lịch (150 câu)", txCode: "KTDL DEMO02", amount: 10000, note: "MB 10k lúc 09:20", status: "pending", createdMs: now - 11 * 60000 },
-            { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", product: "listening_vip", productLabel: "Listening VIP (20k)", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", status: "approved", createdMs: now - 2 * 86400000 },
-            { id: "req-demo-hist1", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo 2 môn DL (15k)", txCode: "COMBODL DEMO01 CTV20", referralCode: "CTV20", amount: 15000, note: "Đã duyệt qua CTV", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
+            { id: "req-demo-sp-combo", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "speaking_ta_combo", productLabel: "Combo Full Speaking TA 1–4", txCode: "COMBOTA DEMO02", amount: 15000, note: "Chuyển combo Speaking 15k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA DEMO02", amount: 15000, displayName: "Trần Quốc Bảo", bank: "MBBank", time: "Hôm nay · 10:12" }) : "", status: "pending", createdMs: now - 2 * 60000 },
+            { id: "req-demo-combo", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo Full 2 môn Du lịch (285 câu)", txCode: "COMBODL DEMO01", amount: 15000, note: "Em chuyển combo 2 môn 15k ạ", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "MBBank", time: "Hôm nay · 10:08" }) : "", status: "pending", createdMs: now - 4 * 60000 },
+            { id: "req-demo-ktdl", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Mở Full Kinh tế Du lịch (150 câu)", txCode: "KTDL DEMO02", amount: 10000, note: "MB 10k lúc 09:20", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KTDL DEMO02", amount: 10000, displayName: "Trần Quốc Bảo", bank: "MBBank", time: "Hôm nay · 09:20" }) : "", status: "pending", createdMs: now - 11 * 60000 },
+            { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", product: "listening_vip", productLabel: "Listening VIP (20k)", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP DEMO03", amount: 20000, displayName: "Lê Thu Hà", bank: "Vietcombank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000 },
+            { id: "req-demo-hist1", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo 2 môn DL (15k)", txCode: "COMBODL DEMO01 CTV20", referralCode: "CTV20", amount: 15000, note: "Đã duyệt qua CTV", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01 CTV20", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "MBBank", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
             { id: "req-demo-hist2", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Kinh tế DL (10k)", txCode: "KTDL DEMO02 UHL50", referralCode: "UHL50", amount: 10000, note: "Đơn tháng trước", status: "approved", createdMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedBy: "admin" }
           ],
           payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0987654321", accountName: "NGUYEN VAN DEMO", amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 09xx.xxx.xxx" },
@@ -1586,7 +1591,7 @@ service cloud.firestore {
         var rows = state.paymentRequests || [];
         $("pay-count-lbl").textContent = rows.length + " yêu cầu (" + rows.filter(function (r) { return r.status === "pending"; }).length + " chờ duyệt)";
         if (!rows.length) {
-          $("pay-tbody").innerHTML = '<tr><td colspan="7" class="empty-row">Chưa có học viên nào gửi yêu cầu chuyển khoản VietQR.</td></tr>';
+          $("pay-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Chưa có học viên nào gửi yêu cầu chuyển khoản VietQR.</td></tr>';
           return;
         }
         $("pay-tbody").innerHTML = rows.map(function (r) {
@@ -1599,20 +1604,35 @@ service cloud.firestore {
           if (r.reviewedBy) {
             stBadge += '<br><small style="color:#94A3B8;">bởi ' + esc(r.reviewedBy) + '</small>';
           }
+          var proofCell = window.KETProof ? window.KETProof.renderThumbButton(r.proofImage, r.id) : '<span style="color:#94A3B8;">—</span>';
           var acts = r.status === "pending"
             ? '<button type="button" class="btn xs green" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở</button> ' +
               '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '">✕ Từ chối</button>'
             : '<small style="color:#94A3B8;">Đã xử lý</small>';
-          return '<tr>' +
+          return '<tr data-pay-id="' + esc(r.id) + '">' +
             '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
             '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + (r.referralCode ? '<br><span class="badge ref-tag" style="margin-top:3px;">🎟 ' + esc(r.referralCode) + '</span>' : '') + '</td>' +
             '<td><code>' + esc(r.txCode) + '</code></td>' +
             '<td><strong>' + esc(formatVnd(r.amount)) + '</strong></td>' +
             '<td>' + esc(r.note || "—") + '</td>' +
+            '<td>' + proofCell + '</td>' +
             '<td>' + stBadge + '</td>' +
             '<td>' + acts + '</td>' +
           '</tr>';
         }).join("");
+
+        if (window.KETProof) {
+          window.KETProof.bindThumbButtons($("pay-tbody"), function (id) {
+            var row = rows.find(function (x) { return x.id === id; });
+            if (!row) return null;
+            return {
+              dataUrl: row.proofImage,
+              title: "Minh chứng CK · " + (row.displayName || "Học viên"),
+              txCode: row.txCode,
+              amount: row.amount
+            };
+          });
+        }
 
         $("pay-tbody").querySelectorAll("[data-pay-ok]").forEach(function (b) {
           b.addEventListener("click", function () {

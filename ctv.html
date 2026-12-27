@@ -208,6 +208,7 @@
                 <th>Mã CK</th>
                 <th>Số tiền</th>
                 <th>Ghi chú</th>
+                <th>Minh chứng CK</th>
                 <th>Thời gian</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
@@ -283,6 +284,7 @@
   <script src="./shared/firebase-config.js?v=202605live"></script>
   <script src="./shared/auth-sync.js?v=202606ctv1"></script>
   <script src="./shared/referral.js?v=202606ctv1"></script>
+  <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script>
     (function () {
       "use strict";
@@ -367,10 +369,10 @@
       function buildDemoData() {
         var now = Date.now();
         var orders = [
-          { id: "ord-p1", uid: "u-101", displayName: "Nguyễn Minh Khoa", email: "khoa.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KHOA01", referralCode: "CTV20", note: "CK MB luc 10:15", status: "pending", createdMs: now - 15 * 60000, reviewedMs: 0 },
-          { id: "ord-p2", uid: "u-102", displayName: "Phạm Thảo Vy", email: "vy.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP VY02", referralCode: "", note: "Em vua CK 20k", status: "pending", createdMs: now - 42 * 60000, reviewedMs: 0 },
-          { id: "ord-a1", uid: "u-103", displayName: "Lê Hoàng Nam", email: "nam.demo@gmail.com", product: "speaking_ta_combo", amount: 12000, txCode: "COMBOTA NAM03 CTV20", referralCode: "CTV20", note: "Dùng mã CTV20", status: "approved", createdMs: now - 2 * 86400000, reviewedMs: now - 2 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
-          { id: "ord-a2", uid: "u-104", displayName: "Đỗ Gia Hân", email: "han.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP HAN04", referralCode: "", note: "VCB 20k", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "admin" },
+          { id: "ord-p1", uid: "u-101", displayName: "Nguyễn Minh Khoa", email: "khoa.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KHOA01", referralCode: "CTV20", note: "CK MB luc 10:15", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL KHOA01", amount: 15000, displayName: "Nguyễn Minh Khoa", bank: "MBBank", time: "Hôm nay · 10:15" }) : "", status: "pending", createdMs: now - 15 * 60000, reviewedMs: 0 },
+          { id: "ord-p2", uid: "u-102", displayName: "Phạm Thảo Vy", email: "vy.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP VY02", referralCode: "", note: "Em vua CK 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP VY02", amount: 20000, displayName: "Phạm Thảo Vy", bank: "MBBank", time: "Hôm nay · 09:42" }) : "", status: "pending", createdMs: now - 42 * 60000, reviewedMs: 0 },
+          { id: "ord-a1", uid: "u-103", displayName: "Lê Hoàng Nam", email: "nam.demo@gmail.com", product: "speaking_ta_combo", amount: 12000, txCode: "COMBOTA NAM03 CTV20", referralCode: "CTV20", note: "Dùng mã CTV20", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA NAM03 CTV20", amount: 12000, displayName: "Lê Hoàng Nam", bank: "MBBank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000, reviewedMs: now - 2 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
+          { id: "ord-a2", uid: "u-104", displayName: "Đỗ Gia Hân", email: "han.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP HAN04", referralCode: "", note: "VCB 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP HAN04", amount: 20000, displayName: "Đỗ Gia Hân", bank: "Vietcombank", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "admin" },
           { id: "ord-r1", uid: "u-109", displayName: "Trương Hải Đăng", email: "dang.demo@gmail.com", product: "speaking_ta12", amount: 10000, txCode: "TA12 DANG09", referralCode: "", note: "Sai số tiền", status: "rejected", createdMs: now - 4 * 86400000, reviewedMs: now - 4 * 86400000, reviewedBy: "ctv.demo@gmail.com" }
         ];
         return {
@@ -401,7 +403,7 @@
 
         $("ctv-pay-count").textContent = filtered.length + " đơn hiển thị";
         if (!filtered.length) {
-          $("ctv-pay-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Không có đơn nào trong mục lọc này.</td></tr>';
+          $("ctv-pay-tbody").innerHTML = '<tr><td colspan="9" class="empty-row">Không có đơn nào trong mục lọc này.</td></tr>';
           return;
         }
         $("ctv-pay-tbody").innerHTML = filtered.map(function (r) {
@@ -412,6 +414,7 @@
               ? '<span class="badge rejected">✕ Từ chối</span>'
               : '<span class="badge pending">⏳ Chờ duyệt</span>';
           var byTxt = r.reviewedBy ? ('<br><small style="color:#94A3B8;">bởi ' + esc(r.reviewedBy) + '</small>') : "";
+          var proofCell = window.KETProof ? window.KETProof.renderThumbButton(r.proofImage, r.id) : '<span style="color:#94A3B8;">—</span>';
           var acts = r.status === "pending"
             ? '<button type="button" class="btn xs green" data-ctv-ok="' + esc(r.id) + '" data-ctv-uid="' + esc(r.uid) + '" data-ctv-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở VIP</button> ' +
               '<button type="button" class="btn xs red" data-ctv-no="' + esc(r.id) + '">✕ Từ chối</button>'
@@ -422,11 +425,25 @@
             '<td><code>' + esc(r.txCode) + '</code></td>' +
             '<td><strong>' + esc(formatVnd(r.amount)) + '</strong></td>' +
             '<td>' + esc(r.note || "—") + '</td>' +
+            '<td>' + proofCell + '</td>' +
             '<td><small>' + esc(formatDateTimeVi(r.createdMs)) + '</small></td>' +
             '<td>' + stBadge + byTxt + '</td>' +
             '<td style="white-space:nowrap;">' + acts + '</td>' +
           '</tr>';
         }).join("");
+
+        if (window.KETProof) {
+          window.KETProof.bindThumbButtons($("ctv-pay-tbody"), function (id) {
+            var row = filtered.find(function (x) { return x.id === id; });
+            if (!row) return null;
+            return {
+              dataUrl: row.proofImage,
+              title: "Minh chứng CK · " + (row.displayName || "Học viên"),
+              txCode: row.txCode,
+              amount: row.amount
+            };
+          });
+        }
 
         $("ctv-pay-tbody").querySelectorAll("[data-ctv-ok]").forEach(function (b) {
           b.addEventListener("click", function () {
