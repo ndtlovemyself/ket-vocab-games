@@ -129,22 +129,56 @@
       var txt = await res.text();
       try {
         var json = JSON.parse(txt);
-        return json && typeof json === "object" ? json : { ok: res.ok };
+        return json && typeof json === "object"
+          ? json
+          : { ok: false, error: "Phản hồi Apps Script không hợp lệ." };
       } catch (_p) {
-        return { ok: res.ok, raw: txt.slice(0, 200) };
+        return {
+          ok: false,
+          code: "non_json",
+          status: res.status,
+          error: "Apps Script trả về trang HTML thay vì JSON (HTTP " + res.status + "). Hãy kiểm tra đã dán đủ Code.gs, lưu (Ctrl+S) và chọn Triển khai -> Quản lý các mục triển khai -> Phiên bản mới chưa."
+        };
       }
-    } catch (_corsErr) {
+    } catch (_err) {
+      return {
+        ok: false,
+        code: "cors_or_network",
+        error: "Trình duyệt bị chặn CORS hoặc không gọi được Apps Script. Nguyên nhân phổ biến nhất: mục 'Ai có quyền truy cập' chưa chọn 'Bất kỳ ai (Anyone)', hoặc URL không phải link /exec mới nhất."
+      };
+    }
+  }
+
+  async function checkWebhookHealth(webhookUrl) {
+    var url = String(webhookUrl || "").trim();
+    if (!isValidWebhookUrl(url)) {
+      return { ok: false, message: "URL Apps Script không hợp lệ (phải dạng https://script.google.com/macros/s/.../exec)." };
+    }
+    try {
+      var res = await fetch(url, { method: "GET", redirect: "follow" });
+      var txt = await res.text();
       try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: reqBody
-        });
-        return { ok: true, opaque: true };
-      } catch (err2) {
-        return { ok: false, message: "Không gọi được webhook: " + (err2 && err2.message ? err2.message : "lỗi mạng") };
+        var json = JSON.parse(txt);
+        if (json && typeof json === "object") {
+          return json.ok === true
+            ? json
+            : Object.assign({ ok: false, error: "Apps Script trả về trạng thái chưa sẵn sàng." }, json);
+        }
+        return { ok: false, error: "Phản hồi /exec không hợp lệ." };
+      } catch (_p) {
+        return {
+          ok: false,
+          code: "non_json",
+          status: res.status,
+          error: "URL /exec trả về HTML thay vì JSON — kiểm tra đã lưu Code.gs và triển khai phiên bản mới chưa."
+        };
       }
+    } catch (_err) {
+      return {
+        ok: false,
+        code: "cors_or_network",
+        error: "Bị chặn CORS / chuyển hướng đăng nhập Google — hãy vào Apps Script -> Triển khai -> Quản lý các mục triển khai -> sửa 'Ai có quyền truy cập' thành 'Bất kỳ ai (Anyone)' và lưu Phiên bản mới."
+      };
     }
   }
 
@@ -245,7 +279,23 @@
       "}",
       "",
       "function doGet() {",
-      "  return jsonOut_({ ok: true, service: 'LMS CỦA NDT Mailer OK' });",
+      "  var q = -1;",
+      "  try { q = MailApp.getRemainingDailyQuota(); } catch (_e) {}",
+      "  return jsonOut_({ ok: true, service: 'LMS CỦA NDT Mailer OK', quotaLeft: q });",
+      "}",
+      "",
+      "function testGuiThuTrucTiep() {",
+      "  var rec = getStoredRecipients_();",
+      "  var quota = MailApp.getRemainingDailyQuota();",
+      "  Logger.log('Quota con lai: ' + quota + ' | Admin: ' + rec.adminEmail);",
+      "  MailApp.sendEmail({",
+      "    to: rec.adminEmail,",
+      "    name: 'LMS CỦA NDT',",
+      "    subject: '[LMS CỦA NDT] ✅ Test gửi trực tiếp từ Apps Script',",
+      "    body: 'LMS CUA NDT - Test gui truc tiep thanh cong. Quota con lai: ' + quota,",
+      "    htmlBody: '<div style=\"font-family:Segoe UI,Arial,sans-serif;padding:18px;background:#0F172A;color:#F8FAFC;border-radius:12px;\"><h2 style=\"color:#38BDF8;margin:0 0 8px;\">LMS CỦA NDT · Test trực tiếp OK</h2><p style=\"color:#CBD5E1;\">Đã gửi thành công tới <b>' + esc_(rec.adminEmail) + '</b>. Quota còn lại: <b>' + quota + '</b> email/ngày.</p></div>'",
+      "  });",
+      "  Logger.log('Da gui email test toi ' + rec.adminEmail);",
       "}",
       "",
       "function doPost(e) {",
@@ -268,7 +318,8 @@
       "        '<p style=\"color:#CBD5E1;font-size:14px;\">Hệ thống thông báo đơn hàng tự động đã kết nối thành công.</p>' +",
       "        '<p style=\"color:#94A3B8;font-size:13px;\">Admin: <b>' + esc_(rec.adminEmail) + '</b><br>CTV đã đồng bộ (' + rec.ctvEmails.length + '): ' + esc_(rec.ctvEmails.join(', ') || 'Chưa có') + '</p>' +",
       "        '</div>';",
-      "      var mailOpts = { to: rec.adminEmail, subject: '[LMS CỦA NDT] ✅ Email Test thông báo đơn hàng', htmlBody: htmlTest };",
+      "      var plainTest = 'LMS CUA NDT - Email Test thanh cong. Admin: ' + rec.adminEmail + '. CTV (' + rec.ctvEmails.length + '): ' + (rec.ctvEmails.join(', ') || 'Chua co');",
+      "      var mailOpts = { to: rec.adminEmail, name: 'LMS CỦA NDT', subject: '[LMS CỦA NDT] ✅ Email Test thông báo đơn hàng', body: plainTest, htmlBody: htmlTest };",
       "      if (bccTest.length) mailOpts.bcc = bccTest.join(',');",
       "      MailApp.sendEmail(mailOpts);",
       "      return jsonOut_({ ok: true, sentTo: [rec.adminEmail].concat(bccTest) });",
@@ -310,9 +361,12 @@
       "        '<a href=\"' + esc_(adminUrl) + '\" style=\"display:inline-block;padding:10px 16px;border-radius:10px;background:#FBBF24;color:#0F172A;font-weight:800;text-decoration:none;\">📊 Mở Admin duyệt</a>' +",
       "        '</div></div>';",
       "",
+      "      var plainBody = 'LMS CUA NDT - Don moi ' + amtStr + ' - ' + prodLbl + ' | Hoc vien: ' + buyerName + ' (' + (data.email || '-') + ') | Ma CK: ' + txCode + ' | Duyet tai: ' + adminUrl;",
       "      var opts = {",
       "        to: r.adminEmail,",
+      "        name: 'LMS CỦA NDT',",
       "        subject: '[LMS CỦA NDT] 💳 Đơn mới ' + amtStr + ' — ' + prodLbl + ' (' + buyerName + ')',",
+      "        body: plainBody,",
       "        htmlBody: html",
       "      };",
       "      if (allOthers.length) opts.bcc = allOthers.join(',');",
@@ -339,6 +393,7 @@
     getConfig: getConfig,
     notifyNewOrder: notifyNewOrder,
     postAdminAction: postAdminAction,
+    checkWebhookHealth: checkWebhookHealth,
     syncRecipients: syncRecipients,
     sendTestEmail: sendTestEmail,
     generateAppsScriptCode: generateAppsScriptCode
