@@ -14,7 +14,9 @@
     "ket_krunker_v1",
     "ket_listening_v1",
     "ket_quiz_ktdl_v1",
-    "ket_quiz_dldl_v1"
+    "ket_quiz_dldl_v1",
+    "ket_speaking_ta12_v1",
+    "ket_speaking_ta34_v1"
   ];
   var TOTAL_VOCAB = 1941;
   var ACTIVE_UID_KEY = "ket_active_uid";
@@ -76,6 +78,8 @@
     if (p.indexOf("/listening-tests") >= 0) return "listening-tests";
     if (p.indexOf("/quiz-kinh-te-du-lich") >= 0) return "quiz-ktdl";
     if (p.indexOf("/quiz-dia-ly-du-lich") >= 0) return "quiz-dldl";
+    if (p.indexOf("/speaking-ta-12") >= 0) return "speaking-ta12";
+    if (p.indexOf("/speaking-ta-34") >= 0) return "speaking-ta34";
     return "hub";
   }
 
@@ -345,6 +349,10 @@
       out.history = Object.keys(qHistMap).map(function (hk) { return qHistMap[hk]; })
         .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
         .slice(-60);
+    } else if (key === "ket_speaking_ta12_v1" || key === "ket_speaking_ta34_v1") {
+      delete out.mastered;
+      out.learnedIds = unionStrings(localObj.learnedIds, cloudObj.learnedIds);
+      out.bookmarkedIds = unionStrings(localObj.bookmarkedIds, cloudObj.bookmarkedIds);
     }
     return out;
   }
@@ -362,6 +370,13 @@
     };
   }
 
+  function summarizeSpeaking(obj) {
+    return {
+      learned: obj && Array.isArray(obj.learnedIds) ? obj.learnedIds.length : 0,
+      bookmarked: obj && Array.isArray(obj.bookmarkedIds) ? obj.bookmarkedIds.length : 0
+    };
+  }
+
   function computeUserSnapshot() {
     var play = safeParse(localStorage.getItem("ket_play_v1_state")) || {};
     var fire = safeParse(localStorage.getItem("ket_fire_br_v1")) || {};
@@ -369,6 +384,8 @@
     var listening = safeParse(localStorage.getItem("ket_listening_v1")) || {};
     var qKtdl = safeParse(localStorage.getItem("ket_quiz_ktdl_v1")) || {};
     var qDldl = safeParse(localStorage.getItem("ket_quiz_dldl_v1")) || {};
+    var spTa12 = safeParse(localStorage.getItem("ket_speaking_ta12_v1")) || {};
+    var spTa34 = safeParse(localStorage.getItem("ket_speaking_ta34_v1")) || {};
 
     var ltAtt = listening.attempts && typeof listening.attempts === "object" ? listening.attempts : {};
     var ltIds = Object.keys(ltAtt).filter(function (tid) { return ltAtt[tid] && (Number(ltAtt[tid].count) || 0) > 0; });
@@ -457,6 +474,8 @@
       },
       quizKtdl: summarizeTourismQuiz(qKtdl),
       quizDldl: summarizeTourismQuiz(qDldl),
+      speakingTa12: summarizeSpeaking(spTa12),
+      speakingTa34: summarizeSpeaking(spTa34),
       rawJson: rawJson
     };
   }
@@ -819,6 +838,8 @@
         ketListening: snap.ketListening,
         quizKtdl: snap.quizKtdl,
         quizDldl: snap.quizDldl,
+        speakingTa12: snap.speakingTa12,
+        speakingTa34: snap.speakingTa34,
         rawJson: snap.rawJson
       }, { merge: true });
       var now = new Date();

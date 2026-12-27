@@ -167,7 +167,7 @@
     .prog-bar { width: 92px; height: 7px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; margin-top: 3px; }
     .prog-fill { height: 100%; background: linear-gradient(90deg, #0EA5E9, #22C55E); border-radius: 999px; }
     .detail-row td { background: rgba(9, 14, 26, 0.78); padding: 0.9rem 1rem; }
-    .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; }
+    .detail-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7rem; }
     .vip-pills { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
     .vp-btn {
       font-family: inherit; font-size: 0.67rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
@@ -178,8 +178,12 @@
     .vp-btn.on { background: rgba(34,197,94,0.2); border-color: rgba(74,222,128,0.6); color: #86EFAC; }
     .vp-btn.on.kt { background: rgba(20,184,166,0.22); border-color: rgba(45,212,191,0.6); color: #99F6E4; }
     .vp-btn.on.dl { background: rgba(245,158,11,0.22); border-color: rgba(251,191,36,0.65); color: #FDE68A; }
+    .vp-btn.on.s12 { background: rgba(16,185,129,0.22); border-color: rgba(52,211,153,0.65); color: #A7F3D0; }
+    .vp-btn.on.s34 { background: rgba(236,72,153,0.22); border-color: rgba(244,114,182,0.65); color: #FBCFE8; }
     .badge.ktdl { background: rgba(20,184,166,0.2); border: 1px solid rgba(45,212,191,0.55); color: #99F6E4; }
     .badge.dldl { background: rgba(245,158,11,0.2); border: 1px solid rgba(251,191,36,0.55); color: #FDE68A; }
+    .badge.sp12 { background: rgba(16,185,129,0.22); border: 1px solid rgba(52,211,153,0.55); color: #A7F3D0; }
+    .badge.sp34 { background: rgba(236,72,153,0.22); border: 1px solid rgba(244,114,182,0.55); color: #FBCFE8; }
     .badge.combo { background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.55); color: #FECACA; }
     .detail-card { background: var(--panel-2); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px; padding: 0.72rem 0.85rem; font-size: 0.77rem; line-height: 1.5; color: #CBD5E1; }
     .detail-card strong { color: #FDE68A; display: block; margin-bottom: 4px; font-size: 0.81rem; }
@@ -219,6 +223,8 @@
         <a class="btn" href="./listening-tests/">🎧 Listening A1–C2</a>
         <a class="btn" href="./quiz-kinh-te-du-lich/">📘 Kinh tế DL</a>
         <a class="btn" href="./quiz-dia-ly-du-lich/">🗺 Địa lý DL</a>
+        <a class="btn" href="./speaking-ta-12/">🗣 Speaking 1–2</a>
+        <a class="btn" href="./speaking-ta-34/">🎙 Speaking 3–4</a>
         <button type="button" class="btn hidden" id="btn-show-rules">🔐 Firestore Rules</button>
         <button type="button" class="btn hidden" id="btn-refresh">↻ Làm mới</button>
         <button type="button" class="btn green hidden" id="btn-export-csv">⬇ Xuất CSV</button>
@@ -352,7 +358,7 @@ service cloud.firestore {
       <!-- PAYMENT APPROVALS -->
       <section class="panel" id="payments-section" aria-label="Duyệt thanh toán VietQR">
         <div class="sec-head">
-          <h2>💳 Duyệt thanh toán (Listening 20k · Du lịch 10k / Combo 15k)</h2>
+          <h2>💳 Duyệt thanh toán (Listening 20k · Du lịch &amp; Speaking 10k / Combo 15k)</h2>
           <small id="pay-count-lbl">0 yêu cầu</small>
         </div>
         <div id="pay-msg" class="banner hidden"></div>
@@ -379,6 +385,9 @@ service cloud.firestore {
             <option value="quiz_ktdl">📘 Kinh tế DL (10k)</option>
             <option value="quiz_dldl">🗺 Địa lý DL (10k)</option>
             <option value="quiz_tourism_combo">🔥 Combo 2 môn DL (15k)</option>
+            <option value="speaking_ta12">🗣 Speaking TA 1–2 (10k)</option>
+            <option value="speaking_ta34">🎙 Speaking TA 3–4 (10k)</option>
+            <option value="speaking_ta_combo">🔥 Combo Speaking 1–4 (15k)</option>
           </select>
           <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
         </div>
@@ -512,7 +521,7 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606tq1"></script>
+  <script src="./shared/auth-sync.js?v=202606sp1"></script>
   <script>
     (function () {
       "use strict";
@@ -550,7 +559,10 @@ service cloud.firestore {
         listening_vip: { label: "🎧 Listening 20k", short: "Listening VIP", cls: "vip", patch: { active: true, plan: "vip_20k" } },
         quiz_ktdl: { label: "📘 Kinh tế DL 10k", short: "Kinh tế DL", cls: "ktdl", patch: { quizKtdl: true } },
         quiz_dldl: { label: "🗺 Địa lý DL 10k", short: "Địa lý DL", cls: "dldl", patch: { quizDldl: true } },
-        quiz_tourism_combo: { label: "🔥 Combo 2 môn 15k", short: "Combo 2 môn DL", cls: "combo", patch: { quizKtdl: true, quizDldl: true } }
+        quiz_tourism_combo: { label: "🔥 Combo 2 môn 15k", short: "Combo 2 môn DL", cls: "combo", patch: { quizKtdl: true, quizDldl: true } },
+        speaking_ta12: { label: "🗣 Speaking 1–2 10k", short: "Speaking TA 1–2", cls: "sp12", patch: { speakingTa12: true } },
+        speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
+        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } }
       };
 
       function getProductMeta(product) {
@@ -632,7 +644,7 @@ service cloud.firestore {
           summary: {
             totalVisits: total,
             uniqueBrowsers: 129,
-            pages: { hub: 96, "ket-krunker": 88, "ket-fire": 49, "ket-play": 29, "listening-tests": 44, "quiz-ktdl": 31, "quiz-dldl": 27 }
+            pages: { hub: 96, "ket-krunker": 88, "ket-fire": 49, "ket-play": 29, "listening-tests": 44, "quiz-ktdl": 31, "quiz-dldl": 27, "speaking-ta12": 21, "speaking-ta34": 18 }
           },
           daily: daily,
           learners: [
@@ -644,7 +656,9 @@ service cloud.firestore {
               ketKrunker: { mastered: 270, kr: 5400, totalKills: 92, totalHs: 31, matches: 9, passedCount: 20, batchCount: 30 },
               ketListening: { testsCompleted: 4, avgAccuracy: 78, totalAttempts: 5, weakestSkill: "distractor", freeDone: 2 },
               quizKtdl: { mastered: 68, wrong: 7, bestAvg: 84, attempts: 3 },
-              quizDldl: { mastered: 54, wrong: 9, bestAvg: 79, attempts: 2 }
+              quizDldl: { mastered: 54, wrong: 9, bestAvg: 79, attempts: 2 },
+              speakingTa12: { learned: 12, bookmarked: 4 },
+              speakingTa34: { learned: 9, bookmarked: 2 }
             },
             {
               uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com",
@@ -654,7 +668,9 @@ service cloud.firestore {
               ketKrunker: { mastered: 150, kr: 2800, totalKills: 48, totalHs: 14, matches: 5, passedCount: 10, batchCount: 30 },
               ketListening: { testsCompleted: 2, avgAccuracy: 67, totalAttempts: 2, weakestSkill: "paraphrase", freeDone: 2 },
               quizKtdl: { mastered: 42, wrong: 6, bestAvg: 72, attempts: 2 },
-              quizDldl: { mastered: 0, wrong: 0, bestAvg: 0, attempts: 0 }
+              quizDldl: { mastered: 0, wrong: 0, bestAvg: 0, attempts: 0 },
+              speakingTa12: { learned: 5, bookmarked: 1 },
+              speakingTa34: { learned: 3, bookmarked: 0 }
             },
             {
               uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com",
@@ -664,13 +680,16 @@ service cloud.firestore {
               ketKrunker: { mastered: 120, kr: 2100, totalKills: 30, totalHs: 8, matches: 4, passedCount: 30, batchCount: 30 },
               ketListening: { testsCompleted: 6, avgAccuracy: 88, totalAttempts: 7, weakestSkill: "inference", freeDone: 2 },
               quizKtdl: { mastered: 110, wrong: 4, bestAvg: 91, attempts: 5 },
-              quizDldl: { mastered: 88, wrong: 5, bestAvg: 86, attempts: 4 }
+              quizDldl: { mastered: 88, wrong: 5, bestAvg: 86, attempts: 4 },
+              speakingTa12: { learned: 32, bookmarked: 8 },
+              speakingTa34: { learned: 28, bookmarked: 6 }
             }
           ],
           entitlements: {
-            "demo-3": { active: true, plan: "vip_20k", quizKtdl: true, quizDldl: false }
+            "demo-3": { active: true, plan: "vip_20k", quizKtdl: true, quizDldl: false, speakingTa12: true, speakingTa34: false }
           },
           paymentRequests: [
+            { id: "req-demo-sp-combo", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "speaking_ta_combo", productLabel: "Combo Full Speaking TA 1–4", txCode: "COMBOTA DEMO02", amount: 15000, note: "Chuyển combo Speaking 15k", status: "pending", createdMs: now - 2 * 60000 },
             { id: "req-demo-combo", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo Full 2 môn Du lịch (285 câu)", txCode: "COMBODL DEMO01", amount: 15000, note: "Em chuyển combo 2 môn 15k ạ", status: "pending", createdMs: now - 4 * 60000 },
             { id: "req-demo-ktdl", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Mở Full Kinh tế Du lịch (150 câu)", txCode: "KTDL DEMO02", amount: 10000, note: "MB 10k lúc 09:20", status: "pending", createdMs: now - 11 * 60000 },
             { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", product: "listening_vip", productLabel: "Listening VIP (20k)", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", status: "approved", createdMs: now - 2 * 86400000 }
@@ -692,7 +711,7 @@ service cloud.firestore {
         $("kpi-unique-browsers").textContent = (Number(s.uniqueBrowsers) || 0).toLocaleString("vi-VN");
 
         var pages = s.pages || {};
-        var pageLabels = { hub: "Hub", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch" };
+        var pageLabels = { hub: "Hub", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4" };
         $("kpi-page-chips").innerHTML = Object.keys(pageLabels).map(function (k) {
           return '<span class="pchip">' + pageLabels[k] + ": " + (Number(pages[k]) || 0) + "</span>";
         }).join("");
@@ -708,8 +727,10 @@ service cloud.firestore {
         var ltVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].active; }).length;
         var ktVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizKtdl; }).length;
         var dlVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizDldl; }).length;
+        var s12Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa12; }).length;
+        var s34Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa34; }).length;
         $("kpi-learners").textContent = learners.length.toLocaleString("vi-VN");
-        $("kpi-active-sub").textContent = "7 ngày: " + active7 + " · LT: " + ltVip + " · KT: " + ktVip + " · ĐL: " + dlVip;
+        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip;
 
         var pendingPay = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
         $("kpi-pending-pay").textContent = pendingPay.toLocaleString("vi-VN");
@@ -929,10 +950,14 @@ service cloud.firestore {
           var lt = u.ketListening || {};
           var qt = u.quizKtdl || {};
           var qd = u.quizDldl || {};
+          var s12 = u.speakingTa12 || {};
+          var s34 = u.speakingTa34 || {};
           var ent = state.entitlements[u.uid] || {};
           var isLt = Boolean(ent.active);
           var isKt = Boolean(ent.quizKtdl);
           var isDl = Boolean(ent.quizDldl);
+          var isS12 = Boolean(ent.speakingTa12);
+          var isS34 = Boolean(ent.speakingTa34);
 
           html +=
             '<tr class="learner-row" data-uid="' + esc(u.uid) + '">' +
@@ -946,6 +971,8 @@ service cloud.firestore {
                 '<button type="button" class="vp-btn ' + (isLt ? "on" : "") + '" data-toggle-flag="active" data-uid="' + esc(u.uid) + '" data-next="' + (isLt ? "0" : "1") + '" title="Bật/tắt Listening VIP 20k">LT ' + (isLt ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn kt ' + (isKt ? "on" : "") + '" data-toggle-flag="quizKtdl" data-uid="' + esc(u.uid) + '" data-next="' + (isKt ? "0" : "1") + '" title="Bật/tắt Kinh tế DL 10k">KT ' + (isKt ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn dl ' + (isDl ? "on" : "") + '" data-toggle-flag="quizDldl" data-uid="' + esc(u.uid) + '" data-next="' + (isDl ? "0" : "1") + '" title="Bật/tắt Địa lý DL 10k">ĐL ' + (isDl ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn s12 ' + (isS12 ? "on" : "") + '" data-toggle-flag="speakingTa12" data-uid="' + esc(u.uid) + '" data-next="' + (isS12 ? "0" : "1") + '" title="Bật/tắt Speaking TA 1–2 10k">S12 ' + (isS12 ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn s34 ' + (isS34 ? "on" : "") + '" data-toggle-flag="speakingTa34" data-uid="' + esc(u.uid) + '" data-next="' + (isS34 ? "0" : "1") + '" title="Bật/tắt Speaking TA 3–4 10k">S34 ' + (isS34 ? "✓" : "×") + '</button>' +
               '</div></td>' +
               '<td>' + esc(formatAgo(u.lastSeenMs)) + '</td>' +
             '</tr>';
@@ -958,6 +985,8 @@ service cloud.firestore {
               '<div class="detail-card"><strong>🎧 Listening A1–C2</strong>Đã làm: ' + (lt.testsCompleted || 0) + ' đề<br>Độ chính xác TB: ' + (lt.avgAccuracy || 0) + '%<br>Điểm yếu nhất: ' + esc(lt.weakestSkill || "—") + '</div>' +
               '<div class="detail-card"><strong>📘 Kinh tế Du lịch</strong>Thuộc: ' + (qt.mastered || 0) + '/150 câu<br>Sai tồn: ' + (qt.wrong || 0) + ' · TB cao nhất: ' + (qt.bestAvg || 0) + '%<br>Lượt làm: ' + (qt.attempts || 0) + '</div>' +
               '<div class="detail-card"><strong>🗺 Địa lý Du lịch VN</strong>Thuộc: ' + (qd.mastered || 0) + '/135 câu<br>Sai tồn: ' + (qd.wrong || 0) + ' · TB cao nhất: ' + (qd.bestAvg || 0) + '%<br>Lượt làm: ' + (qd.attempts || 0) + '</div>' +
+              '<div class="detail-card"><strong>🗣 Speaking TA 1–2</strong>Thuộc: ' + (s12.learned || 0) + '/65 mục<br>Đã lưu: ' + (s12.bookmarked || 0) + '</div>' +
+              '<div class="detail-card"><strong>🎙 Speaking TA 3–4</strong>Thuộc: ' + (s34.learned || 0) + '/50 đề<br>Đã lưu: ' + (s34.bookmarked || 0) + '</div>' +
             '</div></td></tr>';
           }
         });
@@ -972,7 +1001,7 @@ service cloud.firestore {
             var patch = {};
             patch[flag] = next;
             if (flag === "active") patch.plan = next ? "vip_20k" : "free";
-            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL" };
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4" };
             setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
               showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
             }).catch(function (err) {
@@ -1018,20 +1047,23 @@ service cloud.firestore {
       }
 
       function exportCsv() {
-        var header = ["Ten hoc vien", "Email", "Listening VIP", "Kinh te DL", "Dia ly DL", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "Lan cuoi"];
+        var header = ["Ten hoc vien", "Email", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "Lan cuoi"];
         var lines = [header.join(",")];
         state.learners.forEach(function (u) {
           var ent = state.entitlements[u.uid] || {};
           var lt = u.ketListening || {};
           var qt = u.quizKtdl || {};
           var qd = u.quizDldl || {};
+          var s12 = u.speakingTa12 || {};
+          var s34 = u.speakingTa34 || {};
           var row = [
             u.displayName || "", u.email || "",
             ent.active ? "VIP" : "FREE", ent.quizKtdl ? "FULL" : "FREE", ent.quizDldl ? "FULL" : "FREE",
+            ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE",
             u.uniqueMastered || 0,
             (u.ketPlay && u.ketPlay.mastered) || 0, (u.ketFire && u.ketFire.mastered) || 0,
             (u.ketKrunker && u.ketKrunker.mastered) || 0, lt.testsCompleted || 0, lt.avgAccuracy || 0,
-            qt.mastered || 0, qd.mastered || 0,
+            qt.mastered || 0, qd.mastered || 0, s12.learned || 0, s34.learned || 0,
             u.lastSeenMs ? new Date(u.lastSeenMs).toLocaleString("vi-VN") : ""
           ].map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; });
           lines.push(row.join(","));
