@@ -1,0 +1,317 @@
+/*
+ * LMS Của NDT — Academic Content Protection Shield & Support Footer
+ * - Dynamic tiled user watermark
+ * - Privacy blackout curtain on blur/visibility/screenshot/print shortcuts
+ * - Anti-copy / anti-select (preserving inputs, textareas, and [data-allow-select])
+ * - Zalo Study Group + Feedback contact bar (Nguyễn Đức Thịnh · 0876526310)
+ */
+
+html[data-academic-guard="1"] body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html[data-academic-guard="1"] input,
+html[data-academic-guard="1"] textarea,
+html[data-academic-guard="1"] select,
+html[data-academic-guard="1"] [contenteditable="true"],
+html[data-academic-guard="1"] [data-allow-select],
+html[data-academic-guard="1"] [data-allow-select] * {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+html[data-academic-guard="1"] img {
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+/* Dynamic tiled watermark */
+#lms-ag-wm {
+  position: fixed;
+  inset: -120px;
+  z-index: 99940;
+  pointer-events: none;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  grid-auto-rows: 170px;
+  align-items: center;
+  justify-items: center;
+  transform: rotate(-24deg);
+  opacity: 0.052;
+  transition: transform 0.6s ease;
+  user-select: none;
+}
+
+:root[data-theme="dark"] #lms-ag-wm {
+  opacity: 0.068;
+}
+
+.lms-ag-wm-cell {
+  font-family: var(--ff-mono, "JetBrains Mono", ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink, #0F172A);
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.45;
+  padding: 6px 12px;
+}
+
+/* Privacy blackout curtain */
+#lms-ag-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 99992;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(6, 24, 24, 0.96);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  color: #EAF2F1;
+  text-align: center;
+}
+
+#lms-ag-curtain.show {
+  display: flex;
+}
+
+body.lms-ag-obscured > *:not(#lms-ag-curtain):not(#lms-ag-toast):not(#lms-ag-print-notice) {
+  filter: blur(22px) brightness(0.25) !important;
+  pointer-events: none !important;
+}
+
+.lms-ag-curtain-box {
+  max-width: 460px;
+  width: 100%;
+  background: rgba(15, 42, 42, 0.92);
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  border-radius: 20px;
+  padding: 1.7rem 1.5rem;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.lms-ag-curtain-ico {
+  font-size: 2.3rem;
+  margin-bottom: 0.55rem;
+}
+
+.lms-ag-curtain-title {
+  font-family: var(--ff-display, "Bricolage Grotesque", sans-serif);
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-bottom: 0.45rem;
+}
+
+.lms-ag-curtain-desc {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #C5D5D3;
+  margin-bottom: 1rem;
+}
+
+.lms-ag-curtain-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.62rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid #2DD4BF;
+  background: #004646;
+  color: #FFFFFF;
+  font-family: var(--ff-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lms-ag-curtain-btn:hover {
+  background: #0D9488;
+}
+
+/* Warning toast */
+#lms-ag-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 99995;
+  max-width: min(92vw, 480px);
+  padding: 0.65rem 1.05rem;
+  border-radius: 12px;
+  background: #072222;
+  color: #F0FDFA;
+  border: 1px solid rgba(94, 234, 212, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  font-family: var(--ff-body, "Plus Jakarta Sans", sans-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#lms-ag-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Print protection */
+#lms-ag-print-notice {
+  display: none;
+}
+
+@media print {
+  html[data-academic-guard="1"] body > *:not(#lms-ag-print-notice) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  html[data-academic-guard="1"] #lms-ag-print-notice {
+    display: block !important;
+    visibility: visible !important;
+    padding: 3rem 2rem;
+    text-align: center;
+    font-family: "Be Vietnam Pro", system-ui, sans-serif;
+    color: #0F172A;
+    border: 2px solid #004646;
+    border-radius: 14px;
+    margin: 2rem;
+  }
+}
+
+/* Global Academic Support & Feedback Footer Bar */
+.lms-support-bar {
+  max-width: 1160px;
+  margin: 1.75rem auto 1.5rem;
+  padding: 1rem 1.2rem;
+  border-radius: 16px;
+  border: 1px solid var(--line, #D7E0DE);
+  background: var(--surface, #FFFFFF);
+  box-shadow: var(--shadow-sm, 0 2px 10px rgba(0, 0, 0, 0.06));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+  font-family: var(--ff-body, "Plus Jakarta Sans", "Be Vietnam Pro", sans-serif);
+  color: var(--ink, #0F172A);
+}
+
+.lms-support-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  min-width: 240px;
+  flex: 1 1 340px;
+}
+
+.lms-support-shield {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--forest, #004646);
+  letter-spacing: 0.01em;
+}
+
+:root[data-theme="dark"] .lms-support-shield {
+  color: #5EEAD4;
+}
+
+.lms-support-feedback {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink-soft, #334155);
+}
+
+.lms-support-feedback strong {
+  color: var(--ink, #0F172A);
+}
+
+.lms-support-feedback a {
+  color: #0068FF;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+:root[data-theme="dark"] .lms-support-feedback a {
+  color: #60A5FA;
+}
+
+.lms-support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lms-zalo-group-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0.56rem 1.05rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0068FF, #0052CC);
+  color: #FFFFFF !important;
+  text-decoration: none !important;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 16px rgba(0, 104, 255, 0.24);
+  transition: transform 0.14s ease, filter 0.14s ease;
+  white-space: nowrap;
+}
+
+.lms-zalo-group-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.lms-zalo-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0.54rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, #CBD5E1);
+  background: var(--page, #F7F5EF);
+  color: var(--ink, #0F172A);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lms-zalo-copy-btn:hover {
+  border-color: #0068FF;
+  color: #0068FF;
+}
+
+@media (max-width: 640px) {
+  .lms-support-bar {
+    margin: 1.25rem 0.75rem 1.25rem;
+    padding: 0.9rem;
+  }
+  .lms-support-actions {
+    width: 100%;
+  }
+  .lms-zalo-group-btn {
+    flex: 1 1 auto;
+  }
+}

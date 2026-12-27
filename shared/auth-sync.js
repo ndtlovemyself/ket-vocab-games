@@ -17,6 +17,7 @@
     "ket_quiz_dldl_v1",
     "ket_speaking_ta12_v1",
     "ket_speaking_ta34_v1",
+    "lms_csvh_2026_v1",
     "ket_referral_v1"
   ];
   var TOTAL_VOCAB = 1941;
@@ -84,6 +85,7 @@
     if (p.indexOf("/quiz-dia-ly-du-lich") >= 0) return "quiz-dldl";
     if (p.indexOf("/speaking-ta-12") >= 0) return "speaking-ta12";
     if (p.indexOf("/speaking-ta-34") >= 0) return "speaking-ta34";
+    if (p.indexOf("/quiz-co-so-van-hoa") >= 0) return "quiz-csvh";
     return "hub";
   }
 
