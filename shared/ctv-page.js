@@ -50,7 +50,8 @@
         quiz_tourism_combo: { label: "🔥 Combo 2 môn 15k", short: "Combo 2 môn DL", cls: "combo", patch: { quizKtdl: true, quizDldl: true } },
         speaking_ta12: { label: "🗣 Speaking 1–2 10k", short: "Speaking TA 1–2", cls: "sp12", patch: { speakingTa12: true } },
         speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
-        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } }
+        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } },
+        quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } }
       };
 
       var state = {

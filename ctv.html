@@ -138,6 +138,7 @@
     .badge.dldl { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
     .badge.sp12 { background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #A7F3D0; }
     .badge.sp34 { background: rgba(236, 72, 153, 0.22); border: 1px solid rgba(244, 114, 182, 0.55); color: #FBCFE8; }
+    .badge.csvh { background: rgba(190, 18, 60, 0.25); border: 1px solid rgba(251, 113, 133, 0.6); color: #FECDD3; }
     .badge.combo { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.55); color: #FECACA; }
     .badge.pending { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #BAE6FD; }
     .badge.approved { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.5); color: #86EFAC; }
@@ -262,7 +263,7 @@
           <small id="ctv-promo-count">0 mã</small>
         </div>
         <div class="banner info">
-          <span>🔒 Quyền hạn CTV: chỉ duyệt/từ chối đơn chờ duyệt, tạo và bật/tắt mã <strong>Giảm giá % (5%–50%)</strong> hoặc <strong>Theo dõi CTV</strong> kèm copy link gửi khách. Tổng doanh thu, mã <strong>FREE 100%</strong>, xóa mã, cấu hình ngân hàng VietQR, danh sách học viên và cấp VIP Gmail hàng loạt chỉ thuộc quyền Super Admin. 👑 Đặc quyền CTV: Tài khoản của bạn được tự động mở VIP Full tất cả 5 môn học trên LMS Của NDT.</span>
+          <span>🔒 Quyền hạn CTV: chỉ duyệt/từ chối đơn chờ duyệt, tạo và bật/tắt mã <strong>Giảm giá % (5%–50%)</strong> hoặc <strong>Theo dõi CTV</strong> kèm copy link gửi khách. Tổng doanh thu, mã <strong>FREE 100%</strong>, xóa mã, cấu hình ngân hàng VietQR, danh sách học viên và cấp VIP Gmail hàng loạt chỉ thuộc quyền Super Admin. 👑 Đặc quyền CTV: Tài khoản của bạn được tự động mở VIP Full tất cả 6 môn học trên LMS Của NDT.</span>
         </div>
         <div id="ctv-promo-msg" class="banner hidden"></div>
         <div class="promo-form-grid">
@@ -288,12 +289,13 @@
         </div>
         <div class="ref-scopes">
           <strong style="font-size:0.76rem;color:#94A3B8;">Phạm vi áp dụng:</strong>
-          <label><input type="checkbox" id="ctv-sc-all" checked /> Toàn bộ web (5 mục)</label>
+          <label><input type="checkbox" id="ctv-sc-all" checked /> Toàn bộ web (6 mục)</label>
           <label><input type="checkbox" data-ctv-scope="listening" /> Listening A1–C2</label>
           <label><input type="checkbox" data-ctv-scope="ktdl" /> Kinh tế DL</label>
           <label><input type="checkbox" data-ctv-scope="dldl" /> Địa lý DL VN</label>
           <label><input type="checkbox" data-ctv-scope="ta12" /> Speaking TA 1–2</label>
           <label><input type="checkbox" data-ctv-scope="ta34" /> Speaking TA 3–4</label>
+          <label><input type="checkbox" data-ctv-scope="csvh" /> Cơ sở VH VN (35k)</label>
           <button type="button" class="btn primary" id="btn-ctv-add-promo" style="margin-left:auto;">➕ Lưu mã khuyến mại</button>
         </div>
         <div class="tbl-scroll">
@@ -379,9 +381,9 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606sec1"></script>
-  <script src="./shared/referral.js?v=202606sec1"></script>
+  <script src="./shared/auth-sync.js?v=202612csvh2"></script>
+  <script src="./shared/referral.js?v=202612csvh2"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
-  <script src="./shared/ctv-page.js?v=202606comm1"></script>
+  <script src="./shared/ctv-page.js?v=202612csvh2"></script>
 </body>
 </html>

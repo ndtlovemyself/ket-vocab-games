@@ -13,14 +13,15 @@
   "use strict";
 
   var STORAGE_KEY = "ket_referral_v1";
-  var ALL_SCOPES = ["listening", "ktdl", "dldl", "ta12", "ta34"];
+  var ALL_SCOPES = ["listening", "ktdl", "dldl", "ta12", "ta34", "csvh"];
   var SCOPE_LABELS = {
-    all: "Toàn bộ web (5 mục)",
+    all: "Toàn bộ web (6 mục)",
     listening: "Listening A1–C2",
     ktdl: "Kinh tế DL",
     dldl: "Địa lý DL VN",
     ta12: "Speaking TA 1–2",
-    ta34: "Speaking TA 3–4"
+    ta34: "Speaking TA 3–4",
+    csvh: "Cơ sở VH VN (35k)"
   };
 
   var _K = [

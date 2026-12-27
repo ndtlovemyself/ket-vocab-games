@@ -11,8 +11,13 @@
 
   var STUDY = window.CSVH_STUDY_DATA;
   var BANK = window.CSVH_QUIZ_DATA;
+  var PW = window.CSVHPaywall || null;
   var root = document.getElementById("csvh-root");
   if (!STUDY || !BANK || !root) return;
+
+  function isCsvhUnlocked() {
+    return PW ? PW.isUnlocked() : true;
+  }
 
   var STORAGE_KEY = "lms_csvh_2026_v1";
   var ZALO_GROUP = "https://zalo.me/g/nk7upmyfxtf8oxzushj1";
@@ -169,23 +174,92 @@
   }
 
   function renderTopbar() {
+    var unlocked = isCsvhUnlocked();
+    var reason = PW ? PW.getUnlockReason() : "purchased";
     var pct = store.attempts ? Math.round((store.correctAttempts / store.attempts) * 100) : 0;
+    var planChip = unlocked
+      ? (reason === "admin" || reason === "ctv"
+          ? '<span class="csvh-chip gold">👑 ' + (reason === "admin" ? "Admin" : "CTV") + ' · Mở Full</span>'
+          : '<span class="csvh-chip teal">👑 Đã mở Full · 35k</span>')
+      : '<button type="button" class="csvh-btn sm amber" id="btn-csvh-open-paywall-top">🔒 Mở khóa 35.000đ</button>';
+    var adminSimBtn = (PW && PW.isAdminReal())
+      ? '<button type="button" class="csvh-btn sm" id="btn-csvh-sim-lock">' + (PW.isSimulateFree() ? "🔓 Thoát xem thử khóa" : "👁 Xem thử khóa 35k") + '</button>'
+      : '';
     return '<header class="csvh-topbar">' +
       '<div class="csvh-brand">' +
         '<div class="csvh-logo-ico" aria-hidden="true">🏛️</div>' +
         '<div>' +
           '<div class="csvh-logo-txt">Cơ Sở Văn Hóa Việt Nam</div>' +
-          '<div class="csvh-brand-sub">LMS Của NDT · 3 Tín chỉ (2026) · ' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu + Tài liệu chi tiết</div>' +
+          '<div class="csvh-brand-sub">LMS Của NDT · 3 Tín chỉ (2026) · ' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu TN + 8 Tự luận + Tài liệu chi tiết</div>' +
         '</div>' +
       '</div>' +
       '<div class="csvh-top-actions">' +
-        '<span class="csvh-chip teal">Đã thuộc: <strong>' + store.masteredIds.length + '/' + BANK.totalQuestions + '</strong></span>' +
-        (store.attempts ? '<span class="csvh-chip">Đúng: <strong>' + pct + '%</strong></span>' : '') +
+        (unlocked ? '<span class="csvh-chip teal">Đã thuộc: <strong>' + store.masteredIds.length + '/' + BANK.totalQuestions + '</strong></span>' : '') +
+        (unlocked && store.attempts ? '<span class="csvh-chip">Đúng: <strong>' + pct + '%</strong></span>' : '') +
+        planChip +
+        adminSimBtn +
         '<a class="csvh-btn sm" href="../index.html">← LMS Của NDT</a>' +
         '<a class="csvh-btn sm zalo" href="' + ZALO_GROUP + '" target="_blank" rel="noopener noreferrer">💬 Nhóm Zalo</a>' +
         '<button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>' +
       '</div>' +
     '</header>';
+  }
+
+  function renderLockedGate() {
+    var pending = PW ? PW.getPendingRequest() : null;
+    var pendingHtml = pending
+      ? '<div class="csvh-pw-banner info" style="background:rgba(14,165,233,0.12);color:inherit;margin-bottom:1rem;">⏳ <strong>Đơn mở khóa 35.000đ của bạn đang chờ duyệt!</strong> Mã CK: <code>' + esc(pending.txCode) + '</code>. Bấm <strong>Kiểm tra mở khóa</strong> sau khi Admin/CTV duyệt.</div>'
+      : '';
+    return '<section class="csvh-lock-wall" aria-label="Mở khóa học phần Cơ Sở Văn Hóa Việt Nam">' +
+      '<div class="csvh-lock-top">' +
+        '<div style="flex:1;min-width:250px;">' +
+          '<span class="csvh-lock-kicker">🔒 Học phần trả phí · Mở khóa trọn đời</span>' +
+          '<h1>Cơ Sở Văn Hóa Việt Nam (3 TC — 2026)</h1>' +
+          '<p class="csvh-card-sub">Muốn xem tài liệu ôn tập, ngân hàng câu hỏi và làm đề thi thử Cơ Sở Văn Hóa Việt Nam, bạn cần mở khóa gói trọn đời <strong>35.000đ</strong> (hoặc có VIP Full theo tháng / tài khoản CTV).</p>' +
+        '</div>' +
+        '<div class="csvh-lock-price-box">' +
+          '<small>Mở khóa trọn đời</small>' +
+          '<strong>35.000đ</strong>' +
+          '<span>Thanh toán 1 lần · Học không giới hạn</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="csvh-lock-reason" id="csvh-lock-reason">' +
+        '<strong>📌 Lý do mức phí 35.000đ:</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong> và <strong>tài liệu ôn tập chi tiết 5 chương kèm 18 hình minh họa</strong>.' +
+      '</div>' +
+
+      pendingHtml +
+
+      '<div class="csvh-lock-grid">' +
+        '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
+          '<span class="csvh-lock-badge">🔒 Cần nạp 35k</span>' +
+          '<strong>📝 Thi thử chuẩn cấu trúc đề 2026 (10 điểm)</strong>' +
+          '<p>Đề trộn chuẩn 15 câu TN cân bằng 4 chương (3,0đ) + Câu 1 Tự luận Chương 1–2 (3,0đ) + Câu 2 Tự luận Chương 3–4 (4,0đ) kèm đáp án &amp; bảng điểm tự chấm.</p>' +
+        '</button>' +
+        '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
+          '<span class="csvh-lock-badge">🔒 Cần nạp 35k</span>' +
+          '<strong>🎯 Ngân hàng 1.180 câu Trắc nghiệm đầy đủ</strong>' +
+          '<p>Lọc sạch từ 1.495 câu gốc (10 bộ đề), đủ đáp án &amp; giải thích chuẩn giáo trình Trần Ngọc Thêm &amp; Trần Quốc Vượng; luyện theo 4 chương, 10 đề gốc, ôn câu sai và tìm kiếm.</p>' +
+        '</button>' +
+        '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
+          '<span class="csvh-lock-badge">🔒 Cần nạp 35k</span>' +
+          '<strong>✍️ 8 Dàn ý Tự luận trọng tâm (Câu 1 &amp; Câu 2)</strong>' +
+          '<p>Đủ 4 chủ đề Chương 1–2 (3,0đ) &amp; 4 chủ đề Chương 3–4 (4,0đ) chuẩn Mở – Thân – Kết kèm dẫn chứng, có chế độ che nội dung để tự kiểm tra trí nhớ.</p>' +
+        '</button>' +
+        '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
+          '<span class="csvh-lock-badge">🔒 Cần nạp 35k</span>' +
+          '<strong>📖 Tài liệu ôn tập chi tiết 5 chương + 18 hình</strong>' +
+          '<p>Đầy đủ 10 bảng so sánh, 18 hình minh họa sắc nét, 25 phiếu Active Recall, 8 bẫy trắc nghiệm thường gặp và đề cương 3 TC năm 2026.</p>' +
+        '</button>' +
+      '</div>' +
+
+      '<div class="csvh-lock-actions">' +
+        '<button type="button" class="csvh-btn amber" id="btn-csvh-unlock-35k">🔓 Nạp 35.000đ mở khóa trọn bộ CSVH</button>' +
+        '<button type="button" class="csvh-btn primary" id="btn-csvh-recheck-lock">↻ Tôi đã nạp — Kiểm tra mở khóa</button>' +
+      '</div>' +
+      '<div id="csvh-lock-fb" style="margin-top:0.65rem;font-size:0.84rem;font-weight:600;"></div>' +
+      '<p class="csvh-lock-note">💡 Học viên đã có <strong>VIP Full theo tháng</strong> hoặc <strong>Cộng tác viên đang hoạt động</strong> sẽ tự động được mở khóa sau khi đăng nhập Google. Có mã giảm giá CTV có thể nhập trực tiếp trong khung thanh toán.</p>' +
+    '</section>';
   }
 
   function renderNavTabs() {
@@ -930,6 +1004,12 @@
 
   /* ==================== RENDER & EVENT WIRING ==================== */
   function render() {
+    if (!isCsvhUnlocked()) {
+      stopTimer();
+      root.innerHTML = renderTopbar() + renderLockedGate();
+      bindEvents();
+      return;
+    }
     var content = "";
     if (state.tab === "exam2026") content = renderExam2026Tab();
     else if (state.tab === "bank") content = renderBankTab();
@@ -945,6 +1025,36 @@
     if (thBtn && window.LMSTheme) {
       window.LMSTheme.sync();
       thBtn.addEventListener("click", function () { window.LMSTheme.toggle(); });
+    }
+
+    var simBtn = root.querySelector("#btn-csvh-sim-lock");
+    if (simBtn && PW) {
+      simBtn.addEventListener("click", function () { PW.setSimulateFree(!PW.isSimulateFree()); });
+    }
+    var topPwBtn = root.querySelector("#btn-csvh-open-paywall-top");
+    if (topPwBtn && PW) {
+      topPwBtn.addEventListener("click", function () { PW.openUpgradeModal(); });
+    }
+    var mainPwBtn = root.querySelector("#btn-csvh-unlock-35k");
+    if (mainPwBtn && PW) {
+      mainPwBtn.addEventListener("click", function () { PW.openUpgradeModal(); });
+    }
+    root.querySelectorAll("[data-open-csvh-pw]").forEach(function (el) {
+      el.addEventListener("click", function () { if (PW) PW.openUpgradeModal(); });
+    });
+    var recheckLockBtn = root.querySelector("#btn-csvh-recheck-lock");
+    if (recheckLockBtn && PW) {
+      recheckLockBtn.addEventListener("click", async function () {
+        recheckLockBtn.disabled = true;
+        recheckLockBtn.textContent = "Đang kiểm tra...";
+        await PW.refresh();
+        if (!isCsvhUnlocked()) {
+          var fb = document.getElementById("csvh-lock-fb");
+          if (fb) fb.textContent = "Tài khoản chưa được mở khóa CSVH (35.000đ). Nếu bạn vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.";
+          var btnNow = document.getElementById("btn-csvh-recheck-lock");
+          if (btnNow) { btnNow.disabled = false; btnNow.textContent = "↻ Tôi đã nạp — Kiểm tra mở khóa"; }
+        }
+      });
     }
 
     root.querySelectorAll("[data-tab]").forEach(function (b) {
@@ -1161,8 +1271,9 @@
     });
   }
 
-  // Keyboard shortcuts for fast quiz navigation (disabled while typing inside input/textarea)
+  // Keyboard shortcuts for fast quiz navigation (disabled while locked or typing inside input/textarea)
   document.addEventListener("keydown", function (e) {
+    if (!isCsvhUnlocked()) return;
     var tag = (e.target && e.target.tagName || "").toUpperCase();
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (state.tab === "bank" && state.bankSub === "session" && state.session) {
@@ -1182,5 +1293,13 @@
     }
   });
 
+  if (PW && typeof PW.onChange === "function") {
+    PW.onChange(render);
+  }
+  document.addEventListener("ket-auth-user", function () {
+    if (PW) PW.refresh();
+    else render();
+  });
+  if (PW) PW.refresh();
   render();
 })();

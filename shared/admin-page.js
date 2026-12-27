@@ -167,7 +167,8 @@
         quiz_tourism_combo: { label: "🔥 Combo 2 môn 15k", short: "Combo 2 môn DL", cls: "combo", patch: { quizKtdl: true, quizDldl: true } },
         speaking_ta12: { label: "🗣 Speaking 1–2 10k", short: "Speaking TA 1–2", cls: "sp12", patch: { speakingTa12: true } },
         speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
-        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } }
+        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } },
+        quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } }
       };
 
       function getProductMeta(product) {
@@ -373,9 +374,10 @@
         var dlVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizDldl; }).length;
         var s12Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa12; }).length;
         var s34Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa34; }).length;
+        var csvhVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizCsvh; }).length;
         var mvActiveCount = getActiveMonthlyVipEntries().length;
         $("kpi-learners").textContent = learners.length.toLocaleString("vi-VN");
-        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " · VIP tháng:" + mvActiveCount;
+        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " VH:" + csvhVip + " · VIP tháng:" + mvActiveCount;
 
         var pendingPay = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
         $("kpi-pending-pay").textContent = pendingPay.toLocaleString("vi-VN");
@@ -652,7 +654,7 @@
             '<td>' + (c.promoCode ? '<span class="badge ref-tag">🎟 ' + esc(c.promoCode) + '</span>' : '<span style="color:#94A3B8;">—</span>') + '</td>' +
             '<td><strong>' + (Number(c.commissionPct) || CTV_COMMISSION_PCT) + '%</strong></td>' +
             '<td><strong>' + approvedCnt + '</strong></td>' +
-            '<td>' + (active ? '<span class="badge approved">Hoạt động</span> <span class="badge vip" style="margin-top:3px;">👑 VIP 5 môn</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
+            '<td>' + (active ? '<span class="badge approved">Hoạt động</span> <span class="badge vip" style="margin-top:3px;">👑 VIP 6 môn</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
             '<td style="white-space:nowrap;">' +
               '<button type="button" class="btn xs ' + (active ? "amber" : "green") + '" data-ctvs-toggle="' + esc(c.email) + '">' + (active ? "Tạm khóa" : "Mở lại") + '</button> ' +
               '<button type="button" class="btn xs red" data-ctvs-del="' + esc(c.email) + '">🗑 Xóa</button>' +
@@ -1569,13 +1571,14 @@
           var isDl = Boolean(ent.quizDldl);
           var isS12 = Boolean(ent.speakingTa12);
           var isS34 = Boolean(ent.speakingTa34);
+          var isCsvh = Boolean(ent.quizCsvh);
           var mvHit = findActiveMonthlyVip(u.email);
           var mvDays = mvHit && window.KETMonthlyVip ? window.KETMonthlyVip.daysLeft(mvHit.expiresAt) : 0;
           var mvBadge = mvHit
             ? '<span class="badge vip" title="VIP Full theo tháng đến ' + esc(window.KETMonthlyVip.formatDateVi(mvHit.expiresAt)) + '">📅 VIP tháng (' + mvDays + 'n)</span>'
             : '';
           var ctvBadge = isActiveCtvEmail(u.email)
-            ? '<span class="badge ktdl" title="Cộng tác viên đang hoạt động — tự động mở VIP Full tất cả 5 môn">🤝 CTV · VIP Full</span>'
+            ? '<span class="badge ktdl" title="Cộng tác viên đang hoạt động — tự động mở VIP Full tất cả 6 môn">🤝 CTV · VIP Full</span>'
             : '';
 
           html +=
@@ -1592,6 +1595,7 @@
                 '<button type="button" class="vp-btn dl ' + (isDl ? "on" : "") + '" data-toggle-flag="quizDldl" data-uid="' + esc(u.uid) + '" data-next="' + (isDl ? "0" : "1") + '" title="Bật/tắt Địa lý DL 10k">ĐL ' + (isDl ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn s12 ' + (isS12 ? "on" : "") + '" data-toggle-flag="speakingTa12" data-uid="' + esc(u.uid) + '" data-next="' + (isS12 ? "0" : "1") + '" title="Bật/tắt Speaking TA 1–2 10k">S12 ' + (isS12 ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn s34 ' + (isS34 ? "on" : "") + '" data-toggle-flag="speakingTa34" data-uid="' + esc(u.uid) + '" data-next="' + (isS34 ? "0" : "1") + '" title="Bật/tắt Speaking TA 3–4 10k">S34 ' + (isS34 ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn csvh ' + (isCsvh ? "on" : "") + '" data-toggle-flag="quizCsvh" data-uid="' + esc(u.uid) + '" data-next="' + (isCsvh ? "0" : "1") + '" title="Bật/tắt Cơ sở VH VN 35k">VH ' + (isCsvh ? "✓" : "×") + '</button>' +
                 mvBadge +
                 ctvBadge +
               '</div></td>' +
@@ -1622,7 +1626,7 @@
             var patch = {};
             patch[flag] = next;
             if (flag === "active") patch.plan = next ? "vip_20k" : "free";
-            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4" };
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)" };
             setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
               showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
             }).catch(function (err) {
@@ -1668,7 +1672,7 @@
       }
 
       function exportCsv() {
-        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "Lan cuoi"];
+        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "Lan cuoi"];
         var lines = [header.join(",")];
         state.learners.forEach(function (u) {
           var ent = state.entitlements[u.uid] || {};
@@ -1680,7 +1684,7 @@
           var row = [
             u.displayName || "", u.email || "", u.referralCode || "",
             ent.active ? "VIP" : "FREE", ent.quizKtdl ? "FULL" : "FREE", ent.quizDldl ? "FULL" : "FREE",
-            ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE",
+            ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE", ent.quizCsvh ? "FULL" : "FREE",
             u.uniqueMastered || 0,
             (u.ketPlay && u.ketPlay.mastered) || 0, (u.ketFire && u.ketFire.mastered) || 0,
             (u.ketKrunker && u.ketKrunker.mastered) || 0, lt.testsCompleted || 0, lt.avgAccuracy || 0,
@@ -2068,7 +2072,7 @@
           renderCtvCommission();
           renderNotifyPanel();
           renderTable();
-          showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn!");
+          showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 6 môn!");
           return;
         }
         try {
@@ -2082,7 +2086,7 @@
           renderNotifyPanel();
           syncNotifyIfLive();
           renderTable();
-          showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn! Gửi link ctv.html cho họ đăng nhập.");
+          showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 6 môn! Gửi link ctv.html cho họ đăng nhập.");
         } catch (err) {
           handleFirestoreErr("ctv-staff-msg", "Lỗi thêm CTV", err);
         }

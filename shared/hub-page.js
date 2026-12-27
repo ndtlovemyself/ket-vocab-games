@@ -14,7 +14,7 @@
     if (st && st.active && user && user.email) {
       mvBanner.style.display = "flex";
       mvBanner.innerHTML =
-        "👑 Tài khoản <strong>" + escMv(user.email) + "</strong> đang có <strong>VIP Full toàn bộ web (5 mục)</strong> theo tháng — còn <strong>" +
+        "👑 Tài khoản <strong>" + escMv(user.email) + "</strong> đang có <strong>VIP Full toàn bộ web (6 mục)</strong> theo tháng — còn <strong>" +
         st.daysLeft + " ngày</strong> (tự reset sau " + escMv(window.KETMonthlyVip.formatDateVi(st.expiresAt)) + ").";
     } else {
       mvBanner.style.display = "none";
@@ -37,7 +37,7 @@
       ctvBanner.style.display = "flex";
       ctvBanner.innerHTML =
         "🤝 Cộng tác viên <strong>" + escMv(user.email) +
-        "</strong> được tự động mở <strong>VIP Full tất cả 5 môn học</strong>!" +
+        "</strong> được tự động mở <strong>VIP Full tất cả 6 môn học</strong>!" +
         '<a href="./ctv.html" class="ed-banner-link">↗ Mở Cổng CTV</a>';
     } else {
       ctvBanner.style.display = "none";

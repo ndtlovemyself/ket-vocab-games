@@ -202,10 +202,12 @@
     .vp-btn.on.dl { background: rgba(245,158,11,0.22); border-color: rgba(251,191,36,0.65); color: #FDE68A; }
     .vp-btn.on.s12 { background: rgba(16,185,129,0.22); border-color: rgba(52,211,153,0.65); color: #A7F3D0; }
     .vp-btn.on.s34 { background: rgba(236,72,153,0.22); border-color: rgba(244,114,182,0.65); color: #FBCFE8; }
+    .vp-btn.on.csvh { background: rgba(190,18,60,0.25); border-color: rgba(251,113,133,0.65); color: #FECDD3; }
     .badge.ktdl { background: rgba(20,184,166,0.2); border: 1px solid rgba(45,212,191,0.55); color: #99F6E4; }
     .badge.dldl { background: rgba(245,158,11,0.2); border: 1px solid rgba(251,191,36,0.55); color: #FDE68A; }
     .badge.sp12 { background: rgba(16,185,129,0.22); border: 1px solid rgba(52,211,153,0.55); color: #A7F3D0; }
     .badge.sp34 { background: rgba(236,72,153,0.22); border: 1px solid rgba(244,114,182,0.55); color: #FBCFE8; }
+    .badge.csvh { background: rgba(190,18,60,0.25); border: 1px solid rgba(251,113,133,0.6); color: #FECDD3; }
     .badge.combo { background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.55); color: #FECACA; }
     .badge.ref-tag { background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7DD3FC; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.64rem; }
     .ref-scopes { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; padding: 0.45rem 0; }
@@ -362,35 +364,48 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
-          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false))
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false))
         || (prod == 'quiz_ktdl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
-          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false))
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false))
         || (prod == 'quiz_dldl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
-          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false))
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false))
         || (prod == 'quiz_tourism_combo'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
-          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false))
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false))
         || (prod == 'speaking_ta12'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
-          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false))
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false))
         || (prod == 'speaking_ta34'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
-          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false))
+          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false))
         || (prod == 'speaking_ta_combo'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
-          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false));
+          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false))
+        || (prod == 'quiz_csvh'
+          &amp;&amp; (!('active' in data) || data.active == false)
+          &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
+          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
+          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false));
     }
 
     match /ctv_staff/{email} {
@@ -444,7 +459,7 @@ service cloud.firestore {
           &amp;&amp; uid != '_referral_admin'
           &amp;&amp; request.resource.data.keys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
-            'speakingTa12', 'speakingTa34', 'requestId',
+            'speakingTa12', 'speakingTa34', 'quizCsvh', 'requestId',
             'grantedBy', 'grantedAt', 'updatedAt'
           ])
           &amp;&amp; request.resource.data.grantedBy == request.auth.token.email.lower()
@@ -460,19 +475,20 @@ service cloud.firestore {
           &amp;&amp; uid != '_referral_admin'
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
-            'speakingTa12', 'speakingTa34', 'requestId',
+            'speakingTa12', 'speakingTa34', 'quizCsvh', 'requestId',
             'grantedBy', 'grantedAt', 'updatedAt'
           ])
           &amp;&amp; request.resource.data.grantedBy == request.auth.token.email.lower()
           &amp;&amp; exists(/databases/$(database)/documents/payment_requests/$(request.resource.data.requestId))
           &amp;&amp; reqDoc(request.resource.data.requestId).uid == uid
           &amp;&amp; reqDoc(request.resource.data.requestId).status == 'pending'
-          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34']) ? request.resource.data : {})
+          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh']) ? request.resource.data : {})
           &amp;&amp; noRevoke('active')
           &amp;&amp; noRevoke('quizKtdl')
           &amp;&amp; noRevoke('quizDldl')
           &amp;&amp; noRevoke('speakingTa12')
-          &amp;&amp; noRevoke('speakingTa34'));
+          &amp;&amp; noRevoke('speakingTa34')
+          &amp;&amp; noRevoke('quizCsvh'));
       allow delete: if isAdmin();
     }
 
@@ -497,7 +513,7 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.amount &lt;= 500000
         &amp;&amp; (!('product' in request.resource.data) || request.resource.data.product in [
           'listening_vip', 'quiz_ktdl', 'quiz_dldl', 'quiz_tourism_combo',
-          'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo'
+          'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo', 'quiz_csvh'
         ])
         &amp;&amp; (!('note' in request.resource.data) || request.resource.data.note.size() &lt;= 200)
         &amp;&amp; request.resource.data.proofImage is string
@@ -733,6 +749,7 @@ service cloud.firestore {
             <option value="speaking_ta12">🗣 Speaking TA 1–2 (10k)</option>
             <option value="speaking_ta34">🎙 Speaking TA 3–4 (10k)</option>
             <option value="speaking_ta_combo">🔥 Combo Speaking 1–4 (15k)</option>
+            <option value="quiz_csvh">🏛️ Cơ sở VH VN (35k)</option>
           </select>
           <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
         </div>
@@ -785,7 +802,7 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔒 <strong>Bảo mật &amp; Tự động reset:</strong> Danh sách Gmail gốc chỉ Admin đọc được trong <code>entitlements/_monthly_vip_admin</code>; phía học viên chỉ nhận mã băm SHA-256 trong <code>config/payment.monthlyVipHashes</code> nên không lộ Gmail người khác. Khi duyệt xong, Gmail được mở <strong>Full cả 5 mục</strong> (Listening, Kinh tế DL, Địa lý DL, Speaking 1–2, Speaking 3–4) kể cả khi chưa từng đăng nhập trước đó. Đến hạn sẽ tự khóa về Free và <strong>không ảnh hưởng</strong> người mua VIP vĩnh viễn.
+          🔒 <strong>Bảo mật &amp; Tự động reset:</strong> Danh sách Gmail gốc chỉ Admin đọc được trong <code>entitlements/_monthly_vip_admin</code>; phía học viên chỉ nhận mã băm SHA-256 trong <code>config/payment.monthlyVipHashes</code> nên không lộ Gmail người khác. Khi duyệt xong, Gmail được mở <strong>Full cả 6 mục</strong> (Listening, Kinh tế DL, Địa lý DL, Speaking 1–2, Speaking 3–4, Cơ sở VH VN) kể cả khi chưa từng đăng nhập trước đó. Đến hạn sẽ tự khóa về Free và <strong>không ảnh hưởng</strong> người mua VIP vĩnh viễn.
         </div>
       </section>
 
@@ -887,12 +904,13 @@ service cloud.firestore {
         </div>
         <div class="ref-scopes" style="margin-bottom:0.75rem;">
           <strong style="font-size:0.76rem;color:#94A3B8;">Phạm vi áp dụng:</strong>
-          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (5 mục)</label>
+          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (6 mục)</label>
           <label><input type="checkbox" data-ref-scope="listening" /> Listening A1–C2</label>
           <label><input type="checkbox" data-ref-scope="ktdl" /> Kinh tế DL</label>
           <label><input type="checkbox" data-ref-scope="dldl" /> Địa lý DL VN</label>
           <label><input type="checkbox" data-ref-scope="ta12" /> Speaking TA 1–2</label>
           <label><input type="checkbox" data-ref-scope="ta34" /> Speaking TA 3–4</label>
+          <label><input type="checkbox" data-ref-scope="csvh" /> Cơ sở VH VN (35k)</label>
           <button type="button" class="btn primary" id="btn-add-ref-code" style="margin-left:auto;">➕ Thêm / Lưu mã giới thiệu</button>
         </div>
         <div class="tbl-scroll">
@@ -958,7 +976,7 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi, và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. CTV đang hoạt động được <strong>tự động mở VIP Full tất cả 5 môn học</strong> (tạm khóa/xóa sẽ tự thu hồi VIP CTV, không ảnh hưởng gói từng mua riêng). CTV không thể xem tổng doanh thu, lịch sử tất toán của người khác, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
+          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi, và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. CTV đang hoạt động được <strong>tự động mở VIP Full tất cả 6 môn học</strong> (tạm khóa/xóa sẽ tự thu hồi VIP CTV, không ảnh hưởng gói từng mua riêng). CTV không thể xem tổng doanh thu, lịch sử tất toán của người khác, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
         </div>
       </section>
 
@@ -1185,11 +1203,11 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606sec1"></script>
-  <script src="./shared/referral.js?v=202606sec1"></script>
-  <script src="./shared/monthly-vip.js?v=202606sec1"></script>
+  <script src="./shared/auth-sync.js?v=202612csvh2"></script>
+  <script src="./shared/referral.js?v=202612csvh2"></script>
+  <script src="./shared/monthly-vip.js?v=202612csvh2"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202606comm1"></script>
+  <script src="./shared/admin-page.js?v=202612csvh2"></script>
 </body>
 </html>
