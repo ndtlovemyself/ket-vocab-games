@@ -17,8 +17,7 @@
   var _curtainTimer = null;
   var _filePickerGraceUntil = 0;
   var _hadFocus = (typeof document.hasFocus === "function") ? document.hasFocus() : true;
-  var _wmShiftTick = 0;
-  var _wmObserver = null;
+  var _guardObserver = null;
 
   function isEditableTarget(el) {
     if (!el || el.nodeType !== 1) return false;
@@ -101,39 +100,9 @@
     }
   }
 
-  function getWatermarkText() {
-    var email = "lmsndt.ap.vn";
-    try {
-      var u = window.KETAuth && typeof window.KETAuth.getUser === "function" ? window.KETAuth.getUser() : null;
-      if (u && u.email) email = String(u.email);
-    } catch (_e) {}
-    var now = new Date();
-    var stamp = String(now.getDate()).padStart(2, "0") + "/" +
-      String(now.getMonth() + 1).padStart(2, "0") + "/" +
-      now.getFullYear() + " " +
-      String(now.getHours()).padStart(2, "0") + ":" +
-      String(now.getMinutes()).padStart(2, "0");
-    return "LMS Của NDT · " + email + " · " + stamp;
-  }
-
-  function buildWatermark() {
-    if (!isGuardEnabled || !document.body) return;
-    var wm = document.getElementById("lms-ag-wm");
-    if (!wm) {
-      wm = document.createElement("div");
-      wm.id = "lms-ag-wm";
-      wm.setAttribute("aria-hidden", "true");
-      document.body.appendChild(wm);
-    }
-    var txt = getWatermarkText();
-    var cells = [];
-    for (var i = 0; i < 32; i++) {
-      cells.push('<div class="lms-ag-wm-cell"></div>');
-    }
-    wm.innerHTML = cells.join("");
-    wm.querySelectorAll(".lms-ag-wm-cell").forEach(function (c) {
-      c.textContent = txt;
-    });
+  function removeWatermarkIfPresent() {
+    var oldWm = document.getElementById("lms-ag-wm");
+    if (oldWm && oldWm.parentNode) oldWm.parentNode.removeChild(oldWm);
   }
 
   function ensurePrintNotice() {
@@ -344,34 +313,19 @@
   }
 
   function init() {
+    removeWatermarkIfPresent();
     installDisplayMediaBlock();
     if (isGuardEnabled) {
-      buildWatermark();
       ensureCurtain();
       ensurePrintNotice();
       installProtectionListeners();
 
-      // Refresh watermark on Google auth change and shift subtly every 45s
-      document.addEventListener("ket-auth-user", buildWatermark);
-      setInterval(function () {
-        _wmShiftTick = (_wmShiftTick + 1) % 4;
-        var wm = document.getElementById("lms-ag-wm");
-        if (wm) {
-          var dx = (_wmShiftTick % 2) * 26 - 13;
-          var dy = Math.floor(_wmShiftTick / 2) * 18 - 9;
-          wm.style.transform = "rotate(-24deg) translate(" + dx + "px, " + dy + "px)";
-        } else {
-          buildWatermark();
-        }
-      }, 45000);
-
-      // Self-heal watermark if removed from DOM
+      // Self-heal print notice if removed from DOM
       if (window.MutationObserver && document.body) {
-        _wmObserver = new MutationObserver(function () {
-          if (!document.getElementById("lms-ag-wm")) buildWatermark();
+        _guardObserver = new MutationObserver(function () {
           if (!document.getElementById("lms-ag-print-notice")) ensurePrintNotice();
         });
-        _wmObserver.observe(document.body, { childList: true });
+        _guardObserver.observe(document.body, { childList: true });
       }
     }
     injectSupportBar();
@@ -390,7 +344,6 @@
     ZALO_OWNER: ZALO_OWNER,
     isProtected: function () { return isGuardEnabled; },
     showCurtain: showCurtain,
-    hideCurtain: hideCurtain,
-    refreshWatermark: buildWatermark
+    hideCurtain: hideCurtain
   };
 })();
