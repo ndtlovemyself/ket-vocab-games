@@ -60,6 +60,7 @@
   function isVipActive() {
     if (_simulateFree) return false;
     if (isAdminReal() || _entitlement.active) return true;
+    if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserVip()) return true;
     return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked("listening"));
   }
 
@@ -123,6 +124,9 @@
           if (!Number(_payCfg.amount) || Number(_payCfg.amount) < 1000) _payCfg.amount = DEFAULT_PRICE;
           if (window.KETReferral && Array.isArray(d.referralCodes)) {
             window.KETReferral.setCodesFromConfig(d.referralCodes);
+          }
+          if (window.KETMonthlyVip && Array.isArray(d.monthlyVipHashes)) {
+            window.KETMonthlyVip.setHashesFromConfig(d.monthlyVipHashes);
           }
         }
       }).catch(function () {}),
@@ -432,6 +436,9 @@
 
   if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
     window.KETReferral.onChange(emitChange);
+  }
+  if (window.KETMonthlyVip && typeof window.KETMonthlyVip.onChange === "function") {
+    window.KETMonthlyVip.onChange(emitChange);
   }
 
   window.LTPaywall = {

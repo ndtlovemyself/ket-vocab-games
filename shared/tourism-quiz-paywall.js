@@ -48,6 +48,7 @@
     if (_simulateFree) return false;
     if (isAdminReal()) return true;
     if (subjectKey === "ktdl" ? Boolean(_ent.quizKtdl) : Boolean(_ent.quizDldl)) return true;
+    if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserVip()) return true;
     return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked(subjectKey));
   }
 
@@ -113,6 +114,9 @@
           if (d.contactZalo !== undefined) _bankCfg.contactZalo = d.contactZalo;
           if (window.KETReferral && Array.isArray(d.referralCodes)) {
             window.KETReferral.setCodesFromConfig(d.referralCodes);
+          }
+          if (window.KETMonthlyVip && Array.isArray(d.monthlyVipHashes)) {
+            window.KETMonthlyVip.setHashesFromConfig(d.monthlyVipHashes);
           }
         }
       }).catch(function () {})
@@ -414,6 +418,9 @@
 
   if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
     window.KETReferral.onChange(emit);
+  }
+  if (window.KETMonthlyVip && typeof window.KETMonthlyVip.onChange === "function") {
+    window.KETMonthlyVip.onChange(emit);
   }
 
   window.TQPaywall = {

@@ -189,7 +189,11 @@
     .ref-scopes { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; padding: 0.45rem 0; }
     .ref-scopes label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #CBD5E1; cursor: pointer; }
     .ref-form-grid { display: grid; grid-template-columns: 1.2fr 1.1fr 0.7fr 1.2fr; gap: 0.65rem; margin-bottom: 0.65rem; }
-    @media (max-width: 900px) { .ref-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mv-controls { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 0.65rem; align-items: end; margin: 0.65rem 0 0.9rem; }
+    .mv-controls .field, .mv-controls .input, .mv-controls select { min-width: 0; max-width: 100%; width: 100%; }
+    .mv-note-box { margin-top: 0.75rem; font-size: 0.77rem; color: var(--muted); line-height: 1.5; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 10px; padding: 0.65rem 0.85rem; }
+    .mv-note-box code { color: #FDE68A; font-size: 0.73rem; }
+    @media (max-width: 900px) { .ref-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mv-controls { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 560px) { .ref-form-grid { grid-template-columns: 1fr; } }
     .detail-card { background: var(--panel-2); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px; padding: 0.72rem 0.85rem; font-size: 0.77rem; line-height: 1.5; color: #CBD5E1; }
     .detail-card strong { color: #FDE68A; display: block; margin-bottom: 4px; font-size: 0.81rem; }
@@ -399,6 +403,57 @@ service cloud.firestore {
         </div>
       </section>
 
+      <!-- BULK MONTHLY GMAIL VIP -->
+      <section class="panel" id="monthly-vip-section" aria-label="Duyệt VIP Full hàng loạt theo Gmail">
+        <div class="sec-head">
+          <h2>📅 Duyệt VIP Full hàng loạt theo Gmail (Reset 1 tháng/lần)</h2>
+          <small id="mv-count-lbl">0 đang hiệu lực · 0 hết hạn</small>
+        </div>
+        <div id="mv-msg" class="banner hidden"></div>
+        <div class="field">
+          <label for="mv-emails-input">Danh sách Gmail (1 hoặc nhiều Gmail cùng lúc — phân tách bằng xuống dòng, dấu phẩy, chấm phẩy hoặc khoảng trắng):</label>
+          <textarea id="mv-emails-input" class="input" style="min-height:110px;" placeholder="Dán 1 hoặc nhiều Gmail cùng lúc (mỗi dòng 1 Gmail, hoặc cách nhau bởi dấu phẩy / chấm phẩy / khoảng trắng — copy thẳng từ Excel, Google Sheets, Zalo)..."></textarea>
+        </div>
+        <div class="mv-controls">
+          <div class="field">
+            <label for="mv-cycle-mode">Chu kỳ tự động reset 1 tháng</label>
+            <select id="mv-cycle-mode" class="input">
+              <option value="30days" selected>⏱ Tự động hết hạn sau 30 ngày từ lúc duyệt (Mặc định)</option>
+              <option value="calendar_month">📆 Hết cuối tháng hiện tại (Reset 00:00 mùng 1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mv-note-input">Ghi chú đợt duyệt (tùy chọn)</label>
+            <input type="text" id="mv-note-input" class="input" maxlength="100" placeholder="Ghi chú đợt duyệt (VD: Lớp DL K10 · Đợt T12)" />
+          </div>
+          <button type="button" class="btn amber" id="btn-mv-grant">✅ Duyệt VIP Full hàng loạt</button>
+        </div>
+        <div class="tbl-tools">
+          <input type="search" id="mv-search" class="input search" placeholder="Tìm Gmail hoặc ghi chú trong danh sách VIP tháng..." />
+          <button type="button" class="btn green xs" id="btn-mv-extend-all">🔄 Gia hạn tất cả +1 tháng</button>
+          <button type="button" class="btn xs" id="btn-mv-clean-expired">🧹 Xóa Gmail đã hết hạn</button>
+          <button type="button" class="btn red xs" id="btn-mv-reset-all">🔥 Reset toàn bộ đợt tháng</button>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Gmail</th>
+                <th>Ngày duyệt</th>
+                <th>Hết hạn</th>
+                <th>Ghi chú</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="mv-tbody"></tbody>
+          </table>
+        </div>
+        <div class="mv-note-box">
+          🔒 <strong>Bảo mật &amp; Tự động reset:</strong> Danh sách Gmail gốc chỉ Admin đọc được trong <code>entitlements/_monthly_vip_admin</code>; phía học viên chỉ nhận mã băm SHA-256 trong <code>config/payment.monthlyVipHashes</code> nên không lộ Gmail người khác. Khi duyệt xong, Gmail được mở <strong>Full cả 5 mục</strong> (Listening, Kinh tế DL, Địa lý DL, Speaking 1–2, Speaking 3–4) kể cả khi chưa từng đăng nhập trước đó. Đến hạn sẽ tự khóa về Free và <strong>không ảnh hưởng</strong> người mua VIP vĩnh viễn.
+        </div>
+      </section>
+
       <!-- VIETQR CONFIG -->
       <section class="panel" id="vietqr-section" aria-label="Cấu hình VietQR nhận tiền 20.000đ">
         <div class="sec-head">
@@ -586,6 +641,7 @@ service cloud.firestore {
   <script src="./shared/firebase-config.js?v=202605live"></script>
   <script src="./shared/auth-sync.js?v=202606ref1"></script>
   <script src="./shared/referral.js?v=202606ref1"></script>
+  <script src="./shared/monthly-vip.js?v=202606mv1"></script>
   <script>
     (function () {
       "use strict";
@@ -608,6 +664,7 @@ service cloud.firestore {
         paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
         payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0876526310", accountName: "NGUYEN DUC THINH", amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
         referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
+        monthlyVip: { cycleMode: "30days", entries: [] },
         customTests: [],
         expandedUid: null,
         sortKey: "uniqueMastered",
@@ -765,6 +822,25 @@ service cloud.firestore {
             { code: "DAIHOCHALONGUHL", type: "free", discountPct: 100, scopes: ["all"], active: true, note: "Sinh viên Đại học Hạ Long (UHL) — Mở Full 100% toàn bộ web" },
             { code: "UHL50", type: "discount", discountPct: 50, scopes: ["ktdl", "dldl", "ta12", "ta34"], active: true, note: "Giảm 50% cho 4 môn Đại học" }
           ],
+          monthlyVip: {
+            cycleMode: "30days",
+            entries: [
+              {
+                email: "minhanh.demo@gmail.com",
+                hash: window.KETMonthlyVip ? window.KETMonthlyVip.hashEmail("minhanh.demo@gmail.com") : "",
+                grantedAt: now - 8 * 86400000,
+                expiresAt: now + 22 * 86400000,
+                note: "SV lớp Du lịch K10"
+              },
+              {
+                email: "expired.demo@gmail.com",
+                hash: window.KETMonthlyVip ? window.KETMonthlyVip.hashEmail("expired.demo@gmail.com") : "",
+                grantedAt: now - 35 * 86400000,
+                expiresAt: now - 5 * 86400000,
+                note: "Đợt tháng trước"
+              }
+            ]
+          },
           customTests: [
             { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
           ]
@@ -799,8 +875,9 @@ service cloud.firestore {
         var dlVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizDldl; }).length;
         var s12Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa12; }).length;
         var s34Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa34; }).length;
+        var mvActiveCount = getActiveMonthlyVipEntries().length;
         $("kpi-learners").textContent = learners.length.toLocaleString("vi-VN");
-        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip;
+        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " · VIP tháng:" + mvActiveCount;
 
         var pendingPay = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
         $("kpi-pending-pay").textContent = pendingPay.toLocaleString("vi-VN");
@@ -809,10 +886,153 @@ service cloud.firestore {
 
         renderChart(todayKey);
         renderPayments();
+        renderMonthlyVip();
         fillQrForm();
         renderReferrals();
         renderTable();
         renderCustomTests();
+      }
+
+      function getActiveMonthlyVipEntries() {
+        var now = Date.now();
+        var list = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        return list.filter(function (e) { return e && Number(e.expiresAt) > now; });
+      }
+
+      function findActiveMonthlyVip(email) {
+        var norm = window.KETMonthlyVip ? window.KETMonthlyVip.normalizeEmail(email) : String(email || "").trim().toLowerCase();
+        if (!norm) return null;
+        var now = Date.now();
+        var list = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        for (var i = 0; i < list.length; i++) {
+          var e = list[i];
+          if (e && String(e.email || "").toLowerCase() === norm && Number(e.expiresAt) > now) return e;
+        }
+        return null;
+      }
+
+      function sanitizeMonthlyEntries(arr) {
+        var mv = window.KETMonthlyVip;
+        var seen = Object.create(null);
+        var out = [];
+        (Array.isArray(arr) ? arr : []).forEach(function (e) {
+          if (!e || typeof e !== "object") return;
+          var em = mv ? mv.normalizeEmail(e.email) : String(e.email || "").trim().toLowerCase();
+          if (!em || em.indexOf("@") < 0 || seen[em]) return;
+          seen[em] = true;
+          out.push({
+            email: em,
+            hash: /^[a-f0-9]{64}$/i.test(String(e.hash || "")) ? String(e.hash).toLowerCase() : (mv ? mv.hashEmail(em) : ""),
+            grantedAt: Number(e.grantedAt) || Date.now(),
+            expiresAt: Number(e.expiresAt) || 0,
+            note: String(e.note || "").trim().slice(0, 100)
+          });
+        });
+        return out;
+      }
+
+      async function saveMonthlyVip(nextEntries, nextMode, successText) {
+        var mv = window.KETMonthlyVip;
+        var mode = nextMode === "calendar_month" ? "calendar_month" : "30days";
+        var cleaned = sanitizeMonthlyEntries(nextEntries);
+        var activeHashes = mv ? mv.buildPublicHashes(cleaned) : [];
+        state.monthlyVip = { cycleMode: mode, entries: cleaned };
+        if (mv) mv.setHashesFromConfig(activeHashes);
+
+        if (state.demo) {
+          renderDashboard();
+          showBoxMsg("mv-msg", "ok", "✓ (Demo) " + successText);
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          var db = api._fb.db;
+          await Promise.all([
+            fs.setDoc(fs.doc(db, "entitlements", "_monthly_vip_admin"), {
+              cycleMode: mode,
+              entries: cleaned,
+              updatedAt: fs.serverTimestamp()
+            }),
+            fs.setDoc(fs.doc(db, "config", "payment"), {
+              monthlyVipHashes: activeHashes
+            }, { merge: true })
+          ]);
+          renderDashboard();
+          showBoxMsg("mv-msg", "ok", "✓ " + successText);
+        } catch (err) {
+          handleFirestoreErr("mv-msg", "Lỗi lưu VIP tháng", err);
+        }
+      }
+
+      function renderMonthlyVip() {
+        var mv = window.KETMonthlyVip;
+        var now = Date.now();
+        var mode = (state.monthlyVip && state.monthlyVip.cycleMode === "calendar_month") ? "calendar_month" : "30days";
+        if ($("mv-cycle-mode")) $("mv-cycle-mode").value = mode;
+        var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        var activeCnt = all.filter(function (e) { return Number(e.expiresAt) > now; }).length;
+        var expiredCnt = all.length - activeCnt;
+        $("mv-count-lbl").textContent = activeCnt + " đang hiệu lực · " + expiredCnt + " hết hạn";
+
+        var q = String($("mv-search").value || "").trim().toLowerCase();
+        var rows = all.filter(function (e) {
+          if (!q) return true;
+          return String(e.email || "").toLowerCase().indexOf(q) >= 0 || String(e.note || "").toLowerCase().indexOf(q) >= 0;
+        }).slice().sort(function (a, b) {
+          var aAct = Number(a.expiresAt) > now ? 1 : 0;
+          var bAct = Number(b.expiresAt) > now ? 1 : 0;
+          if (aAct !== bAct) return bAct - aAct;
+          return (Number(b.grantedAt) || 0) - (Number(a.grantedAt) || 0);
+        });
+
+        if (!rows.length) {
+          $("mv-tbody").innerHTML = '<tr><td colspan="6" class="empty-row">' + (all.length ? "Không có Gmail nào khớp từ khóa." : "Chưa có Gmail nào trong danh sách VIP tháng. Dán Gmail ở ô trên để duyệt hàng loạt.") + '</td></tr>';
+          return;
+        }
+
+        $("mv-tbody").innerHTML = rows.map(function (e) {
+          var dl = mv ? mv.daysLeft(e.expiresAt, now) : 0;
+          var isAct = Number(e.expiresAt) > now;
+          var stBadge = isAct
+            ? '<span class="badge approved">✓ Còn ' + dl + ' ngày</span>'
+            : '<span class="badge rejected">⏰ Hết hạn</span>';
+          return '<tr data-mv-email="' + esc(e.email) + '">' +
+            '<td><strong style="color:#F8FAFC;">' + esc(e.email) + '</strong></td>' +
+            '<td>' + esc(mv ? mv.formatDateVi(e.grantedAt) : "—") + '</td>' +
+            '<td>' + esc(mv ? mv.formatDateVi(e.expiresAt) : "—") + '</td>' +
+            '<td>' + esc(e.note || "—") + '</td>' +
+            '<td>' + stBadge + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn xs green" data-mv-extend="' + esc(e.email) + '">+1 tháng</button> ' +
+              '<button type="button" class="btn xs red" data-mv-del="' + esc(e.email) + '">Xóa</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+
+        $("mv-tbody").querySelectorAll("[data-mv-extend]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var email = b.getAttribute("data-mv-extend");
+            var curMode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+            var tNow = Date.now();
+            var next = all.map(function (e) {
+              if (e.email !== email) return e;
+              return Object.assign({}, e, {
+                expiresAt: mv ? mv.extendExpiresAt(e.expiresAt, curMode, tNow) : (Math.max(tNow, e.expiresAt) + 30 * 86400000)
+              });
+            });
+            saveMonthlyVip(next, curMode, "Đã gia hạn +1 tháng cho " + email + ".");
+          });
+        });
+
+        $("mv-tbody").querySelectorAll("[data-mv-del]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var email = b.getAttribute("data-mv-del");
+            var curMode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+            var next = all.filter(function (e) { return e.email !== email; });
+            saveMonthlyVip(next, curMode, "Đã xóa " + email + " khỏi danh sách VIP tháng.");
+          });
+        });
       }
 
       async function saveReferralCodes(nextList, successText) {
@@ -1108,6 +1328,11 @@ service cloud.firestore {
           var isDl = Boolean(ent.quizDldl);
           var isS12 = Boolean(ent.speakingTa12);
           var isS34 = Boolean(ent.speakingTa34);
+          var mvHit = findActiveMonthlyVip(u.email);
+          var mvDays = mvHit && window.KETMonthlyVip ? window.KETMonthlyVip.daysLeft(mvHit.expiresAt) : 0;
+          var mvBadge = mvHit
+            ? '<span class="badge vip" title="VIP Full theo tháng đến ' + esc(window.KETMonthlyVip.formatDateVi(mvHit.expiresAt)) + '">📅 VIP tháng (' + mvDays + 'n)</span>'
+            : '';
 
           html +=
             '<tr class="learner-row" data-uid="' + esc(u.uid) + '">' +
@@ -1123,6 +1348,7 @@ service cloud.firestore {
                 '<button type="button" class="vp-btn dl ' + (isDl ? "on" : "") + '" data-toggle-flag="quizDldl" data-uid="' + esc(u.uid) + '" data-next="' + (isDl ? "0" : "1") + '" title="Bật/tắt Địa lý DL 10k">ĐL ' + (isDl ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn s12 ' + (isS12 ? "on" : "") + '" data-toggle-flag="speakingTa12" data-uid="' + esc(u.uid) + '" data-next="' + (isS12 ? "0" : "1") + '" title="Bật/tắt Speaking TA 1–2 10k">S12 ' + (isS12 ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn s34 ' + (isS34 ? "on" : "") + '" data-toggle-flag="speakingTa34" data-uid="' + esc(u.uid) + '" data-next="' + (isS34 ? "0" : "1") + '" title="Bật/tắt Speaking TA 3–4 10k">S34 ' + (isS34 ? "✓" : "×") + '</button>' +
+                mvBadge +
               '</div></td>' +
               '<td>' + esc(formatAgo(u.lastSeenMs)) + '</td>' +
             '</tr>';
@@ -1260,8 +1486,20 @@ service cloud.firestore {
           state.daily = results[2];
 
           var entMap = {};
-          results[3].docs.forEach(function (ds) { entMap[ds.id] = ds.data() || {}; });
+          var mvDoc = null;
+          results[3].docs.forEach(function (ds) {
+            if (ds.id === "_monthly_vip_admin") {
+              mvDoc = ds.data() || {};
+              return;
+            }
+            entMap[ds.id] = ds.data() || {};
+          });
           state.entitlements = entMap;
+
+          state.monthlyVip = {
+            cycleMode: mvDoc && mvDoc.cycleMode === "calendar_month" ? "calendar_month" : "30days",
+            entries: sanitizeMonthlyEntries(mvDoc && mvDoc.entries)
+          };
 
           state.paymentRequests = results[4].docs.map(function (ds) {
             var d = ds.data() || {};
@@ -1279,8 +1517,18 @@ service cloud.firestore {
             } else {
               state.referralCodes = window.KETReferral ? window.KETReferral.getDefaultCodes() : [];
             }
+            if (window.KETMonthlyVip) {
+              if (Array.isArray(pCfg.monthlyVipHashes)) {
+                window.KETMonthlyVip.setHashesFromConfig(pCfg.monthlyVipHashes);
+              } else {
+                window.KETMonthlyVip.setHashesFromConfig(window.KETMonthlyVip.buildPublicHashes(state.monthlyVip.entries));
+              }
+            }
           } else {
             state.referralCodes = window.KETReferral ? window.KETReferral.getDefaultCodes() : [];
+            if (window.KETMonthlyVip) {
+              window.KETMonthlyVip.setHashesFromConfig(window.KETMonthlyVip.buildPublicHashes(state.monthlyVip.entries));
+            }
           }
           state.customTests = results[6].docs.map(function (ds) {
             var d = ds.data() || {}; d.id = d.id || ds.id; return d;
@@ -1353,6 +1601,120 @@ service cloud.firestore {
         }).catch(function (err) {
           handleFirestoreErr("pay-msg", "Lỗi cấp quyền", err);
         });
+      });
+
+      $("mv-cycle-mode").addEventListener("change", function () {
+        state.monthlyVip.cycleMode = this.value === "calendar_month" ? "calendar_month" : "30days";
+      });
+      $("mv-search").addEventListener("input", renderMonthlyVip);
+
+      $("btn-mv-grant").addEventListener("click", function () {
+        var mv = window.KETMonthlyVip;
+        if (!mv) return;
+        var raw = $("mv-emails-input").value;
+        var parsed = mv.parseEmails(raw);
+        if (!parsed.valid.length) {
+          var invTxt = parsed.invalid.length ? (" Không hợp lệ: " + parsed.invalid.slice(0, 5).join(", ")) : "";
+          showBoxMsg("mv-msg", "warn", "Chưa tìm thấy Gmail hợp lệ nào để duyệt." + invTxt);
+          return;
+        }
+        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        var noteInput = $("mv-note-input").value.trim().slice(0, 100);
+        var now = Date.now();
+        var exp = mv.computeExpiresAt(mode, now);
+
+        var existing = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries.slice() : [];
+        var byEmail = Object.create(null);
+        existing.forEach(function (e, idx) { byEmail[String(e.email || "").toLowerCase()] = idx; });
+
+        var added = 0;
+        var renewed = 0;
+        parsed.valid.forEach(function (em) {
+          if (byEmail[em] !== undefined) {
+            var old = existing[byEmail[em]];
+            existing[byEmail[em]] = {
+              email: em,
+              hash: mv.hashEmail(em),
+              grantedAt: now,
+              expiresAt: exp,
+              note: noteInput || old.note || ""
+            };
+            renewed += 1;
+          } else {
+            existing.unshift({
+              email: em,
+              hash: mv.hashEmail(em),
+              grantedAt: now,
+              expiresAt: exp,
+              note: noteInput
+            });
+            added += 1;
+          }
+        });
+
+        $("mv-emails-input").value = "";
+        var summary = "Đã duyệt mới " + added + " Gmail" +
+          (renewed ? (", gia hạn " + renewed + " Gmail") : "") +
+          (parsed.duplicates ? (" (gộp " + parsed.duplicates + " trùng)") : "") +
+          (parsed.invalid.length ? (" (bỏ qua " + parsed.invalid.length + " dòng sai định dạng: " + parsed.invalid.slice(0, 4).join(", ") + ")") : "") +
+          " — hết hạn " + mv.formatDateVi(exp) + ".";
+        saveMonthlyVip(existing, mode, summary);
+      });
+
+      $("btn-mv-extend-all").addEventListener("click", function () {
+        var mv = window.KETMonthlyVip;
+        var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        if (!all.length) {
+          showBoxMsg("mv-msg", "info", "Danh sách VIP tháng đang trống.");
+          return;
+        }
+        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        var now = Date.now();
+        var next = all.map(function (e) {
+          return Object.assign({}, e, {
+            expiresAt: mv ? mv.extendExpiresAt(e.expiresAt, mode, now) : (Math.max(now, e.expiresAt) + 30 * 86400000)
+          });
+        });
+        saveMonthlyVip(next, mode, "Đã gia hạn +1 tháng cho toàn bộ " + next.length + " Gmail.");
+      });
+
+      $("btn-mv-clean-expired").addEventListener("click", function () {
+        var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        var now = Date.now();
+        var kept = all.filter(function (e) { return Number(e.expiresAt) > now; });
+        var removed = all.length - kept.length;
+        if (!removed) {
+          showBoxMsg("mv-msg", "info", "Không có Gmail nào hết hạn cần xóa.");
+          return;
+        }
+        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        saveMonthlyVip(kept, mode, "Đã xóa " + removed + " Gmail đã hết hạn.");
+      });
+
+      var mvResetTimer = null;
+      $("btn-mv-reset-all").addEventListener("click", function () {
+        var btn = this;
+        var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        if (!all.length) {
+          showBoxMsg("mv-msg", "info", "Danh sách VIP tháng đang trống.");
+          return;
+        }
+        if (btn.getAttribute("data-confirm") !== "1") {
+          btn.setAttribute("data-confirm", "1");
+          btn.textContent = "⚠ Bấm lại để xác nhận Reset";
+          if (mvResetTimer) window.clearTimeout(mvResetTimer);
+          mvResetTimer = window.setTimeout(function () {
+            btn.removeAttribute("data-confirm");
+            btn.textContent = "🔥 Reset toàn bộ đợt tháng";
+            mvResetTimer = null;
+          }, 5000);
+          return;
+        }
+        if (mvResetTimer) { window.clearTimeout(mvResetTimer); mvResetTimer = null; }
+        btn.removeAttribute("data-confirm");
+        btn.textContent = "🔥 Reset toàn bộ đợt tháng";
+        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        saveMonthlyVip([], mode, "Đã reset toàn bộ danh sách VIP tháng! Người mua vĩnh viễn không bị ảnh hưởng.");
       });
 
       ["cfg-bank", "cfg-acc-no", "cfg-acc-name", "cfg-amount", "cfg-prefix"].forEach(function (id) {
