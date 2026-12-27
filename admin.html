@@ -185,6 +185,12 @@
     .badge.sp12 { background: rgba(16,185,129,0.22); border: 1px solid rgba(52,211,153,0.55); color: #A7F3D0; }
     .badge.sp34 { background: rgba(236,72,153,0.22); border: 1px solid rgba(244,114,182,0.55); color: #FBCFE8; }
     .badge.combo { background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.55); color: #FECACA; }
+    .badge.ref-tag { background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7DD3FC; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.64rem; }
+    .ref-scopes { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; padding: 0.45rem 0; }
+    .ref-scopes label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #CBD5E1; cursor: pointer; }
+    .ref-form-grid { display: grid; grid-template-columns: 1.2fr 1.1fr 0.7fr 1.2fr; gap: 0.65rem; margin-bottom: 0.65rem; }
+    @media (max-width: 900px) { .ref-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .ref-form-grid { grid-template-columns: 1fr; } }
     .detail-card { background: var(--panel-2); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 12px; padding: 0.72rem 0.85rem; font-size: 0.77rem; line-height: 1.5; color: #CBD5E1; }
     .detail-card strong { color: #FDE68A; display: block; margin-bottom: 4px; font-size: 0.81rem; }
     .empty-row { text-align: center; color: var(--muted); padding: 1.4rem !important; }
@@ -459,6 +465,63 @@ service cloud.firestore {
         </div>
       </section>
 
+      <!-- REFERRAL CODES MANAGEMENT -->
+      <section class="panel" id="referral-section" aria-label="Quản lý mã giới thiệu">
+        <div class="sec-head">
+          <h2>🎟 Quản lý Mã Giới Thiệu (Referral / Ưu đãi)</h2>
+          <small id="ref-count-lbl">0 mã</small>
+        </div>
+        <div id="ref-msg" class="banner hidden"></div>
+        <div class="ref-form-grid">
+          <div class="field">
+            <label for="ref-code-input">Mã giới thiệu (tự viết hoa)</label>
+            <input type="text" id="ref-code-input" class="input" maxlength="32" placeholder="VD: DAIHOCHALONGUHL, UHL2026" style="text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;" />
+          </div>
+          <div class="field">
+            <label for="ref-type-select">Loại ưu đãi</label>
+            <select id="ref-type-select" class="input">
+              <option value="free">🎁 Mở FREE 100%</option>
+              <option value="discount">💸 Giảm giá % VietQR</option>
+              <option value="track">📊 Chỉ thống kê CTV</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ref-pct-input">Giảm (%)</label>
+            <input type="number" id="ref-pct-input" class="input" value="50" min="5" max="95" step="5" disabled />
+          </div>
+          <div class="field">
+            <label for="ref-note-input">Ghi chú</label>
+            <input type="text" id="ref-note-input" class="input" maxlength="120" placeholder="VD: Tặng SV ĐH Hạ Long" />
+          </div>
+        </div>
+        <div class="ref-scopes" style="margin-bottom:0.75rem;">
+          <strong style="font-size:0.76rem;color:#94A3B8;">Phạm vi áp dụng:</strong>
+          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (5 mục)</label>
+          <label><input type="checkbox" data-ref-scope="listening" /> Listening A1–C2</label>
+          <label><input type="checkbox" data-ref-scope="ktdl" /> Kinh tế DL</label>
+          <label><input type="checkbox" data-ref-scope="dldl" /> Địa lý DL VN</label>
+          <label><input type="checkbox" data-ref-scope="ta12" /> Speaking TA 1–2</label>
+          <label><input type="checkbox" data-ref-scope="ta34" /> Speaking TA 3–4</label>
+          <button type="button" class="btn primary" id="btn-add-ref-code" style="margin-left:auto;">➕ Thêm / Lưu mã giới thiệu</button>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Loại ưu đãi</th>
+                <th>Phạm vi</th>
+                <th>Lượt dùng</th>
+                <th>Ghi chú</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="ref-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- 14-DAY CHART -->
       <section class="panel" aria-label="Biểu đồ 14 ngày gần nhất">
         <div class="sec-head">
@@ -521,7 +584,8 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606sp1"></script>
+  <script src="./shared/auth-sync.js?v=202606ref1"></script>
+  <script src="./shared/referral.js?v=202606ref1"></script>
   <script>
     (function () {
       "use strict";
@@ -543,6 +607,7 @@ service cloud.firestore {
         entitlements: {},     // { [uid]: { active, plan, grantedAt } }
         paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
         payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0876526310", accountName: "NGUYEN DUC THINH", amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
+        referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
         customTests: [],
         expandedUid: null,
         sortKey: "uniqueMastered",
@@ -658,7 +723,8 @@ service cloud.firestore {
               quizKtdl: { mastered: 68, wrong: 7, bestAvg: 84, attempts: 3 },
               quizDldl: { mastered: 54, wrong: 9, bestAvg: 79, attempts: 2 },
               speakingTa12: { learned: 12, bookmarked: 4 },
-              speakingTa34: { learned: 9, bookmarked: 2 }
+              speakingTa34: { learned: 9, bookmarked: 2 },
+              referralCode: "DAIHOCHALONGUHL"
             },
             {
               uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com",
@@ -695,6 +761,10 @@ service cloud.firestore {
             { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", product: "listening_vip", productLabel: "Listening VIP (20k)", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", status: "approved", createdMs: now - 2 * 86400000 }
           ],
           payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0987654321", accountName: "NGUYEN VAN DEMO", amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 09xx.xxx.xxx" },
+          referralCodes: [
+            { code: "DAIHOCHALONGUHL", type: "free", discountPct: 100, scopes: ["all"], active: true, note: "Sinh viên Đại học Hạ Long (UHL) — Mở Full 100% toàn bộ web" },
+            { code: "UHL50", type: "discount", discountPct: 50, scopes: ["ktdl", "dldl", "ta12", "ta34"], active: true, note: "Giảm 50% cho 4 môn Đại học" }
+          ],
           customTests: [
             { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
           ]
@@ -740,8 +810,88 @@ service cloud.firestore {
         renderChart(todayKey);
         renderPayments();
         fillQrForm();
+        renderReferrals();
         renderTable();
         renderCustomTests();
+      }
+
+      async function saveReferralCodes(nextList, successText) {
+        state.referralCodes = nextList;
+        if (window.KETReferral) window.KETReferral.setCodesFromConfig(nextList);
+        if (state.demo) {
+          renderReferrals();
+          showBoxMsg("ref-msg", "ok", "✓ (Demo) " + successText);
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "config", "payment"), { referralCodes: nextList }, { merge: true });
+          renderReferrals();
+          showBoxMsg("ref-msg", "ok", "✓ " + successText);
+        } catch (err) {
+          handleFirestoreErr("ref-msg", "Lỗi lưu mã giới thiệu", err);
+        }
+      }
+
+      function renderReferrals() {
+        var rows = state.referralCodes || [];
+        $("ref-count-lbl").textContent = rows.length + " mã (" + rows.filter(function (c) { return c.active !== false; }).length + " đang bật)";
+        if (!rows.length) {
+          $("ref-tbody").innerHTML = '<tr><td colspan="7" class="empty-row">Chưa có mã giới thiệu nào. Thêm mã mới ở khung phía trên.</td></tr>';
+          return;
+        }
+        var refApi = window.KETReferral;
+        $("ref-tbody").innerHTML = rows.map(function (c) {
+          var active = c.active !== false;
+          var used = state.learners.filter(function (u) {
+            return String(u.referralCode || "").toUpperCase() === c.code;
+          }).length;
+          var typeBadge = c.type === "free"
+            ? '<span class="badge approved">🎁 FREE 100%</span>'
+            : c.type === "discount"
+              ? '<span class="badge vip">💸 Giảm ' + (Number(c.discountPct) || 50) + '%</span>'
+              : '<span class="badge pending">📊 Thống kê CTV</span>';
+          var scopeTxt = refApi ? refApi.describeScopes(c.scopes) : (Array.isArray(c.scopes) ? c.scopes.join(", ") : "Toàn bộ web");
+          return '<tr data-ref-code="' + esc(c.code) + '">' +
+            '<td><code style="color:#7DD3FC;font-weight:800;">' + esc(c.code) + '</code></td>' +
+            '<td>' + typeBadge + '</td>' +
+            '<td>' + esc(scopeTxt) + '</td>' +
+            '<td><strong class="ref-used-cnt">' + used + '</strong></td>' +
+            '<td>' + esc(c.note || "—") + '</td>' +
+            '<td>' + (active ? '<span class="badge approved">Đang bật</span>' : '<span class="badge rejected">Đã tắt</span>') + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn xs ' + (active ? "amber" : "green") + '" data-ref-toggle="' + esc(c.code) + '">' + (active ? "Tắt" : "Bật") + '</button> ' +
+              '<button type="button" class="btn xs" data-ref-copy="' + esc(c.code) + '">🔗 Copy link</button> ' +
+              '<button type="button" class="btn xs red" data-ref-del="' + esc(c.code) + '">🗑 Xóa</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+
+        $("ref-tbody").querySelectorAll("[data-ref-toggle]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var code = b.getAttribute("data-ref-toggle");
+            var next = state.referralCodes.map(function (c) {
+              return c.code === code ? Object.assign({}, c, { active: c.active === false }) : c;
+            });
+            saveReferralCodes(next, "Đã đổi trạng thái mã " + code + ".");
+          });
+        });
+        $("ref-tbody").querySelectorAll("[data-ref-copy]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var code = b.getAttribute("data-ref-copy");
+            var link = "https://ndtlovemyself.github.io/ket-vocab-games/?ref=" + encodeURIComponent(code);
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+            b.textContent = "✓ Đã copy";
+            setTimeout(function () { b.textContent = "🔗 Copy link"; }, 1800);
+          });
+        });
+        $("ref-tbody").querySelectorAll("[data-ref-del]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var code = b.getAttribute("data-ref-del");
+            var next = state.referralCodes.filter(function (c) { return c.code !== code; });
+            saveReferralCodes(next, "Đã xóa mã " + code + ".");
+          });
+        });
       }
 
       function renderPayments() {
@@ -764,7 +914,7 @@ service cloud.firestore {
             : '<small style="color:#94A3B8;">Đã xử lý</small>';
           return '<tr>' +
             '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
-            '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span></td>' +
+            '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + (r.referralCode ? '<br><span class="badge ref-tag" style="margin-top:3px;">🎟 ' + esc(r.referralCode) + '</span>' : '') + '</td>' +
             '<td><code>' + esc(r.txCode) + '</code></td>' +
             '<td><strong>' + esc(formatVnd(r.amount)) + '</strong></td>' +
             '<td>' + esc(r.note || "—") + '</td>' +
@@ -961,7 +1111,7 @@ service cloud.firestore {
 
           html +=
             '<tr class="learner-row" data-uid="' + esc(u.uid) + '">' +
-              '<td><div class="user-cell">' + ava + '<div><span class="u-name">' + esc(name) + '</span><span class="u-mail">' + esc(u.email) + '</span></div></div></td>' +
+              '<td><div class="user-cell">' + ava + '<div><span class="u-name">' + esc(name) + '</span><span class="u-mail">' + esc(u.email) + '</span>' + (u.referralCode ? '<br><span class="badge ref-tag" style="margin-top:2px;">🎟 ' + esc(u.referralCode) + '</span>' : '') + '</div></div></td>' +
               '<td><strong>' + um + '</strong> (' + pct + '%)<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div></td>' +
               '<td>' + (p.mastered || 0) + ' từ · ⭐ ' + (p.score || 0) + '</td>' +
               '<td>' + (f.mastered || 0) + ' từ · 🏆 ' + (f.booyahs || 0) + '</td>' +
@@ -1047,7 +1197,7 @@ service cloud.firestore {
       }
 
       function exportCsv() {
-        var header = ["Ten hoc vien", "Email", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "Lan cuoi"];
+        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "Lan cuoi"];
         var lines = [header.join(",")];
         state.learners.forEach(function (u) {
           var ent = state.entitlements[u.uid] || {};
@@ -1057,7 +1207,7 @@ service cloud.firestore {
           var s12 = u.speakingTa12 || {};
           var s34 = u.speakingTa34 || {};
           var row = [
-            u.displayName || "", u.email || "",
+            u.displayName || "", u.email || "", u.referralCode || "",
             ent.active ? "VIP" : "FREE", ent.quizKtdl ? "FULL" : "FREE", ent.quizDldl ? "FULL" : "FREE",
             ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE",
             u.uniqueMastered || 0,
@@ -1120,7 +1270,18 @@ service cloud.firestore {
             return d;
           }).sort(function (a, b) { return b.createdMs - a.createdMs; });
 
-          if (results[5].exists()) state.payCfg = Object.assign({}, state.payCfg, results[5].data() || {});
+          if (results[5].exists()) {
+            var pCfg = results[5].data() || {};
+            state.payCfg = Object.assign({}, state.payCfg, pCfg);
+            if (Array.isArray(pCfg.referralCodes)) {
+              state.referralCodes = pCfg.referralCodes;
+              if (window.KETReferral) window.KETReferral.setCodesFromConfig(pCfg.referralCodes);
+            } else {
+              state.referralCodes = window.KETReferral ? window.KETReferral.getDefaultCodes() : [];
+            }
+          } else {
+            state.referralCodes = window.KETReferral ? window.KETReferral.getDefaultCodes() : [];
+          }
           state.customTests = results[6].docs.map(function (ds) {
             var d = ds.data() || {}; d.id = d.id || ds.id; return d;
           });
@@ -1199,6 +1360,48 @@ service cloud.firestore {
         $(id).addEventListener("change", updateQrPreview);
       });
       $("btn-preview-qr").addEventListener("click", updateQrPreview);
+
+      $("ref-type-select").addEventListener("change", function () {
+        $("ref-pct-input").disabled = this.value !== "discount";
+      });
+      $("ref-sc-all").addEventListener("change", function () {
+        if (this.checked) {
+          document.querySelectorAll("[data-ref-scope]").forEach(function (cb) { cb.checked = false; });
+        }
+      });
+      document.querySelectorAll("[data-ref-scope]").forEach(function (cb) {
+        cb.addEventListener("change", function () {
+          if (this.checked) $("ref-sc-all").checked = false;
+          var anyChecked = Array.from(document.querySelectorAll("[data-ref-scope]")).some(function (x) { return x.checked; });
+          if (!anyChecked) $("ref-sc-all").checked = true;
+        });
+      });
+      $("btn-add-ref-code").addEventListener("click", function () {
+        var raw = $("ref-code-input").value;
+        var code = window.KETReferral ? window.KETReferral.normalizeCode(raw) : String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        if (!code || code.length < 3) {
+          showBoxMsg("ref-msg", "warn", "Mã giới thiệu phải dài tối thiểu 3 ký tự (chữ in hoa, số, - hoặc _).");
+          return;
+        }
+        var type = $("ref-type-select").value;
+        var pct = type === "free" ? 100 : (type === "discount" ? Math.min(95, Math.max(5, Math.round(Number($("ref-pct-input").value) || 50))) : 0);
+        var scopes = $("ref-sc-all").checked
+          ? ["all"]
+          : Array.from(document.querySelectorAll("[data-ref-scope]:checked")).map(function (cb) { return cb.getAttribute("data-ref-scope"); });
+        if (!scopes.length) scopes = ["all"];
+        var entry = {
+          code: code,
+          type: type,
+          discountPct: pct,
+          scopes: scopes,
+          active: true,
+          note: $("ref-note-input").value.trim().slice(0, 120)
+        };
+        var next = state.referralCodes.filter(function (c) { return c.code !== code; }).concat([entry]);
+        $("ref-code-input").value = "";
+        $("ref-note-input").value = "";
+        saveReferralCodes(next, "Đã lưu mã giới thiệu " + code + "!");
+      });
 
       $("btn-save-qr").addEventListener("click", async function () {
         var bankId = $("cfg-bank").value.trim();

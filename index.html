@@ -264,8 +264,41 @@
       font-size: 0.8rem;
       color: #94A3B8;
     }
+    .ref-hub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      padding: 0.95rem 1.2rem;
+      margin-bottom: 1.25rem;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.14);
+    }
+    .ref-hub-info strong { display: block; font-size: 0.95rem; color: #F8FAFC; }
+    .ref-hub-info small { font-size: 0.78rem; color: #94A3B8; }
+    .ref-hub-form { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; flex: 1; justify-content: flex-end; min-width: 240px; }
+    .ref-hub-input {
+      background: #080F1E; border: 1.5px solid rgba(148, 163, 184, 0.32); color: #F8FAFC;
+      border-radius: 10px; padding: 0.55rem 0.85rem; font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.84rem; font-weight: 700; text-transform: uppercase; outline: none; min-width: 190px; flex: 1; max-width: 280px;
+    }
+    .ref-hub-input:focus { border-color: #38BDF8; }
+    .ref-hub-btn {
+      padding: 0.55rem 0.95rem; border-radius: 10px; border: 1px solid #38BDF8;
+      background: linear-gradient(180deg, #0EA5E9, #0284C7); color: #FFFFFF;
+      font-family: inherit; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+    }
+    .ref-hub-btn.clear { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
+    .ref-hub-status { width: 100%; font-size: 0.8rem; font-weight: 600; color: #86EFAC; display: none; }
+    .ref-hub-status.err { color: #FECACA; }
+    .ref-hub-status.info { color: #BAE6FD; }
+    .ref-hub-status.show { display: block; }
     @media (max-width: 980px) {
       .grid { grid-template-columns: 1fr; }
+      .ref-hub-form { justify-content: flex-start; }
     }
   </style>
 </head>
@@ -276,6 +309,19 @@
       <h1>Chọn Game Từ Vựng, Luyện Nghe, Quiz &amp; Speaking</h1>
       <p class="sub"><strong>1.941 từ nghe A2/KET</strong> · <strong>40 đề Listening A1–C2</strong> · 2 bộ <strong>Quiz Du lịch 2025</strong> (free 50%) · 2 bộ <strong>Speaking TA 1–2 &amp; 3–4</strong> (free 1/3 đầu, mở full 10k hoặc combo 15k).</p>
     </header>
+
+    <section class="ref-hub-bar" aria-label="Nhập mã giới thiệu">
+      <div class="ref-hub-info">
+        <strong>🎟 Có mã giới thiệu / ưu đãi?</strong>
+        <small>Nhập mã (VD: <code>DAIHOCHALONGUHL</code>) để mở khóa hoặc nhận ưu đãi trên toàn bộ web.</small>
+      </div>
+      <div class="ref-hub-form">
+        <input type="text" id="hub-ref-input" class="ref-hub-input" maxlength="32" placeholder="NHẬP MÃ GIỚI THIỆU..." aria-label="Mã giới thiệu" />
+        <button type="button" id="hub-ref-apply" class="ref-hub-btn">Áp dụng mã</button>
+        <button type="button" id="hub-ref-clear" class="ref-hub-btn clear" style="display:none;">Gỡ mã</button>
+      </div>
+      <div id="hub-ref-status" class="ref-hub-status" aria-live="polite"></div>
+    </section>
 
     <main class="grid">
       <a class="card card-play" href="./ket-play/">
@@ -452,6 +498,57 @@
     </footer>
   </div>
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606sp1"></script>
+  <script src="./shared/auth-sync.js?v=202606ref1"></script>
+  <script src="./shared/referral.js?v=202606ref1"></script>
+  <script>
+    (function () {
+      var inp = document.getElementById("hub-ref-input");
+      var btnApply = document.getElementById("hub-ref-apply");
+      var btnClear = document.getElementById("hub-ref-clear");
+      var statusEl = document.getElementById("hub-ref-status");
+      if (!inp || !btnApply || !btnClear || !statusEl || !window.KETReferral) return;
+
+      function setMsg(kind, text) {
+        statusEl.className = "ref-hub-status" + (text ? (" show " + kind) : "");
+        statusEl.textContent = text || "";
+      }
+
+      function paint() {
+        var obj = window.KETReferral.getActiveCodeObj();
+        var raw = window.KETReferral.getAppliedCode();
+        if (obj) {
+          inp.value = obj.code;
+          btnClear.style.display = "";
+          setMsg("ok", "✓ Đang dùng mã " + obj.code + " — " + window.KETReferral.describeBenefit(obj));
+        } else if (raw) {
+          inp.value = raw;
+          btnClear.style.display = "";
+          setMsg("info", "Mã " + raw + " hiện không còn hiệu lực.");
+        } else {
+          btnClear.style.display = "none";
+          if (statusEl.classList.contains("show") && !statusEl.classList.contains("err")) {
+            setMsg("", "");
+          }
+        }
+      }
+
+      btnApply.addEventListener("click", function () {
+        var res = window.KETReferral.applyCode(inp.value);
+        setMsg(res.ok ? "ok" : "err", res.message);
+        if (res.ok) btnClear.style.display = "";
+      });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") btnApply.click();
+      });
+      btnClear.addEventListener("click", function () {
+        window.KETReferral.clearCode();
+        inp.value = "";
+        setMsg("", "");
+        paint();
+      });
+      window.KETReferral.onChange(paint);
+      paint();
+    })();
+  </script>
 </body>
 </html>

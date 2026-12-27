@@ -16,7 +16,8 @@
     "ket_quiz_ktdl_v1",
     "ket_quiz_dldl_v1",
     "ket_speaking_ta12_v1",
-    "ket_speaking_ta34_v1"
+    "ket_speaking_ta34_v1",
+    "ket_referral_v1"
   ];
   var TOTAL_VOCAB = 1941;
   var ACTIVE_UID_KEY = "ket_active_uid";
@@ -353,6 +354,14 @@
       delete out.mastered;
       out.learnedIds = unionStrings(localObj.learnedIds, cloudObj.learnedIds);
       out.bookmarkedIds = unionStrings(localObj.bookmarkedIds, cloudObj.bookmarkedIds);
+    } else if (key === "ket_referral_v1") {
+      delete out.mastered;
+      var pickLocalRef = (Number(localObj.appliedAt) || 0) >= (Number(cloudObj.appliedAt) || 0);
+      out.code = pickLocalRef
+        ? (localObj.code || cloudObj.code || "")
+        : (cloudObj.code || localObj.code || "");
+      out.appliedAt = Math.max(Number(localObj.appliedAt) || 0, Number(cloudObj.appliedAt) || 0);
+      out.history = unionStrings(localObj.history, cloudObj.history);
     }
     return out;
   }
@@ -386,6 +395,7 @@
     var qDldl = safeParse(localStorage.getItem("ket_quiz_dldl_v1")) || {};
     var spTa12 = safeParse(localStorage.getItem("ket_speaking_ta12_v1")) || {};
     var spTa34 = safeParse(localStorage.getItem("ket_speaking_ta34_v1")) || {};
+    var refObj = safeParse(localStorage.getItem("ket_referral_v1")) || {};
 
     var ltAtt = listening.attempts && typeof listening.attempts === "object" ? listening.attempts : {};
     var ltIds = Object.keys(ltAtt).filter(function (tid) { return ltAtt[tid] && (Number(ltAtt[tid].count) || 0) > 0; });
@@ -476,6 +486,8 @@
       quizDldl: summarizeTourismQuiz(qDldl),
       speakingTa12: summarizeSpeaking(spTa12),
       speakingTa34: summarizeSpeaking(spTa34),
+      referralCode: String(refObj.code || "").trim().toUpperCase(),
+      referralAppliedAt: Number(refObj.appliedAt) || 0,
       rawJson: rawJson
     };
   }
@@ -840,6 +852,8 @@
         quizDldl: snap.quizDldl,
         speakingTa12: snap.speakingTa12,
         speakingTa34: snap.speakingTa34,
+        referralCode: snap.referralCode,
+        referralAppliedAt: snap.referralAppliedAt,
         rawJson: snap.rawJson
       }, { merge: true });
       var now = new Date();

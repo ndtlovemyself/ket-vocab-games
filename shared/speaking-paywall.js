@@ -47,7 +47,8 @@
   function isSubjectUnlocked(subjectKey) {
     if (_simulateFree) return false;
     if (isAdminReal()) return true;
-    return subjectKey === "ta12" ? Boolean(_ent.speakingTa12) : Boolean(_ent.speakingTa34);
+    if (subjectKey === "ta12" ? Boolean(_ent.speakingTa12) : Boolean(_ent.speakingTa34)) return true;
+    return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked(subjectKey));
   }
 
   function isItemUnlocked(subjectKey, item) {
@@ -107,6 +108,9 @@
           if (d.accountNo) _bankCfg.accountNo = d.accountNo;
           if (d.accountName) _bankCfg.accountName = d.accountName;
           if (d.contactZalo !== undefined) _bankCfg.contactZalo = d.contactZalo;
+          if (window.KETReferral && Array.isArray(d.referralCodes)) {
+            window.KETReferral.setCodesFromConfig(d.referralCodes);
+          }
         }
       }).catch(function () {})
     ];
@@ -147,7 +151,7 @@
     emit();
   }
 
-  async function submitRequest(planObj, noteText) {
+  async function submitRequest(planObj, noteText, finalAmount, referralCode) {
     var fb = getFb();
     var user = getUser();
     if (!fb || !user) {
@@ -159,8 +163,9 @@
         uid: user.uid,
         email: user.email || "",
         displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên"),
-        amount: planObj.amount,
-        txCode: planObj.txCode,
+        amount: Number(finalAmount) || planObj.amount,
+        txCode: planObj.txCode + (referralCode ? (" " + referralCode) : ""),
+        referralCode: String(referralCode || ""),
         product: planObj.productId,
         productLabel: planObj.label,
         note: String(noteText || "").trim().slice(0, 200),
@@ -226,6 +231,8 @@
       txCode: getTxCode(dataCfg.comboPrefix || "COMBOTA")
     };
     var activePlanKey = (!otherUnlocked && opts.defaultPlan === "combo") ? "combo" : "single";
+    var refMsgText = "";
+    var refMsgKind = "";
 
     var overlay = document.createElement("div");
     overlay.id = "sp-paywall-modal";
@@ -236,7 +243,15 @@
 
     function draw() {
       var plan = activePlanKey === "combo" ? comboPlan : singlePlan;
-      var qrUrl = buildVietQrUrl(plan.amount, plan.txCode);
+      var scopeKey = activePlanKey === "combo" ? "speaking_combo" : dataCfg.subjectKey;
+      var refApi = window.KETReferral;
+      var priceInfo = refApi
+        ? refApi.getPriceInfo(plan.amount, scopeKey)
+        : { originalAmount: plan.amount, finalAmount: plan.amount, savedAmount: 0, discountPct: 0, code: "", applied: false };
+      var finalAmount = priceInfo.finalAmount;
+      var activeCode = refApi && refApi.getActiveCodeObj() ? refApi.getActiveCodeObj().code : "";
+      var displayTxCode = plan.txCode + (priceInfo.applied && priceInfo.code ? (" " + priceInfo.code) : "");
+      var qrUrl = buildVietQrUrl(finalAmount, displayTxCode);
       var pending = _requests.find(function (r) {
         return r.status === "pending" && (r.product === plan.productId || r.product === comboPlan.productId);
       });
@@ -244,6 +259,20 @@
         return r.status === "rejected" && r.product === plan.productId;
       }) : null;
       var user = getUser();
+
+      var priceHtml = priceInfo.applied
+        ? '<s class="ref-old-price">' + esc(formatVnd(priceInfo.originalAmount)) + '</s> ' + esc(formatVnd(finalAmount)) + ' <span class="ref-disc-tag">-' + priceInfo.discountPct + '%</span>'
+        : esc(formatVnd(finalAmount));
+
+      var refHtml =
+        '<div class="ref-box">' +
+          '<label for="sp-ref-input">🎟 Mã giới thiệu / ưu đãi (nếu có):</label>' +
+          '<div class="ref-row">' +
+            '<input type="text" id="sp-ref-input" class="sp-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="VD: DAIHOCHALONGUHL" />' +
+            '<button type="button" class="sp-btn sm primary" id="sp-ref-apply">Áp dụng</button>' +
+          '</div>' +
+          (refMsgText ? '<div id="sp-ref-msg" class="sp-banner ' + esc(refMsgKind || "info") + '" style="margin:0.45rem 0 0;padding:0.45rem 0.7rem;font-size:0.78rem;">' + esc(refMsgText) + '</div>' : '<div id="sp-ref-msg"></div>') +
+        '</div>';
 
       var tabsHtml = !otherUnlocked
         ? '<div class="plan-tabs">' +
@@ -286,24 +315,25 @@
           tabsHtml +
           loginWarn +
           statusHtml +
+          refHtml +
           '<div class="pw-qr-grid">' +
             '<div class="pw-qr-box">' +
-              '<img id="sp-qr-img" src="' + esc(qrUrl) + '" alt="Mã VietQR ' + esc(formatVnd(plan.amount)) + '" width="192" height="220" />' +
+              '<img id="sp-qr-img" src="' + esc(qrUrl) + '" alt="Mã VietQR ' + esc(formatVnd(finalAmount)) + '" width="192" height="220" />' +
               '<small>Quét bằng app Ngân hàng / MoMo / ZaloPay</small>' +
             '</div>' +
             '<div class="pw-info">' +
               '<div class="pw-row"><span>Ngân hàng</span><strong>' + esc(_bankCfg.bankName || _bankCfg.bankId) + '</strong></div>' +
               '<div class="pw-row"><span>Số tài khoản</span><strong class="pw-mono">' + esc(_bankCfg.accountNo) + '</strong><button type="button" class="sp-btn xs" data-copy="' + esc(_bankCfg.accountNo) + '">Copy</button></div>' +
               '<div class="pw-row"><span>Chủ tài khoản</span><strong>' + esc(_bankCfg.accountName) + '</strong></div>' +
-              '<div class="pw-row"><span>Số tiền</span><strong class="pw-price" id="sp-pw-amount">' + esc(formatVnd(plan.amount)) + '</strong><button type="button" class="sp-btn xs" data-copy="' + esc(String(plan.amount)) + '">Copy</button></div>' +
-              '<div class="pw-row"><span>Nội dung CK</span><strong class="pw-code" id="sp-pw-code">' + esc(plan.txCode) + '</strong><button type="button" class="sp-btn xs" data-copy="' + esc(plan.txCode) + '">Copy</button></div>' +
+              '<div class="pw-row"><span>Số tiền</span><strong class="pw-price" id="sp-pw-amount">' + priceHtml + '</strong><button type="button" class="sp-btn xs" data-copy="' + esc(String(finalAmount)) + '">Copy</button></div>' +
+              '<div class="pw-row"><span>Nội dung CK</span><strong class="pw-code" id="sp-pw-code">' + esc(displayTxCode) + '</strong><button type="button" class="sp-btn xs" data-copy="' + esc(displayTxCode) + '">Copy</button></div>' +
             '</div>' +
           '</div>' +
           '<div class="pw-form">' +
             '<label for="sp-pw-note">Ghi chú chuyển khoản (tùy chọn):</label>' +
             '<input type="text" id="sp-pw-note" class="sp-input" maxlength="200" placeholder="VD: Ten nguoi chuyen, gio CK" />' +
             '<div class="pw-actions">' +
-              '<button type="button" class="sp-btn amber" id="sp-pw-submit">✅ Tôi đã chuyển khoản ' + esc(formatVnd(plan.amount)) + ' — Gửi duyệt</button>' +
+              '<button type="button" class="sp-btn amber" id="sp-pw-submit">✅ Tôi đã chuyển khoản ' + esc(formatVnd(finalAmount)) + ' — Gửi duyệt</button>' +
               '<button type="button" class="sp-btn primary" id="sp-pw-recheck">↻ Kiểm tra mở khóa</button>' +
             '</div>' +
             (_bankCfg.contactZalo ? '<small style="font-size:0.75rem;color:#94A3B8;">Hỗ trợ duyệt nhanh Zalo/SĐT: <strong>' + esc(_bankCfg.contactZalo) + '</strong></small>' : '') +
@@ -322,11 +352,28 @@
         b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });
       });
 
+      var refApply = overlay.querySelector("#sp-ref-apply");
+      var refInput = overlay.querySelector("#sp-ref-input");
+      if (refApply && refInput) {
+        refApply.addEventListener("click", function () {
+          if (!window.KETReferral) return;
+          var res = window.KETReferral.applyCode(refInput.value, scopeKey);
+          refMsgText = res.message;
+          refMsgKind = res.ok ? "ok" : "err";
+          if (res.ok && res.codeObj.type === "free") {
+            draw();
+            setTimeout(closeModal, 900);
+          } else {
+            draw();
+          }
+        });
+      }
+
       var fbBox = overlay.querySelector("#sp-pw-fb");
       overlay.querySelector("#sp-pw-submit").addEventListener("click", async function () {
         var btn = this;
         btn.disabled = true;
-        var res = await submitRequest(plan, overlay.querySelector("#sp-pw-note").value);
+        var res = await submitRequest(plan, overlay.querySelector("#sp-pw-note").value, finalAmount, activeCode);
         if (res.ok) {
           fbBox.className = "sp-banner ok";
           fbBox.textContent = "✓ Đã gửi yêu cầu duyệt! Admin sẽ mở khóa trong vài phút.";
@@ -360,6 +407,10 @@
     function onEsc(e) { if (e.key === "Escape") { closeModal(); window.removeEventListener("keydown", onEsc); } }
     window.addEventListener("keydown", onEsc);
     draw();
+  }
+
+  if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
+    window.KETReferral.onChange(emit);
   }
 
   window.SPPaywall = {
