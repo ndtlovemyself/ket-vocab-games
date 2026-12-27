@@ -530,7 +530,7 @@ service cloud.firestore {
         <div class="ref-form-grid">
           <div class="field">
             <label for="ref-code-input">Mã giới thiệu (tự viết hoa)</label>
-            <input type="text" id="ref-code-input" class="input" maxlength="32" placeholder="VD: DAIHOCHALONGUHL, UHL2026" style="text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;" />
+            <input type="text" id="ref-code-input" class="input" maxlength="32" placeholder="VD: UHL2026, VIP50" style="text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;" />
           </div>
           <div class="field">
             <label for="ref-type-select">Loại ưu đãi</label>
@@ -640,7 +640,7 @@ service cloud.firestore {
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
   <script src="./shared/auth-sync.js?v=202606ref1"></script>
-  <script src="./shared/referral.js?v=202606ref1"></script>
+  <script src="./shared/referral.js?v=202606mv2"></script>
   <script src="./shared/monthly-vip.js?v=202606mv1"></script>
   <script>
     (function () {
@@ -819,7 +819,7 @@ service cloud.firestore {
           ],
           payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0987654321", accountName: "NGUYEN VAN DEMO", amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 09xx.xxx.xxx" },
           referralCodes: [
-            { code: "DAIHOCHALONGUHL", type: "free", discountPct: 100, scopes: ["all"], active: true, note: "Sinh viên Đại học Hạ Long (UHL) — Mở Full 100% toàn bộ web" },
+            { code: "DAIHOCHALONGUHL", type: "free", discountPct: 100, scopes: ["listening"], active: true, note: "Sinh viên Đại học Hạ Long (UHL) — Mở FREE 100% Listening A1–C2" },
             { code: "UHL50", type: "discount", discountPct: 50, scopes: ["ktdl", "dldl", "ta12", "ta34"], active: true, note: "Giảm 50% cho 4 môn Đại học" }
           ],
           monthlyVip: {

@@ -256,7 +256,8 @@
         ? refApi.getPriceInfo(plan.amount, scopeKey)
         : { originalAmount: plan.amount, finalAmount: plan.amount, savedAmount: 0, discountPct: 0, code: "", applied: false };
       var finalAmount = priceInfo.finalAmount;
-      var activeCode = refApi && refApi.getActiveCodeObj() ? refApi.getActiveCodeObj().code : "";
+      var activeObj = refApi ? refApi.getActiveCodeObj() : null;
+      var activeCode = (activeObj && refApi.matchesScope(activeObj, scopeKey)) ? activeObj.code : "";
       var displayTxCode = plan.txCode + (priceInfo.applied && priceInfo.code ? (" " + priceInfo.code) : "");
       var qrUrl = buildVietQrUrl(finalAmount, displayTxCode);
       var pending = _requests.find(function (r) {
@@ -275,7 +276,7 @@
         '<div class="ref-box">' +
           '<label for="tq-ref-input">🎟 Mã giới thiệu / ưu đãi (nếu có):</label>' +
           '<div class="ref-row">' +
-            '<input type="text" id="tq-ref-input" class="tq-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="VD: DAIHOCHALONGUHL" />' +
+            '<input type="text" id="tq-ref-input" class="tq-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu..." />' +
             '<button type="button" class="tq-btn sm primary" id="tq-ref-apply">Áp dụng</button>' +
           '</div>' +
           (refMsgText ? '<div id="tq-ref-msg" class="tq-banner ' + esc(refMsgKind || "info") + '" style="margin:0.45rem 0 0;padding:0.45rem 0.7rem;font-size:0.78rem;">' + esc(refMsgText) + '</div>' : '<div id="tq-ref-msg"></div>') +

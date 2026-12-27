@@ -5,7 +5,7 @@
  *   - "discount": Applies % off to VietQR price for matching scopes
  *   - "track":    Records referrer/CTV code for stats (no price change)
  *
- * Pre-loaded default code: DAIHOCHALONGUHL (free, all scopes).
+ * Pre-loaded default code: DAIHOCHALONGUHL (free, listening only).
  * Zero Firestore Rules changes needed: codes live in config/payment.referralCodes,
  * user's applied code syncs via auth-sync.js into users/{uid}.
  */
@@ -28,9 +28,9 @@
       code: "DAIHOCHALONGUHL",
       type: "free",
       discountPct: 100,
-      scopes: ["all"],
+      scopes: ["listening"],
       active: true,
-      note: "Sinh viên Đại học Hạ Long (UHL) — Mở Full 100% toàn bộ web"
+      note: "Sinh viên Đại học Hạ Long (UHL) — Mở FREE 100% Listening A1–C2"
     }
   ];
 

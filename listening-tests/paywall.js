@@ -274,7 +274,8 @@
         ? refApi.getPriceInfo(basePrice, "listening")
         : { originalAmount: basePrice, finalAmount: basePrice, savedAmount: 0, discountPct: 0, code: "", applied: false };
       var price = priceInfo.finalAmount;
-      var activeCode = refApi && refApi.getActiveCodeObj() ? refApi.getActiveCodeObj().code : "";
+      var activeObj = refApi ? refApi.getActiveCodeObj() : null;
+      var activeCode = (activeObj && refApi.matchesScope(activeObj, "listening")) ? activeObj.code : "";
       var txCode = getTxCode() + (priceInfo.applied && priceInfo.code ? (" " + priceInfo.code) : "");
       var qrCfg = Object.assign({}, _payCfg, { amount: price });
       var qrUrl = buildVietQrUrl(qrCfg, txCode);
@@ -289,7 +290,7 @@
         '<div class="ref-box">' +
           '<label for="lt-ref-input">🎟 Mã giới thiệu / ưu đãi (nếu có):</label>' +
           '<div class="ref-row">' +
-            '<input type="text" id="lt-ref-input" class="lt-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="VD: DAIHOCHALONGUHL" />' +
+            '<input type="text" id="lt-ref-input" class="lt-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu..." />' +
             '<button type="button" class="lt-btn sky sm" id="lt-ref-apply">Áp dụng</button>' +
           '</div>' +
           (refMsgText ? '<div id="lt-ref-msg" class="lt-banner ' + esc(refMsgKind || "info") + '" style="margin:0.45rem 0 0;padding:0.45rem 0.7rem;font-size:0.78rem;">' + esc(refMsgText) + '</div>' : '<div id="lt-ref-msg"></div>') +
