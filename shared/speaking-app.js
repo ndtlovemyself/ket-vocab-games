@@ -285,6 +285,7 @@
       '</div>' +
       '<div class="sp-actions">' +
         '<a class="sp-btn sm" href="../index.html">← LMS Của NDT</a>' +
+        '<button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>' +
         '<a class="sp-btn sm" href="' + esc(DATA.otherSubjectUrl) + '">' + esc(DATA.otherSubjectLabel) + '</a>' +
         simBtn +
         upBtn +
@@ -594,6 +595,11 @@
   }
 
   function bindEvents() {
+    var thBtn = root.querySelector("[data-lms-theme-toggle]");
+    if (thBtn && window.LMSTheme) {
+      window.LMSTheme.sync();
+      thBtn.addEventListener("click", function () { window.LMSTheme.toggle(); });
+    }
     var sim = root.querySelector("#sp-sim-free");
     if (sim) sim.addEventListener("click", function () { stopSpeech(); PW.setSimulateFree(!PW.isSimulateFree()); });
     var upTop = root.querySelector("#sp-up-top");

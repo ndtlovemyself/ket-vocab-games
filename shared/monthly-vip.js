@@ -197,12 +197,30 @@
     return diff > 0 ? Math.ceil(diff / DAY_MS) : 0;
   }
 
+  function randomSalt() {
+    if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+      var buf = new Uint8Array(8);
+      window.crypto.getRandomValues(buf);
+      var out = "";
+      for (var i = 0; i < buf.length; i++) out += ("0" + buf[i].toString(16)).slice(-2);
+      return out;
+    }
+    return ("00000000" + Math.floor(Math.random() * 0xffffffff).toString(16)).slice(-8);
+  }
+
+  function hashEmailSalted(raw, salt) {
+    var norm = normalizeEmail(raw);
+    var s = String(salt || "").trim();
+    return norm ? (s ? sha256Hex(s + ":" + norm) : sha256Hex(norm)) : "";
+  }
+
   function sanitizeHashEntry(item) {
     if (!item || typeof item !== "object") return null;
     var h = String(item.h || "").trim().toLowerCase();
     var exp = Number(item.exp);
+    var s = typeof item.s === "string" ? item.s.trim() : "";
     if (!/^[a-f0-9]{64}$/.test(h) || !isFinite(exp) || exp <= 0) return null;
-    return { h: h, exp: exp };
+    return s ? { s: s, h: h, exp: exp } : { h: h, exp: exp };
   }
 
   function emit() {
@@ -230,13 +248,18 @@
       if (!e || typeof e !== "object") return;
       var exp = Number(e.expiresAt) || 0;
       if (exp <= now) return;
-      var h = /^[a-f0-9]{64}$/i.test(String(e.hash || ""))
-        ? String(e.hash).toLowerCase()
-        : hashEmail(e.email);
-      if (!h) return;
-      if (!seen[h] || exp > seen[h].exp) {
-        seen[h] = { h: h, exp: exp };
+      var norm = normalizeEmail(e.email);
+      if (norm) {
+        var salt = (typeof e.salt === "string" && e.salt.trim().length >= 8) ? e.salt.trim() : randomSalt();
+        e.salt = salt;
+        var sh = hashEmailSalted(norm, salt);
+        var key = salt + ":" + sh;
+        if (!seen[key] || exp > seen[key].exp) seen[key] = { s: salt, h: sh, exp: exp };
+        return;
       }
+      var h = /^[a-f0-9]{64}$/i.test(String(e.hash || "")) ? String(e.hash).toLowerCase() : "";
+      if (!h) return;
+      if (!seen[h] || exp > seen[h].exp) seen[h] = { h: h, exp: exp };
     });
     Object.keys(seen).forEach(function (k) { out.push(seen[k]); });
     return out;
@@ -244,12 +267,17 @@
 
   function getStatusForEmail(email, nowMs) {
     var now = Number(nowMs) || Date.now();
-    var h = hashEmail(email);
-    if (!h) return { active: false, expiresAt: 0, daysLeft: 0 };
+    var norm = normalizeEmail(email);
+    var unsalted = norm ? sha256Hex(norm) : "";
+    if (!unsalted) return { active: false, expiresAt: 0, daysLeft: 0 };
     var maxExp = 0;
     for (var i = 0; i < _hashes.length; i++) {
-      if (_hashes[i].h === h && _hashes[i].exp > maxExp) {
-        maxExp = _hashes[i].exp;
+      var entry = _hashes[i];
+      var match = entry.s
+        ? (sha256Hex(entry.s + ":" + norm) === entry.h)
+        : (entry.h === unsalted);
+      if (match && entry.exp > maxExp) {
+        maxExp = entry.exp;
       }
     }
     var active = maxExp > now;
@@ -298,6 +326,7 @@
     sha256Hex: sha256Hex,
     normalizeEmail: normalizeEmail,
     hashEmail: hashEmail,
+    hashEmailSalted: hashEmailSalted,
     parseEmails: parseEmails,
     computeExpiresAt: computeExpiresAt,
     extendExpiresAt: extendExpiresAt,

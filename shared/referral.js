@@ -5,7 +5,7 @@
  *   - "discount": Applies % off to VietQR price for matching scopes
  *   - "track":    Records referrer/CTV code for stats (no price change)
  *
- * Pre-loaded default code: DAIHOCHALONGUHL (free, listening only).
+ * Pre-loaded default code is stored as a salted SHA-256 hash (free, listening only).
  * Zero Firestore Rules changes needed: codes live in config/payment.referralCodes,
  * user's applied code syncs via auth-sync.js into users/{uid}.
  */
@@ -23,14 +23,82 @@
     ta34: "Speaking TA 3–4"
   };
 
+  var _K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+
+  function _rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256Hex(str) {
+    var s = String(str || "");
+    var bytes = typeof TextEncoder !== "undefined" ? new TextEncoder().encode(s) : [];
+    if (!bytes.length && s.length) {
+      var arr = [];
+      for (var ii = 0; ii < s.length; ii++) arr.push(s.charCodeAt(ii) & 0xff);
+      bytes = arr;
+    }
+    var bitLenHi = Math.floor((bytes.length * 8) / 0x100000000) >>> 0;
+    var bitLenLo = (bytes.length * 8) >>> 0;
+    var totalLen = Math.ceil((bytes.length + 9) / 64) * 64;
+    var buf = new Uint8Array(totalLen);
+    for (var i = 0; i < bytes.length; i++) buf[i] = bytes[i];
+    buf[bytes.length] = 0x80;
+    buf[totalLen - 8] = (bitLenHi >>> 24) & 0xff; buf[totalLen - 7] = (bitLenHi >>> 16) & 0xff;
+    buf[totalLen - 6] = (bitLenHi >>> 8) & 0xff;  buf[totalLen - 5] = bitLenHi & 0xff;
+    buf[totalLen - 4] = (bitLenLo >>> 24) & 0xff; buf[totalLen - 3] = (bitLenLo >>> 16) & 0xff;
+    buf[totalLen - 2] = (bitLenLo >>> 8) & 0xff;  buf[totalLen - 1] = bitLenLo & 0xff;
+    var H0 = 0x6a09e667, H1 = 0xbb67ae85, H2 = 0x3c6ef372, H3 = 0xa54ff53a;
+    var H4 = 0x510e527f, H5 = 0x9b05688c, H6 = 0x1f83d9ab, H7 = 0x5be0cd19;
+    var W = new Uint32Array(64);
+    for (var off = 0; off < totalLen; off += 64) {
+      for (var t = 0; t < 16; t++) {
+        var j = off + t * 4;
+        W[t] = ((buf[j] << 24) | (buf[j + 1] << 16) | (buf[j + 2] << 8) | buf[j + 3]) >>> 0;
+      }
+      for (var t2 = 16; t2 < 64; t2++) {
+        var s0 = (_rotr(W[t2 - 15], 7) ^ _rotr(W[t2 - 15], 18) ^ (W[t2 - 15] >>> 3)) >>> 0;
+        var s1 = (_rotr(W[t2 - 2], 17) ^ _rotr(W[t2 - 2], 19) ^ (W[t2 - 2] >>> 10)) >>> 0;
+        W[t2] = (W[t2 - 16] + s0 + W[t2 - 7] + s1) >>> 0;
+      }
+      var a = H0, b = H1, c = H2, d = H3, e = H4, f = H5, g = H6, h = H7;
+      for (var r = 0; r < 64; r++) {
+        var S1 = (_rotr(e, 6) ^ _rotr(e, 11) ^ _rotr(e, 25)) >>> 0;
+        var ch = ((e & f) ^ ((~e) & g)) >>> 0;
+        var tmp1 = (h + S1 + ch + _K[r] + W[r]) >>> 0;
+        var S0 = (_rotr(a, 2) ^ _rotr(a, 13) ^ _rotr(a, 22)) >>> 0;
+        var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        var tmp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + tmp1) >>> 0; d = c; c = b; b = a; a = (tmp1 + tmp2) >>> 0;
+      }
+      H0 = (H0 + a) >>> 0; H1 = (H1 + b) >>> 0; H2 = (H2 + c) >>> 0; H3 = (H3 + d) >>> 0;
+      H4 = (H4 + e) >>> 0; H5 = (H5 + f) >>> 0; H6 = (H6 + g) >>> 0; H7 = (H7 + h) >>> 0;
+    }
+    return [H0, H1, H2, H3, H4, H5, H6, H7].map(function (v) {
+      return ("00000000" + (v >>> 0).toString(16)).slice(-8);
+    }).join("");
+  }
+
+  function hashFreeCode(raw) {
+    var norm = normalizeCode(raw);
+    return norm ? sha256Hex("LMS_NDT_REF_V1:" + norm) : "";
+  }
+
   var DEFAULT_CODES = [
     {
-      code: "DAIHOCHALONGUHL",
+      code: "",
+      codeHash: "bd7866cd6bac5182fd13ef739ec3ae72712a3d30d56011fe769645ed8a48a479",
       type: "free",
       discountPct: 100,
       scopes: ["listening"],
       active: true,
-      note: "Sinh viên Đại học Hạ Long (UHL) — Mở FREE 100% Listening A1–C2"
+      note: "Sinh viên ưu đãi — Mở FREE 100% Listening A1–C2"
     }
   ];
 
@@ -50,8 +118,10 @@
     var seen = Object.create(null);
     var merged = [];
     _adminCodes.forEach(function (c) {
-      if (!c || !c.code || seen[c.code]) return;
-      seen[c.code] = true;
+      if (!c) return;
+      var k = c.code || (c.codeHash ? ("h:" + c.codeHash) : "");
+      if (!k || seen[k]) return;
+      seen[k] = true;
       merged.push(c);
     });
     _ctvCodes.forEach(function (c) {
@@ -75,7 +145,8 @@
   function sanitizeCodeEntry(c) {
     if (!c || typeof c !== "object") return null;
     var code = normalizeCode(c.code);
-    if (!code) return null;
+    var codeHash = /^[a-f0-9]{64}$/i.test(String(c.codeHash || "")) ? String(c.codeHash).toLowerCase() : "";
+    if (!code && !codeHash) return null;
     var type = c.type === "discount" || c.type === "track" ? c.type : "free";
     var pct = type === "free" ? 100 : (type === "discount" ? Math.min(95, Math.max(5, Math.round(Number(c.discountPct) || 50))) : 0);
     var rawScopes = Array.isArray(c.scopes) ? c.scopes : ["all"];
@@ -83,7 +154,7 @@
       ? ["all"]
       : rawScopes.filter(function (s) { return ALL_SCOPES.indexOf(s) >= 0; });
     if (!scopes.length) scopes = ["all"];
-    return {
+    var out = {
       code: code,
       type: type,
       discountPct: pct,
@@ -91,6 +162,33 @@
       active: c.active !== false,
       note: String(c.note || "").trim().slice(0, 120)
     };
+    if (codeHash) out.codeHash = codeHash;
+    else if (type === "free" && code) out.codeHash = hashFreeCode(code);
+    return out;
+  }
+
+  function toPublicConfig(list) {
+    return (Array.isArray(list) ? list : []).map(sanitizeCodeEntry).filter(Boolean).map(function (c) {
+      if (c.type === "free") {
+        return {
+          code: "",
+          codeHash: c.codeHash || hashFreeCode(c.code),
+          type: "free",
+          discountPct: 100,
+          scopes: c.scopes.slice(),
+          active: c.active !== false,
+          note: c.note
+        };
+      }
+      return {
+        code: c.code,
+        type: c.type,
+        discountPct: c.discountPct,
+        scopes: c.scopes.slice(),
+        active: c.active !== false,
+        note: c.note
+      };
+    });
   }
 
   function readSaved() {
@@ -184,8 +282,11 @@
   function findCodeObj(rawCode) {
     var code = normalizeCode(rawCode);
     if (!code) return null;
+    var h = hashFreeCode(code);
     for (var i = 0; i < _codes.length; i++) {
-      if (_codes[i].code === code) return _codes[i];
+      var item = _codes[i];
+      if (item.code && item.code === code) return item;
+      if (item.codeHash && item.codeHash === h) return item;
     }
     return null;
   }
@@ -271,19 +372,20 @@
     if (scopeOptional && !matchesScope(obj, scopeOptional)) {
       return { ok: false, message: "Mã \"" + code + "\" chỉ áp dụng cho: " + describeScopes(obj.scopes) + "." };
     }
+    var appliedLabel = obj.code || code;
     var prev = readSaved();
     var hist = Array.isArray(prev.history) ? prev.history.slice() : [];
-    if (hist.indexOf(obj.code) < 0) hist.push(obj.code);
-    writeSaved({ code: obj.code, appliedAt: Date.now(), history: hist.slice(-20) });
+    if (hist.indexOf(appliedLabel) < 0) hist.push(appliedLabel);
+    writeSaved({ code: appliedLabel, appliedAt: Date.now(), history: hist.slice(-20) });
     emit();
 
     var msg = "";
     if (obj.type === "free") {
-      msg = "✓ Đã áp dụng mã " + obj.code + " — Mở khóa FREE 100% (" + describeScopes(obj.scopes) + ")!";
+      msg = "✓ Đã áp dụng mã " + appliedLabel + " — Mở khóa FREE 100% (" + describeScopes(obj.scopes) + ")!";
     } else if (obj.type === "discount") {
-      msg = "✓ Đã áp dụng mã " + obj.code + " — Giảm " + obj.discountPct + "% khi chuyển khoản VietQR!";
+      msg = "✓ Đã áp dụng mã " + appliedLabel + " — Giảm " + obj.discountPct + "% khi chuyển khoản VietQR!";
     } else {
-      msg = "✓ Đã ghi nhận mã giới thiệu " + obj.code + "!";
+      msg = "✓ Đã ghi nhận mã giới thiệu " + appliedLabel + "!";
     }
     return { ok: true, codeObj: obj, message: msg };
   }
@@ -368,6 +470,8 @@
     SCOPE_LABELS: SCOPE_LABELS,
     CTV_MAX_DISCOUNT_PCT: CTV_MAX_DISCOUNT_PCT,
     normalizeCode: normalizeCode,
+    hashFreeCode: hashFreeCode,
+    toPublicConfig: toPublicConfig,
     getDefaultCodes: cloneDefaults,
     getCodes: getCodes,
     getCtvCodes: getCtvCodes,

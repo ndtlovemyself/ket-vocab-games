@@ -21,10 +21,22 @@
     return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   }
 
+  const MAX_REMOTE_PLAYERS = 12;
+
+  function cleanText(v, maxLen) {
+    return String(v == null ? '' : v).replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, maxLen || 64);
+  }
+
   function genRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let out = '';
-    for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      const buf = new Uint8Array(6);
+      window.crypto.getRandomValues(buf);
+      for (let i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
+      return out;
+    }
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
     return out;
   }
 
@@ -301,25 +313,27 @@
       const now = Date.now();
 
       if (msg.t === 's') {
-        if (!msg.id || msg.id === myId) return;
-        const isNew = !players.has(msg.id);
-        const p = players.get(msg.id) || {
-          id: msg.id, name: String(msg.n || 'Soldier').slice(0, 16),
-          color: colorForId(msg.id), maxHp: 200
+        const senderId = cleanText(msg.id, 40);
+        if (!senderId || senderId === myId) return;
+        const isNew = !players.has(senderId);
+        if (isNew && players.size >= MAX_REMOTE_PLAYERS) return;
+        const p = players.get(senderId) || {
+          id: senderId, name: cleanText(msg.n || 'Soldier', 16) || 'Soldier',
+          color: colorForId(senderId), maxHp: 200
         };
-        p.name = String(msg.n || p.name).slice(0, 16);
-        p.x = Number(msg.x) || 900;
-        p.y = Number(msg.y) || 1070;
-        p.angle = Number(msg.a) || 0;
-        p.hp = Number(msg.hp) || 0;
-        p.armor = Number(msg.ar) || 0;
-        p.weaponLv = Number(msg.lv) || 1;
+        p.name = cleanText(msg.n || p.name, 16) || p.name;
+        p.x = Number.isFinite(Number(msg.x)) ? Number(msg.x) : 900;
+        p.y = Number.isFinite(Number(msg.y)) ? Number(msg.y) : 1070;
+        p.angle = Number.isFinite(Number(msg.a)) ? Number(msg.a) : 0;
+        p.hp = Number.isFinite(Number(msg.hp)) ? Math.max(0, Math.min(500, Number(msg.hp))) : 0;
+        p.armor = Number.isFinite(Number(msg.ar)) ? Math.max(0, Math.min(300, Number(msg.ar))) : 0;
+        p.weaponLv = Number.isFinite(Number(msg.lv)) ? Math.max(1, Math.min(10, Number(msg.lv))) : 1;
         p.alive = msg.al !== false;
-        p.kills = Number(msg.k) || 0;
-        p.deaths = Number(msg.d) || 0;
-        p.hs = Number(msg.hs) || 0;
+        p.kills = Number.isFinite(Number(msg.k)) ? Math.max(0, Number(msg.k)) : 0;
+        p.deaths = Number.isFinite(Number(msg.d)) ? Math.max(0, Number(msg.d)) : 0;
+        p.hs = Number.isFinite(Number(msg.hs)) ? Math.max(0, Number(msg.hs)) : 0;
         p.lastSeen = now;
-        players.set(msg.id, p);
+        players.set(senderId, p);
         if (isNew) emit('onSystemMsg', `🪂 ${p.name} đã nhảy dù xuống đảo Bermuda!`);
         emit('onPlayersUpdate', snapshotArray());
         return;
@@ -420,7 +434,10 @@
       disconnect();
       destroyed = false;
       roomCode = cleanCode(code) || genRoomCode();
-      myId = 'ff_' + Math.random().toString(36).slice(2, 10);
+      const idRand = (window.crypto && typeof window.crypto.getRandomValues === 'function')
+        ? Array.from(window.crypto.getRandomValues(new Uint8Array(6))).map(b => b.toString(36)).join('').slice(0, 8)
+        : Math.random().toString(36).slice(2, 10);
+      myId = 'ff_' + idRand;
       worldState = {
         boR: 860,
         timeLeft: 180,

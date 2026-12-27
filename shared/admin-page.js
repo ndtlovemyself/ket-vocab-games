@@ -1,0 +1,1945 @@
+(function () {
+      "use strict";
+
+      var TOTAL_VOCAB = 1941;
+      var BANK_NAMES = {
+        MB: "MBBank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",
+        BIDV: "BIDV", ICB: "VietinBank", VPB: "VPBank", TPB: "TPBank",
+        STB: "Sacombank", MSB: "MSB", OCB: "OCB", SHB: "SHB",
+        VIB: "VIB", HDB: "HDBank", LPB: "LPBank", CAKE: "CAKE by VPBank",
+        TIMO: "Timo by BVBank", SCB: "SCB"
+      };
+
+      var NOTIFY_KEY_STORAGE = "ket_notify_admin_key_v1";
+      try { localStorage.removeItem(NOTIFY_KEY_STORAGE); } catch (_e) {}
+      function saveDraftAdminKey(key) {
+        var clean = String(key || "").trim();
+        if (clean.length < 8) return clean;
+        try { sessionStorage.setItem(NOTIFY_KEY_STORAGE, clean); } catch (_e) {}
+        return clean;
+      }
+      function loadDraftAdminKey() {
+        try {
+          var saved = String(sessionStorage.getItem(NOTIFY_KEY_STORAGE) || "").trim();
+          if (saved.length >= 8) return saved;
+        } catch (_e) {}
+        var fresh = window.KETOrderNotify ? window.KETOrderNotify.generateAdminKey() : "LMS_NDT_KEY_DEMO";
+        saveDraftAdminKey(fresh);
+        return fresh;
+      }
+      function isSafePhotoUrl(url) {
+        return typeof url === "string" && /^https:\/\/(lh\d+\.googleusercontent\.com|[\w.-]+\.gstatic\.com)\//i.test(url);
+      }
+
+      var state = {
+        demo: false,
+        summary: { totalVisits: 0, uniqueBrowsers: 0, pages: {} },
+        daily: [],
+        learners: [],
+        entitlements: {},     // { [uid]: { active, plan, grantedAt } }
+        paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
+        payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0876526310", accountName: "NGUYEN DUC THINH", amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
+        referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
+        ctvPromoCodes: [],
+        ctvStaff: [],
+        notifyCfg: {
+          enabled: false,
+          webhookUrl: "",
+          adminEmail: "nguyenducthinh1128@gmail.com",
+          extraEmails: "",
+          includeCtvs: true,
+          adminKey: loadDraftAdminKey()
+        },
+        revMonth: "",
+        monthlyVip: { cycleMode: "30days", entries: [] },
+        customTests: [],
+        expandedUid: null,
+        sortKey: "uniqueMastered",
+        sortDir: "desc"
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      var PRODUCT_META = {
+        listening_vip: { label: "🎧 Listening 20k", short: "Listening VIP", cls: "vip", patch: { active: true, plan: "vip_20k" } },
+        quiz_ktdl: { label: "📘 Kinh tế DL 10k", short: "Kinh tế DL", cls: "ktdl", patch: { quizKtdl: true } },
+        quiz_dldl: { label: "🗺 Địa lý DL 10k", short: "Địa lý DL", cls: "dldl", patch: { quizDldl: true } },
+        quiz_tourism_combo: { label: "🔥 Combo 2 môn 15k", short: "Combo 2 môn DL", cls: "combo", patch: { quizKtdl: true, quizDldl: true } },
+        speaking_ta12: { label: "🗣 Speaking 1–2 10k", short: "Speaking TA 1–2", cls: "sp12", patch: { speakingTa12: true } },
+        speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
+        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } }
+      };
+
+      function getProductMeta(product) {
+        return PRODUCT_META[product] || PRODUCT_META.listening_vip;
+      }
+
+      function formatVnd(n) {
+        return (Number(n) || 0).toLocaleString("vi-VN") + "đ";
+      }
+
+      function showBoxMsg(id, kind, text) {
+        var el = $(id);
+        if (!el) return;
+        el.className = "banner " + kind;
+        el.textContent = text;
+        el.classList.remove("hidden");
+      }
+
+      function openRulesPanel() {
+        $("setup-section").classList.remove("hidden");
+        $("setup-warn-banner").classList.toggle("hidden", Boolean(window.KETAuth && window.KETAuth.configured));
+        $("btn-hide-rules").classList.toggle("hidden", !(window.KETAuth && window.KETAuth.configured));
+        $("setup-section").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function handleFirestoreErr(boxId, label, err) {
+        var msg = err && err.message ? err.message : String(err);
+        if (/permission|insufficient/i.test(msg)) {
+          openRulesPanel();
+          showBoxMsg(boxId, "err", "Thiếu quyền Firestore Rules! Hãy bấm nút 🔐 Firestore Rules ở góc trên → Copy Rules → dán vào Firebase Console → Publish rồi bấm lưu lại.");
+          return;
+        }
+        showBoxMsg(boxId, "err", label + ": " + msg);
+      }
+
+      function dayKeyOffset(offsetDays) {
+        var d = new Date();
+        d.setDate(d.getDate() - offsetDays);
+        try {
+          return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+        } catch (_e) { return d.toISOString().slice(0, 10); }
+      }
+
+      function shortDay(key) {
+        var p = String(key || "").split("-");
+        return p.length === 3 ? p[2] + "/" + p[1] : key;
+      }
+
+      function tsToMs(v) {
+        if (!v) return 0;
+        if (typeof v === "number") return v;
+        if (typeof v.toMillis === "function") return v.toMillis();
+        if (v.seconds) return v.seconds * 1000;
+        var parsed = Date.parse(String(v));
+        return isNaN(parsed) ? 0 : parsed;
+      }
+
+      function formatAgo(ms) {
+        if (!ms) return "Chưa rõ";
+        var min = Math.floor(Math.max(0, Date.now() - ms) / 60000);
+        if (min < 1) return "Vừa xong";
+        if (min < 60) return min + " phút trước";
+        var hr = Math.floor(min / 60);
+        if (hr < 24) return hr + " giờ trước";
+        return Math.floor(hr / 24) + " ngày trước";
+      }
+
+      function buildDemoData() {
+        var counts = [4, 7, 12, 9, 15, 18, 14, 21, 19, 26, 22, 31, 28, 38];
+        var daily = [];
+        var total = 0;
+        for (var i = 13; i >= 0; i--) {
+          var c = counts[13 - i];
+          total += c;
+          daily.push({ date: dayKeyOffset(i), total: c, uniqueBrowsers: Math.max(1, Math.round(c * 0.58)) });
+        }
+        var now = Date.now();
+        return {
+          summary: {
+            totalVisits: total,
+            uniqueBrowsers: 129,
+            pages: { hub: 96, "ket-krunker": 88, "ket-fire": 49, "ket-play": 29, "listening-tests": 44, "quiz-ktdl": 31, "quiz-dldl": 27, "speaking-ta12": 21, "speaking-ta34": 18 }
+          },
+          daily: daily,
+          learners: [
+            {
+              uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com",
+              uniqueMastered: 642, lastPage: "quiz-ktdl", lastSeenMs: now - 14 * 60000,
+              ketPlay: { mastered: 420, score: 12850, bestStreak: 27, mistakes: 11 },
+              ketFire: { mastered: 310, kills: 84, headshots: 39, booyahs: 6, mistakes: 7 },
+              ketKrunker: { mastered: 270, kr: 5400, totalKills: 92, totalHs: 31, matches: 9, passedCount: 20, batchCount: 30 },
+              ketListening: { testsCompleted: 4, avgAccuracy: 78, totalAttempts: 5, weakestSkill: "distractor", freeDone: 2 },
+              quizKtdl: { mastered: 68, wrong: 7, bestAvg: 84, attempts: 3 },
+              quizDldl: { mastered: 54, wrong: 9, bestAvg: 79, attempts: 2 },
+              speakingTa12: { learned: 12, bookmarked: 4 },
+              speakingTa34: { learned: 9, bookmarked: 2 },
+              referralCode: "DAIHOCHALONGUHL"
+            },
+            {
+              uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com",
+              uniqueMastered: 390, lastPage: "listening-tests", lastSeenMs: now - 90 * 60000,
+              ketPlay: { mastered: 210, score: 6320, bestStreak: 16, mistakes: 14 },
+              ketFire: { mastered: 265, kills: 61, headshots: 24, booyahs: 4, mistakes: 10 },
+              ketKrunker: { mastered: 150, kr: 2800, totalKills: 48, totalHs: 14, matches: 5, passedCount: 10, batchCount: 30 },
+              ketListening: { testsCompleted: 2, avgAccuracy: 67, totalAttempts: 2, weakestSkill: "paraphrase", freeDone: 2 },
+              quizKtdl: { mastered: 42, wrong: 6, bestAvg: 72, attempts: 2 },
+              quizDldl: { mastered: 0, wrong: 0, bestAvg: 0, attempts: 0 },
+              speakingTa12: { learned: 5, bookmarked: 1 },
+              speakingTa34: { learned: 3, bookmarked: 0 }
+            },
+            {
+              uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com",
+              uniqueMastered: 915, lastPage: "ket-play", lastSeenMs: now - 26 * 3600000,
+              ketPlay: { mastered: 871, score: 24100, bestStreak: 44, mistakes: 5 },
+              ketFire: { mastered: 190, kills: 29, headshots: 11, booyahs: 2, mistakes: 4 },
+              ketKrunker: { mastered: 120, kr: 2100, totalKills: 30, totalHs: 8, matches: 4, passedCount: 30, batchCount: 30 },
+              ketListening: { testsCompleted: 6, avgAccuracy: 88, totalAttempts: 7, weakestSkill: "inference", freeDone: 2 },
+              quizKtdl: { mastered: 110, wrong: 4, bestAvg: 91, attempts: 5 },
+              quizDldl: { mastered: 88, wrong: 5, bestAvg: 86, attempts: 4 },
+              speakingTa12: { learned: 32, bookmarked: 8 },
+              speakingTa34: { learned: 28, bookmarked: 6 }
+            }
+          ],
+          entitlements: {
+            "demo-3": { active: true, plan: "vip_20k", quizKtdl: true, quizDldl: false, speakingTa12: true, speakingTa34: false }
+          },
+          paymentRequests: [
+            { id: "req-demo-sp-combo", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "speaking_ta_combo", productLabel: "Combo Full Speaking TA 1–4", txCode: "COMBOTA DEMO02", amount: 15000, note: "Chuyển combo Speaking 15k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA DEMO02", amount: 15000, displayName: "Trần Quốc Bảo", bank: "MBBank", time: "Hôm nay · 10:12" }) : "", status: "pending", createdMs: now - 2 * 60000 },
+            { id: "req-demo-combo", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo Full 2 môn Du lịch (285 câu)", txCode: "COMBODL DEMO01", amount: 15000, note: "Em chuyển combo 2 môn 15k ạ", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "MBBank", time: "Hôm nay · 10:08" }) : "", status: "pending", createdMs: now - 4 * 60000 },
+            { id: "req-demo-ktdl", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Mở Full Kinh tế Du lịch (150 câu)", txCode: "KTDL DEMO02", amount: 10000, note: "MB 10k lúc 09:20", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KTDL DEMO02", amount: 10000, displayName: "Trần Quốc Bảo", bank: "MBBank", time: "Hôm nay · 09:20" }) : "", status: "pending", createdMs: now - 11 * 60000 },
+            { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", product: "listening_vip", productLabel: "Listening VIP (20k)", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP DEMO03", amount: 20000, displayName: "Lê Thu Hà", bank: "Vietcombank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000 },
+            { id: "req-demo-hist1", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo 2 môn DL (15k)", txCode: "COMBODL DEMO01 CTV20", referralCode: "CTV20", amount: 15000, note: "Đã duyệt qua CTV", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01 CTV20", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "MBBank", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
+            { id: "req-demo-hist2", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Kinh tế DL (10k)", txCode: "KTDL DEMO02 UHL50", referralCode: "UHL50", amount: 10000, note: "Đơn tháng trước", status: "approved", createdMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedBy: "admin" }
+          ],
+          payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0987654321", accountName: "NGUYEN VAN DEMO", amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 09xx.xxx.xxx" },
+          referralCodes: [
+            { code: "DAIHOCHALONGUHL", type: "free", discountPct: 100, scopes: ["listening"], active: true, note: "Sinh viên Đại học Hạ Long (UHL) — Mở FREE 100% Listening A1–C2" },
+            { code: "UHL50", type: "discount", discountPct: 50, scopes: ["ktdl", "dldl", "ta12", "ta34"], active: true, note: "Giảm 50% cho 4 môn Đại học" }
+          ],
+          ctvPromoCodes: [],
+          ctvStaff: [
+            { email: "ctv.demo@gmail.com", name: "Trần Lan Anh", promoCode: "CTV20", commissionPct: 20, active: true }
+          ],
+          notifyCfg: {
+            enabled: false,
+            webhookUrl: "",
+            adminEmail: "nguyenducthinh1128@gmail.com",
+            extraEmails: "",
+            includeCtvs: true,
+            adminKey: loadDraftAdminKey()
+          },
+          monthlyVip: {
+            cycleMode: "30days",
+            entries: [
+              {
+                email: "minhanh.demo@gmail.com",
+                hash: window.KETMonthlyVip ? window.KETMonthlyVip.hashEmail("minhanh.demo@gmail.com") : "",
+                grantedAt: now - 8 * 86400000,
+                expiresAt: now + 22 * 86400000,
+                note: "SV lớp Du lịch K10"
+              },
+              {
+                email: "expired.demo@gmail.com",
+                hash: window.KETMonthlyVip ? window.KETMonthlyVip.hashEmail("expired.demo@gmail.com") : "",
+                grantedAt: now - 35 * 86400000,
+                expiresAt: now - 5 * 86400000,
+                note: "Đợt tháng trước"
+              }
+            ]
+          },
+          customTests: [
+            { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
+          ]
+        };
+      }
+
+      function renderDashboard() {
+        $("dashboard-section").classList.remove("hidden");
+        $("btn-export-csv").classList.remove("hidden");
+        $("demo-banner").classList.toggle("hidden", !state.demo);
+
+        var s = state.summary || {};
+        $("kpi-total-visits").textContent = (Number(s.totalVisits) || 0).toLocaleString("vi-VN");
+        $("kpi-unique-browsers").textContent = (Number(s.uniqueBrowsers) || 0).toLocaleString("vi-VN");
+
+        var pages = s.pages || {};
+        var pageLabels = { hub: "Hub", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4" };
+        $("kpi-page-chips").innerHTML = Object.keys(pageLabels).map(function (k) {
+          return '<span class="pchip">' + pageLabels[k] + ": " + (Number(pages[k]) || 0) + "</span>";
+        }).join("");
+
+        var todayKey = dayKeyOffset(0);
+        var todayRow = state.daily.find(function (d) { return d.date === todayKey; });
+        $("kpi-today-visits").textContent = (todayRow ? Number(todayRow.total) || 0 : 0).toLocaleString("vi-VN");
+        $("kpi-today-date").textContent = "Ngày " + shortDay(todayKey) + " (giờ VN)";
+
+        var learners = state.learners || [];
+        var active7 = learners.filter(function (u) { return u.lastSeenMs && (Date.now() - u.lastSeenMs) <= 7 * 86400000; }).length;
+        var entIds = Object.keys(state.entitlements);
+        var ltVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].active; }).length;
+        var ktVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizKtdl; }).length;
+        var dlVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizDldl; }).length;
+        var s12Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa12; }).length;
+        var s34Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa34; }).length;
+        var mvActiveCount = getActiveMonthlyVipEntries().length;
+        $("kpi-learners").textContent = learners.length.toLocaleString("vi-VN");
+        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " · VIP tháng:" + mvActiveCount;
+
+        var pendingPay = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
+        $("kpi-pending-pay").textContent = pendingPay.toLocaleString("vi-VN");
+        var avg = learners.length ? Math.round(learners.reduce(function (sum, u) { return sum + (Number(u.uniqueMastered) || 0); }, 0) / learners.length) : 0;
+        $("kpi-avg-sub").textContent = "TB từ thuộc: " + avg + " (" + ((avg / TOTAL_VOCAB) * 100).toFixed(1) + "%)";
+
+        renderChart(todayKey);
+        renderRevenue();
+        renderPayments();
+        renderMonthlyVip();
+        fillQrForm();
+        renderReferrals();
+        renderCtvStaff();
+        fillNotifyForm();
+        renderNotifyPanel();
+        renderTable();
+        renderCustomTests();
+      }
+
+      function getActiveMonthlyVipEntries() {
+        var now = Date.now();
+        var list = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        return list.filter(function (e) { return e && Number(e.expiresAt) > now; });
+      }
+
+      function findActiveMonthlyVip(email) {
+        var norm = window.KETMonthlyVip ? window.KETMonthlyVip.normalizeEmail(email) : String(email || "").trim().toLowerCase();
+        if (!norm) return null;
+        var now = Date.now();
+        var list = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        for (var i = 0; i < list.length; i++) {
+          var e = list[i];
+          if (e && String(e.email || "").toLowerCase() === norm && Number(e.expiresAt) > now) return e;
+        }
+        return null;
+      }
+
+      function isActiveCtvEmail(email) {
+        var norm = String(email || "").trim().toLowerCase();
+        if (!norm) return false;
+        var list = state.ctvStaff || [];
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i];
+          if (c && c.active !== false && String(c.email || "").trim().toLowerCase() === norm) return true;
+        }
+        return false;
+      }
+
+      function sanitizeMonthlyEntries(arr) {
+        var mv = window.KETMonthlyVip;
+        var seen = Object.create(null);
+        var out = [];
+        (Array.isArray(arr) ? arr : []).forEach(function (e) {
+          if (!e || typeof e !== "object") return;
+          var em = mv ? mv.normalizeEmail(e.email) : String(e.email || "").trim().toLowerCase();
+          if (!em || em.indexOf("@") < 0 || seen[em]) return;
+          seen[em] = true;
+          out.push({
+            email: em,
+            hash: /^[a-f0-9]{64}$/i.test(String(e.hash || "")) ? String(e.hash).toLowerCase() : (mv ? mv.hashEmail(em) : ""),
+            grantedAt: Number(e.grantedAt) || Date.now(),
+            expiresAt: Number(e.expiresAt) || 0,
+            note: String(e.note || "").trim().slice(0, 100)
+          });
+        });
+        return out;
+      }
+
+      async function saveMonthlyVip(nextEntries, nextMode, successText) {
+        var mv = window.KETMonthlyVip;
+        var mode = nextMode === "calendar_month" ? "calendar_month" : "30days";
+        var cleaned = sanitizeMonthlyEntries(nextEntries);
+        var activeHashes = mv ? mv.buildPublicHashes(cleaned) : [];
+        state.monthlyVip = { cycleMode: mode, entries: cleaned };
+        if (mv) mv.setHashesFromConfig(activeHashes);
+
+        if (state.demo) {
+          renderDashboard();
+          showBoxMsg("mv-msg", "ok", "✓ (Demo) " + successText);
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          var db = api._fb.db;
+          await Promise.all([
+            fs.setDoc(fs.doc(db, "entitlements", "_monthly_vip_admin"), {
+              cycleMode: mode,
+              entries: cleaned,
+              updatedAt: fs.serverTimestamp()
+            }),
+            fs.setDoc(fs.doc(db, "config", "payment"), {
+              monthlyVipHashes: activeHashes
+            }, { merge: true })
+          ]);
+          renderDashboard();
+          showBoxMsg("mv-msg", "ok", "✓ " + successText);
+        } catch (err) {
+          handleFirestoreErr("mv-msg", "Lỗi lưu VIP tháng", err);
+        }
+      }
+
+      function renderMonthlyVip() {
+        var mv = window.KETMonthlyVip;
+        var now = Date.now();
+        var mode = (state.monthlyVip && state.monthlyVip.cycleMode === "calendar_month") ? "calendar_month" : "30days";
+        if ($("mv-cycle-mode")) $("mv-cycle-mode").value = mode;
+        var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        var activeCnt = all.filter(function (e) { return Number(e.expiresAt) > now; }).length;
+        var expiredCnt = all.length - activeCnt;
+        $("mv-count-lbl").textContent = activeCnt + " đang hiệu lực · " + expiredCnt + " hết hạn";
+
+        var q = String($("mv-search").value || "").trim().toLowerCase();
+        var rows = all.filter(function (e) {
+          if (!q) return true;
+          return String(e.email || "").toLowerCase().indexOf(q) >= 0 || String(e.note || "").toLowerCase().indexOf(q) >= 0;
+        }).slice().sort(function (a, b) {
+          var aAct = Number(a.expiresAt) > now ? 1 : 0;
+          var bAct = Number(b.expiresAt) > now ? 1 : 0;
+          if (aAct !== bAct) return bAct - aAct;
+          return (Number(b.grantedAt) || 0) - (Number(a.grantedAt) || 0);
+        });
+
+        if (!rows.length) {
+          $("mv-tbody").innerHTML = '<tr><td colspan="6" class="empty-row">' + (all.length ? "Không có Gmail nào khớp từ khóa." : "Chưa có Gmail nào trong danh sách VIP tháng. Dán Gmail ở ô trên để duyệt hàng loạt.") + '</td></tr>';
+          return;
+        }
+
+        $("mv-tbody").innerHTML = rows.map(function (e) {
+          var dl = mv ? mv.daysLeft(e.expiresAt, now) : 0;
+          var isAct = Number(e.expiresAt) > now;
+          var stBadge = isAct
+            ? '<span class="badge approved">✓ Còn ' + dl + ' ngày</span>'
+            : '<span class="badge rejected">⏰ Hết hạn</span>';
+          return '<tr data-mv-email="' + esc(e.email) + '">' +
+            '<td><strong style="color:#F8FAFC;">' + esc(e.email) + '</strong></td>' +
+            '<td>' + esc(mv ? mv.formatDateVi(e.grantedAt) : "—") + '</td>' +
+            '<td>' + esc(mv ? mv.formatDateVi(e.expiresAt) : "—") + '</td>' +
+            '<td>' + esc(e.note || "—") + '</td>' +
+            '<td>' + stBadge + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn xs green" data-mv-extend="' + esc(e.email) + '">+1 tháng</button> ' +
+              '<button type="button" class="btn xs red" data-mv-del="' + esc(e.email) + '">Xóa</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+
+        $("mv-tbody").querySelectorAll("[data-mv-extend]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var email = b.getAttribute("data-mv-extend");
+            var curMode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+            var tNow = Date.now();
+            var next = all.map(function (e) {
+              if (e.email !== email) return e;
+              return Object.assign({}, e, {
+                expiresAt: mv ? mv.extendExpiresAt(e.expiresAt, curMode, tNow) : (Math.max(tNow, e.expiresAt) + 30 * 86400000)
+              });
+            });
+            saveMonthlyVip(next, curMode, "Đã gia hạn +1 tháng cho " + email + ".");
+          });
+        });
+
+        $("mv-tbody").querySelectorAll("[data-mv-del]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var email = b.getAttribute("data-mv-del");
+            var curMode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+            var next = all.filter(function (e) { return e.email !== email; });
+            saveMonthlyVip(next, curMode, "Đã xóa " + email + " khỏi danh sách VIP tháng.");
+          });
+        });
+      }
+
+      async function saveReferralCodes(nextList, successText) {
+        state.referralCodes = nextList;
+        if (window.KETReferral) window.KETReferral.setCodesFromConfig(nextList);
+        if (state.demo) {
+          renderReferrals();
+          showBoxMsg("ref-msg", "ok", "✓ (Demo) " + successText);
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          var db = api._fb.db;
+          var publicList = (window.KETReferral && typeof window.KETReferral.toPublicConfig === "function")
+            ? window.KETReferral.toPublicConfig(nextList)
+            : nextList;
+          await Promise.all([
+            fs.setDoc(fs.doc(db, "config", "payment"), { referralCodes: publicList }, { merge: true }),
+            fs.setDoc(fs.doc(db, "entitlements", "_referral_admin"), { codes: nextList, updatedAt: fs.serverTimestamp() }, { merge: true })
+          ]);
+          renderReferrals();
+          showBoxMsg("ref-msg", "ok", "✓ " + successText);
+        } catch (err) {
+          handleFirestoreErr("ref-msg", "Lỗi lưu mã giới thiệu", err);
+        }
+      }
+
+      function getNotifyRecipients() {
+        var nf = state.notifyCfg || {};
+        var api = window.KETOrderNotify;
+        var adminEmail = String(nf.adminEmail || "nguyenducthinh1128@gmail.com").trim().toLowerCase() || "nguyenducthinh1128@gmail.com";
+        var ctvEmails = nf.includeCtvs !== false
+          ? (state.ctvStaff || []).filter(function (c) { return c && c.active !== false && c.email; }).map(function (c) { return String(c.email).trim().toLowerCase(); })
+          : [];
+        var extraEmails = api ? api.parseEmailList(nf.extraEmails || "") : [];
+        return { adminEmail: adminEmail, ctvEmails: ctvEmails, extraEmails: extraEmails };
+      }
+
+      function fillNotifyForm() {
+        var nf = state.notifyCfg || {};
+        if ($("nf-admin-email") && document.activeElement !== $("nf-admin-email")) $("nf-admin-email").value = nf.adminEmail || "nguyenducthinh1128@gmail.com";
+        if ($("nf-extra-emails") && document.activeElement !== $("nf-extra-emails")) $("nf-extra-emails").value = nf.extraEmails || "";
+        if ($("nf-webhook-url") && document.activeElement !== $("nf-webhook-url")) $("nf-webhook-url").value = nf.webhookUrl || "";
+        if ($("nf-admin-key") && document.activeElement !== $("nf-admin-key")) $("nf-admin-key").value = nf.adminKey || "";
+        if ($("nf-enabled")) $("nf-enabled").checked = Boolean(nf.enabled);
+        if ($("nf-include-ctv")) $("nf-include-ctv").checked = nf.includeCtvs !== false;
+      }
+
+      function renderNotifyPanel() {
+        var api = window.KETOrderNotify;
+        var nf = state.notifyCfg || {};
+        var rec = getNotifyRecipients();
+        var activeOn = Boolean(nf.enabled) && api && api.isValidWebhookUrl(nf.webhookUrl);
+        if ($("nf-status-badge")) {
+          $("nf-status-badge").className = "badge " + (activeOn ? "approved" : "free");
+          $("nf-status-badge").textContent = activeOn ? "🟢 Đang bật" : "⚪ Chưa bật";
+        }
+        var chips = ['<span class="badge vip">👑 Admin: ' + esc(rec.adminEmail) + '</span>'];
+        rec.ctvEmails.forEach(function (em) {
+          if (em !== rec.adminEmail) chips.push('<span class="badge ktdl">🤝 CTV: ' + esc(em) + '</span>');
+        });
+        rec.extraEmails.forEach(function (em) {
+          if (em !== rec.adminEmail && rec.ctvEmails.indexOf(em) < 0) {
+            chips.push('<span class="badge pending">➕ Thêm: ' + esc(em) + '</span>');
+          }
+        });
+        if ($("nf-recipient-chips")) $("nf-recipient-chips").innerHTML = chips.join("");
+        if ($("nf-script-code") && api) {
+          $("nf-script-code").textContent = api.generateAppsScriptCode({
+            adminKey: nf.adminKey,
+            adminEmail: rec.adminEmail,
+            ctvEmails: rec.ctvEmails,
+            extraEmails: rec.extraEmails
+          });
+        }
+      }
+
+      function syncNotifyIfLive() {
+        var api = window.KETOrderNotify;
+        var nf = state.notifyCfg || {};
+        if (state.demo || !api || !nf.enabled || !api.isValidWebhookUrl(nf.webhookUrl)) return;
+        api.syncRecipients(nf.webhookUrl, nf.adminKey, getNotifyRecipients()).catch(function () {});
+      }
+
+      function renderCtvStaff() {
+        var rows = state.ctvStaff || [];
+        $("ctv-staff-count").textContent = rows.length + " CTV (" + rows.filter(function (c) { return c.active !== false; }).length + " đang hoạt động)";
+        if (!rows.length) {
+          $("ctv-staff-tbody").innerHTML = '<tr><td colspan="6" class="empty-row">Chưa có cộng tác viên nào. Nhập Gmail CTV ở khung trên để cấp quyền truy cập <code>ctv.html</code>.</td></tr>';
+          return;
+        }
+        $("ctv-staff-tbody").innerHTML = rows.map(function (c) {
+          var active = c.active !== false;
+          var approvedCnt = state.paymentRequests.filter(function (r) {
+            return r.status === "approved" && (
+              String(r.reviewedBy || "").toLowerCase() === String(c.email || "").toLowerCase() ||
+              (c.promoCode && String(r.referralCode || "").toUpperCase() === String(c.promoCode).toUpperCase())
+            );
+          }).length;
+          return '<tr data-ctv-email="' + esc(c.email) + '">' +
+            '<td><strong>' + esc(c.name || "Cộng tác viên") + '</strong><br><small style="color:#94A3B8;">' + esc(c.email) + '</small></td>' +
+            '<td>' + (c.promoCode ? '<span class="badge ref-tag">🎟 ' + esc(c.promoCode) + '</span>' : '<span style="color:#94A3B8;">—</span>') + '</td>' +
+            '<td><strong>' + (Number(c.commissionPct) || 0) + '%</strong></td>' +
+            '<td><strong>' + approvedCnt + '</strong></td>' +
+            '<td>' + (active ? '<span class="badge approved">Hoạt động</span> <span class="badge vip" style="margin-top:3px;">👑 VIP 5 môn</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn xs ' + (active ? "amber" : "green") + '" data-ctvs-toggle="' + esc(c.email) + '">' + (active ? "Tạm khóa" : "Mở lại") + '</button> ' +
+              '<button type="button" class="btn xs red" data-ctvs-del="' + esc(c.email) + '">🗑 Xóa</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+
+        $("ctv-staff-tbody").querySelectorAll("[data-ctvs-toggle]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var em = b.getAttribute("data-ctvs-toggle");
+            var row = state.ctvStaff.find(function (x) { return x.email === em; });
+            if (!row) return;
+            var next = Object.assign({}, row, { active: row.active === false });
+            if (state.demo) {
+              state.ctvStaff = state.ctvStaff.map(function (x) { return x.email === em ? next : x; });
+              renderCtvStaff();
+              renderNotifyPanel();
+              renderTable();
+              showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã " + (next.active ? "mở lại" : "tạm khóa") + " CTV " + em + ".");
+              return;
+            }
+            try {
+              var api = window.KETAuth;
+              var fs = api._fb.fsMod;
+              await fs.setDoc(fs.doc(api._fb.db, "ctv_staff", em), { active: next.active }, { merge: true });
+              state.ctvStaff = state.ctvStaff.map(function (x) { return x.email === em ? next : x; });
+              renderCtvStaff();
+              renderNotifyPanel();
+              syncNotifyIfLive();
+              renderTable();
+              showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cập nhật trạng thái CTV " + em + ".");
+            } catch (err) {
+              handleFirestoreErr("ctv-staff-msg", "Lỗi cập nhật CTV", err);
+            }
+          });
+        });
+
+        $("ctv-staff-tbody").querySelectorAll("[data-ctvs-del]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var em = b.getAttribute("data-ctvs-del");
+            if (state.demo) {
+              state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== em; });
+              renderCtvStaff();
+              renderNotifyPanel();
+              renderTable();
+              showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã xóa CTV " + em + ".");
+              return;
+            }
+            try {
+              var api = window.KETAuth;
+              var fs = api._fb.fsMod;
+              await fs.deleteDoc(fs.doc(api._fb.db, "ctv_staff", em));
+              state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== em; });
+              renderCtvStaff();
+              renderNotifyPanel();
+              syncNotifyIfLive();
+              renderTable();
+              showBoxMsg("ctv-staff-msg", "ok", "✓ Đã thu hồi quyền và xóa CTV " + em + ".");
+            } catch (err) {
+              handleFirestoreErr("ctv-staff-msg", "Lỗi xóa CTV", err);
+            }
+          });
+        });
+      }
+
+      function renderReferrals() {
+        var adminRows = (state.referralCodes || []).map(function (c) { return Object.assign({}, c, { _src: "admin" }); });
+        var ctvRows = (state.ctvPromoCodes || []).map(function (c) { return Object.assign({}, c, { _src: "ctv" }); });
+        var rows = adminRows.concat(ctvRows);
+        $("ref-count-lbl").textContent = rows.length + " mã (" + rows.filter(function (c) { return c.active !== false; }).length + " đang bật)";
+        if (!rows.length) {
+          $("ref-tbody").innerHTML = '<tr><td colspan="7" class="empty-row">Chưa có mã giới thiệu nào. Thêm mã mới ở khung phía trên.</td></tr>';
+          return;
+        }
+        var refApi = window.KETReferral;
+        $("ref-tbody").innerHTML = rows.map(function (c) {
+          var active = c.active !== false;
+          var used = state.learners.filter(function (u) {
+            return String(u.referralCode || "").toUpperCase() === c.code;
+          }).length;
+          var typeBadge = c.type === "free"
+            ? '<span class="badge approved">🎁 FREE 100%</span>'
+            : c.type === "discount"
+              ? '<span class="badge vip">💸 Giảm ' + (Number(c.discountPct) || 50) + '%</span>'
+              : '<span class="badge pending">📊 Thống kê CTV</span>';
+          var scopeTxt = refApi ? refApi.describeScopes(c.scopes) : (Array.isArray(c.scopes) ? c.scopes.join(", ") : "Toàn bộ web");
+          var srcTag = c._src === "ctv" ? '<br><span class="badge ktdl" style="margin-top:2px;">🤝 CTV</span>' : '';
+          return '<tr data-ref-code="' + esc(c.code) + '" data-ref-src="' + esc(c._src) + '">' +
+            '<td><code style="color:#7DD3FC;font-weight:800;">' + esc(c.code) + '</code>' + srcTag + '</td>' +
+            '<td>' + typeBadge + '</td>' +
+            '<td>' + esc(scopeTxt) + '</td>' +
+            '<td><strong class="ref-used-cnt">' + used + '</strong></td>' +
+            '<td>' + esc(c.note || "—") + '</td>' +
+            '<td>' + (active ? '<span class="badge approved">Đang bật</span>' : '<span class="badge rejected">Đã tắt</span>') + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="btn xs ' + (active ? "amber" : "green") + '" data-ref-toggle="' + esc(c.code) + '" data-ref-src="' + esc(c._src) + '">' + (active ? "Tắt" : "Bật") + '</button> ' +
+              '<button type="button" class="btn xs" data-ref-copy="' + esc(c.code) + '">🔗 Copy link</button> ' +
+              '<button type="button" class="btn xs red" data-ref-del="' + esc(c.code) + '" data-ref-src="' + esc(c._src) + '">🗑 Xóa</button>' +
+            '</td>' +
+          '</tr>';
+        }).join("");
+
+        $("ref-tbody").querySelectorAll("[data-ref-toggle]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var code = b.getAttribute("data-ref-toggle");
+            var src = b.getAttribute("data-ref-src");
+            if (src === "ctv") {
+              var row = state.ctvPromoCodes.find(function (c) { return c.code === code; });
+              if (!row) return;
+              var nextActive = row.active === false;
+              if (!state.demo) {
+                try {
+                  var api = window.KETAuth;
+                  await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "promo_codes", code), { active: nextActive }, { merge: true });
+                } catch (err) { handleFirestoreErr("ref-msg", "Lỗi cập nhật mã CTV", err); return; }
+              }
+              state.ctvPromoCodes = state.ctvPromoCodes.map(function (c) { return c.code === code ? Object.assign({}, c, { active: nextActive }) : c; });
+              if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
+              renderReferrals();
+              showBoxMsg("ref-msg", "ok", "✓ Đã đổi trạng thái mã CTV " + code + ".");
+              return;
+            }
+            var next = state.referralCodes.map(function (c) {
+              return c.code === code ? Object.assign({}, c, { active: c.active === false }) : c;
+            });
+            saveReferralCodes(next, "Đã đổi trạng thái mã " + code + ".");
+          });
+        });
+        $("ref-tbody").querySelectorAll("[data-ref-copy]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var code = b.getAttribute("data-ref-copy");
+            var link = "https://ndtlovemyself.github.io/ket-vocab-games/?ref=" + encodeURIComponent(code);
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+            b.textContent = "✓ Đã copy";
+            setTimeout(function () { b.textContent = "🔗 Copy link"; }, 1800);
+          });
+        });
+        $("ref-tbody").querySelectorAll("[data-ref-del]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var code = b.getAttribute("data-ref-del");
+            var src = b.getAttribute("data-ref-src");
+            if (src === "ctv") {
+              if (!state.demo) {
+                try {
+                  var api = window.KETAuth;
+                  await api._fb.fsMod.deleteDoc(api._fb.fsMod.doc(api._fb.db, "promo_codes", code));
+                } catch (err) { handleFirestoreErr("ref-msg", "Lỗi xóa mã CTV", err); return; }
+              }
+              state.ctvPromoCodes = state.ctvPromoCodes.filter(function (c) { return c.code !== code; });
+              if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
+              renderReferrals();
+              showBoxMsg("ref-msg", "ok", "✓ Đã xóa mã CTV " + code + ".");
+              return;
+            }
+            var next = state.referralCodes.filter(function (c) { return c.code !== code; });
+            saveReferralCodes(next, "Đã xóa mã " + code + ".");
+          });
+        });
+      }
+
+      function revMonthKeyFromMs(ms) {
+        var vn = new Date((Number(ms) || Date.now()) + 7 * 3600000);
+        return vn.getUTCFullYear() + "-" + String(vn.getUTCMonth() + 1).padStart(2, "0");
+      }
+
+      function revShiftMonth(key, delta) {
+        var p = String(key || "").split("-");
+        var d = new Date(Date.UTC(Number(p[0]) || 2026, (Number(p[1]) || 1) - 1 + delta, 1));
+        return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+      }
+
+      function revLabelMonth(key) {
+        if (key === "ALL") return "Tất cả tháng";
+        var p = String(key || "").split("-");
+        return p.length === 2 ? ("T" + p[1] + "/" + p[0]) : key;
+      }
+
+      function revOrderMonth(o) {
+        return revMonthKeyFromMs(o.reviewedMs || o.createdMs || Date.now());
+      }
+
+      function formatShortVnd(n) {
+        var v = Number(n) || 0;
+        if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, "") + "tr";
+        if (v >= 1000) return Math.round(v / 1000) + "k";
+        return v ? (v + "đ") : "";
+      }
+
+      function renderRevenue() {
+        var now = Date.now();
+        var cur = revMonthKeyFromMs(now);
+        var set = Object.create(null);
+        set[cur] = true;
+        for (var i = 1; i < 6; i++) set[revShiftMonth(cur, -i)] = true;
+        (state.paymentRequests || []).forEach(function (r) { set[revOrderMonth(r)] = true; });
+        var keys = Object.keys(set).sort().reverse();
+        if (!state.revMonth || (state.revMonth !== "ALL" && !set[state.revMonth])) state.revMonth = cur;
+
+        var selEl = $("rev-month-select");
+        selEl.innerHTML = keys.map(function (k) {
+          return '<option value="' + esc(k) + '"' + (k === state.revMonth ? " selected" : "") + '>' + esc(revLabelMonth(k)) + (k === cur ? " (Tháng này)" : "") + '</option>';
+        }).join("") + '<option value="ALL"' + (state.revMonth === "ALL" ? " selected" : "") + '>Tất cả các tháng</option>';
+
+        var sel = state.revMonth;
+        var allApproved = (state.paymentRequests || []).filter(function (r) { return r.status === "approved"; });
+        var totalAll = allApproved.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        $("rev-total-all").textContent = formatVnd(totalAll);
+        $("rev-total-sub").textContent = allApproved.length + " đơn đã duyệt (tất cả thời gian)";
+
+        var inPeriod = allApproved.filter(function (r) { return sel === "ALL" || revOrderMonth(r) === sel; });
+        var monthSum = inPeriod.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        var prevKey = sel === "ALL" ? revShiftMonth(cur, -1) : revShiftMonth(sel, -1);
+        var prevSum = allApproved.filter(function (r) { return revOrderMonth(r) === prevKey; })
+          .reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        var diffPct = prevSum > 0 ? Math.round(((monthSum - prevSum) / prevSum) * 100) : (monthSum > 0 ? 100 : 0);
+        $("rev-month-lbl").textContent = sel === "ALL" ? "Doanh thu (tất cả tháng)" : ("Doanh thu " + revLabelMonth(sel));
+        $("rev-month-val").textContent = formatVnd(monthSum);
+        $("rev-month-sub").textContent = inPeriod.length + " đơn · " + (sel === "ALL" ? ("Tháng trước: " + formatVnd(prevSum)) : ((diffPct >= 0 ? "+" : "") + diffPct + "% so với " + revLabelMonth(prevKey)));
+
+        var todayKey = dayKeyOffset(0);
+        var rev7d = allApproved.filter(function (r) {
+          var t = Number(r.reviewedMs || r.createdMs) || 0;
+          return t && (now - t) <= 7 * 86400000;
+        }).reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        var revToday = allApproved.filter(function (r) {
+          var t = Number(r.reviewedMs || r.createdMs) || 0;
+          if (!t) return false;
+          try {
+            return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t)) === todayKey;
+          } catch (_e) { return new Date(t).toISOString().slice(0, 10) === todayKey; }
+        }).reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        $("rev-7d-val").textContent = formatVnd(rev7d);
+        $("rev-today-sub").textContent = "Hôm nay: " + formatVnd(revToday);
+
+        var avgAll = allApproved.length ? Math.round(totalAll / allApproved.length) : 0;
+        var pendingArr = (state.paymentRequests || []).filter(function (r) { return r.status === "pending"; });
+        var pendingSum = pendingArr.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        $("rev-avg-val").textContent = formatVnd(avgAll);
+        $("rev-pending-sub").textContent = "Chờ duyệt: " + pendingArr.length + " đơn (~" + formatVnd(pendingSum) + ")";
+
+        // 6-month chart
+        var bars = [];
+        for (var j = 5; j >= 0; j--) {
+          var mk = revShiftMonth(cur, -j);
+          var sum = allApproved.filter(function (r) { return revOrderMonth(r) === mk; })
+            .reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+          bars.push({ mk: mk, sum: sum });
+        }
+        var maxV = Math.max(1000, bars.reduce(function (m, b) { return Math.max(m, b.sum); }, 0));
+        $("admin-rev-chart").innerHTML = bars.map(function (b) {
+          var h = b.sum > 0 ? Math.max(8, Math.round((b.sum / maxV) * 100)) : 4;
+          return '<div class="rev-bar-col" title="' + esc(revLabelMonth(b.mk) + ": " + formatVnd(b.sum)) + '">' +
+            '<span class="rev-bar-val">' + esc(formatShortVnd(b.sum)) + '</span>' +
+            '<div class="rev-bar-track"><div class="rev-bar-fill' + (b.mk === sel ? " selected" : "") + '" style="height:' + h + '%"></div></div>' +
+            '<span class="rev-bar-lbl">' + esc(revLabelMonth(b.mk)) + '</span></div>';
+        }).join("");
+
+        // Breakdown by product
+        var prodMap = Object.create(null);
+        inPeriod.forEach(function (r) {
+          var pk = r.product || "listening_vip";
+          if (!prodMap[pk]) prodMap[pk] = { count: 0, sum: 0 };
+          prodMap[pk].count += 1;
+          prodMap[pk].sum += Number(r.amount) || 0;
+        });
+        var prodKeys = Object.keys(prodMap).sort(function (a, b) { return prodMap[b].sum - prodMap[a].sum; });
+        $("admin-rev-by-prod").innerHTML = prodKeys.length
+          ? prodKeys.map(function (pk) {
+            var pm = getProductMeta(pk);
+            return '<tr><td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span></td><td>' + prodMap[pk].count + '</td><td><strong>' + esc(formatVnd(prodMap[pk].sum)) + '</strong></td></tr>';
+          }).join("")
+          : '<tr><td colspan="3" class="empty-row">Chưa có đơn duyệt trong kỳ này.</td></tr>';
+
+        // Breakdown by code
+        var codeMap = Object.create(null);
+        inPeriod.forEach(function (r) {
+          var ck = String(r.referralCode || "").trim().toUpperCase() || "__NONE__";
+          if (!codeMap[ck]) codeMap[ck] = { count: 0, sum: 0 };
+          codeMap[ck].count += 1;
+          codeMap[ck].sum += Number(r.amount) || 0;
+        });
+        var codeKeys = Object.keys(codeMap).sort(function (a, b) { return codeMap[b].sum - codeMap[a].sum; });
+        $("admin-rev-by-code").innerHTML = codeKeys.length
+          ? codeKeys.map(function (ck) {
+            var lbl = ck === "__NONE__" ? '<span style="color:#94A3B8;">Không dùng mã</span>' : '<span class="badge ref-tag">🎟 ' + esc(ck) + '</span>';
+            return '<tr><td>' + lbl + '</td><td>' + codeMap[ck].count + '</td><td><strong>' + esc(formatVnd(codeMap[ck].sum)) + '</strong></td></tr>';
+          }).join("")
+          : '<tr><td colspan="3" class="empty-row">Chưa có dữ liệu theo mã.</td></tr>';
+      }
+
+      function renderPayments() {
+        var rows = state.paymentRequests || [];
+        $("pay-count-lbl").textContent = rows.length + " yêu cầu (" + rows.filter(function (r) { return r.status === "pending"; }).length + " chờ duyệt)";
+        if (!rows.length) {
+          $("pay-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Chưa có học viên nào gửi yêu cầu chuyển khoản VietQR.</td></tr>';
+          return;
+        }
+        $("pay-tbody").innerHTML = rows.map(function (r) {
+          var pm = getProductMeta(r.product);
+          var stBadge = r.status === "approved"
+            ? '<span class="badge approved">✓ Đã duyệt</span>'
+            : r.status === "rejected"
+              ? '<span class="badge rejected">✕ Từ chối</span>'
+              : '<span class="badge pending">⏳ Chờ duyệt</span>';
+          if (r.reviewedBy) {
+            stBadge += '<br><small style="color:#94A3B8;">bởi ' + esc(r.reviewedBy) + '</small>';
+          }
+          var proofCell = window.KETProof ? window.KETProof.renderThumbButton(r.proofImage, r.id) : '<span style="color:#94A3B8;">—</span>';
+          var acts = r.status === "pending"
+            ? '<button type="button" class="btn xs green" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở</button> ' +
+              '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '">✕ Từ chối</button>'
+            : '<small style="color:#94A3B8;">Đã xử lý</small>';
+          return '<tr data-pay-id="' + esc(r.id) + '">' +
+            '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
+            '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + (r.referralCode ? '<br><span class="badge ref-tag" style="margin-top:3px;">🎟 ' + esc(r.referralCode) + '</span>' : '') + '</td>' +
+            '<td><code>' + esc(r.txCode) + '</code></td>' +
+            '<td><strong>' + esc(formatVnd(r.amount)) + '</strong></td>' +
+            '<td>' + esc(r.note || "—") + '</td>' +
+            '<td>' + proofCell + '</td>' +
+            '<td>' + stBadge + '</td>' +
+            '<td>' + acts + '</td>' +
+          '</tr>';
+        }).join("");
+
+        if (window.KETProof) {
+          window.KETProof.bindThumbButtons($("pay-tbody"), function (id) {
+            var row = rows.find(function (x) { return x.id === id; });
+            if (!row) return null;
+            return {
+              dataUrl: row.proofImage,
+              title: "Minh chứng CK · " + (row.displayName || "Học viên"),
+              txCode: row.txCode,
+              amount: row.amount
+            };
+          });
+        }
+
+        $("pay-tbody").querySelectorAll("[data-pay-ok]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            approvePayment(b.getAttribute("data-pay-ok"), b.getAttribute("data-pay-uid"), b.getAttribute("data-pay-prod"));
+          });
+        });
+        $("pay-tbody").querySelectorAll("[data-pay-no]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            rejectPayment(b.getAttribute("data-pay-no"));
+          });
+        });
+      }
+
+      async function setEntitlement(uid, patchObj, note) {
+        if (!uid) return;
+        var patch = Object.assign({}, patchObj || {});
+        if (state.demo) {
+          state.entitlements[uid] = Object.assign({}, state.entitlements[uid] || {}, patch, { note: note || "" });
+          renderDashboard();
+          return;
+        }
+        var api = window.KETAuth;
+        var fs = api._fb.fsMod;
+        var payload = Object.assign({}, patch, { note: note || "", updatedAt: fs.serverTimestamp() });
+        await fs.setDoc(fs.doc(api._fb.db, "entitlements", uid), payload, { merge: true });
+        state.entitlements[uid] = Object.assign({}, state.entitlements[uid] || {}, patch);
+        renderDashboard();
+      }
+
+      async function approvePayment(reqId, uid, product) {
+        var pm = getProductMeta(product);
+        try {
+          if (state.demo) {
+            state.paymentRequests = state.paymentRequests.map(function (r) {
+              return r.id === reqId ? Object.assign({}, r, { status: "approved", reviewedMs: Date.now() }) : r;
+            });
+            await setEntitlement(uid, pm.patch, "Duyệt demo: " + pm.short);
+            showBoxMsg("pay-msg", "ok", "✓ (Demo) Đã duyệt và mở khóa " + pm.short + " cho UID " + uid);
+            return;
+          }
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          var entPayload = Object.assign({}, pm.patch, { requestId: reqId, grantedAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() });
+          var reqPayload = { status: "approved", reviewedAt: fs.serverTimestamp() };
+          if (typeof fs.writeBatch === "function") {
+            var batch = fs.writeBatch(api._fb.db);
+            batch.set(fs.doc(api._fb.db, "entitlements", uid), entPayload, { merge: true });
+            batch.set(fs.doc(api._fb.db, "payment_requests", reqId), reqPayload, { merge: true });
+            await batch.commit();
+          } else {
+            await Promise.all([
+              fs.setDoc(fs.doc(api._fb.db, "entitlements", uid), entPayload, { merge: true }),
+              fs.setDoc(fs.doc(api._fb.db, "payment_requests", reqId), reqPayload, { merge: true })
+            ]);
+          }
+          state.entitlements[uid] = Object.assign({}, state.entitlements[uid] || {}, pm.patch);
+          state.paymentRequests = state.paymentRequests.map(function (r) {
+            return r.id === reqId ? Object.assign({}, r, { status: "approved", reviewedMs: Date.now() }) : r;
+          });
+          showBoxMsg("pay-msg", "ok", "✓ Đã duyệt và mở khóa " + pm.short + " vĩnh viễn!");
+          renderDashboard();
+        } catch (err) {
+          handleFirestoreErr("pay-msg", "Lỗi duyệt", err);
+        }
+      }
+
+      async function rejectPayment(reqId) {
+        try {
+          if (state.demo) {
+            state.paymentRequests = state.paymentRequests.map(function (r) {
+              return r.id === reqId ? Object.assign({}, r, { status: "rejected" }) : r;
+            });
+            showBoxMsg("pay-msg", "warn", "(Demo) Đã đánh dấu từ chối yêu cầu " + reqId);
+            renderDashboard();
+            return;
+          }
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          await fs.setDoc(fs.doc(api._fb.db, "payment_requests", reqId), {
+            status: "rejected", reviewedAt: fs.serverTimestamp()
+          }, { merge: true });
+          state.paymentRequests = state.paymentRequests.map(function (r) {
+            return r.id === reqId ? Object.assign({}, r, { status: "rejected" }) : r;
+          });
+          showBoxMsg("pay-msg", "warn", "Đã từ chối yêu cầu.");
+          renderDashboard();
+        } catch (err) {
+          handleFirestoreErr("pay-msg", "Lỗi cập nhật", err);
+        }
+      }
+
+      function fillQrForm() {
+        var c = state.payCfg || {};
+        $("cfg-bank").value = c.bankId || "";
+        $("cfg-acc-no").value = c.accountNo || "";
+        $("cfg-acc-name").value = c.accountName || "";
+        $("cfg-amount").value = c.amount || 20000;
+        $("cfg-prefix").value = c.notePrefix || "KETVIP";
+        $("cfg-zalo").value = c.contactZalo || "";
+        updateQrPreview();
+      }
+
+      function updateQrPreview() {
+        var bankId = $("cfg-bank").value.trim();
+        var acc = $("cfg-acc-no").value.trim().replace(/\s+/g, "");
+        var name = $("cfg-acc-name").value.trim();
+        var amt = Number($("cfg-amount").value) || 20000;
+        var prefix = $("cfg-prefix").value.trim() || "KETVIP";
+        var img = $("qr-preview-img");
+        var empty = $("qr-preview-empty");
+        var lbl = $("qr-preview-lbl");
+        if (!bankId || !acc) {
+          img.classList.add("hidden");
+          empty.classList.remove("hidden");
+          lbl.textContent = "Chưa có STK";
+          return;
+        }
+        var url = "https://img.vietqr.io/image/" + encodeURIComponent(bankId) + "-" + encodeURIComponent(acc) +
+          "-compact2.png?amount=" + encodeURIComponent(String(amt)) +
+          "&addInfo=" + encodeURIComponent(prefix + " DEMO") +
+          (name ? "&accountName=" + encodeURIComponent(name) : "");
+        img.src = url;
+        img.classList.remove("hidden");
+        empty.classList.add("hidden");
+        lbl.textContent = (BANK_NAMES[bankId] || bankId) + " · " + acc + " · " + formatVnd(amt);
+      }
+
+      function renderChart(todayKey) {
+        var maxVal = Math.max(1, state.daily.reduce(function (m, d) { return Math.max(m, Number(d.total) || 0); }, 0));
+        var sum14 = state.daily.reduce(function (s, d) { return s + (Number(d.total) || 0); }, 0);
+        $("chart-total-14").textContent = "Tổng 14 ngày: " + sum14.toLocaleString("vi-VN") + " lượt";
+        $("chart-14").innerHTML = state.daily.map(function (d) {
+          var v = Number(d.total) || 0;
+          var h = Math.max(4, Math.round((v / maxVal) * 100));
+          return '<div class="bar-col" title="' + esc(d.date) + ": " + v + ' lượt">' +
+            '<span class="bar-val">' + (v > 0 ? v : "") + "</span>" +
+            '<div class="bar-track"><div class="bar-fill' + (d.date === todayKey ? " today" : "") + '" style="height:' + h + '%"></div></div>' +
+            '<span class="bar-lbl">' + esc(shortDay(d.date)) + "</span></div>";
+        }).join("");
+      }
+
+      function sortValue(u, key) {
+        if (key === "name") return String(u.displayName || u.email || "").toLowerCase();
+        if (key === "lastSeen") return Number(u.lastSeenMs) || 0;
+        if (key === "listening") return Number(u.ketListening && u.ketListening.testsCompleted) || 0;
+        if (key === "kills") return (Number(u.ketFire && u.ketFire.kills) || 0) + (Number(u.ketKrunker && u.ketKrunker.totalKills) || 0);
+        if (key === "ketPlay") return Number(u.ketPlay && u.ketPlay.mastered) || 0;
+        if (key === "ketFire") return Number(u.ketFire && u.ketFire.mastered) || 0;
+        if (key === "ketKrunker") return Number(u.ketKrunker && u.ketKrunker.mastered) || 0;
+        return Number(u.uniqueMastered) || 0;
+      }
+
+      function renderTable() {
+        var q = String($("search-learner").value || "").trim().toLowerCase();
+        var rows = state.learners.filter(function (u) {
+          if (!q) return true;
+          return String(u.displayName || "").toLowerCase().indexOf(q) >= 0 || String(u.email || "").toLowerCase().indexOf(q) >= 0;
+        });
+        rows.sort(function (a, b) {
+          var va = sortValue(a, state.sortKey);
+          var vb = sortValue(b, state.sortKey);
+          var cmp = typeof va === "string" ? va.localeCompare(vb, "vi") : (va - vb);
+          return state.sortDir === "asc" ? cmp : -cmp;
+        });
+        $("learner-count-lbl").textContent = rows.length + " học viên" + (q ? " (đang lọc)" : "");
+        if (!rows.length) {
+          $("learner-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Chưa có học viên nào khớp bộ lọc.</td></tr>';
+          return;
+        }
+
+        var html = "";
+        rows.forEach(function (u) {
+          var name = u.displayName || (u.email ? u.email.split("@")[0] : "Học viên");
+          var ava = isSafePhotoUrl(u.photoURL)
+            ? '<img class="u-ava" src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" />'
+            : '<span class="u-ava">' + esc(String(name).charAt(0).toUpperCase()) + "</span>";
+          var um = Number(u.uniqueMastered) || 0;
+          var pct = Math.min(100, Math.round((um / TOTAL_VOCAB) * 100));
+          var p = u.ketPlay || {};
+          var f = u.ketFire || {};
+          var k = u.ketKrunker || {};
+          var lt = u.ketListening || {};
+          var qt = u.quizKtdl || {};
+          var qd = u.quizDldl || {};
+          var s12 = u.speakingTa12 || {};
+          var s34 = u.speakingTa34 || {};
+          var ent = state.entitlements[u.uid] || {};
+          var isLt = Boolean(ent.active);
+          var isKt = Boolean(ent.quizKtdl);
+          var isDl = Boolean(ent.quizDldl);
+          var isS12 = Boolean(ent.speakingTa12);
+          var isS34 = Boolean(ent.speakingTa34);
+          var mvHit = findActiveMonthlyVip(u.email);
+          var mvDays = mvHit && window.KETMonthlyVip ? window.KETMonthlyVip.daysLeft(mvHit.expiresAt) : 0;
+          var mvBadge = mvHit
+            ? '<span class="badge vip" title="VIP Full theo tháng đến ' + esc(window.KETMonthlyVip.formatDateVi(mvHit.expiresAt)) + '">📅 VIP tháng (' + mvDays + 'n)</span>'
+            : '';
+          var ctvBadge = isActiveCtvEmail(u.email)
+            ? '<span class="badge ktdl" title="Cộng tác viên đang hoạt động — tự động mở VIP Full tất cả 5 môn">🤝 CTV · VIP Full</span>'
+            : '';
+
+          html +=
+            '<tr class="learner-row" data-uid="' + esc(u.uid) + '">' +
+              '<td><div class="user-cell">' + ava + '<div><span class="u-name">' + esc(name) + '</span><span class="u-mail">' + esc(u.email) + '</span>' + (u.referralCode ? '<br><span class="badge ref-tag" style="margin-top:2px;">🎟 ' + esc(u.referralCode) + '</span>' : '') + '</div></div></td>' +
+              '<td><strong>' + um + '</strong> (' + pct + '%)<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div></td>' +
+              '<td>' + (p.mastered || 0) + ' từ · ⭐ ' + (p.score || 0) + '</td>' +
+              '<td>' + (f.mastered || 0) + ' từ · 🏆 ' + (f.booyahs || 0) + '</td>' +
+              '<td>' + (k.mastered || 0) + ' từ · ' + (k.matches || 0) + ' trận</td>' +
+              '<td>' + (lt.testsCompleted || 0) + ' đề · ' + (lt.avgAccuracy || 0) + '%</td>' +
+              '<td><div class="vip-pills">' +
+                '<button type="button" class="vp-btn ' + (isLt ? "on" : "") + '" data-toggle-flag="active" data-uid="' + esc(u.uid) + '" data-next="' + (isLt ? "0" : "1") + '" title="Bật/tắt Listening VIP 20k">LT ' + (isLt ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn kt ' + (isKt ? "on" : "") + '" data-toggle-flag="quizKtdl" data-uid="' + esc(u.uid) + '" data-next="' + (isKt ? "0" : "1") + '" title="Bật/tắt Kinh tế DL 10k">KT ' + (isKt ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn dl ' + (isDl ? "on" : "") + '" data-toggle-flag="quizDldl" data-uid="' + esc(u.uid) + '" data-next="' + (isDl ? "0" : "1") + '" title="Bật/tắt Địa lý DL 10k">ĐL ' + (isDl ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn s12 ' + (isS12 ? "on" : "") + '" data-toggle-flag="speakingTa12" data-uid="' + esc(u.uid) + '" data-next="' + (isS12 ? "0" : "1") + '" title="Bật/tắt Speaking TA 1–2 10k">S12 ' + (isS12 ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn s34 ' + (isS34 ? "on" : "") + '" data-toggle-flag="speakingTa34" data-uid="' + esc(u.uid) + '" data-next="' + (isS34 ? "0" : "1") + '" title="Bật/tắt Speaking TA 3–4 10k">S34 ' + (isS34 ? "✓" : "×") + '</button>' +
+                mvBadge +
+                ctvBadge +
+              '</div></td>' +
+              '<td>' + esc(formatAgo(u.lastSeenMs)) + '</td>' +
+            '</tr>';
+
+          if (state.expandedUid === u.uid) {
+            html += '<tr class="detail-row"><td colspan="8"><div class="detail-grid">' +
+              '<div class="detail-card"><strong>🎮 KET Play</strong>Từ: ' + (p.mastered || 0) + '<br>Điểm: ' + (p.score || 0) + '<br>Chuỗi: ' + (p.bestStreak || 0) + '</div>' +
+              '<div class="detail-card"><strong>🪂 KET FIRE</strong>Từ: ' + (f.mastered || 0) + '<br>BOOYAH: ' + (f.booyahs || 0) + '<br>Kills/HS: ' + (f.kills || 0) + '/' + (f.headshots || 0) + '</div>' +
+              '<div class="detail-card"><strong>🧱 KRUNKER.KET</strong>Từ: ' + (k.mastered || 0) + '<br>KR: ' + (k.kr || 0) + ' · Trận: ' + (k.matches || 0) + '</div>' +
+              '<div class="detail-card"><strong>🎧 Listening A1–C2</strong>Đã làm: ' + (lt.testsCompleted || 0) + ' đề<br>Độ chính xác TB: ' + (lt.avgAccuracy || 0) + '%<br>Điểm yếu nhất: ' + esc(lt.weakestSkill || "—") + '</div>' +
+              '<div class="detail-card"><strong>📘 Kinh tế Du lịch</strong>Thuộc: ' + (qt.mastered || 0) + '/150 câu<br>Sai tồn: ' + (qt.wrong || 0) + ' · TB cao nhất: ' + (qt.bestAvg || 0) + '%<br>Lượt làm: ' + (qt.attempts || 0) + '</div>' +
+              '<div class="detail-card"><strong>🗺 Địa lý Du lịch VN</strong>Thuộc: ' + (qd.mastered || 0) + '/135 câu<br>Sai tồn: ' + (qd.wrong || 0) + ' · TB cao nhất: ' + (qd.bestAvg || 0) + '%<br>Lượt làm: ' + (qd.attempts || 0) + '</div>' +
+              '<div class="detail-card"><strong>🗣 Speaking TA 1–2</strong>Thuộc: ' + (s12.learned || 0) + '/65 mục<br>Đã lưu: ' + (s12.bookmarked || 0) + '</div>' +
+              '<div class="detail-card"><strong>🎙 Speaking TA 3–4</strong>Thuộc: ' + (s34.learned || 0) + '/50 đề<br>Đã lưu: ' + (s34.bookmarked || 0) + '</div>' +
+            '</div></td></tr>';
+          }
+        });
+
+        $("learner-tbody").innerHTML = html;
+        $("learner-tbody").querySelectorAll("[data-toggle-flag]").forEach(function (b) {
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var uid = b.getAttribute("data-uid");
+            var flag = b.getAttribute("data-toggle-flag");
+            var next = b.getAttribute("data-next") === "1";
+            var patch = {};
+            patch[flag] = next;
+            if (flag === "active") patch.plan = next ? "vip_20k" : "free";
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4" };
+            setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
+              showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
+            }).catch(function (err) {
+              handleFirestoreErr("pay-msg", "Lỗi cập nhật quyền", err);
+            });
+          });
+        });
+        $("learner-tbody").querySelectorAll(".learner-row").forEach(function (tr) {
+          tr.addEventListener("click", function () {
+            var uid = tr.getAttribute("data-uid");
+            state.expandedUid = state.expandedUid === uid ? null : uid;
+            renderTable();
+          });
+        });
+      }
+
+      function renderCustomTests() {
+        var list = state.customTests || [];
+        if (!list.length) {
+          $("custom-tests-list").innerHTML = '<small style="color:#94A3B8;">Chưa có đề bổ sung nào ngoài 30 đề gốc.</small>';
+          return;
+        }
+        $("custom-tests-list").innerHTML = list.map(function (t) {
+          return '<div class="custom-item">' +
+            '<div><strong>' + esc(t.level) + ' · ' + esc(t.title) + '</strong> <span class="badge ' + (t.free ? "approved" : "vip") + '">' + (t.free ? "Free" : "VIP") + '</span><br><small style="color:#94A3B8;">ID: <code>' + esc(t.id) + '</code> · ' + esc(t.topic || "") + '</small></div>' +
+            '<button type="button" class="btn xs red" data-del-ct="' + esc(t.id) + '">🗑 Xóa</button>' +
+          '</div>';
+        }).join("");
+        $("custom-tests-list").querySelectorAll("[data-del-ct]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var id = b.getAttribute("data-del-ct");
+            if (state.demo) {
+              state.customTests = state.customTests.filter(function (x) { return x.id !== id; });
+              renderCustomTests();
+              return;
+            }
+            var api = window.KETAuth;
+            await api._fb.fsMod.deleteDoc(api._fb.fsMod.doc(api._fb.db, "custom_tests", id));
+            state.customTests = state.customTests.filter(function (x) { return x.id !== id; });
+            renderCustomTests();
+          });
+        });
+      }
+
+      function exportCsv() {
+        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "Lan cuoi"];
+        var lines = [header.join(",")];
+        state.learners.forEach(function (u) {
+          var ent = state.entitlements[u.uid] || {};
+          var lt = u.ketListening || {};
+          var qt = u.quizKtdl || {};
+          var qd = u.quizDldl || {};
+          var s12 = u.speakingTa12 || {};
+          var s34 = u.speakingTa34 || {};
+          var row = [
+            u.displayName || "", u.email || "", u.referralCode || "",
+            ent.active ? "VIP" : "FREE", ent.quizKtdl ? "FULL" : "FREE", ent.quizDldl ? "FULL" : "FREE",
+            ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE",
+            u.uniqueMastered || 0,
+            (u.ketPlay && u.ketPlay.mastered) || 0, (u.ketFire && u.ketFire.mastered) || 0,
+            (u.ketKrunker && u.ketKrunker.mastered) || 0, lt.testsCompleted || 0, lt.avgAccuracy || 0,
+            qt.mastered || 0, qd.mastered || 0, s12.learned || 0, s34.learned || 0,
+            u.lastSeenMs ? new Date(u.lastSeenMs).toLocaleString("vi-VN") : ""
+          ].map(function (c) {
+            var s = String(c == null ? "" : c);
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            return '"' + s.replace(/"/g, '""') + '"';
+          });
+          lines.push(row.join(","));
+        });
+        var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "ket-vocab-hoc-vien-" + dayKeyOffset(0) + ".csv";
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      }
+
+      async function loadLiveFirestore() {
+        var api = window.KETAuth;
+        if (!api || !api._fb) return;
+        $("hdr-sub").textContent = "Đang tải số liệu từ Cloud Firestore...";
+        var fs = api._fb.fsMod;
+        var db = api._fb.db;
+        try {
+          var dayKeys = [];
+          for (var i = 13; i >= 0; i--) dayKeys.push(dayKeyOffset(i));
+
+          var results = await Promise.all([
+            fs.getDoc(fs.doc(db, "analytics", "summary")),
+            fs.getDocs(fs.collection(db, "users")),
+            Promise.all(dayKeys.map(function (k) {
+              return fs.getDoc(fs.doc(db, "analytics_daily", k)).then(function (snap) {
+                var d = snap.exists() ? snap.data() : {};
+                return { date: k, total: Number(d.total) || 0, uniqueBrowsers: Number(d.uniqueBrowsers) || 0 };
+              });
+            })),
+            fs.getDocs(fs.collection(db, "entitlements")).catch(function () { return { docs: [] }; }),
+            fs.getDocs(fs.collection(db, "payment_requests")).catch(function () { return { docs: [] }; }),
+            fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return { exists: function () { return false; } }; }),
+            fs.getDocs(fs.collection(db, "custom_tests")).catch(function () { return { docs: [] }; }),
+            fs.getDocs(fs.collection(db, "ctv_staff")).catch(function () { return { docs: [] }; }),
+            fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; })
+          ]);
+
+          state.summary = results[0].exists() ? results[0].data() : { totalVisits: 0, uniqueBrowsers: 0, pages: {} };
+          state.learners = results[1].docs.map(function (ds) {
+            var d = ds.data() || {};
+            d.uid = d.uid || ds.id;
+            d.lastSeenMs = tsToMs(d.lastSeenAt || d.updatedAt);
+            return d;
+          });
+          state.daily = results[2];
+
+          var entMap = {};
+          var mvDoc = null;
+          var notifyDoc = null;
+          var refAdminDoc = null;
+          results[3].docs.forEach(function (ds) {
+            if (ds.id === "_monthly_vip_admin") {
+              mvDoc = ds.data() || {};
+              return;
+            }
+            if (ds.id === "_notify_admin") {
+              notifyDoc = ds.data() || {};
+              return;
+            }
+            if (ds.id === "_referral_admin") {
+              refAdminDoc = ds.data() || {};
+              return;
+            }
+            entMap[ds.id] = ds.data() || {};
+          });
+          state.entitlements = entMap;
+
+          state.notifyCfg = {
+            enabled: false,
+            webhookUrl: "",
+            adminEmail: (notifyDoc && notifyDoc.adminEmail) || "nguyenducthinh1128@gmail.com",
+            extraEmails: (notifyDoc && notifyDoc.extraEmails) || "",
+            includeCtvs: notifyDoc ? notifyDoc.includeCtvs !== false : true,
+            adminKey: saveDraftAdminKey((notifyDoc && notifyDoc.adminKey) || loadDraftAdminKey())
+          };
+
+          state.monthlyVip = {
+            cycleMode: mvDoc && mvDoc.cycleMode === "calendar_month" ? "calendar_month" : "30days",
+            entries: sanitizeMonthlyEntries(mvDoc && mvDoc.entries)
+          };
+
+          state.paymentRequests = results[4].docs.map(function (ds) {
+            var d = ds.data() || {};
+            d.id = ds.id;
+            d.createdMs = tsToMs(d.createdAt);
+            d.reviewedMs = tsToMs(d.reviewedAt);
+            return d;
+          }).sort(function (a, b) { return b.createdMs - a.createdMs; });
+
+          if (results[5].exists()) {
+            var pCfg = results[5].data() || {};
+            state.payCfg = Object.assign({}, state.payCfg, pCfg);
+            state.notifyCfg.enabled = Boolean(pCfg.notifyEnabled);
+            state.notifyCfg.webhookUrl = String(pCfg.notifyWebhookUrl || "").trim();
+            if (window.KETOrderNotify) window.KETOrderNotify.setConfigFromPayment(pCfg);
+            if (refAdminDoc && Array.isArray(refAdminDoc.codes)) {
+              state.referralCodes = refAdminDoc.codes;
+              if (window.KETReferral) window.KETReferral.setCodesFromConfig(refAdminDoc.codes);
+            } else if (Array.isArray(pCfg.referralCodes)) {
+              state.referralCodes = pCfg.referralCodes;
+              if (window.KETReferral) window.KETReferral.setCodesFromConfig(pCfg.referralCodes);
+            } else {
+              state.referralCodes = window.KETReferral ? window.KETReferral.getDefaultCodes() : [];
+            }
+            if (window.KETMonthlyVip) {
+              if (Array.isArray(pCfg.monthlyVipHashes)) {
+                window.KETMonthlyVip.setHashesFromConfig(pCfg.monthlyVipHashes);
+              } else {
+                window.KETMonthlyVip.setHashesFromConfig(window.KETMonthlyVip.buildPublicHashes(state.monthlyVip.entries));
+              }
+            }
+          } else {
+            state.referralCodes = window.KETReferral ? window.KETReferral.getDefaultCodes() : [];
+            if (window.KETMonthlyVip) {
+              window.KETMonthlyVip.setHashesFromConfig(window.KETMonthlyVip.buildPublicHashes(state.monthlyVip.entries));
+            }
+          }
+          state.customTests = results[6].docs.map(function (ds) {
+            var d = ds.data() || {}; d.id = d.id || ds.id; return d;
+          });
+          state.ctvStaff = results[7].docs.map(function (ds) {
+            var d = ds.data() || {}; d.email = String(d.email || ds.id).toLowerCase(); return d;
+          });
+          state.ctvPromoCodes = results[8].docs.map(function (ds) {
+            var d = ds.data() || {}; d.code = String(d.code || ds.id).toUpperCase(); return d;
+          });
+          if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
+
+          state.demo = false;
+          $("hdr-sub").textContent = "Đã kết nối Firebase thật · Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN");
+          renderDashboard();
+        } catch (err) {
+          $("hdr-sub").textContent = "Lỗi đọc Firestore";
+          $("auth-gate-section").classList.remove("hidden");
+          $("ag-title").textContent = "Không đọc được dữ liệu Firestore";
+          $("ag-desc").textContent = "Kiểm tra Firestore Rules mới nhất đã publish trên Firebase Console chưa.";
+          $("ag-err").textContent = err && err.message ? err.message : String(err);
+          $("ag-err").classList.remove("hidden");
+        }
+      }
+
+      // Wire events
+      $("btn-show-rules").addEventListener("click", function () {
+        if ($("setup-section").classList.contains("hidden")) openRulesPanel();
+        else $("setup-section").classList.add("hidden");
+      });
+      $("btn-hide-rules").addEventListener("click", function () {
+        $("setup-section").classList.add("hidden");
+      });
+      $("btn-copy-rules").addEventListener("click", function () {
+        var text = $("rules-code").textContent;
+        var done = function () { $("btn-copy-rules").textContent = "✓ Đã copy Rules!"; setTimeout(function () { $("btn-copy-rules").textContent = "📋 Copy Rules"; }, 2200); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(fb);
+        else fb();
+        function fb() { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }
+      });
+
+      $("btn-toggle-demo").addEventListener("click", function () {
+        if (state.demo) { state.demo = false; $("dashboard-section").classList.add("hidden"); return; }
+        var d = buildDemoData();
+        Object.assign(state, d, { demo: true });
+        renderDashboard();
+      });
+      $("btn-close-demo").addEventListener("click", function () { state.demo = false; $("dashboard-section").classList.add("hidden"); });
+      $("btn-export-csv").addEventListener("click", exportCsv);
+      $("btn-refresh").addEventListener("click", loadLiveFirestore);
+      $("rev-month-select").addEventListener("change", function () {
+        state.revMonth = this.value;
+        renderRevenue();
+      });
+      $("btn-signout").addEventListener("click", function () { if (window.KETAuth) window.KETAuth.signOut(); });
+      $("search-learner").addEventListener("input", renderTable);
+      $("sort-learner").addEventListener("change", function () {
+        var p = this.value.split(":"); state.sortKey = p[0]; state.sortDir = p[1] || "desc"; renderTable();
+      });
+      document.querySelectorAll("th[data-sort]").forEach(function (th) {
+        th.addEventListener("click", function () {
+          var key = th.getAttribute("data-sort");
+          if (state.sortKey === key) state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+          else { state.sortKey = key; state.sortDir = key === "name" ? "asc" : "desc"; }
+          renderTable();
+        });
+      });
+
+      $("btn-manual-vip").addEventListener("click", function () {
+        var raw = $("manual-vip-input").value.trim();
+        var prod = $("manual-vip-plan").value;
+        var pm = getProductMeta(prod);
+        if (!raw) return;
+        if (raw.charAt(0) === "_") {
+          showBoxMsg("pay-msg", "err", "Không được ghi đè tài liệu nội bộ hệ thống (_*).");
+          return;
+        }
+        var found = state.learners.find(function (u) {
+          return u.uid === raw || String(u.email || "").toLowerCase() === raw.toLowerCase();
+        });
+        if (!found && raw.indexOf("@") >= 0) {
+          showBoxMsg("pay-msg", "warn", "Chưa tìm thấy học viên với Gmail này — hãy dùng mục Duyệt VIP Gmail hàng loạt bên dưới.");
+          return;
+        }
+        var targetUid = found ? found.uid : raw;
+        setEntitlement(targetUid, pm.patch, "Cấp thủ công " + pm.short + ": " + raw).then(function () {
+          $("manual-vip-input").value = "";
+          showBoxMsg("pay-msg", "ok", "✓ Đã cấp " + pm.short + " cho " + (found ? found.email : targetUid));
+        }).catch(function (err) {
+          handleFirestoreErr("pay-msg", "Lỗi cấp quyền", err);
+        });
+      });
+
+      $("mv-cycle-mode").addEventListener("change", function () {
+        state.monthlyVip.cycleMode = this.value === "calendar_month" ? "calendar_month" : "30days";
+      });
+      $("mv-search").addEventListener("input", renderMonthlyVip);
+
+      $("btn-mv-grant").addEventListener("click", function () {
+        var mv = window.KETMonthlyVip;
+        if (!mv) return;
+        var raw = $("mv-emails-input").value;
+        var parsed = mv.parseEmails(raw);
+        if (!parsed.valid.length) {
+          var invTxt = parsed.invalid.length ? (" Không hợp lệ: " + parsed.invalid.slice(0, 5).join(", ")) : "";
+          showBoxMsg("mv-msg", "warn", "Chưa tìm thấy Gmail hợp lệ nào để duyệt." + invTxt);
+          return;
+        }
+        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        var noteInput = $("mv-note-input").value.trim().slice(0, 100);
+        var now = Date.now();
+        var exp = mv.computeExpiresAt(mode, now);
+
+        var existing = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries.slice() : [];
+        var byEmail = Object.create(null);
+        existing.forEach(function (e, idx) { byEmail[String(e.email || "").toLowerCase()] = idx; });
+
+        var added = 0;
+        var renewed = 0;
+        parsed.valid.forEach(function (em) {
+          if (byEmail[em] !== undefined) {
+            var old = existing[byEmail[em]];
+            existing[byEmail[em]] = {
+              email: em,
+              hash: mv.hashEmail(em),
+              grantedAt: now,
+              expiresAt: exp,
+              note: noteInput || old.note || ""
+            };
+            renewed += 1;
+          } else {
+            existing.unshift({
+              email: em,
+              hash: mv.hashEmail(em),
+              grantedAt: now,
+              expiresAt: exp,
+              note: noteInput
+            });
+            added += 1;
+          }
+        });
+
+        $("mv-emails-input").value = "";
+        var summary = "Đã duyệt mới " + added + " Gmail" +
+          (renewed ? (", gia hạn " + renewed + " Gmail") : "") +
+          (parsed.duplicates ? (" (gộp " + parsed.duplicates + " trùng)") : "") +
+          (parsed.invalid.length ? (" (bỏ qua " + parsed.invalid.length + " dòng sai định dạng: " + parsed.invalid.slice(0, 4).join(", ") + ")") : "") +
+          " — hết hạn " + mv.formatDateVi(exp) + ".";
+        saveMonthlyVip(existing, mode, summary);
+      });
+
+      $("btn-mv-extend-all").addEventListener("click", function () {
+        var mv = window.KETMonthlyVip;
+        var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        if (!all.length) {
+          showBoxMsg("mv-msg", "info", "Danh sách VIP tháng đang trống.");
+          return;
+        }
+        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        var now = Date.now();
+        var next = all.map(function (e) {
+          return Object.assign({}, e, {
+            expiresAt: mv ? mv.extendExpiresAt(e.expiresAt, mode, now) : (Math.max(now, e.expiresAt) + 30 * 86400000)
+          });
+        });
+        saveMonthlyVip(next, mode, "Đã gia hạn +1 tháng cho toàn bộ " + next.length + " Gmail.");
+      });
+
+      $("btn-mv-clean-expired").addEventListener("click", function () {
+        var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        var now = Date.now();
+        var kept = all.filter(function (e) { return Number(e.expiresAt) > now; });
+        var removed = all.length - kept.length;
+        if (!removed) {
+          showBoxMsg("mv-msg", "info", "Không có Gmail nào hết hạn cần xóa.");
+          return;
+        }
+        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        saveMonthlyVip(kept, mode, "Đã xóa " + removed + " Gmail đã hết hạn.");
+      });
+
+      var mvResetTimer = null;
+      $("btn-mv-reset-all").addEventListener("click", function () {
+        var btn = this;
+        var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
+        if (!all.length) {
+          showBoxMsg("mv-msg", "info", "Danh sách VIP tháng đang trống.");
+          return;
+        }
+        if (btn.getAttribute("data-confirm") !== "1") {
+          btn.setAttribute("data-confirm", "1");
+          btn.textContent = "⚠ Bấm lại để xác nhận Reset";
+          if (mvResetTimer) window.clearTimeout(mvResetTimer);
+          mvResetTimer = window.setTimeout(function () {
+            btn.removeAttribute("data-confirm");
+            btn.textContent = "🔥 Reset toàn bộ đợt tháng";
+            mvResetTimer = null;
+          }, 5000);
+          return;
+        }
+        if (mvResetTimer) { window.clearTimeout(mvResetTimer); mvResetTimer = null; }
+        btn.removeAttribute("data-confirm");
+        btn.textContent = "🔥 Reset toàn bộ đợt tháng";
+        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        saveMonthlyVip([], mode, "Đã reset toàn bộ danh sách VIP tháng! Người mua vĩnh viễn không bị ảnh hưởng.");
+      });
+
+      ["cfg-bank", "cfg-acc-no", "cfg-acc-name", "cfg-amount", "cfg-prefix"].forEach(function (id) {
+        $(id).addEventListener("input", updateQrPreview);
+        $(id).addEventListener("change", updateQrPreview);
+      });
+      $("btn-preview-qr").addEventListener("click", updateQrPreview);
+
+      $("ref-type-select").addEventListener("change", function () {
+        $("ref-pct-input").disabled = this.value !== "discount";
+      });
+      $("ref-sc-all").addEventListener("change", function () {
+        if (this.checked) {
+          document.querySelectorAll("[data-ref-scope]").forEach(function (cb) { cb.checked = false; });
+        }
+      });
+      document.querySelectorAll("[data-ref-scope]").forEach(function (cb) {
+        cb.addEventListener("change", function () {
+          if (this.checked) $("ref-sc-all").checked = false;
+          var anyChecked = Array.from(document.querySelectorAll("[data-ref-scope]")).some(function (x) { return x.checked; });
+          if (!anyChecked) $("ref-sc-all").checked = true;
+        });
+      });
+      $("btn-copy-ctv-link").addEventListener("click", function () {
+        var link = "https://ndtlovemyself.github.io/ket-vocab-games/ctv.html";
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+        var b = this;
+        b.textContent = "✓ Đã copy link";
+        setTimeout(function () { b.textContent = "🔗 Copy link ctv.html"; }, 1800);
+      });
+
+      $("btn-add-ctv").addEventListener("click", async function () {
+        var email = $("ctv-email-input").value.trim().toLowerCase();
+        if (!email || email.indexOf("@") < 1 || email.indexOf(".") < 0) {
+          showBoxMsg("ctv-staff-msg", "warn", "Vui lòng nhập Gmail cộng tác viên hợp lệ.");
+          return;
+        }
+        var name = $("ctv-name-input").value.trim().slice(0, 80) || email.split("@")[0];
+        var promoCode = window.KETReferral ? window.KETReferral.normalizeCode($("ctv-code-input").value) : $("ctv-code-input").value.trim().toUpperCase();
+        var comm = Math.min(80, Math.max(0, Math.round(Number($("ctv-comm-input").value) || 0)));
+        var entry = { email: email, name: name, promoCode: promoCode, commissionPct: comm, active: true };
+        if (state.demo) {
+          state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== email; }).concat([entry]);
+          $("ctv-email-input").value = ""; $("ctv-name-input").value = ""; $("ctv-code-input").value = "";
+          renderCtvStaff();
+          renderNotifyPanel();
+          renderTable();
+          showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn!");
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          await fs.setDoc(fs.doc(api._fb.db, "ctv_staff", email), Object.assign({}, entry, { createdAt: fs.serverTimestamp() }), { merge: true });
+          state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== email; }).concat([entry]);
+          $("ctv-email-input").value = ""; $("ctv-name-input").value = ""; $("ctv-code-input").value = "";
+          renderCtvStaff();
+          renderNotifyPanel();
+          syncNotifyIfLive();
+          renderTable();
+          showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn! Gửi link ctv.html cho họ đăng nhập.");
+        } catch (err) {
+          handleFirestoreErr("ctv-staff-msg", "Lỗi thêm CTV", err);
+        }
+      });
+
+      function syncNotifyDraftFromInputs() {
+        state.notifyCfg = Object.assign({}, state.notifyCfg, {
+          adminEmail: $("nf-admin-email").value.trim().toLowerCase() || "nguyenducthinh1128@gmail.com",
+          extraEmails: $("nf-extra-emails").value.trim(),
+          includeCtvs: Boolean($("nf-include-ctv").checked),
+          adminKey: $("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey()
+        });
+        if ($("nf-admin-key").value.trim().length >= 8) saveDraftAdminKey($("nf-admin-key").value.trim());
+        renderNotifyPanel();
+      }
+      ["nf-admin-email", "nf-extra-emails", "nf-admin-key"].forEach(function (id) {
+        if ($(id)) $(id).addEventListener("input", syncNotifyDraftFromInputs);
+      });
+      if ($("nf-include-ctv")) $("nf-include-ctv").addEventListener("change", syncNotifyDraftFromInputs);
+
+      if ($("btn-nf-toggle-key")) {
+        $("btn-nf-toggle-key").addEventListener("click", function () {
+          var inp = $("nf-admin-key");
+          if (!inp) return;
+          var show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          this.textContent = show ? "🙈 Ẩn" : "👁 Hiện";
+        });
+      }
+
+      $("btn-nf-check").addEventListener("click", async function () {
+        var api = window.KETOrderNotify;
+        var webhookUrl = $("nf-webhook-url").value.trim();
+        var adminKey = saveDraftAdminKey($("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey());
+        if (state.demo) {
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Kết nối Apps Script OK (LMS CỦA NDT Mailer OK · còn 100 email/ngày).");
+          return;
+        }
+        if (!api || !api.isValidWebhookUrl(webhookUrl)) {
+          showBoxMsg("nf-msg", "warn", "URL Apps Script không hợp lệ. Phải có dạng https://script.google.com/macros/s/.../exec");
+          return;
+        }
+        showBoxMsg("nf-msg", "info", "⏳ Đang kiểm tra kết nối /exec...");
+        var res = await api.checkWebhookHealth(webhookUrl, adminKey);
+        if (res.ok) {
+          var quotaTxt = (typeof res.quotaLeft === "number" && res.quotaLeft >= 0) ? " · còn " + res.quotaLeft + " email/ngày" : "";
+          showBoxMsg("nf-msg", "ok", "✓ Kết nối Apps Script OK (" + (res.service || "Mailer OK") + quotaTxt + ").");
+        } else {
+          showBoxMsg("nf-msg", "err", "✕ " + (res.error || res.message || "Không kết nối được /exec."));
+        }
+      });
+
+      $("btn-nf-save").addEventListener("click", async function () {
+        var api = window.KETOrderNotify;
+        var adminEmail = $("nf-admin-email").value.trim().toLowerCase() || "nguyenducthinh1128@gmail.com";
+        var extraEmails = $("nf-extra-emails").value.trim();
+        var webhookUrl = $("nf-webhook-url").value.trim();
+        var adminKey = saveDraftAdminKey($("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey());
+        var enabled = Boolean($("nf-enabled").checked);
+        var includeCtvs = Boolean($("nf-include-ctv").checked);
+
+        if ((enabled || webhookUrl) && (!api || !api.isValidWebhookUrl(webhookUrl))) {
+          showBoxMsg("nf-msg", "warn", "URL Apps Script không hợp lệ. Phải có dạng https://script.google.com/macros/s/.../exec");
+          return;
+        }
+
+        state.notifyCfg = Object.assign({}, state.notifyCfg, {
+          enabled: enabled,
+          webhookUrl: webhookUrl,
+          adminEmail: adminEmail,
+          extraEmails: extraEmails,
+          includeCtvs: includeCtvs,
+          adminKey: adminKey
+        });
+        if ($("nf-admin-key")) $("nf-admin-key").value = adminKey;
+        if (api) api.setConfigFromPayment({ notifyEnabled: enabled, notifyWebhookUrl: webhookUrl });
+        renderNotifyPanel();
+
+        if (state.demo) {
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Đã lưu cấu hình thông báo Gmail" + (enabled ? " (Đang bật)." : " (Đang tắt)."));
+          return;
+        }
+        try {
+          var authApi = window.KETAuth;
+          var fs = authApi._fb.fsMod;
+          var db = authApi._fb.db;
+          await Promise.all([
+            fs.setDoc(fs.doc(db, "config", "payment"), {
+              notifyEnabled: enabled,
+              notifyWebhookUrl: webhookUrl
+            }, { merge: true }),
+            fs.setDoc(fs.doc(db, "entitlements", "_notify_admin"), {
+              adminKey: adminKey,
+              adminEmail: adminEmail,
+              extraEmails: extraEmails,
+              includeCtvs: includeCtvs,
+              lastSyncAt: fs.serverTimestamp()
+            }, { merge: true })
+          ]);
+          var syncRes = { ok: true, skipped: true };
+          if (enabled && api && api.isValidWebhookUrl(webhookUrl)) {
+            syncRes = await api.syncRecipients(webhookUrl, adminKey, getNotifyRecipients());
+          }
+          if (syncRes.ok) {
+            showBoxMsg("nf-msg", "ok", "✓ Đã lưu cấu hình Gmail và đồng bộ " + getNotifyRecipients().ctvEmails.length + " CTV!");
+          } else {
+            var syncErr = String(syncRes.error || syncRes.message || "");
+            if (syncErr.indexOf("ADMIN_KEY") >= 0) {
+              showBoxMsg("nf-msg", "warn", "Đã lưu Firestore nhưng Sai ADMIN_KEY khi đồng bộ Apps Script. Hãy mở Code.gs copy chuỗi var ADMIN_KEY = '...' dán vào ô Mã khóa bí mật ở trên rồi bấm Lưu lại (hoặc copy Code.gs mới & triển khai Phiên bản mới).");
+            } else {
+              showBoxMsg("nf-msg", "warn", "Đã lưu Firestore nhưng đồng bộ sang Apps Script chưa thành công: " + (syncErr || "kiểm tra quyền Web App."));
+            }
+          }
+        } catch (err) {
+          handleFirestoreErr("nf-msg", "Lỗi lưu cấu hình Gmail", err);
+        }
+      });
+
+      $("btn-nf-test").addEventListener("click", async function () {
+        var api = window.KETOrderNotify;
+        var webhookUrl = $("nf-webhook-url").value.trim();
+        var adminKey = saveDraftAdminKey($("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey());
+        state.notifyCfg.adminKey = adminKey;
+        if ($("nf-admin-key")) $("nf-admin-key").value = adminKey;
+        var includeCtvsInTest = Boolean($("nf-test-ctv").checked);
+        var rec = {
+          adminEmail: $("nf-admin-email").value.trim().toLowerCase() || "nguyenducthinh1128@gmail.com",
+          ctvEmails: Boolean($("nf-include-ctv").checked) ? getNotifyRecipients().ctvEmails : [],
+          extraEmails: api ? api.parseEmailList($("nf-extra-emails").value) : []
+        };
+        if (state.demo) {
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Đã mô phỏng gửi email Test tới " + rec.adminEmail + (includeCtvsInTest && rec.ctvEmails.length ? " + " + rec.ctvEmails.length + " CTV" : "") + ".");
+          return;
+        }
+        if (!api || !api.isValidWebhookUrl(webhookUrl)) {
+          showBoxMsg("nf-msg", "warn", "Vui lòng nhập URL Apps Script hợp lệ trước khi gửi Test.");
+          return;
+        }
+        showBoxMsg("nf-msg", "info", "⏳ Đang gửi email Test qua Apps Script...");
+        var res = await api.sendTestEmail(webhookUrl, adminKey, {
+          adminEmail: rec.adminEmail,
+          ctvEmails: rec.ctvEmails,
+          extraEmails: rec.extraEmails,
+          includeCtvsInTest: includeCtvsInTest
+        });
+        if (res.ok) {
+          showBoxMsg("nf-msg", "ok", "✓ Đã gửi email Test thành công tới " + ((res.sentTo || [rec.adminEmail]).join(", ")) + "! (Lưu ý: nếu Admin tự gửi cho chính Gmail của mình, kiểm tra cả mục Tất cả thư / Đã gửi / Thư rác).");
+        } else {
+          var errText = String(res.error || res.message || "");
+          if (errText.indexOf("ADMIN_KEY") >= 0) {
+            showBoxMsg("nf-msg", "err", "✕ Sai ADMIN_KEY: mở Code.gs trên Apps Script, copy chuỗi trong var ADMIN_KEY = '...' dán vào ô Mã khóa bí mật ở trên rồi bấm Lưu & Test lại (không cần triển khai lại).");
+          } else {
+            showBoxMsg("nf-msg", "err", "✕ Gửi email Test thất bại: " + (errText || "kiểm tra quyền Web App."));
+          }
+        }
+      });
+
+      $("btn-nf-copy-code").addEventListener("click", function () {
+        var b = this;
+        var code = $("nf-script-code") ? $("nf-script-code").textContent : "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(function () {});
+        }
+        b.textContent = "✓ Đã copy Code.gs";
+        setTimeout(function () { b.textContent = "📋 Copy mã Apps Script (Code.gs)"; }, 2000);
+      });
+
+      $("btn-add-ref-code").addEventListener("click", function () {
+        var raw = $("ref-code-input").value;
+        var code = window.KETReferral ? window.KETReferral.normalizeCode(raw) : String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        if (!code || code.length < 3) {
+          showBoxMsg("ref-msg", "warn", "Mã giới thiệu phải dài tối thiểu 3 ký tự (chữ in hoa, số, - hoặc _).");
+          return;
+        }
+        var type = $("ref-type-select").value;
+        var pct = type === "free" ? 100 : (type === "discount" ? Math.min(95, Math.max(5, Math.round(Number($("ref-pct-input").value) || 50))) : 0);
+        var scopes = $("ref-sc-all").checked
+          ? ["all"]
+          : Array.from(document.querySelectorAll("[data-ref-scope]:checked")).map(function (cb) { return cb.getAttribute("data-ref-scope"); });
+        if (!scopes.length) scopes = ["all"];
+        var entry = {
+          code: code,
+          type: type,
+          discountPct: pct,
+          scopes: scopes,
+          active: true,
+          note: $("ref-note-input").value.trim().slice(0, 120)
+        };
+        var next = state.referralCodes.filter(function (c) { return c.code !== code; }).concat([entry]);
+        $("ref-code-input").value = "";
+        $("ref-note-input").value = "";
+        saveReferralCodes(next, "Đã lưu mã giới thiệu " + code + "!");
+      });
+
+      $("btn-save-qr").addEventListener("click", async function () {
+        var bankId = $("cfg-bank").value.trim();
+        var cfgObj = {
+          bankId: bankId,
+          bankName: BANK_NAMES[bankId] || bankId,
+          accountNo: $("cfg-acc-no").value.trim().replace(/\s+/g, ""),
+          accountName: $("cfg-acc-name").value.trim().toUpperCase(),
+          amount: Math.max(1000, Number($("cfg-amount").value) || 20000),
+          notePrefix: ($("cfg-prefix").value.trim() || "KETVIP").toUpperCase(),
+          contactZalo: $("cfg-zalo").value.trim()
+        };
+        if (!cfgObj.bankId || !cfgObj.accountNo) {
+          showBoxMsg("qr-msg", "warn", "Vui lòng chọn Ngân hàng và nhập Số tài khoản.");
+          return;
+        }
+        state.payCfg = Object.assign({}, state.payCfg, cfgObj);
+        updateQrPreview();
+        if (state.demo) {
+          showBoxMsg("qr-msg", "ok", "✓ (Demo) Đã lưu cấu hình VietQR " + cfgObj.bankName + " · " + cfgObj.accountNo + " · " + formatVnd(cfgObj.amount));
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "config", "payment"), cfgObj, { merge: true });
+          showBoxMsg("qr-msg", "ok", "✓ Đã lưu cấu hình VietQR lên Firestore! Học viên sẽ thấy mã QR mới ngay.");
+        } catch (err) {
+          handleFirestoreErr("qr-msg", "Lỗi lưu VietQR", err);
+        }
+      });
+
+      $("btn-fill-sample-json").addEventListener("click", function () {
+        $("ct-json").value = JSON.stringify({
+          id: "a2-custom-1",
+          level: "A2",
+          index: 6,
+          free: false,
+          title: "Weekend Museum Tour",
+          topic: "Culture & Travel",
+          durationMin: 8,
+          parts: [
+            {
+              num: 1,
+              type: "mcq",
+              title: "Short Conversation",
+              instructions: "Choose the correct answer.",
+              audioUrl: "",
+              script: [
+                { qId: "a2-custom-1-q1", speaker: "Ben", voice: "male_uk", text: "Shall we meet at the museum at nine? Actually, it opens at ten on Sundays." }
+              ],
+              questions: [
+                {
+                  id: "a2-custom-1-q1",
+                  num: 1,
+                  type: "mcq",
+                  skill: "distractor",
+                  prompt: "What time does the museum open on Sunday?",
+                  options: ["9:00", "10:00", "11:00"],
+                  answer: 1,
+                  evidence: "opens at ten on Sundays",
+                  whyWrong: { "0": "9 giờ là giờ Ben đề xuất ban đầu trước khi sửa lại.", "2": "Không có thông tin 11 giờ trong đoạn thoại." },
+                  fixTip: "Nghe tiếp sau từ 'Actually' để bắt thông tin đúng cuối cùng.",
+                  vocabTags: ["open", "Sunday", "actually"]
+                }
+              ]
+            }
+          ]
+        }, null, 2);
+      });
+
+      $("btn-save-custom-test").addEventListener("click", async function () {
+        var raw = $("ct-json").value.trim();
+        if (!raw) { showBoxMsg("ct-msg", "warn", "Chưa có dữ liệu JSON."); return; }
+        var obj;
+        try { obj = JSON.parse(raw); } catch (e) { showBoxMsg("ct-msg", "err", "JSON không hợp lệ: " + e.message); return; }
+        if (!obj.id || !/^[a-zA-Z0-9_-]{3,64}$/.test(String(obj.id)) || !/^(A1|A2|B1|B2|C1|C2)$/.test(String(obj.level || "")) || !obj.title || !Array.isArray(obj.parts) || !obj.parts.length) {
+          showBoxMsg("ct-msg", "err", "Thiếu trường bắt buộc hoặc id không hợp lệ (chỉ chữ, số, -, _; 3–64 ký tự).");
+          return;
+        }
+        var badAudio = obj.audioUrl && !/^(https:\/\/|\.\/audio\/|audio\/)/i.test(String(obj.audioUrl).trim());
+        if (!badAudio) {
+          badAudio = obj.parts.some(function (p) {
+            return p && p.audioUrl && !/^(https:\/\/|\.\/audio\/|audio\/)/i.test(String(p.audioUrl).trim());
+          });
+        }
+        if (badAudio) {
+          showBoxMsg("ct-msg", "err", "audioUrl không hợp lệ (phải bắt đầu bằng https:// hoặc ./audio/).");
+          return;
+        }
+        if (state.demo) {
+          state.customTests = state.customTests.filter(function (x) { return x.id !== obj.id; }).concat([obj]);
+          renderCustomTests();
+          showBoxMsg("ct-msg", "ok", "✓ (Demo) Đã thêm đề " + obj.id + " vào cấp " + obj.level);
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "custom_tests", obj.id), obj);
+          state.customTests = state.customTests.filter(function (x) { return x.id !== obj.id; }).concat([obj]);
+          renderCustomTests();
+          showBoxMsg("ct-msg", "ok", "✓ Đã lưu đề riêng " + obj.id + " lên Firestore! Trang listening-tests/ sẽ hiện ngay.");
+        } catch (err) {
+          handleFirestoreErr("ct-msg", "Lỗi lưu đề", err);
+        }
+      });
+
+      $("btn-admin-google").addEventListener("click", function () {
+        $("ag-err").classList.add("hidden");
+        window.KETAuth.signIn().catch(function (err) {
+          $("ag-err").textContent = "Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối");
+          $("ag-err").classList.remove("hidden");
+        });
+      });
+
+      document.addEventListener("ket-auth-user", function (e) {
+        var detail = e.detail;
+        var api = window.KETAuth;
+        if (!api || !api.configured) return;
+        $("setup-section").classList.add("hidden");
+        var user = detail && detail.user;
+        if (!user) {
+          $("hdr-sub").textContent = "Chưa đăng nhập Google quản trị";
+          $("dashboard-section").classList.add("hidden");
+          $("btn-show-rules").classList.add("hidden");
+          $("btn-refresh").classList.add("hidden");
+          $("btn-export-csv").classList.add("hidden");
+          $("btn-signout").classList.add("hidden");
+          $("auth-gate-section").classList.remove("hidden");
+          $("btn-admin-google").classList.remove("hidden");
+          return;
+        }
+        $("btn-signout").classList.remove("hidden");
+        if (!detail.isAdmin) {
+          $("hdr-sub").textContent = "Không có quyền quản trị: " + (user.email || "");
+          $("dashboard-section").classList.add("hidden");
+          $("btn-show-rules").classList.add("hidden");
+          $("auth-gate-section").classList.remove("hidden");
+          $("ag-title").textContent = "⛔ Chỉ dành cho Admin";
+          $("ag-desc").textContent = "Tài khoản " + (user.email || "") + " không nằm trong adminEmails.";
+          $("btn-admin-google").classList.add("hidden");
+          return;
+        }
+        $("auth-gate-section").classList.add("hidden");
+        $("btn-show-rules").classList.remove("hidden");
+        $("btn-refresh").classList.remove("hidden");
+        loadLiveFirestore();
+      });
+
+      document.addEventListener("DOMContentLoaded", function () {
+        var api = window.KETAuth;
+        if (!api || !api.configured) {
+          $("hdr-sub").textContent = "Chế độ cài đặt — Chưa dán cấu hình Firebase";
+          $("setup-section").classList.remove("hidden");
+          var params = new URLSearchParams(location.search || "");
+          if (params.get("demo") === "1") {
+            Object.assign(state, buildDemoData(), { demo: true });
+            renderDashboard();
+          }
+        } else {
+          $("hdr-sub").textContent = "Đang xác thực tài khoản Google...";
+        }
+      });
+    })();
+  

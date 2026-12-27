@@ -857,16 +857,36 @@
       }
     }
 
+    function escHtmlGame(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeWordObj(w) {
+      if (!w || typeof w !== 'object') return null;
+      const word = String(w.w || '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 64);
+      if (!word) return null;
+      return {
+        w: word,
+        m: String(w.m || '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 120),
+        e: String(w.e || '').replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, 240)
+      };
+    }
+
     function onNetKill(evt) {
       if (!inMatch || !mpMode || !evt) return;
       const myId = mpRoomInfo ? mpRoomInfo.myId : '';
       const isMeKiller = evt.killerId === myId;
       const isMeVictim = evt.victimId === myId;
-      const wordTag = evt.word && evt.word.w ? ` (${evt.word.w})` : '';
+      const safeWord = sanitizeWordObj(evt.word);
+      const wordTag = safeWord ? ` (${safeWord.w})` : '';
       pushKill(
         `[${evt.killerName}] ${evt.gun} ${evt.isHs ? '🎯HS' : '▸'} [${evt.victimName}]${wordTag}`,
         evt.isHs,
-        isMeKiller ? evt.word : null
+        isMeKiller ? safeWord : null
       );
       if (isMeKiller) {
         showKillPopup(evt.isHs ? `💥 HEADSHOT! +${evt.pts}` : `+${evt.pts} PVP KILL`, evt.isHs);
@@ -1028,11 +1048,15 @@
       while (elKf.children.length > 4) elKf.lastChild.remove();
       setTimeout(() => d.remove(), 4800);
       if (wordObj) {
-        elWordFlash.innerHTML = `🎯 <strong>${wordObj.w}</strong> = ${wordObj.m}<div style="font-size:0.72rem;color:#CBD5E1;margin-top:2px;">${wordObj.e.replace(/\*\*(.+?)\*\*/g, '<strong class="kw">$1</strong>')}</div>`;
+        const safeW = escHtmlGame(String(wordObj.w || '').slice(0, 64));
+        const safeM = escHtmlGame(String(wordObj.m || '').slice(0, 120));
+        const safeE = escHtmlGame(String(wordObj.e || '').slice(0, 240))
+          .replace(/\*\*(.+?)\*\*/g, '<strong class="kw">$1</strong>');
+        elWordFlash.innerHTML = `🎯 <strong>${safeW}</strong> = ${safeM}<div style="font-size:0.72rem;color:#CBD5E1;margin-top:2px;">${safeE}</div>`;
         elWordFlash.classList.remove('hidden');
         if (wfTo) clearTimeout(wfTo);
         wfTo = setTimeout(() => elWordFlash.classList.add('hidden'), 3600);
-        Audio.speak(wordObj.w);
+        Audio.speak(String(wordObj.w || '').slice(0, 64));
       }
     }
 

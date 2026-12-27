@@ -134,6 +134,7 @@
       '</div>' +
       '<div class="tq-actions">' +
         '<a class="tq-btn sm" href="../index.html">← LMS Của NDT</a>' +
+        '<button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>' +
         '<a class="tq-btn sm" href="' + esc(DATA.otherSubjectUrl) + '">' + esc(DATA.otherSubjectLabel) + '</a>' +
         (showProvBtn ? '<button type="button" class="tq-btn sm primary" id="btn-prov-2025">🗺 Tra cứu 34 tỉnh 2025</button>' : '') +
         simBtn +
@@ -143,6 +144,11 @@
   }
 
   function bindTopbar() {
+    var thBtn = appRoot.querySelector("[data-lms-theme-toggle]");
+    if (thBtn && window.LMSTheme) {
+      window.LMSTheme.sync();
+      thBtn.addEventListener("click", function () { window.LMSTheme.toggle(); });
+    }
     var sim = appRoot.querySelector("#btn-sim-free");
     if (sim) sim.addEventListener("click", function () { PW.setSimulateFree(!PW.isSimulateFree()); });
     var up = appRoot.querySelector("#btn-up-top");
@@ -592,7 +598,9 @@
     });
     appRoot.querySelectorAll("[data-reveal]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var el = appRoot.querySelector('[data-fc-ans="' + b.getAttribute("data-reveal") + '"]');
+        var rid = b.getAttribute("data-reveal");
+        var escRid = (window.CSS && typeof window.CSS.escape === "function") ? window.CSS.escape(String(rid || "")) : String(rid || "").replace(/[^a-zA-Z0-9_-]/g, "\\$&");
+        var el = appRoot.querySelector('[data-fc-ans="' + escRid + '"]');
         if (el) el.classList.remove("blurred");
         b.remove();
       });

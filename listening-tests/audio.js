@@ -394,7 +394,7 @@
     _activeMultiExtract = Boolean(part && ("multiExtract" in part ? part.multiExtract : (part.num === 1 || part.num === 3)));
 
     var customMp3 = (part && part.audioUrl) || opts.testAudioUrl || "";
-    if (customMp3) {
+    if (customMp3 && /^(https:\/\/|\.\/audio\/|audio\/)/i.test(String(customMp3).trim())) {
       playMp3(customMp3, opts, false, null);
       return;
     }

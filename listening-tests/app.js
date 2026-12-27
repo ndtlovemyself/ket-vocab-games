@@ -773,8 +773,12 @@
           : (part.options || []);
         var usedNow = usedKeyMapForQuestions(qsScope);
 
-        // Refresh bank item badges
-        var bankEl = stage.querySelector('[data-bank-id="' + bankId + '"]');
+    var cssEsc = function (v) {
+      return (window.CSS && typeof window.CSS.escape === "function")
+        ? window.CSS.escape(String(v || ""))
+        : String(v || "").replace(/[^a-zA-Z0-9_-]/g, "\\$&");
+    };
+    var bankEl = stage.querySelector('[data-bank-id="' + cssEsc(bankId) + '"]');
         if (bankEl) {
           bankEl.querySelectorAll("[data-bank-key]").forEach(function (it) {
             var k = it.getAttribute("data-bank-key");
@@ -800,7 +804,7 @@
           var myNum = qNum(q, qi + 1);
           var cardEl = document.getElementById("card-" + q.id);
           if (cardEl) cardEl.classList.toggle("answered", Boolean(qVal));
-          stage.querySelectorAll('[data-match-qid="' + q.id + '"]').forEach(function (pBtn) {
+          stage.querySelectorAll('[data-match-qid="' + cssEsc(q.id) + '"]').forEach(function (pBtn) {
             var pk = pBtn.getAttribute("data-match-key");
             var isSel = qVal === pk;
             var owners = usedNow[pk] || [];
@@ -809,7 +813,7 @@
             pBtn.classList.toggle("used-other", usedOther);
             pBtn.setAttribute("aria-pressed", String(isSel));
           });
-          var pickedEl = stage.querySelector('[data-picked-for="' + q.id + '"]');
+          var pickedEl = stage.querySelector('[data-picked-for="' + cssEsc(q.id) + '"]');
           if (pickedEl) {
             var hit = bankScope.find(function (b) { return b.key === qVal; });
             pickedEl.innerHTML = hit

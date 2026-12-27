@@ -62,6 +62,13 @@
   var _watchdogTimer = null;
   var _spriteEndTimer = null;
 
+  function isSafeBridgeUrl(url) {
+    var v = String(url || "").trim();
+    if (!v) return false;
+    return /^https?:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?$/i.test(v) ||
+      /^https:\/\/[A-Za-z0-9.-]+(:\d{2,5})?$/i.test(v);
+  }
+
   function loadSettings() {
     var out = Object.assign({}, DEFAULT_SETTINGS);
     try {
@@ -72,7 +79,9 @@
           if (parsed.mode === "auto" || parsed.mode === "bridge" || parsed.mode === "browser") out.mode = parsed.mode;
           if (parsed.accent === "en-GB" || parsed.accent === "en-US" || parsed.accent === "en-AU") out.accent = parsed.accent;
           if (typeof parsed.browserVoiceName === "string") out.browserVoiceName = parsed.browserVoiceName;
-          if (typeof parsed.bridgeUrl === "string" && parsed.bridgeUrl.trim()) out.bridgeUrl = parsed.bridgeUrl.trim().replace(/\/+$/, "");
+          if (typeof parsed.bridgeUrl === "string" && isSafeBridgeUrl(parsed.bridgeUrl.trim().replace(/\/+$/, ""))) {
+            out.bridgeUrl = parsed.bridgeUrl.trim().replace(/\/+$/, "");
+          }
           if (typeof parsed.omniInstruct === "string" && parsed.omniInstruct.trim()) out.omniInstruct = parsed.omniInstruct.trim();
           if (typeof parsed.warmEq === "boolean") out.warmEq = parsed.warmEq;
           if (typeof parsed.chime === "boolean") out.chime = parsed.chime;
@@ -786,15 +795,22 @@
 
     wrap.querySelector("#kv-bridge-url").addEventListener("change", function () {
       var v = (this.value || "").trim().replace(/\/+$/, "");
-      if (v) {
+      if (isSafeBridgeUrl(v)) {
         settings.bridgeUrl = v;
         saveSettings();
+      } else {
+        this.value = settings.bridgeUrl;
       }
     });
 
     wrap.querySelector("#kv-ping-btn").addEventListener("click", function () {
       var msg = wrap.querySelector("#kv-ping-msg");
       var urlVal = (wrap.querySelector("#kv-bridge-url").value || settings.bridgeUrl).trim().replace(/\/+$/, "");
+      if (!isSafeBridgeUrl(urlVal)) {
+        msg.className = "kv-ping-msg err";
+        msg.textContent = "URL bridge không hợp lệ (chỉ cho phép http://127.0.0.1:PORT, http://localhost:PORT hoặc https://).";
+        return;
+      }
       settings.bridgeUrl = urlVal;
       saveSettings();
       msg.className = "kv-ping-msg";
@@ -831,7 +847,13 @@
     var bar = wrap.querySelector("#kv-status-bar");
     if (_bridgeOnline) {
       bar.className = "kv-status-bar bridge-on";
-      bar.innerHTML = "<span>🧬 OmniVoice Bridge Online (" + (_bridgeEngine || "ready") + ")</span><span>HD + Live</span>";
+      bar.textContent = "";
+      var s1 = document.createElement("span");
+      s1.textContent = "🧬 OmniVoice Bridge Online (" + String(_bridgeEngine || "ready").slice(0, 48) + ")";
+      var s2 = document.createElement("span");
+      s2.textContent = "HD + Live";
+      bar.appendChild(s1);
+      bar.appendChild(s2);
     } else if (vCount > 0 || ltCount > 0) {
       bar.className = "kv-status-bar";
       var label = vCount > 0 ? (vCount.toLocaleString("vi-VN") + " từ Studio HD") : (ltCount + " đề nghe Studio HD");

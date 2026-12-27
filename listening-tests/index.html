@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi" data-ka-page="listening-tests">
+<html lang="vi" data-ka-page="listening-tests" data-lms-editorial="1">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: https: http://127.0.0.1:8765 http://localhost:8765; connect-src 'self' data: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com http://127.0.0.1:8765 http://localhost:8765; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>LMS CỦA NDT · CEFR Listening A1–C2 — Đề Thi Thật 4–5 Part</title>
   <meta name="description" content="LMS CỦA NDT — Hệ thống đề luyện nghe chuẩn thi thật CEFR A1–C2 (4–5 Part, 20–30 câu/đề). Miễn phí 2 đề/cấp, phân tích lỗi sai &amp; tự tạo lộ trình học 7 ngày." />
   <meta property="og:type" content="website" />
@@ -16,10 +18,12 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css?v=202606ref1" />
-  <link rel="stylesheet" href="../shared/auth-sync.css?v=202605auth" />
+  <link rel="stylesheet" href="../shared/lms-theme.css?v=202606ui1" />
+  <link rel="stylesheet" href="../shared/auth-sync.css?v=202606ui1" />
   <link rel="stylesheet" href="../shared/voice-engine.css?v=202606v1" />
+  <script src="../shared/theme-toggle.js?v=202606ui1"></script>
 </head>
 <body>
   <div class="lt-shell">
@@ -40,6 +44,7 @@
 
       <div class="lt-top-actions">
         <a class="lt-btn sm" href="../index.html">← LMS Của NDT</a>
+        <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <button type="button" class="lt-btn sm" id="btn-roadmap-top">🗺 Lộ trình học</button>
         <button type="button" class="lt-btn sm" id="btn-voice-studio" title="Chọn giọng đọc AI Studio / OmniVoice">🎙 Giọng AI</button>
         <button type="button" class="lt-btn sm hidden" id="btn-sim-free" title="Xem giao diện khóa 20k như học viên thường">👁 Thử góc nhìn Free</button>
@@ -52,17 +57,17 @@
 
   <script src="./data/meta.js?v=202606lt4"></script>
   <script src="./audio/index.js?v=202606v2"></script>
-  <script src="../shared/voice-engine.js?v=202606v1"></script>
-  <script src="./audio.js?v=202606v2"></script>
+  <script src="../shared/voice-engine.js?v=202606sec1"></script>
+  <script src="./audio.js?v=202606sec1"></script>
   <script src="./store.js?v=202606lt"></script>
   <script src="./diagnostics.js?v=202606lt4"></script>
-  <script src="../shared/referral.js?v=202606ctv1"></script>
-  <script src="../shared/monthly-vip.js?v=202606mv1"></script>
+  <script src="../shared/referral.js?v=202606sec1"></script>
+  <script src="../shared/monthly-vip.js?v=202606sec1"></script>
   <script src="../shared/payment-proof.js?v=202606proof1"></script>
-  <script src="../shared/order-notify.js?v=202606notify2"></script>
+  <script src="../shared/order-notify.js?v=202606sec1"></script>
   <script src="./paywall.js?v=202606notify1"></script>
-  <script src="./app.js?v=202606ctvvip1"></script>
+  <script src="./app.js?v=202606sec1"></script>
   <script src="../shared/firebase-config.js?v=202605live"></script>
-  <script src="../shared/auth-sync.js?v=202606ctvvip1"></script>
+  <script src="../shared/auth-sync.js?v=202606sec1"></script>
 </body>
 </html>

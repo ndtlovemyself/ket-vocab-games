@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi" data-ka-page="hub">
+<html lang="vi" data-ka-page="hub" data-lms-editorial="1">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>LMS CỦA NDT</title>
   <meta name="description" content="LMS CỦA NDT — Hệ thống học tập &amp; ôn thi trực tuyến: Từ vựng A2/KET, 40 đề Listening A1–C2, Quiz Du lịch 2025 và Speaking A2." />
   <meta property="og:type" content="website" />
@@ -20,66 +22,95 @@
   <meta name="twitter:image" content="https://ndtlovemyself.github.io/ket-vocab-games/shared/og-lms-ndt.png?v=202606og1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/auth-sync.css?v=202605auth" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=202606ui1" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=202606ui1" />
+  <script src="./shared/theme-toggle.js?v=202606ui1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
-      background: #070D1B;
-      color: #F8FAFC;
+      font-family: var(--ff-body);
+      background-color: var(--page);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 1.15rem 1rem 2.5rem;
-      background-image:
-        radial-gradient(circle at 14% 10%, rgba(14, 165, 233, 0.22), transparent 42%),
-        radial-gradient(circle at 86% 18%, rgba(168, 85, 247, 0.16), transparent 38%),
-        radial-gradient(circle at 75% 88%, rgba(245, 158, 11, 0.18), transparent 44%);
+      padding: 0 0 3rem;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 1180px; width: 100%; min-width: 0; }
+    .wrap {
+      width: 100%;
+      max-width: 1200px;
+      padding: 0 1.25rem;
+      min-width: 0;
+    }
+
+    /* Sticky Editorial Topbar (ForumFlash rhythm) */
+    .lms-topbar-shell {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      width: 100%;
+      background: var(--surface-veil);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
     .lms-topbar {
+      max-width: 1200px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
       flex-wrap: wrap;
-      padding: 0.75rem 1rem;
-      margin-bottom: 1.55rem;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      backdrop-filter: blur(10px);
-      max-width: 100%;
+      min-height: 70px;
+      padding: 0.65rem 1.25rem;
     }
     .lms-brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.7rem;
       text-decoration: none;
-      color: inherit;
+      color: var(--ink);
       min-width: 0;
     }
     .lms-logo-mark {
       width: 40px;
       height: 40px;
-      border-radius: 11px;
+      border-radius: 12px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif;
-      font-size: 1.08rem;
+      font-family: var(--ff-display);
+      font-size: 0.96rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      color: #0F172A;
-      background: linear-gradient(135deg, #38BDF8, #FBBF24);
-      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #004646, #0A7D74);
+      box-shadow: 0 6px 16px rgba(0, 70, 70, 0.2);
     }
     .lms-brand-txt { display: flex; flex-direction: column; min-width: 0; }
-    .lms-brand-name { font-size: 1.02rem; font-weight: 800; line-height: 1.15; color: #F8FAFC; }
-    .lms-brand-sub { font-size: 0.72rem; color: #94A3B8; line-height: 1.2; }
+    .lms-brand-name {
+      font-family: var(--ff-display);
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: #004646;
+    }
+    :root[data-theme="dark"] .lms-brand-name { color: #EAF2F1; }
+    .lms-brand-sub {
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
     .lms-top-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
     .lms-pill {
       display: inline-flex;
@@ -87,357 +118,412 @@
       gap: 5px;
       padding: 0.36rem 0.72rem;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      color: #BAE6FD;
-      background: rgba(14, 165, 233, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #004646;
+      background: var(--mint-soft);
+      border: 1px solid rgba(10, 125, 116, 0.24);
       white-space: nowrap;
     }
+    :root[data-theme="dark"] .lms-pill { color: #8FE5DA; }
     .lms-admin-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 0.38rem 0.8rem;
-      border-radius: 10px;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 700;
-      color: #0F172A;
-      background: linear-gradient(180deg, #FDE047, #F59E0B);
+      color: #FFFFFF;
+      background: #004646;
+      border: 1px solid #003838;
       text-decoration: none;
       white-space: nowrap;
-      transition: transform 0.12s ease;
+      transition: transform 0.12s ease, background 0.14s ease;
     }
-    .lms-admin-btn:hover { transform: translateY(-1px); }
-    header { text-align: center; margin-bottom: 1.45rem; }
+    .lms-admin-btn:hover { background: #0A615E; transform: translateY(-1px); }
+    :root[data-theme="dark"] .lms-admin-btn {
+      background: #27C4B5;
+      border-color: #4CC8BB;
+      color: #052623;
+    }
+
+    /* Editorial Hero */
+    .lms-hero {
+      padding: 2.3rem 0 1.45rem;
+      text-align: left;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: end;
+    }
     .kicker {
-      display: inline-block;
-      font-size: 0.74rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
       font-weight: 800;
-      letter-spacing: 1.1px;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #7DD3FC;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 13px;
+      color: #0A7D74;
+      margin-bottom: 0.8rem;
+    }
+    :root[data-theme="dark"] .kicker { color: #4CC8BB; }
+    .kicker::before {
+      content: "";
+      width: 18px;
+      height: 2px;
       border-radius: 999px;
-      margin-bottom: 0.75rem;
+      background: currentColor;
     }
     h1 {
-      font-size: clamp(2.1rem, 4.8vw, 3.3rem);
+      font-family: var(--ff-display);
+      font-size: clamp(2.35rem, 4.9vw, 3.6rem);
       font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.6rem;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+      color: #004646;
+      margin-bottom: 0.8rem;
     }
+    :root[data-theme="dark"] h1 { color: #EAF2F1; }
     h1 span {
-      background: linear-gradient(90deg, #38BDF8 0%, #FDE047 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      color: #0A7D74;
+      position: relative;
+      display: inline-block;
     }
+    :root[data-theme="dark"] h1 span { color: #4CC8BB; }
     .sub {
-      color: #CBD5E1;
-      font-size: 0.96rem;
-      max-width: 720px;
-      margin: 0 auto 1.25rem;
-      line-height: 1.55;
+      color: var(--ink-soft);
+      font-size: 1rem;
+      max-width: 600px;
+      line-height: 1.62;
     }
+    .sub strong { color: var(--ink); font-weight: 700; }
+
+    /* Stats Bar */
     .lms-stats {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.7rem;
-      max-width: 920px;
-      margin: 0 auto 1.15rem;
+      width: 100%;
     }
     .lms-stat {
       min-width: 0;
-      padding: 0.75rem 0.65rem;
-      border-radius: 14px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      text-align: center;
+      padding: 0.95rem 1rem;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
     }
     .lms-stat strong {
       display: block;
-      font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif;
-      font-size: 1.6rem;
+      font-family: var(--ff-display);
+      font-size: 1.68rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
       line-height: 1.08;
-      color: #FDE047;
+      color: #004646;
     }
+    :root[data-theme="dark"] .lms-stat strong { color: #4CC8BB; }
     .lms-stat span {
       display: block;
-      font-size: 0.73rem;
-      color: #CBD5E1;
-      margin-top: 2px;
-      line-height: 1.25;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* Editorial Learning Flow Container */
+    .lms-flow-shell {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 1.55rem;
+      box-shadow: var(--shadow-md);
+    }
+    .lms-flow-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .lms-sec-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #0A7D74;
+      margin-bottom: 0.25rem;
+    }
+    :root[data-theme="dark"] .lms-sec-eyebrow { color: #4CC8BB; }
+    .lms-flow-title {
+      font-family: var(--ff-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
     }
     .lms-filter-bar {
       display: flex;
-      justify-content: center;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.35rem;
+      gap: 0.45rem;
     }
     .lms-filter-btn {
-      font-family: inherit;
+      font-family: var(--ff-body);
       font-size: 0.8rem;
       font-weight: 700;
-      padding: 0.48rem 0.95rem;
+      padding: 0.48rem 0.92rem;
       border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(15, 23, 42, 0.8);
-      color: #CBD5E1;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink-soft);
       cursor: pointer;
       transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .lms-filter-btn:hover { border-color: #38BDF8; color: #F8FAFC; }
+    .lms-filter-btn:hover {
+      border-color: var(--mint);
+      background: var(--mint-soft);
+      color: #004646;
+    }
+    :root[data-theme="dark"] .lms-filter-btn:hover { color: #EAF2F1; }
     .lms-filter-btn.active {
-      background: linear-gradient(90deg, #0EA5E9, #0284C7);
-      border-color: #7DD3FC;
+      background: #004646;
+      border-color: #004646;
       color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32);
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.15rem;
-    }
-    .card {
-      border-radius: 20px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      text-decoration: none;
-      color: inherit;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-    .card:hover { transform: translateY(-5px); }
-
-    /* KET Play Card */
-    .card-play {
-      background: #FFFFFF;
-      color: #0F172A;
-      border: 3px solid #38BDF8;
-      box-shadow: 0 12px 32px rgba(14, 165, 233, 0.25);
-    }
-    .card-play .banner {
-      background: linear-gradient(135deg, #0284C7, #10B981);
-      color: #FFFFFF;
-      padding: 1.4rem 1.5rem;
-    }
-    .card-play h2 { font-family: "Fredoka", "Be Vietnam Pro", sans-serif; font-size: 1.9rem; line-height: 1.1; }
-    .card-play .cta {
-      background: #0EA5E9;
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #0284C7;
+    :root[data-theme="dark"] .lms-filter-btn.active {
+      background: #27C4B5;
+      border-color: #4CC8BB;
+      color: #052623;
     }
 
-    /* KET Fire Card */
-    .card-fire {
-      background: #111827;
-      color: #F8FAFC;
-      border: 3px solid #FACC15;
-      box-shadow: 0 12px 32px rgba(245, 158, 11, 0.25);
-    }
-    .card-fire .banner {
-      background: linear-gradient(135deg, #1E1B14, #B91C1C 65%, #EA580C);
-      color: #FFFFFF;
-      padding: 1.4rem 1.5rem;
-    }
-    .card-fire h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.15rem; letter-spacing: 0.8px; line-height: 1; color: #FACC15; }
-    .card-fire .cta {
-      background: linear-gradient(180deg, #FACC15, #F59E0B);
-      color: #0F172A;
-      box-shadow: 0 4px 0 #92400E;
-    }
-
-    /* KET Krunker Card */
-    .card-krunker {
-      background: #181D29;
-      color: #F8FAFC;
-      border: 3px solid #FBC02D;
-      box-shadow: 0 12px 32px rgba(251, 192, 45, 0.22);
-    }
-    .card-krunker .banner {
-      background: linear-gradient(135deg, #1E293B, #92400E 65%, #D97706);
-      color: #FFFFFF;
-      padding: 1.4rem 1.5rem;
-    }
-    .card-krunker h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.15rem; letter-spacing: 0.8px; line-height: 1; color: #FFFFFF; }
-    .card-krunker h2 span { color: #FBC02D; }
-    .card-krunker .features { color: #CBD5E1; }
-    .card-krunker .cta {
-      background: linear-gradient(180deg, #FDE047, #F59E0B);
-      color: #0F172A;
-      box-shadow: 0 4px 0 #92400E;
-    }
-
-    /* CEFR Listening A1–C2 Card */
-    .card-listening {
-      background: #101B2E;
-      color: #F8FAFC;
-      border: 3px solid #A855F7;
-      box-shadow: 0 12px 32px rgba(168, 85, 247, 0.24);
-    }
-    .card-listening .banner {
-      background: linear-gradient(135deg, #1E3A8A, #6D28D9 62%, #0284C7);
-      color: #FFFFFF;
-      padding: 1.4rem 1.5rem;
-    }
-    .card-listening h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.05rem; letter-spacing: 0.6px; line-height: 1; color: #FFFFFF; }
-    .card-listening h2 span { color: #FDE047; }
-    .card-listening .features { color: #CBD5E1; }
-    .card-listening .cta {
-      background: linear-gradient(180deg, #38BDF8, #0284C7);
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #075985;
-    }
-
-    /* Kinh tế Du lịch Card */
-    .card-ktdl {
-      background: #0F1D2B;
-      color: #F8FAFC;
-      border: 3px solid #14B8A6;
-      box-shadow: 0 12px 32px rgba(20, 184, 166, 0.22);
-    }
-    .card-ktdl .banner {
-      background: linear-gradient(135deg, #0F766E, #0284C7 70%, #0EA5E9);
-      color: #FFFFFF;
-      padding: 1.4rem 1.5rem;
-    }
-    .card-ktdl h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.05rem; letter-spacing: 0.6px; line-height: 1; color: #FFFFFF; }
-    .card-ktdl h2 span { color: #99F6E4; }
-    .card-ktdl .features { color: #CBD5E1; }
-    .card-ktdl .cta {
-      background: linear-gradient(180deg, #2DD4BF, #0D9488);
-      color: #042F2E;
-      box-shadow: 0 4px 0 #115E59;
-    }
-
-    /* Địa lý Du lịch VN Card */
-    .card-dldl {
-      background: #1C1612;
-      color: #F8FAFC;
-      border: 3px solid #F59E0B;
-      box-shadow: 0 12px 32px rgba(245, 158, 11, 0.22);
-    }
-    .card-dldl .banner {
-      background: linear-gradient(135deg, #9A3412, #EA580C 62%, #D97706);
-      color: #FFFFFF;
-      padding: 1.4rem 1.5rem;
-    }
-    .card-dldl h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.05rem; letter-spacing: 0.6px; line-height: 1; color: #FFFFFF; }
-    .card-dldl h2 span { color: #FDE68A; }
-    .card-dldl .features { color: #CBD5E1; }
-    .card-dldl .cta {
-      background: linear-gradient(180deg, #FBBF24, #D97706);
-      color: #0F172A;
-      box-shadow: 0 4px 0 #92400E;
-    }
-
-    /* Speaking TA 1–2 Card */
-    .card-sp12 {
-      background: #0D1F1D;
-      color: #F8FAFC;
-      border: 3px solid #10B981;
-      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.22);
-    }
-    .card-sp12 .banner {
-      background: linear-gradient(135deg, #065F46, #0D9488 58%, #0284C7);
-      color: #FFFFFF;
-      padding: 1.4rem 1.5rem;
-    }
-    .card-sp12 h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.05rem; letter-spacing: 0.6px; line-height: 1; color: #FFFFFF; }
-    .card-sp12 h2 span { color: #A7F3D0; }
-    .card-sp12 .features { color: #CBD5E1; }
-    .card-sp12 .cta {
-      background: linear-gradient(180deg, #34D399, #059669);
-      color: #022C22;
-      box-shadow: 0 4px 0 #065F46;
-    }
-
-    /* Speaking TA 3–4 Card */
-    .card-sp34 {
-      background: #1B1226;
-      color: #F8FAFC;
-      border: 3px solid #EC4899;
-      box-shadow: 0 12px 32px rgba(236, 72, 153, 0.22);
-    }
-    .card-sp34 .banner {
-      background: linear-gradient(135deg, #9D174D, #BE185D 56%, #7C3AED);
-      color: #FFFFFF;
-      padding: 1.4rem 1.5rem;
-    }
-    .card-sp34 h2 { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.05rem; letter-spacing: 0.6px; line-height: 1; color: #FFFFFF; }
-    .card-sp34 h2 span { color: #FBCFE8; }
-    .card-sp34 .features { color: #CBD5E1; }
-    .card-sp34 .cta {
-      background: linear-gradient(180deg, #F472B6, #DB2777);
-      color: #FFFFFF;
-      box-shadow: 0 4px 0 #831843;
-    }
-
-    .banner-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
-    .ico { font-size: 2.5rem; }
-    .banner small { display: block; font-size: 0.84rem; opacity: 0.92; margin-top: 4px; font-weight: 600; }
-
-    .body {
-      padding: 1.3rem 1.5rem 1.5rem;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 0.9rem;
-    }
-    .features { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.88rem; }
-    .card-play .features { color: #334155; }
-    .card-fire .features { color: #CBD5E1; }
-
-    .cta {
-      margin-top: auto;
-      display: block;
-      text-align: center;
-      padding: 0.85rem 1rem;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 1rem;
-      letter-spacing: 0.4px;
-    }
-    footer {
-      text-align: center;
-      margin-top: 1.8rem;
-      font-size: 0.8rem;
-      color: #94A3B8;
-    }
+    /* Banners */
     .mv-hub-banner {
       display: flex;
       align-items: center;
       gap: 0.7rem;
       flex-wrap: wrap;
-      padding: 0.85rem 1.15rem;
+      padding: 0.85rem 1.05rem;
       margin-bottom: 1rem;
       border-radius: 14px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(16, 185, 129, 0.16));
-      border: 1.5px solid rgba(251, 191, 36, 0.55);
-      color: #FEF3C7;
+      background: var(--sample-field);
+      border: 1px solid var(--sample-edge);
+      color: #713F12;
       font-size: 0.86rem;
-      line-height: 1.45;
+      line-height: 1.48;
     }
-    .mv-hub-banner strong { color: #FDE68A; }
-    @media (max-width: 980px) {
+    :root[data-theme="dark"] .mv-hub-banner { color: #FDE68A; }
+    .mv-hub-banner strong { color: #451A03; }
+    :root[data-theme="dark"] .mv-hub-banner strong { color: #FEF3C7; }
+    .mv-hub-banner.ctv-banner {
+      background: var(--mint-soft);
+      border-color: rgba(10, 125, 116, 0.38);
+      color: #004646;
+    }
+    :root[data-theme="dark"] .mv-hub-banner.ctv-banner { color: #A7F3D0; }
+    .ed-banner-link {
+      margin-left: auto;
+      font-weight: 800;
+      color: #004646;
+      text-decoration: none;
+    }
+    :root[data-theme="dark"] .ed-banner-link { color: #4CC8BB; }
+
+    /* Course Grid — Clean Editorial Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.05rem;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card::before {
+      content: "";
+      height: 4px;
+      width: 100%;
+      background: var(--card-accent, #004646);
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--card-accent, var(--mint));
+      box-shadow: var(--shadow-md);
+    }
+    .card:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .card-play { --card-accent: #0284C7; --card-tint: #E0F2FE; --card-ink: #075985; }
+    .card-fire { --card-accent: #D97706; --card-tint: #FDF3E2; --card-ink: #92400E; }
+    .card-krunker { --card-accent: #B45309; --card-tint: #FEF3C7; --card-ink: #78350F; }
+    .card-listening { --card-accent: #004646; --card-tint: #E6F5F3; --card-ink: #004646; }
+    .card-ktdl { --card-accent: #0D9488; --card-tint: #CCFBF1; --card-ink: #115E59; }
+    .card-dldl { --card-accent: #C2410C; --card-tint: #FFEDD5; --card-ink: #9A3412; }
+    .card-sp12 { --card-accent: #059669; --card-tint: #D1FAE5; --card-ink: #065F46; }
+    .card-sp34 { --card-accent: #6D28D9; --card-tint: #F3E8FF; --card-ink: #5B21B6; }
+
+    :root[data-theme="dark"] .card-play { --card-tint: #132C3C; --card-ink: #7DD3FC; }
+    :root[data-theme="dark"] .card-fire { --card-tint: #322414; --card-ink: #FCD34D; }
+    :root[data-theme="dark"] .card-krunker { --card-tint: #302614; --card-ink: #FDE68A; }
+    :root[data-theme="dark"] .card-listening { --card-accent: #27C4B5; --card-tint: #163734; --card-ink: #7FE5DA; }
+    :root[data-theme="dark"] .card-ktdl { --card-tint: #143330; --card-ink: #5EEAD4; }
+    :root[data-theme="dark"] .card-dldl { --card-tint: #331F16; --card-ink: #FDBA74; }
+    :root[data-theme="dark"] .card-sp12 { --card-tint: #143227; --card-ink: #6EE7B7; }
+    :root[data-theme="dark"] .card-sp34 { --card-tint: #281D3D; --card-ink: #D8B4FE; }
+
+    .banner {
+      padding: 1.2rem 1.35rem 0.65rem;
+    }
+    .banner-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .card-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--card-tint);
+      color: var(--card-ink);
+      margin-bottom: 0.5rem;
+    }
+    .banner h2 {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+    .banner h2 span { color: var(--card-ink); }
+    .banner small {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.38;
+    }
+    .ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      background: var(--card-tint);
+      flex-shrink: 0;
+    }
+
+    .body {
+      padding: 0.65rem 1.35rem 1.3rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 1rem;
+    }
+    .features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+    .features strong { color: var(--ink); font-weight: 700; }
+    .features code {
+      font-family: var(--ff-mono);
+      font-size: 0.78em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--cream);
+      color: var(--card-ink);
+    }
+
+    .cta {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.72rem 1rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: var(--card-tint);
+      color: var(--card-ink);
+      border: 1px solid transparent;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .card:hover .cta {
+      background: var(--card-accent);
+      color: #FFFFFF;
+    }
+    :root[data-theme="dark"] .card-listening:hover .cta { color: #052623; }
+
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      padding: 0 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    footer a {
+      color: #004646;
+      font-weight: 700;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(0, 70, 70, 0.3);
+    }
+    :root[data-theme="dark"] footer a {
+      color: #4CC8BB;
+      border-bottom-color: rgba(76, 200, 187, 0.35);
+    }
+
+    @media (max-width: 920px) {
+      .lms-hero { grid-template-columns: 1fr; padding-top: 1.6rem; }
       .grid { grid-template-columns: 1fr; }
+      .lms-flow-shell { padding: 1.15rem; border-radius: 22px; }
     }
-    @media (max-width: 680px) {
-      .lms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .lms-topbar { padding: 0.65rem 0.8rem; }
-      .lms-pill { font-size: 0.7rem; padding: 0.3rem 0.6rem; }
-      .lms-admin-btn { font-size: 0.72rem; padding: 0.32rem 0.68rem; }
-      .lms-filter-btn { font-size: 0.75rem; padding: 0.42rem 0.78rem; }
+    @media (max-width: 600px) {
+      .wrap, .lms-topbar { padding-inline: 0.9rem; }
+      .lms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+      .lms-stat { padding: 0.78rem 0.85rem; }
+      .lms-stat strong { font-size: 1.42rem; }
+      .lms-pill { display: none; }
+      .lms-admin-btn { font-size: 0.72rem; padding: 0.35rem 0.7rem; }
+      .lms-filter-btn { font-size: 0.75rem; padding: 0.42rem 0.76rem; }
+      .banner { padding: 1rem 1rem 0.55rem; }
+      .body { padding: 0.55rem 1rem 1rem; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <a class="skip-link" href="#main-courses">Bỏ qua tới danh sách học phần</a>
+
+  <div class="lms-topbar-shell">
     <nav class="lms-topbar" aria-label="Thanh điều hướng LMS Của NDT">
       <a class="lms-brand" href="./index.html">
         <span class="lms-logo-mark" aria-hidden="true">NDT</span>
@@ -448,273 +534,232 @@
       </a>
       <div class="lms-top-actions">
         <span class="lms-pill">🎓 8 Học phần</span>
+        <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <a class="lms-admin-btn" href="./admin.html">📊 Quản trị</a>
       </div>
     </nav>
+  </div>
 
-    <header>
-      <span class="kicker">HỆ THỐNG QUẢN LÝ HỌC TẬP · LMS</span>
-      <h1>LMS Của <span>NDT</span></h1>
-      <p class="sub"><strong>1.941 từ vựng A2/KET</strong> · <strong>40 đề Listening A1–C2</strong> · 2 bộ <strong>Quiz Du lịch 2025</strong> (free 50%) · 2 bộ <strong>Speaking TA 1–2 &amp; 3–4</strong> (free 1/3 đầu, mở full 10k hoặc combo 15k).</p>
+  <div class="wrap">
+    <header class="lms-hero">
+      <div>
+        <span class="kicker">HỆ THỐNG QUẢN LÝ HỌC TẬP · LMS</span>
+        <h1>LMS Của <span>NDT</span></h1>
+        <p class="sub"><strong>1.941 từ vựng A2/KET</strong> · <strong>40 đề Listening A1–C2</strong> · 2 bộ <strong>Quiz Du lịch 2025</strong> (free 50%) · 2 bộ <strong>Speaking TA 1–2 &amp; 3–4</strong> (free 1/3 đầu, mở full 10k hoặc combo 15k).</p>
+      </div>
       <div class="lms-stats" aria-label="Thống kê nhanh LMS Của NDT">
-        <div class="lms-stat"><strong>8</strong><span>Học phần</span></div>
-        <div class="lms-stat"><strong>1.941</strong><span>Từ vựng A2/KET</span></div>
+        <div class="lms-stat"><strong>8</strong><span>Học phần đang mở</span></div>
+        <div class="lms-stat"><strong>1.941</strong><span>Từ vựng sạch A2/KET</span></div>
         <div class="lms-stat"><strong>40 Đề</strong><span>Listening A1–C2</span></div>
-        <div class="lms-stat"><strong>285+</strong><span>Câu Du lịch &amp; 98 Chủ đề Speaking</span></div>
+        <div class="lms-stat"><strong>285+</strong><span>Câu Du lịch &amp; 98 chủ đề Nói</span></div>
       </div>
     </header>
 
-    <div class="lms-filter-bar" role="tablist" aria-label="Lọc học phần">
-      <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (8)</button>
-      <button type="button" class="lms-filter-btn" data-filter="eng" role="tab" aria-selected="false">🎧 Nghe &amp; Nói (3)</button>
-      <button type="button" class="lms-filter-btn" data-filter="tourism" role="tab" aria-selected="false">📘 Du lịch (2)</button>
-      <button type="button" class="lms-filter-btn" data-filter="games" role="tab" aria-selected="false">🎮 Game Từ vựng (3)</button>
-    </div>
+    <section class="lms-flow-shell" aria-label="Chọn nội dung học">
+      <div class="lms-flow-head">
+        <div>
+          <div class="lms-sec-eyebrow">01 · Lộ trình học</div>
+          <div class="lms-flow-title">Chọn học phần để bắt đầu</div>
+        </div>
+        <div class="lms-filter-bar" role="tablist" aria-label="Lọc học phần">
+          <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (8)</button>
+          <button type="button" class="lms-filter-btn" data-filter="eng" role="tab" aria-selected="false">🎧 Nghe &amp; Nói (3)</button>
+          <button type="button" class="lms-filter-btn" data-filter="tourism" role="tab" aria-selected="false">📘 Du lịch (2)</button>
+          <button type="button" class="lms-filter-btn" data-filter="games" role="tab" aria-selected="false">🎮 Game Từ vựng (3)</button>
+        </div>
+      </div>
 
-    <div id="hub-mv-banner" class="mv-hub-banner" style="display:none;" aria-live="polite"></div>
-    <div id="hub-ctv-banner" class="mv-hub-banner" style="display:none;border-color:rgba(45,212,191,0.6);background:linear-gradient(135deg,rgba(20,184,166,0.18),rgba(245,158,11,0.16));" aria-live="polite"></div>
+      <div id="hub-mv-banner" class="mv-hub-banner" style="display:none;" aria-live="polite"></div>
+      <div id="hub-ctv-banner" class="mv-hub-banner ctv-banner" style="display:none;" aria-live="polite"></div>
 
-    <main class="grid">
-      <a class="card card-play" data-cat="games" href="./ket-play/">
-        <div class="banner">
-          <div class="banner-top">
-            <div>
-              <h2>KET Play</h2>
-              <small>Phong cách Games to Learn English · 6 Chế Độ</small>
+      <main id="main-courses" class="grid">
+        <a class="card card-play" data-cat="games" href="./ket-play/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Game từ vựng · 6 chế độ</span>
+                <h2>KET Play</h2>
+                <small>Phong cách Games to Learn English · Học nhanh 4 giờ</small>
+              </div>
+              <span class="ico" aria-hidden="true">🎮</span>
             </div>
-            <span class="ico" aria-hidden="true">🎮</span>
           </div>
-        </div>
-        <div class="body">
-          <ul class="features">
-            <li>⚡ <strong>Fast English:</strong> Nghe nhanh bấm đúng, bật chế độ Nghe thuần</li>
-            <li>👾 <strong>Monster Vocab:</strong> Lộ trình 3 bước Nghe → Ghép → Phản xạ</li>
-            <li>🐝 <strong>Spelling Bee &amp; 🔗 Synonym Link:</strong> Đánh vần + ghép cụm đồng nghĩa</li>
-            <li>🎧 <strong>Context Listen &amp; 🚀 4-Hour Sprint:</strong> Nghe câu điền từ + lướt siêu tốc 4 giờ</li>
-          </ul>
-          <span class="cta">▶ VÀO CHƠI KET PLAY</span>
-        </div>
-      </a>
+          <div class="body">
+            <ul class="features">
+              <li>⚡ <strong>Fast English:</strong> Nghe nhanh bấm đúng, bật chế độ Nghe thuần</li>
+              <li>👾 <strong>Monster Vocab:</strong> Lộ trình 3 bước Nghe → Ghép → Phản xạ</li>
+              <li>🐝 <strong>Spelling Bee &amp; Synonym Link:</strong> Đánh vần + ghép cụm đồng nghĩa</li>
+              <li>🎧 <strong>Context Listen &amp; 4-Hour Sprint:</strong> Nghe câu điền từ + lướt siêu tốc 4 giờ</li>
+            </ul>
+            <span class="cta"><span>Vào chơi KET Play</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
 
-      <a class="card card-fire" data-cat="games" href="./ket-fire/">
-        <div class="banner">
-          <div class="banner-top">
-            <div>
-              <h2>KET FIRE</h2>
-              <small>Free Fire Battle Royale · PvP Online &amp; 3 Chế Độ Solo</small>
+        <a class="card card-fire" data-cat="games" href="./ket-fire/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">PvP Online · Sinh tồn</span>
+                <h2>KET FIRE</h2>
+                <small>Free Fire Battle Royale · PvP Online &amp; 3 Chế Độ Solo</small>
+              </div>
+              <span class="ico" aria-hidden="true">🪂</span>
             </div>
-            <span class="ico" aria-hidden="true">🪂</span>
           </div>
-        </div>
-        <div class="body">
-          <ul class="features">
-            <li>🌐 <strong>PvP Online 2–8 Người Thật:</strong> Tạo phòng riêng gửi link mời bạn hoặc vào Phòng Công Khai bắn nhau trực tiếp trên Bermuda!</li>
-            <li>⚔️ <strong>Tử Chiến 4v4 &amp; AWM Nghe Thuần:</strong> Luyện phản xạ siêu tốc ~15 từ/phút &amp; nghe 100% chuẩn đề KET</li>
-            <li>💥 <strong>Headshot &lt;2.8s + Bom Keo &amp; Thính:</strong> Trả lời nhanh nâng MP40 → SCAR → AK47 → AWM Vàng giành BOOYAH!</li>
-            <li>📱 <strong>PC (Shooting Mode F1) &amp; Mobile:</strong> Hỗ trợ khóa chuột giả lập + tay cầm cảm ứng mượt</li>
-          </ul>
-          <span class="cta">🔥 NHẢY DÙ VÀO KET FIRE</span>
-        </div>
-      </a>
+          <div class="body">
+            <ul class="features">
+              <li>🌐 <strong>PvP Online 2–8 người thật:</strong> Tạo phòng riêng gửi link mời bạn hoặc vào Phòng Công Khai bắn trực tiếp!</li>
+              <li>⚔️ <strong>Tử Chiến 4v4 &amp; AWM Nghe Thuần:</strong> Phản xạ ~15 từ/phút &amp; nghe 100% chuẩn đề KET</li>
+              <li>💥 <strong>Headshot &lt;2.8s + Bom Keo &amp; Thính:</strong> Trả lời nhanh nâng MP40 → SCAR → AK47 → AWM Vàng giành BOOYAH!</li>
+              <li>📱 <strong>PC (Shooting Mode F1) &amp; Mobile:</strong> Hỗ trợ khóa chuột giả lập + tay cầm cảm ứng mượt</li>
+            </ul>
+            <span class="cta"><span>Nhảy dù vào KET FIRE</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
 
-      <a class="card card-krunker" data-cat="games" href="./ket-krunker/">
-        <div class="banner">
-          <div class="banner-top">
-            <div>
-              <h2>KRUNKER<span>.KET</span></h2>
-              <small>3D PBR FPS kiểu Krunker.io · Chế độ 30 / 100 Từ · 100 Súng</small>
+        <a class="card card-krunker" data-cat="games" href="./ket-krunker/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">3D FPS · 100 khẩu súng</span>
+                <h2>KRUNKER<span>.KET</span></h2>
+                <small>3D PBR FPS kiểu Krunker.io · Chế độ 30 / 100 Từ · 100 Súng</small>
+              </div>
+              <span class="ico" aria-hidden="true">🧱</span>
             </div>
-            <span class="ico" aria-hidden="true">🧱</span>
           </div>
-        </div>
-        <div class="body">
-          <ul class="features">
-            <li>🌐 <strong>Bắn PvP Online (Người vs Người):</strong> Tối đa 8 người thật/phòng thời gian thực · Phòng Công Khai #1–#3 &amp; Link mời bạn bè!</li>
-            <li>🔐 <strong>Chế độ 30 từ &amp; 👑 100 từ (x2 KR):</strong> Nạp 3 băng (30 từ) hoặc Marathon 10 băng (100 từ) để mở khóa trận đấu!</li>
-            <li>🔫 <strong>Kho 100 khẩu súng (tối đa 3 súng/trận):</strong> 3 súng miễn phí khởi đầu (AK-47, P90, AWM) — học 20 từ mới mở khóa vĩnh viễn bất kỳ khẩu nào khác!</li>
-            <li>📱 <strong>Chơi chéo PC &amp; Điện thoại:</strong> Tay cầm đa điểm + 65 trận chinh phục trọn 1.941 từ sạch A2/KET</li>
-          </ul>
-          <span class="cta">🧱 NẠP 30 TỪ &amp; BẮN KRUNKER 3D</span>
-        </div>
-      </a>
+          <div class="body">
+            <ul class="features">
+              <li>🌐 <strong>Bắn PvP Online (Người vs Người):</strong> Tối đa 8 người thật/phòng thời gian thực · Link mời bạn bè</li>
+              <li>🔐 <strong>Chế độ 30 từ &amp; 100 từ (x2 KR):</strong> Nạp 3 băng (30 từ) hoặc Marathon 10 băng (100 từ) để mở trận!</li>
+              <li>🔫 <strong>Kho 100 khẩu súng (tối đa 3 súng/trận):</strong> 3 súng miễn phí khởi đầu — học 20 từ mở vĩnh viễn súng mới</li>
+              <li>📱 <strong>Chơi chéo PC &amp; Điện thoại:</strong> Tay cầm đa điểm + 65 trận chinh phục trọn 1.941 từ sạch A2/KET</li>
+            </ul>
+            <span class="cta"><span>Nạp 30 từ &amp; bắn Krunker 3D</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
 
-      <a class="card card-listening" data-cat="eng" href="./listening-tests/">
-        <div class="banner">
-          <div class="banner-top">
-            <div>
-              <h2>LISTENING <span>A1–C2</span></h2>
-              <small>40 Đề Thi Thật · 1.070 Câu · 12 Đề Free · Full 20k</small>
+        <a class="card card-listening" data-cat="eng" href="./listening-tests/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">CEFR A1–C2 · Miễn phí 12 đề</span>
+                <h2>LISTENING <span>A1–C2</span></h2>
+                <small>40 Đề Thi Thật · 1.070 Câu · 12 Đề Free · Full 20k</small>
+              </div>
+              <span class="ico" aria-hidden="true">🎧</span>
             </div>
-            <span class="ico" aria-hidden="true">🎧</span>
           </div>
-        </div>
-        <div class="body">
-          <ul class="features">
-            <li>📚 <strong>Đủ 6 cấp độ A1 → C2 (30 đề gốc + 10 đề mới):</strong> Đủ 5 dạng chuẩn CEFR (MCQ, điền từ, T/F, Matching A–H), giọng AI đa vai &amp; Audioscript!</li>
-            <li>🎁 <strong>Miễn phí 2 đề/cấp (12 đề free):</strong> Mở khóa trọn đời toàn bộ 40+ đề chỉ <strong>20.000đ</strong> qua mã VietQR (duyệt nhanh 1 click).</li>
-            <li>🔍 <strong>Chỉ lỗi sai &amp; Cách sửa chi tiết:</strong> Giải thích từng đáp án sai, nút nghe lại đúng đoạn chứa đáp án &amp; từ vựng cần nhớ.</li>
-            <li>🗺 <strong>Tự tạo Lộ trình học 7 ngày:</strong> Đo 6 kỹ năng yếu nhất, liên kết game khắc phục &amp; luyện sửa lỗi sai ngay!</li>
-          </ul>
-          <span class="cta">🎧 VÀO LUYỆN NGHE A1–C2</span>
-        </div>
-      </a>
+          <div class="body">
+            <ul class="features">
+              <li>📚 <strong>Đủ 6 cấp độ A1 → C2 (30 đề gốc + 10 đề mới):</strong> Đủ 5 dạng chuẩn CEFR, giọng AI đa vai &amp; Audioscript</li>
+              <li>🎁 <strong>Miễn phí 2 đề/cấp (12 đề free):</strong> Mở khóa trọn đời toàn bộ 40+ đề chỉ <strong>20.000đ</strong> qua VietQR</li>
+              <li>🔍 <strong>Chỉ lỗi sai &amp; Cách sửa chi tiết:</strong> Giải thích từng đáp án sai, nút nghe lại đúng đoạn chứa đáp án</li>
+              <li>🗺 <strong>Tự tạo Lộ trình học 7 ngày:</strong> Đo 6 kỹ năng yếu nhất, liên kết game khắc phục ngay</li>
+            </ul>
+            <span class="cta"><span>Vào luyện nghe A1–C2</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
 
-      <a class="card card-ktdl" data-cat="tourism" href="./quiz-kinh-te-du-lich/">
-        <div class="banner">
-          <div class="banner-top">
-            <div>
-              <h2>KINH TẾ <span>DU LỊCH</span></h2>
-              <small>150 Câu Trắc Nghiệm · 6 Chương · Free 75 Câu</small>
+        <a class="card card-ktdl" data-cat="tourism" href="./quiz-kinh-te-du-lich/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Du lịch · Free 50%</span>
+                <h2>KINH TẾ <span>DU LỊCH</span></h2>
+                <small>150 Câu Trắc Nghiệm · 6 Chương · Free 75 Câu</small>
+              </div>
+              <span class="ico" aria-hidden="true">📘</span>
             </div>
-            <span class="ico" aria-hidden="true">📘</span>
           </div>
-        </div>
-        <div class="body">
-          <ul class="features">
-            <li>📚 <strong>Đủ 6 chương × 25 câu (150 câu):</strong> Bám sát đề cương gốc, giải thích nguyên văn sau mỗi đáp án A–D.</li>
-            <li>🎁 <strong>Miễn phí 50% đầu (Chương 1–3 · 75 câu):</strong> Mở khóa Chương 4–6 chỉ <strong>10.000đ</strong> hoặc <strong>Combo 2 môn 15.000đ</strong> (tiết kiệm 5k).</li>
-            <li>⏱ <strong>Đa chế độ học nhanh:</strong> Luyện theo chương, Thi thử trộn 20/40 câu tính giờ, Ôn câu sai &amp; Đề cương che/hiện đáp án.</li>
-            <li>⌨️ <strong>Hỗ trợ PC &amp; Điện thoại:</strong> Phím tắt 1–4/Enter, lưu tiến độ tự động qua Google Sign-In.</li>
-          </ul>
-          <span class="cta">📘 VÀO QUIZ KINH TẾ DU LỊCH</span>
-        </div>
-      </a>
+          <div class="body">
+            <ul class="features">
+              <li>📚 <strong>Đủ 6 chương × 25 câu (150 câu):</strong> Bám sát đề cương gốc, giải thích nguyên văn sau mỗi đáp án A–D</li>
+              <li>🎁 <strong>Miễn phí 50% đầu (Chương 1–3 · 75 câu):</strong> Mở Chương 4–6 chỉ <strong>10.000đ</strong> hoặc <strong>Combo 2 môn 15.000đ</strong></li>
+              <li>⏱ <strong>Đa chế độ học nhanh:</strong> Luyện theo chương, Thi thử trộn 20/40 câu tính giờ, Ôn câu sai &amp; Đề cương</li>
+              <li>⌨️ <strong>Hỗ trợ PC &amp; Điện thoại:</strong> Phím tắt 1–4/Enter, lưu tiến độ tự động qua Google Sign-In</li>
+            </ul>
+            <span class="cta"><span>Vào Quiz Kinh tế Du lịch</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
 
-      <a class="card card-dldl" data-cat="tourism" href="./quiz-dia-ly-du-lich/">
-        <div class="banner">
-          <div class="banner-top">
-            <div>
-              <h2>ĐỊA LÝ <span>DU LỊCH VN</span></h2>
-              <small>135 Câu · Cập Nhật 34 Tỉnh 2025 · Free 68 Câu</small>
+        <a class="card card-dldl" data-cat="tourism" href="./quiz-dia-ly-du-lich/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Du lịch · Cập nhật 2025</span>
+                <h2>ĐỊA LÝ <span>DU LỊCH VN</span></h2>
+                <small>135 Câu · Cập Nhật 34 Tỉnh 2025 · Free 68 Câu</small>
+              </div>
+              <span class="ico" aria-hidden="true">🗺</span>
             </div>
-            <span class="ico" aria-hidden="true">🗺</span>
           </div>
-        </div>
-        <div class="body">
-          <ul class="features">
-            <li>🧭 <strong>Cập nhật mới nhất 2025–2026:</strong> Đánh dấu 59 câu gắn nhãn <strong>[Sáp nhập 2025]</strong> &amp; <strong>[UNESCO 2025–2026]</strong>.</li>
-            <li>🆓 <strong>Tặng miễn phí Bảng tra cứu 34 tỉnh/TP 2025:</strong> Tìm nhanh tỉnh cũ → mới, trung tâm hành chính &amp; 11 tỉnh giữ nguyên.</li>
-            <li>🎁 <strong>Miễn phí 50% đầu (68/135 câu):</strong> Mở khóa câu 69–135 chỉ <strong>10.000đ</strong> hoặc <strong>Combo 2 môn 15.000đ</strong> qua VietQR.</li>
-            <li>⏱ <strong>Luyện phần, Thi thử 20/40 câu &amp; Flashcard:</strong> Ôn lại câu sai thông minh, giải thích chi tiết từng đáp án.</li>
-          </ul>
-          <span class="cta">🗺 VÀO QUIZ ĐỊA LÝ DU LỊCH VN</span>
-        </div>
-      </a>
+          <div class="body">
+            <ul class="features">
+              <li>🧭 <strong>Cập nhật mới nhất 2025–2026:</strong> Đánh dấu 59 câu gắn nhãn <strong>[Sáp nhập 2025]</strong> &amp; <strong>[UNESCO 2025–2026]</strong></li>
+              <li>🆓 <strong>Tặng miễn phí Bảng tra cứu 34 tỉnh/TP 2025:</strong> Tìm nhanh tỉnh cũ → mới &amp; 11 tỉnh giữ nguyên</li>
+              <li>🎁 <strong>Miễn phí 50% đầu (68/135 câu):</strong> Mở câu 69–135 chỉ <strong>10.000đ</strong> hoặc <strong>Combo 2 môn 15.000đ</strong></li>
+              <li>⏱ <strong>Luyện phần, Thi thử 20/40 câu &amp; Flashcard:</strong> Ôn lại câu sai thông minh, giải thích chi tiết</li>
+            </ul>
+            <span class="cta"><span>Vào Quiz Địa lý Du lịch VN</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
 
-      <a class="card card-sp12" data-cat="eng" href="./speaking-ta-12/">
-        <div class="banner">
-          <div class="banner-top">
-            <div>
-              <h2>SPEAKING <span>TA 1–2</span></h2>
-              <small>48 Chủ Đề · 7 Follow-up · 30 Câu Giao Tiếp · Free 1/3</small>
+        <a class="card card-sp12" data-cat="eng" href="./speaking-ta-12/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Speaking A2 · Free 1/3</span>
+                <h2>SPEAKING <span>TA 1–2</span></h2>
+                <small>48 Chủ Đề · 7 Follow-up · 30 Câu Giao Tiếp · Free 1/3</small>
+              </div>
+              <span class="ico" aria-hidden="true">🗣</span>
             </div>
-            <span class="ico" aria-hidden="true">🗣</span>
           </div>
-        </div>
-        <div class="body">
-          <ul class="features">
-            <li>📚 <strong>Đủ 3 phần học phần 1 &amp; 2 (A2):</strong> 48 chủ đề (phủ Topics 1–61), 7 câu Follow-up &amp; 10 nhóm giao tiếp (30 Q&amp;A).</li>
-            <li>🔊 <strong>Nghe AI đọc &amp; Che từ khóa:</strong> Chọn Anh–Anh / Anh–Mỹ, tốc độ 0.75–1.15x, che EN / chỉ giữ từ khóa / che dịch VI.</li>
-            <li>🃏 <strong>Flashcard che/hiện gọn nhẹ:</strong> Ôn nhanh theo thẻ, phím tắt <code>Space</code> / <code>← →</code> / <code>P</code>, đánh dấu đã thuộc.</li>
-            <li>🎁 <strong>Free 1/3 đầu (16 chủ đề + 2 + 3 nhóm):</strong> Mở full <strong>10.000đ</strong> hoặc <strong>Combo TA 1–4 chỉ 15.000đ</strong>.</li>
-          </ul>
-          <span class="cta">🗣 VÀO SPEAKING TA 1–2</span>
-        </div>
-      </a>
+          <div class="body">
+            <ul class="features">
+              <li>📚 <strong>Đủ 3 phần học phần 1 &amp; 2 (A2):</strong> 48 chủ đề (phủ Topics 1–61), 7 Follow-up &amp; 10 nhóm giao tiếp</li>
+              <li>🔊 <strong>Nghe AI đọc &amp; Che từ khóa:</strong> Anh–Anh / Anh–Mỹ, tốc độ 0.75–1.15x, che EN / giữ từ khóa / che VI</li>
+              <li>🃏 <strong>Flashcard che/hiện gọn nhẹ:</strong> Ôn nhanh theo thẻ, phím tắt <code>Space</code> / <code>← →</code> / <code>P</code></li>
+              <li>🎁 <strong>Free 1/3 đầu (16 chủ đề + 2 + 3 nhóm):</strong> Mở full <strong>10.000đ</strong> hoặc <strong>Combo TA 1–4 15.000đ</strong></li>
+            </ul>
+            <span class="cta"><span>Vào Speaking TA 1–2</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
 
-      <a class="card card-sp34" data-cat="eng" href="./speaking-ta-34/">
-        <div class="banner">
-          <div class="banner-top">
-            <div>
-              <h2>SPEAKING <span>TA 3–4</span></h2>
-              <small>Trọn Bộ 50 Đề (Test 1–50) · Gợi Ý Đề · Free 1/3</small>
+        <a class="card card-sp34" data-cat="eng" href="./speaking-ta-34/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Speaking A2 · Free 1/3</span>
+                <h2>SPEAKING <span>TA 3–4</span></h2>
+                <small>Trọn Bộ 50 Đề (Test 1–50) · Gợi Ý Đề · Free 1/3</small>
+              </div>
+              <span class="ico" aria-hidden="true">🎙</span>
             </div>
-            <span class="ico" aria-hidden="true">🎙</span>
           </div>
-        </div>
-        <div class="body">
-          <ul class="features">
-            <li>📝 <strong>Đủ 50 đề Speaking A2 (Test 1–50):</strong> Có sẵn gợi ý đề (Cue Card), bài mẫu 6 câu ngắn dễ thuộc &amp; Part 3 ở Test 10.</li>
-            <li>🔊 <strong>Đọc mẫu AI Anh–Anh / Mỹ:</strong> Nghe từng câu hoặc cả bài mượt mà, tô sáng câu đang đọc &amp; chỉnh tốc độ.</li>
-            <li>🃏 <strong>Chế độ Che/Hiện &amp; Flashcard:</strong> Tự nói theo từ khóa trước khi lật đáp án và bản dịch tiếng Việt.</li>
-            <li>🎁 <strong>Free 1/3 đầu (Test 1–17):</strong> Mở khóa Test 18–50 chỉ <strong>10.000đ</strong> hoặc <strong>Combo TA 1–4 chỉ 15.000đ</strong>.</li>
-          </ul>
-          <span class="cta">🎙 VÀO SPEAKING TA 3–4</span>
-        </div>
-      </a>
-    </main>
+          <div class="body">
+            <ul class="features">
+              <li>📝 <strong>Đủ 50 đề Speaking A2 (Test 1–50):</strong> Gợi ý đề (Cue Card), bài mẫu 6 câu ngắn &amp; Part 3 ở Test 10</li>
+              <li>🔊 <strong>Đọc mẫu AI Anh–Anh / Mỹ:</strong> Nghe từng câu hoặc cả bài mượt mà, tô sáng câu đang đọc</li>
+              <li>🃏 <strong>Chế độ Che/Hiện &amp; Flashcard:</strong> Tự nói theo từ khóa trước khi lật đáp án và dịch tiếng Việt</li>
+              <li>🎁 <strong>Free 1/3 đầu (Test 1–17):</strong> Mở khóa Test 18–50 chỉ <strong>10.000đ</strong> hoặc <strong>Combo TA 1–4 15.000đ</strong></li>
+            </ul>
+            <span class="cta"><span>Vào Speaking TA 3–4</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+      </main>
+    </section>
 
     <footer>
-      LMS Của NDT · Học trực tiếp trên PC &amp; Điện thoại · Đồng bộ tiến độ bằng Google (Firebase) · <a href="./admin.html" style="color:#38BDF8;font-weight:700;text-decoration:none;">📊 Quản trị &amp; Lượt truy cập</a>
+      LMS Của NDT · Học trực tiếp trên PC &amp; Điện thoại · Đồng bộ tiến độ bằng Google (Firebase) · <a href="./admin.html">Quản trị &amp; Lượt truy cập</a>
     </footer>
   </div>
+
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606ctvvip1"></script>
-  <script src="./shared/referral.js?v=202606ctv1"></script>
-  <script src="./shared/monthly-vip.js?v=202606mv1"></script>
-  <script>
-    (function () {
-      var mvBanner = document.getElementById("hub-mv-banner");
-      function escMv(s) {
-        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      }
-      function paintMonthlyVip() {
-        if (!mvBanner || !window.KETMonthlyVip) return;
-        var st = window.KETMonthlyVip.getCurrentUserStatus();
-        var user = window.KETAuth && typeof window.KETAuth.getUser === "function" ? window.KETAuth.getUser() : null;
-        if (st && st.active && user && user.email) {
-          mvBanner.style.display = "flex";
-          mvBanner.innerHTML =
-            "👑 Tài khoản <strong>" + escMv(user.email) + "</strong> đang có <strong>VIP Full toàn bộ web (5 mục)</strong> theo tháng — còn <strong>" +
-            st.daysLeft + " ngày</strong> (tự reset sau " + escMv(window.KETMonthlyVip.formatDateVi(st.expiresAt)) + ").";
-        } else {
-          mvBanner.style.display = "none";
-          mvBanner.textContent = "";
-        }
-      }
-      if (window.KETMonthlyVip && typeof window.KETMonthlyVip.onChange === "function") {
-        window.KETMonthlyVip.onChange(paintMonthlyVip);
-      }
-      document.addEventListener("ket-auth-user", paintMonthlyVip);
-      paintMonthlyVip();
-
-      var ctvBanner = document.getElementById("hub-ctv-banner");
-      function paintCtvBanner() {
-        if (!ctvBanner) return;
-        var a = window.KETAuth;
-        var user = a && typeof a.getUser === "function" ? a.getUser() : null;
-        var isCtv = Boolean(a && typeof a.isCtv === "function" && a.isCtv(user));
-        if (isCtv && user && user.email) {
-          ctvBanner.style.display = "flex";
-          ctvBanner.innerHTML =
-            "🤝 Cộng tác viên <strong>" + escMv(user.email) +
-            "</strong> được tự động mở <strong>VIP Full tất cả 5 môn học</strong>!" +
-            '<a href="./ctv.html" style="color:#5EEAD4;font-weight:800;margin-left:auto;text-decoration:none;">↗ Mở Cổng CTV</a>';
-        } else {
-          ctvBanner.style.display = "none";
-          ctvBanner.textContent = "";
-        }
-      }
-      document.addEventListener("ket-auth-user", paintCtvBanner);
-      paintCtvBanner();
-
-      var filterBtns = Array.from(document.querySelectorAll(".lms-filter-btn"));
-      var courseCards = Array.from(document.querySelectorAll("main.grid .card"));
-      filterBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var cat = btn.getAttribute("data-filter") || "all";
-          filterBtns.forEach(function (b) {
-            var active = b === btn;
-            b.classList.toggle("active", active);
-            b.setAttribute("aria-selected", String(active));
-          });
-          courseCards.forEach(function (card) {
-            var show = cat === "all" || card.getAttribute("data-cat") === cat;
-            card.style.display = show ? "" : "none";
-          });
-        });
-      });
-    })();
-  </script>
+  <script src="./shared/auth-sync.js?v=202606sec1"></script>
+  <script src="./shared/referral.js?v=202606sec1"></script>
+  <script src="./shared/monthly-vip.js?v=202606sec1"></script>
+  <script src="./shared/hub-page.js?v=202606ui1"></script>
 </body>
 </html>

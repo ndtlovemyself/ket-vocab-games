@@ -21,15 +21,21 @@
 
   function generateAdminKey() {
     var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    var len = 24;
     var out = "";
     if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-      var buf = new Uint8Array(24);
-      window.crypto.getRandomValues(buf);
-      for (var i = 0; i < buf.length; i++) out += chars.charAt(buf[i] % chars.length);
+      // Rejection sampling avoids modulo bias (256 - 256 % 62 = 248)
+      var limit = 248;
+      var buf = new Uint8Array(32);
+      while (out.length < len) {
+        window.crypto.getRandomValues(buf);
+        for (var i = 0; i < buf.length && out.length < len; i++) {
+          if (buf[i] < limit) out += chars.charAt(buf[i] % chars.length);
+        }
+      }
       return out;
     }
-    for (var j = 0; j < 24; j++) out += chars.charAt(Math.floor(Math.random() * chars.length));
-    return out;
+    throw new Error("Trình duyệt không hỗ trợ Web Crypto để sinh ADMIN_KEY an toàn.");
   }
 
   function parseEmailList(raw) {
@@ -88,26 +94,35 @@
         sentAt: new Date().toISOString()
       };
 
-      var ctrl = typeof AbortController === "function" ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, 8000) : null;
-      var opts = {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
-        keepalive: false
-      };
-      if (ctrl) opts.signal = ctrl.signal;
+      return Promise.resolve().then(function () {
+        var auth = window.KETAuth && window.KETAuth._fb && window.KETAuth._fb.auth;
+        if (auth && auth.currentUser && typeof auth.currentUser.getIdToken === "function") {
+          return auth.currentUser.getIdToken().catch(function () { return ""; });
+        }
+        return "";
+      }).then(function (idToken) {
+        if (idToken) payload.idToken = idToken;
+        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, 8000) : null;
+        var opts = {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          keepalive: false
+        };
+        if (ctrl) opts.signal = ctrl.signal;
 
-      return fetch(_cfg.webhookUrl, opts)
-        .then(function () {
-          if (timer) clearTimeout(timer);
-          return { sent: true };
-        })
-        .catch(function (err) {
-          if (timer) clearTimeout(timer);
-          return { sent: false, reason: err && err.message ? err.message : "network" };
-        });
+        return fetch(_cfg.webhookUrl, opts)
+          .then(function () {
+            if (timer) clearTimeout(timer);
+            return { sent: true };
+          })
+          .catch(function (err) {
+            if (timer) clearTimeout(timer);
+            return { sent: false, reason: err && err.message ? err.message : "network" };
+          });
+      });
     } catch (err) {
       return Promise.resolve({ sent: false, reason: err && err.message ? err.message : "error" });
     }
@@ -149,10 +164,13 @@
     }
   }
 
-  async function checkWebhookHealth(webhookUrl) {
+  async function checkWebhookHealth(webhookUrl, adminKey) {
     var url = String(webhookUrl || "").trim();
     if (!isValidWebhookUrl(url)) {
       return { ok: false, message: "URL Apps Script không hợp lệ (phải dạng https://script.google.com/macros/s/.../exec)." };
+    }
+    if (adminKey) {
+      return postAdminAction(url, { action: "health_check", adminKey: String(adminKey) });
     }
     try {
       var res = await fetch(url, { method: "GET", redirect: "follow" });
@@ -219,7 +237,43 @@
       "var DEFAULT_ADMIN_EMAIL = " + JSON.stringify(adminEmail) + ";",
       "var DEFAULT_CTV_EMAILS = " + JSON.stringify(ctvList) + ";",
       "var DEFAULT_EXTRA_EMAILS = " + JSON.stringify(extraList) + ";",
-      "var MAX_MAIL_PER_HOUR = 60;",
+      "var MAX_MAIL_PER_HOUR = 30;",
+      "var FIREBASE_PROJECT_ID = 'ket-vocab-games';",
+      "var FIXED_ADMIN_URL = 'https://ndtlovemyself.github.io/ket-vocab-games/admin.html';",
+      "var FIXED_CTV_URL = 'https://ndtlovemyself.github.io/ket-vocab-games/ctv.html';",
+      "",
+      "function cleanLine_(s, maxLen) {",
+      "  return String(s || '').replace(/[\\r\\n\\t]+/g, ' ').trim().slice(0, maxLen || 120);",
+      "}",
+      "",
+      "function fsVal_(field) {",
+      "  if (!field || typeof field !== 'object') return '';",
+      "  if ('stringValue' in field) return String(field.stringValue);",
+      "  if ('integerValue' in field) return Number(field.integerValue) || 0;",
+      "  if ('doubleValue' in field) return Number(field.doubleValue) || 0;",
+      "  return '';",
+      "}",
+      "",
+      "function fetchVerifiedOrder_(reqId, idToken) {",
+      "  if (!/^[A-Za-z0-9_-]{8,80}$/.test(reqId) || !idToken || idToken.length < 40) return null;",
+      "  var url = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID + '/databases/(default)/documents/payment_requests/' + encodeURIComponent(reqId);",
+      "  var res = UrlFetchApp.fetch(url, { method: 'get', headers: { Authorization: 'Bearer ' + idToken }, muteHttpExceptions: true });",
+      "  if (res.getResponseCode() !== 200) return null;",
+      "  var doc = JSON.parse(res.getContentText());",
+      "  var f = (doc && doc.fields) || {};",
+      "  if (fsVal_(f.status) !== 'pending') return null;",
+      "  return {",
+      "    displayName: cleanLine_(fsVal_(f.displayName) || 'Học viên', 80),",
+      "    email: cleanLine_(fsVal_(f.email), 120),",
+      "    product: cleanLine_(fsVal_(f.product), 40),",
+      "    productLabel: cleanLine_(fsVal_(f.productLabel) || fsVal_(f.product) || 'Gói VIP', 80),",
+      "    amount: Number(fsVal_(f.amount)) || 0,",
+      "    txCode: cleanLine_(fsVal_(f.txCode), 60),",
+      "    referralCode: cleanLine_(fsVal_(f.referralCode), 40),",
+      "    note: cleanLine_(fsVal_(f.note), 200),",
+      "    proofImage: String(fsVal_(f.proofImage) || '')",
+      "  };",
+      "}",
       "",
       "function jsonOut_(obj) {",
       "  return ContentService.createTextOutput(JSON.stringify(obj))",
@@ -279,9 +333,7 @@
       "}",
       "",
       "function doGet() {",
-      "  var q = -1;",
-      "  try { q = MailApp.getRemainingDailyQuota(); } catch (_e) {}",
-      "  return jsonOut_({ ok: true, service: 'LMS CỦA NDT Mailer OK', quotaLeft: q });",
+      "  return jsonOut_({ ok: true, service: 'LMS CỦA NDT Mailer OK' });",
       "}",
       "",
       "function testGuiThuTrucTiep() {",
@@ -302,6 +354,13 @@
       "  try {",
       "    var data = JSON.parse((e && e.postData && e.postData.contents) || '{}');",
       "    var action = String(data.action || 'new_order');",
+      "",
+      "    if (action === 'health_check') {",
+      "      if (String(data.adminKey || '') !== ADMIN_KEY) return jsonOut_({ ok: false, error: 'Sai ADMIN_KEY' });",
+      "      var q = -1;",
+      "      try { q = MailApp.getRemainingDailyQuota(); } catch (_e) {}",
+      "      return jsonOut_({ ok: true, service: 'LMS CỦA NDT Mailer OK', quotaLeft: q });",
+      "    }",
       "",
       "    if (action === 'sync_recipients') {",
       "      if (String(data.adminKey || '') !== ADMIN_KEY) return jsonOut_({ ok: false, error: 'Sai ADMIN_KEY' });",
@@ -327,41 +386,39 @@
       "",
       "    if (action === 'new_order') {",
       "      var reqId = String(data.reqId || '').trim();",
-      "      var txCode = String(data.txCode || '').trim();",
-      "      var amount = Number(data.amount) || 0;",
-      "      if (!reqId || !txCode || amount <= 0) return jsonOut_({ ok: false, error: 'Thiếu dữ liệu đơn hàng' });",
+      "      var idToken = String(data.idToken || '').trim();",
+      "      var verified = fetchVerifiedOrder_(reqId, idToken);",
+      "      if (!verified || !verified.txCode || verified.amount <= 0) return jsonOut_({ ok: false, error: 'Đơn hàng không xác thực được từ Firestore' });",
       "",
       "      var cache = CacheService.getScriptCache();",
       "      if (cache.get('ord_' + reqId)) return jsonOut_({ ok: true, deduped: true });",
       "      if (!checkRateLimit_()) return jsonOut_({ ok: false, error: 'Vượt giới hạn giờ' });",
-      "      cache.put('ord_' + reqId, '1', 600);",
+      "      cache.put('ord_' + reqId, '1', 3600);",
       "",
       "      var r = getStoredRecipients_();",
       "      var allOthers = cleanEmails_(r.ctvEmails.concat(r.extraEmails)).filter(function (x) { return x !== r.adminEmail; });",
-      "      var amtStr = amount.toLocaleString('vi-VN') + 'đ';",
-      "      var prodLbl = String(data.productLabel || data.product || 'Gói VIP');",
-      "      var buyerName = String(data.displayName || 'Học viên');",
-      "      var adminUrl = String(data.adminUrl || 'https://ndtlovemyself.github.io/ket-vocab-games/admin.html');",
-      "      var ctvUrl = String(data.ctvUrl || 'https://ndtlovemyself.github.io/ket-vocab-games/ctv.html');",
-      "      var blob = decodeProofBlob_(data.proofImage);",
+      "      var amtStr = verified.amount.toLocaleString('vi-VN') + 'đ';",
+      "      var prodLbl = verified.productLabel;",
+      "      var buyerName = verified.displayName;",
+      "      var blob = decodeProofBlob_(verified.proofImage);",
       "",
       "      var html = '<div style=\"font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:auto;padding:22px;background:#0F172A;color:#F8FAFC;border-radius:16px;\">' +",
       "        '<div style=\"font-size:12px;font-weight:800;letter-spacing:1px;color:#38BDF8;\">LMS CỦA NDT · ĐƠN HÀNG MỚI</div>' +",
       "        '<h2 style=\"margin:6px 0 14px;color:#FDE047;\">💳 ' + esc_(amtStr) + ' — ' + esc_(prodLbl) + '</h2>' +",
       "        '<table style=\"width:100%;border-collapse:collapse;font-size:14px;color:#E2E8F0;margin-bottom:14px;\">' +",
       "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Học viên</td><td style=\"padding:6px 0;font-weight:700;\">' + esc_(buyerName) + '</td></tr>' +",
-      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Gmail học viên</td><td style=\"padding:6px 0;\">' + esc_(data.email || '—') + '</td></tr>' +",
-      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Mã CK</td><td style=\"padding:6px 0;font-family:monospace;color:#7DD3FC;font-weight:700;\">' + esc_(txCode) + '</td></tr>' +",
-      "        (data.referralCode ? '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Mã giới thiệu / CTV</td><td style=\"padding:6px 0;color:#86EFAC;font-weight:700;\">' + esc_(data.referralCode) + '</td></tr>' : '') +",
-      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Ghi chú</td><td style=\"padding:6px 0;\">' + esc_(data.note || '—') + '</td></tr>' +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Gmail học viên</td><td style=\"padding:6px 0;\">' + esc_(verified.email || '—') + '</td></tr>' +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Mã CK</td><td style=\"padding:6px 0;font-family:monospace;color:#7DD3FC;font-weight:700;\">' + esc_(verified.txCode) + '</td></tr>' +",
+      "        (verified.referralCode ? '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Mã giới thiệu / CTV</td><td style=\"padding:6px 0;color:#86EFAC;font-weight:700;\">' + esc_(verified.referralCode) + '</td></tr>' : '') +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Ghi chú</td><td style=\"padding:6px 0;\">' + esc_(verified.note || '—') + '</td></tr>' +",
       "        '</table>' +",
       "        (blob ? '<div style=\"margin:14px 0;\"><div style=\"font-size:12px;color:#94A3B8;margin-bottom:6px;\">Ảnh minh chứng chuyển khoản:</div><img src=\"cid:billck\" style=\"max-width:100%;border-radius:10px;border:1px solid #334155;\" alt=\"Minh chứng CK\" /></div>' : '') +",
       "        '<div style=\"margin-top:16px;\">' +",
-      "        '<a href=\"' + esc_(ctvUrl) + '\" style=\"display:inline-block;padding:10px 16px;margin-right:8px;border-radius:10px;background:#14B8A6;color:#042F2E;font-weight:800;text-decoration:none;\">🤝 Mở Cổng CTV duyệt</a>' +",
-      "        '<a href=\"' + esc_(adminUrl) + '\" style=\"display:inline-block;padding:10px 16px;border-radius:10px;background:#FBBF24;color:#0F172A;font-weight:800;text-decoration:none;\">📊 Mở Admin duyệt</a>' +",
+      "        '<a href=\"' + esc_(FIXED_CTV_URL) + '\" style=\"display:inline-block;padding:10px 16px;margin-right:8px;border-radius:10px;background:#14B8A6;color:#042F2E;font-weight:800;text-decoration:none;\">🤝 Mở Cổng CTV duyệt</a>' +",
+      "        '<a href=\"' + esc_(FIXED_ADMIN_URL) + '\" style=\"display:inline-block;padding:10px 16px;border-radius:10px;background:#FBBF24;color:#0F172A;font-weight:800;text-decoration:none;\">📊 Mở Admin duyệt</a>' +",
       "        '</div></div>';",
       "",
-      "      var plainBody = 'LMS CUA NDT - Don moi ' + amtStr + ' - ' + prodLbl + ' | Hoc vien: ' + buyerName + ' (' + (data.email || '-') + ') | Ma CK: ' + txCode + ' | Duyet tai: ' + adminUrl;",
+      "      var plainBody = 'LMS CUA NDT - Don moi ' + amtStr + ' - ' + prodLbl + ' | Hoc vien: ' + buyerName + ' (' + (verified.email || '-') + ') | Ma CK: ' + verified.txCode + ' | Duyet tai: ' + FIXED_ADMIN_URL;",
       "      var opts = {",
       "        to: r.adminEmail,",
       "        name: 'LMS CỦA NDT',",

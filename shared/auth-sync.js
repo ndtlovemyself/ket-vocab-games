@@ -197,8 +197,12 @@
     return out;
   }
 
+  function isSafePhotoUrl(url) {
+    return typeof url === "string" && /^https:\/\/(lh\d+\.googleusercontent\.com|[\w.-]+\.gstatic\.com)\//i.test(url);
+  }
+
   function mergeMistakes(a, b) {
-    var out = {};
+    var out = Object.create(null);
     var maps = [a, b];
     for (var i = 0; i < maps.length; i++) {
       var m = maps[i];
@@ -206,6 +210,7 @@
       var keys = Object.keys(m);
       for (var j = 0; j < keys.length; j++) {
         var k = keys[j];
+        if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
         var val = Number(m[k]) || 0;
         if (val > (out[k] || 0)) out[k] = val;
       }
@@ -730,7 +735,7 @@
     var snap = computeUserSnapshot();
     var displayName = user.displayName || (user.email ? user.email.split("@")[0] : "Học viên");
     var initial = String(displayName).charAt(0).toUpperCase();
-    var avatarHtml = user.photoURL
+    var avatarHtml = isSafePhotoUrl(user.photoURL)
       ? '<img class="ka-avatar" src="' + escapeHtml(user.photoURL) + '" alt="" referrerpolicy="no-referrer" />'
       : '<span class="ka-avatar" aria-hidden="true">' + escapeHtml(initial) + "</span>";
     var adminLink = isAdminUser(user)
@@ -1047,6 +1052,8 @@
       await syncNow().catch(function () {});
     }
     await fb.authMod.signOut(fb.auth);
+    try { sessionStorage.removeItem("ket_notify_admin_key_v1"); } catch (_e) {}
+    try { localStorage.removeItem("ket_notify_admin_key_v1"); } catch (_e) {}
     sessionStorage.removeItem("ket_reloaded_" + pageKey);
     showToast("Đã đăng xuất Google.");
   }

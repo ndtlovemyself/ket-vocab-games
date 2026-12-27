@@ -21,10 +21,29 @@
     return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   }
 
+  const MAX_REMOTE_PLAYERS = 12;
+
+  function cleanText(v, maxLen) {
+    return String(v == null ? '' : v).replace(/[\x00-\x1F\x7F]/g, '').trim().slice(0, maxLen || 64);
+  }
+
+  function sanitizeWordPacket(w) {
+    if (!w || typeof w !== 'object') return null;
+    const word = cleanText(w.w, 64);
+    if (!word) return null;
+    return { w: word, m: cleanText(w.m, 120), e: cleanText(w.e, 240) };
+  }
+
   function genRoomCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let out = '';
-    for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+      const buf = new Uint8Array(6);
+      window.crypto.getRandomValues(buf);
+      for (let i = 0; i < buf.length; i++) out += chars[buf[i] % chars.length];
+      return out;
+    }
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
     return out;
   }
 
@@ -310,33 +329,35 @@
       const now = Date.now();
 
       if (msg.t === 's') {
-        if (!msg.id || msg.id === myId) return;
-        const isNew = !players.has(msg.id);
-        const p = players.get(msg.id) || {
-          id: msg.id,
-          name: String(msg.n || 'Player').slice(0, 16),
-          color: colorForId(msg.id),
+        const senderId = cleanText(msg.id, 40);
+        if (!senderId || senderId === myId) return;
+        const isNew = !players.has(senderId);
+        if (isNew && players.size >= MAX_REMOTE_PLAYERS) return;
+        const p = players.get(senderId) || {
+          id: senderId,
+          name: cleanText(msg.n || 'Player', 16) || 'Player',
+          color: colorForId(senderId),
           kills: 0, deaths: 0, hs: 0, score: 0
         };
-        p.name = String(msg.n || p.name).slice(0, 16);
-        p.clsId = msg.cls || 'triggerman';
-        p.x = Number(msg.x) || 0;
-        p.y = Number(msg.y) || 1.75;
-        p.z = Number(msg.z) || 0;
-        p.yaw = Number(msg.yaw) || 0;
-        p.pitch = Number(msg.p) || 0;
+        p.name = cleanText(msg.n || p.name, 16) || p.name;
+        p.clsId = cleanText(msg.cls || 'triggerman', 32) || 'triggerman';
+        p.x = Number.isFinite(Number(msg.x)) ? Number(msg.x) : 0;
+        p.y = Number.isFinite(Number(msg.y)) ? Number(msg.y) : 1.75;
+        p.z = Number.isFinite(Number(msg.z)) ? Number(msg.z) : 0;
+        p.yaw = Number.isFinite(Number(msg.yaw)) ? Number(msg.yaw) : 0;
+        p.pitch = Number.isFinite(Number(msg.p)) ? Number(msg.p) : 0;
         p.crouch = Boolean(msg.cr);
         p.moving = Boolean(msg.mv);
-        p.hp = Number(msg.hp) || 0;
-        p.maxHp = Number(msg.mhp) || 100;
+        p.hp = Number.isFinite(Number(msg.hp)) ? Math.max(0, Math.min(500, Number(msg.hp))) : 0;
+        p.maxHp = Number.isFinite(Number(msg.mhp)) ? Math.max(50, Math.min(500, Number(msg.mhp))) : 100;
         p.alive = msg.al !== false;
-        p.kills = Number(msg.k) || 0;
-        p.deaths = Number(msg.d) || 0;
-        p.hs = Number(msg.hs) || 0;
-        p.score = Number(msg.sc) || 0;
-        if (msg.w) p.word = msg.w;
+        p.kills = Number.isFinite(Number(msg.k)) ? Math.max(0, Number(msg.k)) : 0;
+        p.deaths = Number.isFinite(Number(msg.d)) ? Math.max(0, Number(msg.d)) : 0;
+        p.hs = Number.isFinite(Number(msg.hs)) ? Math.max(0, Number(msg.hs)) : 0;
+        p.score = Number.isFinite(Number(msg.sc)) ? Math.max(0, Number(msg.sc)) : 0;
+        if (msg.w) p.word = sanitizeWordPacket(msg.w);
         p.lastSeen = now;
-        players.set(msg.id, p);
+        players.set(senderId, p);
         if (isNew) {
           emit('onSystemMsg', `🟢 ${p.name} đã vào phòng!`);
         }
@@ -416,13 +437,19 @@
         }
         const vic = players.get(msg.victimId);
         if (vic) { vic.alive = false; vic.hp = 0; }
-        emit('onKill', msg);
+        const safeKill = Object.assign({}, msg, {
+          killerName: cleanText(msg.killerName || 'Player', 16),
+          victimName: cleanText(msg.victimName || 'Player', 16),
+          gun: cleanText(msg.gun || 'AR', 28),
+          word: sanitizeWordPacket(msg.word)
+        });
+        emit('onKill', safeKill);
         emit('onPlayersUpdate', snapshotArray());
         return;
       }
 
       if (msg.t === 'chat') {
-        emit('onChat', { name: msg.name || 'Player', text: msg.text || '' });
+        emit('onChat', { name: cleanText(msg.name || 'Player', 16) || 'Player', text: cleanText(msg.text || '', 120) });
       }
     }
 
