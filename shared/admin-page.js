@@ -170,7 +170,8 @@
         speaking_ta12: { label: "🗣 Speaking 1–2 10k", short: "Speaking TA 1–2", cls: "sp12", patch: { speakingTa12: true } },
         speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
         speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } },
-        quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } }
+        quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } },
+        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true } }
       };
 
       function getProductMeta(product) {
@@ -628,10 +629,16 @@
         });
       }
 
+      function isMonthlyEntryPermanent(e) {
+        if (!e) return false;
+        if (e.permanent === true) return true;
+        return Boolean(window.KETMonthlyVip && window.KETMonthlyVip.isPermanentExp(e.expiresAt));
+      }
+
       function getActiveMonthlyVipEntries() {
         var now = Date.now();
         var list = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
-        return list.filter(function (e) { return e && Number(e.expiresAt) > now; });
+        return list.filter(function (e) { return e && (isMonthlyEntryPermanent(e) || Number(e.expiresAt) > now); });
       }
 
       function findActiveMonthlyVip(email) {
@@ -641,7 +648,7 @@
         var list = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
         for (var i = 0; i < list.length; i++) {
           var e = list[i];
-          if (e && String(e.email || "").toLowerCase() === norm && Number(e.expiresAt) > now) return e;
+          if (e && String(e.email || "").toLowerCase() === norm && (isMonthlyEntryPermanent(e) || Number(e.expiresAt) > now)) return e;
         }
         return null;
       }
@@ -666,20 +673,24 @@
           var em = mv ? mv.normalizeEmail(e.email) : String(e.email || "").trim().toLowerCase();
           if (!em || em.indexOf("@") < 0 || seen[em]) return;
           seen[em] = true;
-          out.push({
+          var perm = Boolean(e.permanent === true || (mv && mv.isPermanentExp(e.expiresAt)));
+          var row = {
             email: em,
             hash: /^[a-f0-9]{64}$/i.test(String(e.hash || "")) ? String(e.hash).toLowerCase() : (mv ? mv.hashEmail(em) : ""),
             grantedAt: Number(e.grantedAt) || Date.now(),
-            expiresAt: Number(e.expiresAt) || 0,
+            expiresAt: perm ? (mv ? mv.LIFETIME_EXP_MS : 4102444800000) : (Number(e.expiresAt) || 0),
+            permanent: perm,
             note: String(e.note || "").trim().slice(0, 100)
-          });
+          };
+          if (typeof e.salt === "string" && e.salt.trim().length >= 8) row.salt = e.salt.trim();
+          out.push(row);
         });
         return out;
       }
 
       async function saveMonthlyVip(nextEntries, nextMode, successText) {
         var mv = window.KETMonthlyVip;
-        var mode = nextMode === "calendar_month" ? "calendar_month" : "30days";
+        var mode = (nextMode === "calendar_month" || nextMode === "lifetime") ? nextMode : "30days";
         var cleaned = sanitizeMonthlyEntries(nextEntries);
         var activeHashes = mv ? mv.buildPublicHashes(cleaned) : [];
         state.monthlyVip = { cycleMode: mode, entries: cleaned };
@@ -714,69 +725,92 @@
       function renderMonthlyVip() {
         var mv = window.KETMonthlyVip;
         var now = Date.now();
-        var mode = (state.monthlyVip && state.monthlyVip.cycleMode === "calendar_month") ? "calendar_month" : "30days";
+        var rawMode = state.monthlyVip && state.monthlyVip.cycleMode;
+        var mode = (rawMode === "calendar_month" || rawMode === "lifetime") ? rawMode : "30days";
         if ($("mv-cycle-mode")) $("mv-cycle-mode").value = mode;
         var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
-        var activeCnt = all.filter(function (e) { return Number(e.expiresAt) > now; }).length;
+        var permCnt = all.filter(function (e) { return isMonthlyEntryPermanent(e); }).length;
+        var activeCnt = all.filter(function (e) { return isMonthlyEntryPermanent(e) || Number(e.expiresAt) > now; }).length;
         var expiredCnt = all.length - activeCnt;
-        $("mv-count-lbl").textContent = activeCnt + " đang hiệu lực · " + expiredCnt + " hết hạn";
+        $("mv-count-lbl").textContent = activeCnt + " đang hiệu lực" + (permCnt ? (" (" + permCnt + " vĩnh viễn)") : "") + " · " + expiredCnt + " hết hạn";
 
         var q = String($("mv-search").value || "").trim().toLowerCase();
         var rows = all.filter(function (e) {
           if (!q) return true;
           return String(e.email || "").toLowerCase().indexOf(q) >= 0 || String(e.note || "").toLowerCase().indexOf(q) >= 0;
         }).slice().sort(function (a, b) {
-          var aAct = Number(a.expiresAt) > now ? 1 : 0;
-          var bAct = Number(b.expiresAt) > now ? 1 : 0;
-          if (aAct !== bAct) return bAct - aAct;
+          var aRank = isMonthlyEntryPermanent(a) ? 2 : (Number(a.expiresAt) > now ? 1 : 0);
+          var bRank = isMonthlyEntryPermanent(b) ? 2 : (Number(b.expiresAt) > now ? 1 : 0);
+          if (aRank !== bRank) return bRank - aRank;
           return (Number(b.grantedAt) || 0) - (Number(a.grantedAt) || 0);
         });
 
         if (!rows.length) {
-          $("mv-tbody").innerHTML = '<tr><td colspan="6" class="empty-row">' + (all.length ? "Không có Gmail nào khớp từ khóa." : "Chưa có Gmail nào trong danh sách VIP tháng. Dán Gmail ở ô trên để duyệt hàng loạt.") + '</td></tr>';
+          $("mv-tbody").innerHTML = '<tr><td colspan="6" class="empty-row">' + (all.length ? "Không có Gmail nào khớp từ khóa." : "Chưa có Gmail nào trong danh sách VIP. Dán Gmail ở ô trên để duyệt 1 tháng hoặc vĩnh viễn.") + '</td></tr>';
           return;
         }
 
         $("mv-tbody").innerHTML = rows.map(function (e) {
-          var dl = mv ? mv.daysLeft(e.expiresAt, now) : 0;
-          var isAct = Number(e.expiresAt) > now;
-          var stBadge = isAct
-            ? '<span class="badge approved">✓ Còn ' + dl + ' ngày</span>'
-            : '<span class="badge rejected">⏰ Hết hạn</span>';
+          var isPerm = isMonthlyEntryPermanent(e);
+          var dl = (!isPerm && mv) ? mv.daysLeft(e.expiresAt, now) : 0;
+          var isAct = isPerm || Number(e.expiresAt) > now;
+          var stBadge = isPerm
+            ? '<span class="badge vip">♾ Vĩnh viễn · Auto môn mới</span>'
+            : (isAct
+              ? '<span class="badge approved">✓ Còn ' + dl + ' ngày</span>'
+              : '<span class="badge rejected">⏰ Hết hạn</span>');
+          var expTxt = isPerm ? "♾ Vĩnh viễn" : (mv ? mv.formatDateVi(e.expiresAt) : "—");
+          var acts = isPerm
+            ? '<button type="button" class="btn xs red" data-mv-del="' + esc(e.email) + '">Xóa</button>'
+            : '<button type="button" class="btn xs green" data-mv-extend="' + esc(e.email) + '">+1 tháng</button> ' +
+              '<button type="button" class="btn xs amber" data-mv-perm="' + esc(e.email) + '" title="Đổi sang VIP Vĩnh viễn (auto mở cả môn mới)">♾ VV</button> ' +
+              '<button type="button" class="btn xs red" data-mv-del="' + esc(e.email) + '">Xóa</button>';
           return '<tr data-mv-email="' + esc(e.email) + '">' +
-            '<td><strong style="color:#F8FAFC;">' + esc(e.email) + '</strong></td>' +
+            '<td><strong>' + esc(e.email) + '</strong></td>' +
             '<td>' + esc(mv ? mv.formatDateVi(e.grantedAt) : "—") + '</td>' +
-            '<td>' + esc(mv ? mv.formatDateVi(e.expiresAt) : "—") + '</td>' +
+            '<td>' + esc(expTxt) + '</td>' +
             '<td>' + esc(e.note || "—") + '</td>' +
             '<td>' + stBadge + '</td>' +
-            '<td style="white-space:nowrap;">' +
-              '<button type="button" class="btn xs green" data-mv-extend="' + esc(e.email) + '">+1 tháng</button> ' +
-              '<button type="button" class="btn xs red" data-mv-del="' + esc(e.email) + '">Xóa</button>' +
-            '</td>' +
+            '<td style="white-space:nowrap;">' + acts + '</td>' +
           '</tr>';
         }).join("");
 
         $("mv-tbody").querySelectorAll("[data-mv-extend]").forEach(function (b) {
           b.addEventListener("click", function () {
             var email = b.getAttribute("data-mv-extend");
-            var curMode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+            var rawM = $("mv-cycle-mode").value;
+            var curMode = rawM === "calendar_month" ? "calendar_month" : "30days";
             var tNow = Date.now();
             var next = all.map(function (e) {
-              if (e.email !== email) return e;
+              if (e.email !== email || isMonthlyEntryPermanent(e)) return e;
               return Object.assign({}, e, {
+                permanent: false,
                 expiresAt: mv ? mv.extendExpiresAt(e.expiresAt, curMode, tNow) : (Math.max(tNow, e.expiresAt) + 30 * 86400000)
               });
             });
-            saveMonthlyVip(next, curMode, "Đã gia hạn +1 tháng cho " + email + ".");
+            saveMonthlyVip(next, $("mv-cycle-mode").value, "Đã gia hạn +1 tháng cho " + email + ".");
+          });
+        });
+
+        $("mv-tbody").querySelectorAll("[data-mv-perm]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var email = b.getAttribute("data-mv-perm");
+            var next = all.map(function (e) {
+              if (e.email !== email) return e;
+              return Object.assign({}, e, {
+                permanent: true,
+                expiresAt: mv ? mv.LIFETIME_EXP_MS : 4102444800000
+              });
+            });
+            saveMonthlyVip(next, $("mv-cycle-mode").value, "Đã nâng cấp " + email + " lên VIP Vĩnh viễn (auto mở cả môn mới).");
           });
         });
 
         $("mv-tbody").querySelectorAll("[data-mv-del]").forEach(function (b) {
           b.addEventListener("click", function () {
             var email = b.getAttribute("data-mv-del");
-            var curMode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
             var next = all.filter(function (e) { return e.email !== email; });
-            saveMonthlyVip(next, curMode, "Đã xóa " + email + " khỏi danh sách VIP tháng.");
+            saveMonthlyVip(next, $("mv-cycle-mode").value, "Đã xóa " + email + " khỏi danh sách VIP.");
           });
         });
       }
@@ -884,7 +918,7 @@
             '<td>' + (c.promoCode ? '<span class="badge ref-tag">🎟 ' + esc(c.promoCode) + '</span>' : '<span style="color:#94A3B8;">—</span>') + '</td>' +
             '<td><strong>' + (Number(c.commissionPct) || CTV_COMMISSION_PCT) + '%</strong></td>' +
             '<td><strong>' + approvedCnt + '</strong></td>' +
-            '<td>' + (active ? '<span class="badge approved">Hoạt động</span> <span class="badge vip" style="margin-top:3px;">👑 VIP 6 môn</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
+            '<td>' + (active ? '<span class="badge approved">Hoạt động</span> <span class="badge vip" style="margin-top:3px;">👑 VIP Full · Auto môn mới</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
             '<td style="white-space:nowrap;">' +
               '<button type="button" class="btn xs ' + (active ? "amber" : "green") + '" data-ctvs-toggle="' + esc(c.email) + '">' + (active ? "Tạm khóa" : "Mở lại") + '</button> ' +
               '<button type="button" class="btn xs red" data-ctvs-del="' + esc(c.email) + '">🗑 Xóa</button>' +
@@ -1802,13 +1836,17 @@
           var isS12 = Boolean(ent.speakingTa12);
           var isS34 = Boolean(ent.speakingTa34);
           var isCsvh = Boolean(ent.quizCsvh);
+          var isVipAll = Boolean(ent.vipAll);
           var mvHit = findActiveMonthlyVip(u.email);
-          var mvDays = mvHit && window.KETMonthlyVip ? window.KETMonthlyVip.daysLeft(mvHit.expiresAt) : 0;
+          var mvPerm = mvHit ? isMonthlyEntryPermanent(mvHit) : false;
+          var mvDays = (mvHit && !mvPerm && window.KETMonthlyVip) ? window.KETMonthlyVip.daysLeft(mvHit.expiresAt) : 0;
           var mvBadge = mvHit
-            ? '<span class="badge vip" title="VIP Full theo tháng đến ' + esc(window.KETMonthlyVip.formatDateVi(mvHit.expiresAt)) + '">📅 VIP tháng (' + mvDays + 'n)</span>'
+            ? (mvPerm
+              ? '<span class="badge vip" title="VIP Full vĩnh viễn theo danh sách Gmail — tự mở cả mọi môn mới">♾ VIP Gmail VV</span>'
+              : '<span class="badge vip" title="VIP Full theo tháng đến ' + esc(window.KETMonthlyVip.formatDateVi(mvHit.expiresAt)) + ' — tự mở cả mọi môn mới">📅 VIP tháng (' + mvDays + 'n)</span>')
             : '';
           var ctvBadge = isActiveCtvEmail(u.email)
-            ? '<span class="badge ktdl" title="Cộng tác viên đang hoạt động — tự động mở VIP Full tất cả 6 môn">🤝 CTV · VIP Full</span>'
+            ? '<span class="badge ktdl" title="Cộng tác viên đang hoạt động — tự động mở VIP Full tất cả môn hiện có &amp; mọi môn mới">🤝 CTV · VIP Full</span>'
             : '';
 
           html +=
@@ -1826,6 +1864,7 @@
                 '<button type="button" class="vp-btn s12 ' + (isS12 ? "on" : "") + '" data-toggle-flag="speakingTa12" data-uid="' + esc(u.uid) + '" data-next="' + (isS12 ? "0" : "1") + '" title="Bật/tắt Speaking TA 1–2 10k">S12 ' + (isS12 ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn s34 ' + (isS34 ? "on" : "") + '" data-toggle-flag="speakingTa34" data-uid="' + esc(u.uid) + '" data-next="' + (isS34 ? "0" : "1") + '" title="Bật/tắt Speaking TA 3–4 10k">S34 ' + (isS34 ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn csvh ' + (isCsvh ? "on" : "") + '" data-toggle-flag="quizCsvh" data-uid="' + esc(u.uid) + '" data-next="' + (isCsvh ? "0" : "1") + '" title="Bật/tắt Cơ sở VH VN 35k">VH ' + (isCsvh ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn ' + (isVipAll ? "on" : "") + '" data-toggle-flag="vipAll" data-uid="' + esc(u.uid) + '" data-next="' + (isVipAll ? "0" : "1") + '" title="Bật/tắt VIP Toàn Web Vĩnh Viễn (tự mở cả môn mới)">ALL ' + (isVipAll ? "✓" : "×") + '</button>' +
                 mvBadge +
                 ctvBadge +
               '</div></td>' +
@@ -1856,7 +1895,7 @@
             var patch = {};
             patch[flag] = next;
             if (flag === "active") patch.plan = next ? "vip_20k" : "free";
-            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)" };
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
             setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
               showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
             }).catch(function (err) {
@@ -2135,8 +2174,9 @@
             adminKey: saveDraftAdminKey((notifyDoc && notifyDoc.adminKey) || loadDraftAdminKey())
           };
 
+          var loadedMvMode = mvDoc && (mvDoc.cycleMode === "calendar_month" || mvDoc.cycleMode === "lifetime") ? mvDoc.cycleMode : "30days";
           state.monthlyVip = {
-            cycleMode: mvDoc && mvDoc.cycleMode === "calendar_month" ? "calendar_month" : "30days",
+            cycleMode: loadedMvMode,
             entries: sanitizeMonthlyEntries(mvDoc && mvDoc.entries)
           };
 
@@ -2408,7 +2448,7 @@
       });
 
       $("mv-cycle-mode").addEventListener("change", function () {
-        state.monthlyVip.cycleMode = this.value === "calendar_month" ? "calendar_month" : "30days";
+        state.monthlyVip.cycleMode = (this.value === "calendar_month" || this.value === "lifetime") ? this.value : "30days";
       });
       $("mv-search").addEventListener("input", renderMonthlyVip);
 
@@ -2422,7 +2462,9 @@
           showBoxMsg("mv-msg", "warn", "Chưa tìm thấy Gmail hợp lệ nào để duyệt." + invTxt);
           return;
         }
-        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        var rawM = $("mv-cycle-mode").value;
+        var mode = (rawM === "calendar_month" || rawM === "lifetime") ? rawM : "30days";
+        var isPermMode = mode === "lifetime";
         var noteInput = $("mv-note-input").value.trim().slice(0, 100);
         var now = Date.now();
         var exp = mv.computeExpiresAt(mode, now);
@@ -2439,8 +2481,10 @@
             existing[byEmail[em]] = {
               email: em,
               hash: mv.hashEmail(em),
+              salt: old.salt || undefined,
               grantedAt: now,
               expiresAt: exp,
+              permanent: isPermMode,
               note: noteInput || old.note || ""
             };
             renewed += 1;
@@ -2450,6 +2494,7 @@
               hash: mv.hashEmail(em),
               grantedAt: now,
               expiresAt: exp,
+              permanent: isPermMode,
               note: noteInput
             });
             added += 1;
@@ -2457,11 +2502,14 @@
         });
 
         $("mv-emails-input").value = "";
+        var expSummary = isPermMode
+          ? " — ♾ Vĩnh viễn (auto mở tất cả môn hiện có & môn mới)."
+          : (" — hết hạn " + mv.formatDateVi(exp) + " (auto mở cả môn mới).");
         var summary = "Đã duyệt mới " + added + " Gmail" +
           (renewed ? (", gia hạn " + renewed + " Gmail") : "") +
           (parsed.duplicates ? (" (gộp " + parsed.duplicates + " trùng)") : "") +
           (parsed.invalid.length ? (" (bỏ qua " + parsed.invalid.length + " dòng sai định dạng: " + parsed.invalid.slice(0, 4).join(", ") + ")") : "") +
-          " — hết hạn " + mv.formatDateVi(exp) + ".";
+          expSummary;
         saveMonthlyVip(existing, mode, summary);
       });
 
@@ -2469,38 +2517,43 @@
         var mv = window.KETMonthlyVip;
         var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
         if (!all.length) {
-          showBoxMsg("mv-msg", "info", "Danh sách VIP tháng đang trống.");
+          showBoxMsg("mv-msg", "info", "Danh sách VIP đang trống.");
           return;
         }
-        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
+        var rawM = $("mv-cycle-mode").value;
+        var extMode = rawM === "calendar_month" ? "calendar_month" : "30days";
         var now = Date.now();
+        var extendedCnt = 0;
         var next = all.map(function (e) {
+          if (isMonthlyEntryPermanent(e)) return e;
+          extendedCnt += 1;
           return Object.assign({}, e, {
-            expiresAt: mv ? mv.extendExpiresAt(e.expiresAt, mode, now) : (Math.max(now, e.expiresAt) + 30 * 86400000)
+            permanent: false,
+            expiresAt: mv ? mv.extendExpiresAt(e.expiresAt, extMode, now) : (Math.max(now, e.expiresAt) + 30 * 86400000)
           });
         });
-        saveMonthlyVip(next, mode, "Đã gia hạn +1 tháng cho toàn bộ " + next.length + " Gmail.");
+        saveMonthlyVip(next, rawM, "Đã gia hạn +1 tháng cho " + extendedCnt + " Gmail VIP tháng" + (all.length - extendedCnt ? (" (giữ nguyên " + (all.length - extendedCnt) + " Gmail vĩnh viễn)") : "") + ".");
       });
 
       $("btn-mv-clean-expired").addEventListener("click", function () {
         var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
         var now = Date.now();
-        var kept = all.filter(function (e) { return Number(e.expiresAt) > now; });
+        var kept = all.filter(function (e) { return isMonthlyEntryPermanent(e) || Number(e.expiresAt) > now; });
         var removed = all.length - kept.length;
         if (!removed) {
           showBoxMsg("mv-msg", "info", "Không có Gmail nào hết hạn cần xóa.");
           return;
         }
-        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
-        saveMonthlyVip(kept, mode, "Đã xóa " + removed + " Gmail đã hết hạn.");
+        saveMonthlyVip(kept, $("mv-cycle-mode").value, "Đã xóa " + removed + " Gmail đã hết hạn.");
       });
 
       var mvResetTimer = null;
       $("btn-mv-reset-all").addEventListener("click", function () {
         var btn = this;
         var all = (state.monthlyVip && Array.isArray(state.monthlyVip.entries)) ? state.monthlyVip.entries : [];
-        if (!all.length) {
-          showBoxMsg("mv-msg", "info", "Danh sách VIP tháng đang trống.");
+        var monthlyOnly = all.filter(function (e) { return !isMonthlyEntryPermanent(e); });
+        if (!monthlyOnly.length) {
+          showBoxMsg("mv-msg", "info", all.length ? "Chỉ còn Gmail Vĩnh viễn (không bị reset theo đợt tháng — bấm Xóa riêng từng dòng nếu muốn gỡ)." : "Danh sách VIP tháng đang trống.");
           return;
         }
         if (btn.getAttribute("data-confirm") !== "1") {
@@ -2517,8 +2570,8 @@
         if (mvResetTimer) { window.clearTimeout(mvResetTimer); mvResetTimer = null; }
         btn.removeAttribute("data-confirm");
         btn.textContent = "🔥 Reset toàn bộ đợt tháng";
-        var mode = $("mv-cycle-mode").value === "calendar_month" ? "calendar_month" : "30days";
-        saveMonthlyVip([], mode, "Đã reset toàn bộ danh sách VIP tháng! Người mua vĩnh viễn không bị ảnh hưởng.");
+        var keptPerm = all.filter(function (e) { return isMonthlyEntryPermanent(e); });
+        saveMonthlyVip(keptPerm, $("mv-cycle-mode").value, "Đã reset " + monthlyOnly.length + " Gmail đợt tháng!" + (keptPerm.length ? (" Giữ nguyên " + keptPerm.length + " Gmail Vĩnh viễn.") : " Người mua vĩnh viễn không bị ảnh hưởng."));
       });
 
       ["cfg-bank", "cfg-acc-no", "cfg-acc-name", "cfg-amount", "cfg-prefix"].forEach(function (id) {
@@ -2568,7 +2621,7 @@
           renderCtvCommission();
           renderNotifyPanel();
           renderTable();
-          showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 6 môn!");
+          showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full toàn bộ môn (kể cả môn mới)!");
           return;
         }
         try {
@@ -2582,7 +2635,7 @@
           renderNotifyPanel();
           syncNotifyIfLive();
           renderTable();
-          showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 6 môn! Gửi link ctv.html cho họ đăng nhập.");
+          showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full toàn bộ môn (kể cả môn mới)! Gửi link ctv.html cho họ đăng nhập.");
         } catch (err) {
           handleFirestoreErr("ctv-staff-msg", "Lỗi thêm CTV", err);
         }

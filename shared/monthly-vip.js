@@ -1,11 +1,17 @@
 /*
- * Monthly Gmail VIP Full System (ket-vocab-games)
+ * LMS Của NDT — Unified Auto-VIP System (ALL Current & Future Subjects)
  * Dual-storage zero-rules-change architecture:
  *   - Plaintext Admin ledger: entitlements/_monthly_vip_admin (Admin read/write only)
- *   - Public hashed lookup:   config/payment.monthlyVipHashes ([{ h: sha256(email), exp: ms }])
+ *   - Public hashed lookup:   config/payment.monthlyVipHashes ([{ s, h, exp, perm? }])
  *
- * Unlocks ALL 5 paid apps (listening, ktdl, dldl, ta12, ta34) immediately — even for
- * Gmails that have never signed in yet. Auto-resets the exact millisecond Date.now() >= exp.
+ * Automatically unlocks ALL current AND any future subjects added to lmsndt.ap.vn for:
+ *   1) Super Admin (isAdmin)
+ *   2) Active CTV (ctv_staff/{email}.active === true)
+ *   3) Bulk Gmail VIP list — BOTH 1-month auto-reset (30days / calendar_month) AND Lifetime (vĩnh viễn)
+ *   4) Lifetime All-Subjects entitlement (entitlements/{uid}.vipAll === true)
+ *
+ * Any new subject added to LMS Của NDT simply loads this file and calls:
+ *   window.LMSAutoVip.isUnlocked(entitlementDoc)
  * Classic IIFE script (safe on https://, http://127.0.0.1, and file://).
  */
 (function () {
@@ -15,6 +21,8 @@
   var DAYS_30_MS = 30 * DAY_MS;
   var VN_OFFSET_MS = 7 * 3600000;
   var DEFAULT_CYCLE_MODE = "30days";
+  var LIFETIME_EXP_MS = 4102444800000;       // 2100-01-01T00:00:00Z (backward-compatible exp > now)
+  var LIFETIME_THRESHOLD_MS = 3786825600000; // 2090-01-01T00:00:00Z
 
   var _hashes = [];
   var _loadedCloud = false;
@@ -129,6 +137,10 @@
     return norm ? sha256Hex(norm) : "";
   }
 
+  function isPermanentExp(expiresAt, permFlag) {
+    return Boolean(permFlag === true || Number(expiresAt) >= LIFETIME_THRESHOLD_MS);
+  }
+
   function parseEmails(rawText) {
     var text = String(rawText || "");
     var segments = text.split(/[\r\n,;]+/);
@@ -160,6 +172,7 @@
   }
 
   function computeExpiresAt(mode, baseMs) {
+    if (mode === "lifetime") return LIFETIME_EXP_MS;
     var base = Number(baseMs) || Date.now();
     if (mode === "calendar_month") {
       var vn = new Date(base + VN_OFFSET_MS);
@@ -169,12 +182,14 @@
   }
 
   function extendExpiresAt(currentExpMs, mode, nowMs) {
+    if (mode === "lifetime" || isPermanentExp(currentExpMs)) return LIFETIME_EXP_MS;
     var now = Number(nowMs) || Date.now();
     var anchor = Math.max(now, Number(currentExpMs) || 0);
     return computeExpiresAt(mode, anchor);
   }
 
   function formatDateVi(ms) {
+    if (isPermanentExp(ms)) return "♾ Vĩnh viễn";
     var n = Number(ms) || 0;
     if (!n) return "—";
     try {
@@ -192,7 +207,12 @@
     }
   }
 
+  function formatExpiryVi(expiresAt, permFlag) {
+    return isPermanentExp(expiresAt, permFlag) ? "♾ Vĩnh viễn" : formatDateVi(expiresAt);
+  }
+
   function daysLeft(expiresAt, nowMs) {
+    if (isPermanentExp(expiresAt)) return Infinity;
     var diff = (Number(expiresAt) || 0) - (Number(nowMs) || Date.now());
     return diff > 0 ? Math.ceil(diff / DAY_MS) : 0;
   }
@@ -217,10 +237,13 @@
   function sanitizeHashEntry(item) {
     if (!item || typeof item !== "object") return null;
     var h = String(item.h || "").trim().toLowerCase();
-    var exp = Number(item.exp);
+    var perm = isPermanentExp(item.exp, item.perm);
+    var exp = perm ? LIFETIME_EXP_MS : Number(item.exp);
     var s = typeof item.s === "string" ? item.s.trim() : "";
     if (!/^[a-f0-9]{64}$/.test(h) || !isFinite(exp) || exp <= 0) return null;
-    return s ? { s: s, h: h, exp: exp } : { h: h, exp: exp };
+    var out = s ? { s: s, h: h, exp: exp } : { h: h, exp: exp };
+    if (perm) out.perm = true;
+    return out;
   }
 
   function emit() {
@@ -246,20 +269,29 @@
     var seen = Object.create(null);
     (Array.isArray(entries) ? entries : []).forEach(function (e) {
       if (!e || typeof e !== "object") return;
-      var exp = Number(e.expiresAt) || 0;
-      if (exp <= now) return;
+      var perm = isPermanentExp(e.expiresAt, e.permanent);
+      var exp = perm ? LIFETIME_EXP_MS : (Number(e.expiresAt) || 0);
+      if (!perm && exp <= now) return;
       var norm = normalizeEmail(e.email);
       if (norm) {
         var salt = (typeof e.salt === "string" && e.salt.trim().length >= 8) ? e.salt.trim() : randomSalt();
         e.salt = salt;
         var sh = hashEmailSalted(norm, salt);
         var key = salt + ":" + sh;
-        if (!seen[key] || exp > seen[key].exp) seen[key] = { s: salt, h: sh, exp: exp };
+        if (!seen[key] || exp > seen[key].exp || (perm && !seen[key].perm)) {
+          var rec = { s: salt, h: sh, exp: exp };
+          if (perm) rec.perm = true;
+          seen[key] = rec;
+        }
         return;
       }
       var h = /^[a-f0-9]{64}$/i.test(String(e.hash || "")) ? String(e.hash).toLowerCase() : "";
       if (!h) return;
-      if (!seen[h] || exp > seen[h].exp) seen[h] = { h: h, exp: exp };
+      if (!seen[h] || exp > seen[h].exp || (perm && !seen[h].perm)) {
+        var rec2 = { h: h, exp: exp };
+        if (perm) rec2.perm = true;
+        seen[h] = rec2;
+      }
     });
     Object.keys(seen).forEach(function (k) { out.push(seen[k]); });
     return out;
@@ -269,34 +301,57 @@
     var now = Number(nowMs) || Date.now();
     var norm = normalizeEmail(email);
     var unsalted = norm ? sha256Hex(norm) : "";
-    if (!unsalted) return { active: false, expiresAt: 0, daysLeft: 0 };
+    if (!unsalted) return { active: false, permanent: false, expiresAt: 0, daysLeft: 0 };
     var maxExp = 0;
+    var isPerm = false;
     for (var i = 0; i < _hashes.length; i++) {
       var entry = _hashes[i];
       var match = entry.s
         ? (sha256Hex(entry.s + ":" + norm) === entry.h)
         : (entry.h === unsalted);
-      if (match && entry.exp > maxExp) {
-        maxExp = entry.exp;
+      if (match) {
+        if (isPermanentExp(entry.exp, entry.perm)) {
+          isPerm = true;
+          maxExp = LIFETIME_EXP_MS;
+        } else if (entry.exp > maxExp) {
+          maxExp = entry.exp;
+        }
       }
     }
-    var active = maxExp > now;
+    var active = isPerm || maxExp > now;
     return {
       active: active,
+      permanent: isPerm,
       expiresAt: maxExp,
-      daysLeft: active ? Math.ceil((maxExp - now) / DAY_MS) : 0
+      daysLeft: isPerm ? Infinity : (active ? Math.ceil((maxExp - now) / DAY_MS) : 0)
     };
   }
 
   function getCurrentUserStatus(nowMs) {
     var a = window.KETAuth;
     var u = a && typeof a.getUser === "function" ? a.getUser() : null;
-    if (!u || !u.email) return { active: false, expiresAt: 0, daysLeft: 0 };
+    if (!u || !u.email) return { active: false, permanent: false, expiresAt: 0, daysLeft: 0 };
     return getStatusForEmail(u.email, nowMs);
   }
 
   function isCurrentUserVip(nowMs) {
     return getCurrentUserStatus(nowMs).active;
+  }
+
+  // ===== Single Source of Truth for ALL Current & Future Subjects =====
+  function getAutoAllSubjectsVipReason(entitlementDoc, nowMs) {
+    var a = window.KETAuth;
+    var u = a && typeof a.getUser === "function" ? a.getUser() : null;
+    if (a && typeof a.isAdmin === "function" && u && a.isAdmin(u)) return "admin";
+    if (a && typeof a.isCtv === "function" && u && a.isCtv(u)) return "ctv";
+    var st = getCurrentUserStatus(nowMs);
+    if (st && st.active) return st.permanent ? "email_vip_lifetime" : "monthly_vip";
+    if (entitlementDoc && typeof entitlementDoc === "object" && entitlementDoc.vipAll === true) return "vip_all";
+    return "";
+  }
+
+  function isAutoAllSubjectsVip(entitlementDoc, nowMs) {
+    return Boolean(getAutoAllSubjectsVipReason(entitlementDoc, nowMs));
   }
 
   async function refresh() {
@@ -318,19 +373,24 @@
 
   document.addEventListener("ket-auth-ready", function () { refresh(); });
   document.addEventListener("ket-auth-user", function () { emit(); refresh(); });
+  document.addEventListener("ket-ctv-updated", function () { emit(); });
 
   window.KETMonthlyVip = {
     DAY_MS: DAY_MS,
     DAYS_30_MS: DAYS_30_MS,
     DEFAULT_CYCLE_MODE: DEFAULT_CYCLE_MODE,
+    LIFETIME_EXP_MS: LIFETIME_EXP_MS,
+    LIFETIME_THRESHOLD_MS: LIFETIME_THRESHOLD_MS,
     sha256Hex: sha256Hex,
     normalizeEmail: normalizeEmail,
     hashEmail: hashEmail,
     hashEmailSalted: hashEmailSalted,
+    isPermanentExp: isPermanentExp,
     parseEmails: parseEmails,
     computeExpiresAt: computeExpiresAt,
     extendExpiresAt: extendExpiresAt,
     formatDateVi: formatDateVi,
+    formatExpiryVi: formatExpiryVi,
     daysLeft: daysLeft,
     getHashes: function () { return _hashes.slice(); },
     isCloudLoaded: function () { return _loadedCloud; },
@@ -339,7 +399,20 @@
     getStatusForEmail: getStatusForEmail,
     getCurrentUserStatus: getCurrentUserStatus,
     isCurrentUserVip: isCurrentUserVip,
+    getAutoAllSubjectsVipReason: getAutoAllSubjectsVipReason,
+    isAutoAllSubjectsVip: isAutoAllSubjectsVip,
     refresh: refresh,
     onChange: onChange
+  };
+
+  // Standard global contract for EVERY current & future subject paywall on LMS Của NDT
+  window.LMSAutoVip = {
+    LIFETIME_EXP_MS: LIFETIME_EXP_MS,
+    isPermanentExp: isPermanentExp,
+    getReason: getAutoAllSubjectsVipReason,
+    isUnlocked: isAutoAllSubjectsVip,
+    getEmailStatus: getCurrentUserStatus,
+    onChange: onChange,
+    refresh: refresh
   };
 })();

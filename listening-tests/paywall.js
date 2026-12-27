@@ -18,7 +18,7 @@
     contactZalo: "0876526310"
   };
 
-  var _entitlement = { active: false, loaded: false, plan: "free", note: "" };
+  var _entitlement = { active: false, vipAll: false, loaded: false, plan: "free", note: "" };
   var _payCfg = Object.assign({}, DEFAULT_PAYMENT_CFG);
   var _requests = [];
   var _customTests = [];
@@ -66,7 +66,8 @@
 
   function isVipActive() {
     if (_simulateFree) return false;
-    if (isAdminReal() || isCtvReal() || _entitlement.active) return true;
+    if (window.LMSAutoVip && window.LMSAutoVip.isUnlocked(_entitlement)) return true;
+    if (isAdminReal() || isCtvReal() || _entitlement.active || _entitlement.vipAll) return true;
     if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserVip()) return true;
     return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked("listening"));
   }
@@ -164,12 +165,13 @@
             var d = snap.data() || {};
             _entitlement = {
               active: Boolean(d.active),
+              vipAll: Boolean(d.vipAll),
               loaded: true,
-              plan: d.plan || (d.active ? "vip_20k" : "free"),
+              plan: d.plan || (d.active || d.vipAll ? "vip_20k" : "free"),
               note: d.note || ""
             };
           } else {
-            _entitlement = { active: false, loaded: true, plan: "free", note: "" };
+            _entitlement = { active: false, vipAll: false, loaded: true, plan: "free", note: "" };
           }
         }).catch(function () {
           _entitlement.loaded = true;
@@ -195,7 +197,7 @@
         }).catch(function () {})
       );
     } else {
-      _entitlement = { active: false, loaded: true, plan: "free", note: "" };
+      _entitlement = { active: false, vipAll: false, loaded: true, plan: "free", note: "" };
       _requests = [];
     }
 

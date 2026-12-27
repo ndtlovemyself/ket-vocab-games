@@ -17,7 +17,7 @@
     contactZalo: "0876526310"
   };
 
-  var _ent = { speakingTa12: false, speakingTa34: false, loaded: false };
+  var _ent = { speakingTa12: false, speakingTa34: false, vipAll: false, loaded: false };
   var _bankCfg = Object.assign({}, DEFAULT_BANK);
   var _requests = [];
   var _simulateFree = false;
@@ -53,8 +53,9 @@
 
   function isSubjectUnlocked(subjectKey) {
     if (_simulateFree) return false;
+    if (window.LMSAutoVip && window.LMSAutoVip.isUnlocked(_ent)) return true;
     if (isAdminReal() || isCtvReal()) return true;
-    if (subjectKey === "ta12" ? Boolean(_ent.speakingTa12) : Boolean(_ent.speakingTa34)) return true;
+    if (_ent.vipAll || (subjectKey === "ta12" ? Boolean(_ent.speakingTa12) : Boolean(_ent.speakingTa34))) return true;
     if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserVip()) return true;
     return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked(subjectKey));
   }
@@ -137,9 +138,9 @@
         fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
           if (snap.exists()) {
             var d = snap.data() || {};
-            _ent = { speakingTa12: Boolean(d.speakingTa12), speakingTa34: Boolean(d.speakingTa34), loaded: true };
+            _ent = { speakingTa12: Boolean(d.speakingTa12), speakingTa34: Boolean(d.speakingTa34), vipAll: Boolean(d.vipAll), loaded: true };
           } else {
-            _ent = { speakingTa12: false, speakingTa34: false, loaded: true };
+            _ent = { speakingTa12: false, speakingTa34: false, vipAll: false, loaded: true };
           }
         }).catch(function () { _ent.loaded = true; })
       );
@@ -160,7 +161,7 @@
         }).catch(function () {})
       );
     } else {
-      _ent = { speakingTa12: false, speakingTa34: false, loaded: true };
+      _ent = { speakingTa12: false, speakingTa34: false, vipAll: false, loaded: true };
       _requests = [];
     }
 

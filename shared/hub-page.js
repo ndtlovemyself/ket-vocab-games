@@ -13,9 +13,14 @@
     var user = window.KETAuth && typeof window.KETAuth.getUser === "function" ? window.KETAuth.getUser() : null;
     if (st && st.active && user && user.email) {
       mvBanner.style.display = "flex";
-      mvBanner.innerHTML =
-        "👑 Tài khoản <strong>" + escMv(user.email) + "</strong> đang có <strong>VIP Full toàn bộ web (6 mục)</strong> theo tháng — còn <strong>" +
-        st.daysLeft + " ngày</strong> (tự reset sau " + escMv(window.KETMonthlyVip.formatDateVi(st.expiresAt)) + ").";
+      if (st.permanent) {
+        mvBanner.innerHTML =
+          "👑 Tài khoản <strong>" + escMv(user.email) + "</strong> đang có <strong>♾ VIP Full Vĩnh Viễn toàn bộ web</strong> (tự động mở tất cả môn hiện có &amp; mọi môn mới).";
+      } else {
+        mvBanner.innerHTML =
+          "👑 Tài khoản <strong>" + escMv(user.email) + "</strong> đang có <strong>VIP Full toàn bộ web (auto cả môn mới)</strong> theo tháng — còn <strong>" +
+          st.daysLeft + " ngày</strong> (tự reset sau " + escMv(window.KETMonthlyVip.formatDateVi(st.expiresAt)) + ").";
+      }
     } else {
       mvBanner.style.display = "none";
       mvBanner.textContent = "";
@@ -37,7 +42,7 @@
       ctvBanner.style.display = "flex";
       ctvBanner.innerHTML =
         "🤝 Cộng tác viên <strong>" + escMv(user.email) +
-        "</strong> được tự động mở <strong>VIP Full tất cả 6 môn học</strong>!" +
+        "</strong> được tự động mở <strong>VIP Full toàn bộ các môn học (tự động cả mọi môn mới)</strong>!" +
         '<a href="./ctv.html" class="ed-banner-link">↗ Mở Cổng CTV</a>';
     } else {
       ctvBanner.style.display = "none";
@@ -45,6 +50,7 @@
     }
   }
   document.addEventListener("ket-auth-user", paintCtvBanner);
+  document.addEventListener("ket-ctv-updated", paintCtvBanner);
   paintCtvBanner();
 
   var filterBtns = Array.from(document.querySelectorAll(".lms-filter-btn"));

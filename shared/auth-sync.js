@@ -133,6 +133,7 @@
     var u = user || currentUser;
     if (!fb || !u || !u.email) {
       currentCtvStaff = null;
+      document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null } }));
       return false;
     }
     var emailLower = String(u.email).trim().toLowerCase();
@@ -140,12 +141,15 @@
       var snap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "ctv_staff", emailLower));
       if (snap.exists() && snap.data() && snap.data().active === true) {
         currentCtvStaff = Object.assign({ email: emailLower }, snap.data());
+        document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: true, ctvStaff: currentCtvStaff } }));
         return true;
       }
       currentCtvStaff = null;
+      document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null } }));
       return false;
     } catch (_e) {
       currentCtvStaff = null;
+      document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null } }));
       return false;
     }
   }

@@ -802,6 +802,7 @@ service cloud.firestore {
             <option value="speaking_ta34">🎙 Speaking TA 3–4 (10k)</option>
             <option value="speaking_ta_combo">🔥 Combo Speaking 1–4 (15k)</option>
             <option value="quiz_csvh">🏛️ Cơ sở VH VN (35k)</option>
+            <option value="vip_all_lifetime">👑 VIP Toàn Web Vĩnh Viễn (Tự mở cả môn mới)</option>
           </select>
           <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
         </div>
@@ -810,7 +811,7 @@ service cloud.firestore {
       <!-- BULK MONTHLY GMAIL VIP -->
       <section class="panel" id="monthly-vip-section" aria-label="Duyệt VIP Full hàng loạt theo Gmail">
         <div class="sec-head">
-          <h2>📅 Duyệt VIP Full hàng loạt theo Gmail (Reset 1 tháng/lần)</h2>
+          <h2>📅 Duyệt VIP Full hàng loạt theo Gmail (1 Tháng / Vĩnh Viễn · Tự mở cả môn mới)</h2>
           <small id="mv-count-lbl">0 đang hiệu lực · 0 hết hạn</small>
         </div>
         <div id="mv-msg" class="banner hidden"></div>
@@ -820,10 +821,11 @@ service cloud.firestore {
         </div>
         <div class="mv-controls">
           <div class="field">
-            <label for="mv-cycle-mode">Chu kỳ tự động reset 1 tháng</label>
+            <label for="mv-cycle-mode">Thời hạn VIP (tự động áp dụng cả môn mới)</label>
             <select id="mv-cycle-mode" class="input">
               <option value="30days" selected>⏱ Tự động hết hạn sau 30 ngày từ lúc duyệt (Mặc định)</option>
               <option value="calendar_month">📆 Hết cuối tháng hiện tại (Reset 00:00 mùng 1)</option>
+              <option value="lifetime">♾ Vĩnh viễn (Không hết hạn — tự mở cả mọi môn mới)</option>
             </select>
           </div>
           <div class="field">
@@ -854,7 +856,7 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔒 <strong>Bảo mật &amp; Tự động reset:</strong> Danh sách Gmail gốc chỉ Admin đọc được trong <code>entitlements/_monthly_vip_admin</code>; phía học viên chỉ nhận mã băm SHA-256 trong <code>config/payment.monthlyVipHashes</code> nên không lộ Gmail người khác. Khi duyệt xong, Gmail được mở <strong>Full cả 6 mục</strong> (Listening, Kinh tế DL, Địa lý DL, Speaking 1–2, Speaking 3–4, Cơ sở VH VN) kể cả khi chưa từng đăng nhập trước đó. Đến hạn sẽ tự khóa về Free và <strong>không ảnh hưởng</strong> người mua VIP vĩnh viễn.
+          🔒 <strong>Bảo mật &amp; Tự động mở cả môn mới:</strong> Danh sách Gmail gốc chỉ Admin đọc được trong <code>entitlements/_monthly_vip_admin</code>; phía học viên chỉ nhận mã băm SHA-256 trong <code>config/payment.monthlyVipHashes</code> nên không lộ Gmail người khác. Khi duyệt xong (cả gói <strong>1 tháng</strong> lẫn <strong>Vĩnh viễn</strong>), Gmail được tự động mở <strong>VIP Full toàn bộ các môn hiện có và mọi môn mới thêm về sau</strong> kể cả khi chưa từng đăng nhập trước đó. Gói 1 tháng đến hạn tự reset về Free và <strong>không ảnh hưởng</strong> người có VIP vĩnh viễn hay người mua lẻ trọn đời.
         </div>
       </section>
 
@@ -1028,7 +1030,7 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi, và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. CTV đang hoạt động được <strong>tự động mở VIP Full tất cả 6 môn học</strong> (tạm khóa/xóa sẽ tự thu hồi VIP CTV, không ảnh hưởng gói từng mua riêng). CTV không thể xem tổng doanh thu, lịch sử tất toán của người khác, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
+          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi, và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. CTV đang hoạt động được <strong>tự động mở VIP Full toàn bộ các môn học (kể cả mọi môn mới thêm về sau)</strong> — tạm khóa/xóa sẽ tự thu hồi VIP CTV, không ảnh hưởng gói từng mua riêng. CTV không thể xem tổng doanh thu, lịch sử tất toán của người khác, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
         </div>
       </section>
 
@@ -1298,11 +1300,11 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202612lb3"></script>
+  <script src="./shared/auth-sync.js?v=202612autovip1"></script>
   <script src="./shared/referral.js?v=202612csvh2"></script>
-  <script src="./shared/monthly-vip.js?v=202612csvh2"></script>
+  <script src="./shared/monthly-vip.js?v=202612autovip1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202612lb3"></script>
+  <script src="./shared/admin-page.js?v=202612autovip1"></script>
 </body>
 </html>

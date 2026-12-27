@@ -21,7 +21,7 @@
     contactZalo: "0876526310"
   };
 
-  var _ent = { quizCsvh: false, loaded: false };
+  var _ent = { quizCsvh: false, vipAll: false, loaded: false };
   var _bankCfg = Object.assign({}, DEFAULT_BANK);
   var _requests = [];
   var _simulateFree = false;
@@ -58,17 +58,23 @@
 
   function isUnlocked() {
     if (_simulateFree) return false;
+    if (window.LMSAutoVip && window.LMSAutoVip.isUnlocked(_ent)) return true;
     if (isAdminReal() || isCtvReal()) return true;
-    if (_ent.quizCsvh) return true;
+    if (_ent.quizCsvh || _ent.vipAll) return true;
     if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserVip()) return true;
     return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked(SCOPE_KEY));
   }
 
   function getUnlockReason() {
     if (_simulateFree) return "locked";
+    if (window.LMSAutoVip) {
+      var autoReason = window.LMSAutoVip.getReason(_ent);
+      if (autoReason) return autoReason;
+    }
     if (isAdminReal()) return "admin";
     if (isCtvReal()) return "ctv";
     if (_ent.quizCsvh) return "purchased";
+    if (_ent.vipAll) return "vip_all";
     if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserVip()) return "monthly_vip";
     if (window.KETReferral && window.KETReferral.isFreeUnlocked(SCOPE_KEY)) return "referral";
     return "locked";
@@ -157,9 +163,9 @@
         fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
           if (snap.exists()) {
             var d = snap.data() || {};
-            _ent = { quizCsvh: Boolean(d.quizCsvh), loaded: true };
+            _ent = { quizCsvh: Boolean(d.quizCsvh), vipAll: Boolean(d.vipAll), loaded: true };
           } else {
-            _ent = { quizCsvh: false, loaded: true };
+            _ent = { quizCsvh: false, vipAll: false, loaded: true };
           }
         }).catch(function () { _ent.loaded = true; })
       );
@@ -180,7 +186,7 @@
         }).catch(function () {})
       );
     } else {
-      _ent = { quizCsvh: false, loaded: true };
+      _ent = { quizCsvh: false, vipAll: false, loaded: true };
       _requests = [];
     }
 
