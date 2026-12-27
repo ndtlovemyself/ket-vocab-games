@@ -2,6 +2,46 @@
       "use strict";
 
       var MAX_CTV_PCT = 50;
+      var CTV_COMMISSION_PCT = 25;
+      var BANK_NAMES = {
+        MB: "MBBank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",
+        BIDV: "BIDV", ICB: "VietinBank", VPB: "VPBank", TPB: "TPBank",
+        STB: "Sacombank", VBA: "Agribank", MSB: "MSB", OCB: "OCB", SHB: "SHB",
+        VIB: "VIB", HDB: "HDBank", LPB: "LPBank", CAKE: "CAKE by VPBank",
+        TIMO: "Timo by BVBank", SCB: "SCB"
+      };
+
+      function toAsciiUpper(s) {
+        return String(s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .toUpperCase()
+          .replace(/[^A-Z0-9 ]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function buildVietQrUrl(bankId, accNo, accName, amount, addInfo) {
+        var b = String(bankId || "").trim().toUpperCase();
+        var a = String(accNo || "").trim().replace(/\s+/g, "");
+        if (!/^[A-Z0-9]{2,12}$/.test(b) || !/^[0-9A-Za-z]{4,30}$/.test(a)) return "";
+        var params = [];
+        var amt = Math.round(Number(amount) || 0);
+        if (amt > 0) params.push("amount=" + encodeURIComponent(String(amt)));
+        if (addInfo) params.push("addInfo=" + encodeURIComponent(String(addInfo).slice(0, 60)));
+        var nm = toAsciiUpper(accName).slice(0, 80);
+        if (nm) params.push("accountName=" + encodeURIComponent(nm));
+        return "https://img.vietqr.io/image/" + encodeURIComponent(b) + "-" + encodeURIComponent(a) +
+          "-compact2.png" + (params.length ? "?" + params.join("&") : "");
+      }
+
+      function calcOwnOrderCommission(order) {
+        if (!order) return 0;
+        if (order.commissionSettled && Number(order.commissionAmount) > 0) return Math.round(Number(order.commissionAmount));
+        return Math.round((Number(order.amount) || 0) * CTV_COMMISSION_PCT / 100);
+      }
 
       var PRODUCT_META = {
         listening_vip: { label: "🎧 Listening 20k", short: "Listening VIP", cls: "vip", patch: { active: true, plan: "vip_20k" } },
@@ -84,14 +124,14 @@
         var orders = [
           { id: "ord-p1", uid: "u-101", displayName: "Nguyễn Minh Khoa", email: "khoa.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KHOA01", referralCode: "CTV20", note: "CK MB luc 10:15", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL KHOA01", amount: 15000, displayName: "Nguyễn Minh Khoa", bank: "MBBank", time: "Hôm nay · 10:15" }) : "", status: "pending", createdMs: now - 15 * 60000, reviewedMs: 0 },
           { id: "ord-p2", uid: "u-102", displayName: "Phạm Thảo Vy", email: "vy.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP VY02", referralCode: "", note: "Em vua CK 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP VY02", amount: 20000, displayName: "Phạm Thảo Vy", bank: "MBBank", time: "Hôm nay · 09:42" }) : "", status: "pending", createdMs: now - 42 * 60000, reviewedMs: 0 },
-          { id: "ord-a1", uid: "u-103", displayName: "Lê Hoàng Nam", email: "nam.demo@gmail.com", product: "speaking_ta_combo", amount: 12000, txCode: "COMBOTA NAM03 CTV20", referralCode: "CTV20", note: "Dùng mã CTV20", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA NAM03 CTV20", amount: 12000, displayName: "Lê Hoàng Nam", bank: "MBBank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000, reviewedMs: now - 2 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
+          { id: "ord-a1", uid: "u-103", displayName: "Lê Hoàng Nam", email: "nam.demo@gmail.com", product: "speaking_ta_combo", amount: 12000, txCode: "COMBOTA NAM03 CTV20", referralCode: "CTV20", note: "Dùng mã CTV20", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA NAM03 CTV20", amount: 12000, displayName: "Lê Hoàng Nam", bank: "MBBank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000, reviewedMs: now - 2 * 86400000, reviewedBy: "ctv.demo@gmail.com", reviewedByRole: "ctv", commissionSettled: false },
           { id: "ord-a2", uid: "u-104", displayName: "Đỗ Gia Hân", email: "han.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP HAN04", referralCode: "", note: "VCB 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP HAN04", amount: 20000, displayName: "Đỗ Gia Hân", bank: "Vietcombank", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "admin" },
           { id: "ord-r1", uid: "u-109", displayName: "Trương Hải Đăng", email: "dang.demo@gmail.com", product: "speaking_ta12", amount: 10000, txCode: "TA12 DANG09", referralCode: "", note: "Sai số tiền", status: "rejected", createdMs: now - 4 * 86400000, reviewedMs: now - 4 * 86400000, reviewedBy: "ctv.demo@gmail.com" }
         ];
         return {
           demo: true,
           isAdmin: false,
-          staff: { email: "ctv.demo@gmail.com", name: "Trần Lan Anh (CTV)", promoCode: "CTV20", commissionPct: 20, active: true },
+          staff: { email: "ctv.demo@gmail.com", name: "Trần Lan Anh (CTV)", promoCode: "CTV20", commissionPct: 25, active: true, payoutBankId: "MB", payoutBankName: "MBBank", payoutAccNo: "0912345678", payoutAccName: "TRAN LAN ANH" },
           orders: orders,
           ctvCodes: [
             { code: "CTV20", type: "discount", discountPct: 20, scopes: ["all"], active: true, note: "Ưu đãi 20% của CTV Lan Anh", createdBy: "ctv.demo@gmail.com" },
@@ -352,12 +392,88 @@
         savePromoDoc(next, false, "Đã đổi trạng thái mã " + code + " thành " + (next.active ? "Đang bật" : "Đã tắt") + ".");
       }
 
-      function renderAll() {
+      function getOwnCommissionStats() {
+        var myEmail = getCurrentUserEmail();
+        var ownApproved = state.orders.filter(function (o) {
+          return o && o.status === "approved" &&
+            String(o.reviewedByRole || "").toLowerCase() !== "admin" &&
+            myEmail &&
+            String(o.reviewedBy || "").trim().toLowerCase() === myEmail;
+        });
+        var unpaid = ownApproved.filter(function (o) { return !o.commissionSettled; });
+        var settled = ownApproved.filter(function (o) { return Boolean(o.commissionSettled); });
+        return {
+          unpaidCount: unpaid.length,
+          unpaidComm: unpaid.reduce(function (s, o) { return s + calcOwnOrderCommission(o); }, 0),
+          settledCount: settled.length,
+          settledComm: settled.reduce(function (s, o) { return s + calcOwnOrderCommission(o); }, 0)
+        };
+      }
+
+      function updateCtvQrPreview() {
+        var bankEl = $("ctv-qr-bank");
+        var accEl = $("ctv-qr-acc-no");
+        var nameEl = $("ctv-qr-acc-name");
+        var img = $("ctv-qr-preview-img");
+        var empty = $("ctv-qr-preview-empty");
+        var lbl = $("ctv-qr-preview-lbl");
+        var badge = $("ctv-qr-status-badge");
+        if (!bankEl || !accEl || !nameEl || !img) return;
+
+        var bankId = bankEl.value.trim().toUpperCase();
+        var accNo = accEl.value.trim().replace(/\s+/g, "");
+        var accName = toAsciiUpper(nameEl.value);
+        var stats = getOwnCommissionStats();
+        var ctvName = (state.staff && state.staff.name) || getCurrentUserEmail().split("@")[0] || "CTV";
+        var addInfo = ("TT HOA HONG CTV " + toAsciiUpper(ctvName).slice(0, 18)).trim();
+        var qrUrl = buildVietQrUrl(bankId, accNo, accName, stats.unpaidComm > 0 ? stats.unpaidComm : 0, addInfo);
+
+        var savedOk = Boolean(state.staff && state.staff.payoutBankId && state.staff.payoutAccNo);
+        if (badge) {
+          badge.className = "badge " + (savedOk ? "approved" : "free");
+          badge.textContent = savedOk ? "✓ Đã lưu VietQR" : "⚠ Chưa thiết lập";
+        }
+        if (!qrUrl) {
+          img.src = "";
+          img.classList.add("hidden");
+          if (empty) empty.classList.remove("hidden");
+          if (lbl) lbl.textContent = "Chưa có STK";
+          return;
+        }
+        img.src = qrUrl;
+        img.classList.remove("hidden");
+        if (empty) empty.classList.add("hidden");
+        if (lbl) {
+          lbl.textContent = (BANK_NAMES[bankId] || bankId) + " · " + accNo +
+            (accName ? " · " + accName : "") +
+            (stats.unpaidComm > 0 ? (" · " + formatVnd(stats.unpaidComm)) : " · QR tĩnh");
+        }
+      }
+
+      function renderPayoutQr(fillInputs) {
+        var sumEl = $("ctv-own-comm-summary");
+        if (sumEl) {
+          var st = getOwnCommissionStats();
+          sumEl.innerHTML =
+            "<span>💸 Hoa hồng duyệt đơn của bạn: <strong>" + st.unpaidCount + " đơn chưa tất toán</strong> · " +
+            "Cần nhận: <strong>" + esc(formatVnd(st.unpaidComm)) + "</strong> (" + CTV_COMMISSION_PCT + "%/đơn bạn bấm duyệt) · " +
+            "Đã tất toán: <strong>" + esc(formatVnd(st.settledComm)) + "</strong> (" + st.settledCount + " đơn).</span>";
+        }
+        if (fillInputs && state.staff) {
+          if ($("ctv-qr-bank")) $("ctv-qr-bank").value = String(state.staff.payoutBankId || "").toUpperCase();
+          if ($("ctv-qr-acc-no")) $("ctv-qr-acc-no").value = String(state.staff.payoutAccNo || "");
+          if ($("ctv-qr-acc-name")) $("ctv-qr-acc-name").value = String(state.staff.payoutAccName || "");
+        }
+        updateCtvQrPreview();
+      }
+
+      function renderAll(fillQrInputs) {
         $("ctv-dashboard").classList.remove("hidden");
         $("ctv-demo-banner").classList.toggle("hidden", !state.demo);
         $("btn-go-admin").classList.toggle("hidden", !state.isAdmin);
         renderPayments();
         renderPromos();
+        renderPayoutQr(Boolean(fillQrInputs));
       }
 
       async function loadLiveCtv() {
@@ -384,16 +500,24 @@
           } else {
             ordersPromise = fs.getDocs(fs.collection(db, "payment_requests"));
           }
+          var staffDocPromise = (myEmail && typeof fs.getDoc === "function")
+            ? fs.getDoc(fs.doc(db, "ctv_staff", myEmail)).catch(function () { return null; })
+            : Promise.resolve(null);
           var results = await Promise.all([
             ordersPromise,
             fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; }),
-            fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return { exists: function () { return false; } }; })
+            fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return { exists: function () { return false; } }; }),
+            staffDocPromise
           ]);
+          if (results[3] && typeof results[3].exists === "function" && results[3].exists()) {
+            state.staff = Object.assign({ email: myEmail }, state.staff || {}, results[3].data() || {});
+          }
           state.orders = results[0].docs.map(function (ds) {
             var d = ds.data() || {};
             d.id = ds.id;
             d.createdMs = tsToMs(d.createdAt);
             d.reviewedMs = tsToMs(d.reviewedAt);
+            d.commissionSettledMs = tsToMs(d.commissionSettledAt);
             return d;
           });
           state.ctvCodes = results[1].docs.map(function (ds) {
@@ -439,7 +563,7 @@
 
           var roleLabel = state.isAdmin ? "Super Admin xem giao diện CTV" : ("CTV: " + ((state.staff && state.staff.name) || getCurrentUserEmail()));
           $("ctv-hdr-sub").textContent = roleLabel + " · Cập nhật " + new Date().toLocaleTimeString("vi-VN");
-          renderAll();
+          renderAll(true);
         } catch (err) {
           showMsg("ctv-pay-msg", "err", "Lỗi tải dữ liệu CTV: " + (err && err.message ? err.message : "kiểm tra Firestore Rules mới nhất."));
           $("ctv-dashboard").classList.remove("hidden");
@@ -450,7 +574,7 @@
       $("btn-ctv-demo").addEventListener("click", function () {
         Object.assign(state, buildDemoData());
         $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20)";
-        renderAll();
+        renderAll(true);
       });
       $("btn-ctv-close-demo").addEventListener("click", function () {
         state.demo = false;
@@ -521,6 +645,72 @@
         savePromoDoc(entry, !existed, "Đã lưu mã " + code + clampedNote + "!");
       });
 
+      ["ctv-qr-bank", "ctv-qr-acc-no", "ctv-qr-acc-name"].forEach(function (id) {
+        if ($(id)) {
+          $(id).addEventListener("input", updateCtvQrPreview);
+          $(id).addEventListener("change", updateCtvQrPreview);
+        }
+      });
+      if ($("btn-ctv-preview-qr")) {
+        $("btn-ctv-preview-qr").addEventListener("click", updateCtvQrPreview);
+      }
+      if ($("btn-ctv-save-qr")) {
+        $("btn-ctv-save-qr").addEventListener("click", async function () {
+          var bankId = $("ctv-qr-bank").value.trim().toUpperCase();
+          var accNo = $("ctv-qr-acc-no").value.trim().replace(/\s+/g, "");
+          var accName = toAsciiUpper($("ctv-qr-acc-name").value).slice(0, 80);
+          var bankName = BANK_NAMES[bankId] || bankId;
+          if (!/^[A-Z0-9]{2,12}$/.test(bankId)) {
+            showMsg("ctv-qr-msg", "warn", "Vui lòng chọn ngân hàng nhận hoa hồng.");
+            return;
+          }
+          if (!/^[0-9A-Za-z]{4,30}$/.test(accNo)) {
+            showMsg("ctv-qr-msg", "warn", "Số tài khoản không hợp lệ (4–30 ký tự, chỉ chữ và số).");
+            return;
+          }
+          if (!accName || accName.length < 2) {
+            showMsg("ctv-qr-msg", "warn", "Vui lòng nhập tên chủ tài khoản (không dấu).");
+            return;
+          }
+          $("ctv-qr-acc-no").value = accNo;
+          $("ctv-qr-acc-name").value = accName;
+          var patch = {
+            payoutBankId: bankId,
+            payoutBankName: bankName,
+            payoutAccNo: accNo,
+            payoutAccName: accName
+          };
+          if (state.demo) {
+            state.staff = Object.assign({}, state.staff || {}, patch);
+            updateCtvQrPreview();
+            showMsg("ctv-qr-msg", "ok", "✓ (Demo) Đã lưu tài khoản VietQR " + bankName + " · " + accNo + " (" + accName + ")!");
+            return;
+          }
+          if (state.isAdmin && !state.staff) {
+            showMsg("ctv-qr-msg", "warn", "Bạn đang đăng nhập bằng Super Admin (chưa có hồ sơ CTV riêng). Hãy thêm Gmail vào Quản lý CTV nếu muốn lưu QR cá nhân.");
+            return;
+          }
+          try {
+            var api = window.KETAuth;
+            var fs = api._fb.fsMod;
+            var email = getCurrentUserEmail();
+            var ref = fs.doc(api._fb.db, "ctv_staff", email);
+            var payload = Object.assign({}, patch, { payoutUpdatedAt: fs.serverTimestamp() });
+            if (typeof fs.updateDoc === "function") {
+              await fs.updateDoc(ref, payload);
+            } else {
+              await fs.setDoc(ref, payload, { merge: true });
+            }
+            state.staff = Object.assign({ email: email }, state.staff || {}, patch);
+            updateCtvQrPreview();
+            showMsg("ctv-qr-msg", "ok", "✓ Đã lưu tài khoản & mã VietQR! Super Admin có thể quét QR để trả hoa hồng 25% cho bạn.");
+          } catch (err) {
+            var msg = err && err.message ? err.message : String(err);
+            showMsg("ctv-qr-msg", "err", "Lỗi lưu tài khoản VietQR: " + msg + (/permission|insufficient/i.test(msg) ? " (Nhắc Admin bấm Copy Rules → Publish Firestore Rules mới nhất.)" : ""));
+          }
+        });
+      }
+
       $("btn-ctv-google").addEventListener("click", function () {
         $("ctv-ag-err").classList.add("hidden");
         window.KETAuth.signIn().catch(function (err) {
@@ -590,7 +780,7 @@
           if (params.get("demo") === "1") {
             Object.assign(state, buildDemoData());
             $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20)";
-            renderAll();
+            renderAll(true);
           }
         } else {
           $("ctv-hdr-sub").textContent = "Đang xác thực quyền Cộng tác viên...";

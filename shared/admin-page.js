@@ -2,13 +2,105 @@
       "use strict";
 
       var TOTAL_VOCAB = 1941;
+      var CTV_COMMISSION_PCT = 25;
       var BANK_NAMES = {
         MB: "MBBank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",
         BIDV: "BIDV", ICB: "VietinBank", VPB: "VPBank", TPB: "TPBank",
-        STB: "Sacombank", MSB: "MSB", OCB: "OCB", SHB: "SHB",
+        STB: "Sacombank", VBA: "Agribank", MSB: "MSB", OCB: "OCB", SHB: "SHB",
         VIB: "VIB", HDB: "HDBank", LPB: "LPBank", CAKE: "CAKE by VPBank",
         TIMO: "Timo by BVBank", SCB: "SCB"
       };
+
+      function toAsciiUpper(s) {
+        return String(s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "D")
+          .toUpperCase()
+          .replace(/[^A-Z0-9 ]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function buildVietQrUrl(bankId, accNo, accName, amount, addInfo) {
+        var b = String(bankId || "").trim().toUpperCase();
+        var a = String(accNo || "").trim().replace(/\s+/g, "");
+        if (!/^[A-Z0-9]{2,12}$/.test(b) || !/^[0-9A-Za-z]{4,30}$/.test(a)) return "";
+        var params = [];
+        var amt = Math.round(Number(amount) || 0);
+        if (amt > 0) params.push("amount=" + encodeURIComponent(String(amt)));
+        if (addInfo) params.push("addInfo=" + encodeURIComponent(String(addInfo).slice(0, 60)));
+        var nm = toAsciiUpper(accName).slice(0, 80);
+        if (nm) params.push("accountName=" + encodeURIComponent(nm));
+        return "https://img.vietqr.io/image/" + encodeURIComponent(b) + "-" + encodeURIComponent(a) +
+          "-compact2.png" + (params.length ? "?" + params.join("&") : "");
+      }
+
+      function isAdminEmail(em) {
+        var norm = String(em || "").trim().toLowerCase();
+        if (!norm) return false;
+        var list = (window.KET_AUTH_SETTINGS && Array.isArray(window.KET_AUTH_SETTINGS.adminEmails))
+          ? window.KET_AUTH_SETTINGS.adminEmails
+          : ["nguyenducthinh1128@gmail.com"];
+        return list.some(function (x) { return String(x || "").trim().toLowerCase() === norm; });
+      }
+
+      function getCurrentAdminEmail() {
+        var u = window.KETAuth && typeof window.KETAuth.getUser === "function" ? window.KETAuth.getUser() : null;
+        return (u && u.email ? String(u.email).trim().toLowerCase() : "") || "nguyenducthinh1128@gmail.com";
+      }
+
+      function calcOrderCommission(order) {
+        if (!order) return 0;
+        if (order.commissionSettled && Number(order.commissionAmount) > 0) return Math.round(Number(order.commissionAmount));
+        return Math.round((Number(order.amount) || 0) * CTV_COMMISSION_PCT / 100);
+      }
+
+      function isCtvApprovedOrder(order) {
+        if (!order || order.status !== "approved") return false;
+        if (String(order.reviewedByRole || "").toLowerCase() === "admin") return false;
+        var by = String(order.reviewedBy || "").trim().toLowerCase();
+        return by.indexOf("@") > 0 && !isAdminEmail(by);
+      }
+
+      function formatDateTimeVi(ms) {
+        if (!ms) return "—";
+        try {
+          return new Intl.DateTimeFormat("vi-VN", {
+            timeZone: "Asia/Ho_Chi_Minh",
+            hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric"
+          }).format(new Date(ms));
+        } catch (_e) {
+          var vn = new Date(ms + 7 * 3600000);
+          return String(vn.getUTCDate()).padStart(2, "0") + "/" + String(vn.getUTCMonth() + 1).padStart(2, "0") + "/" + vn.getUTCFullYear();
+        }
+      }
+
+      function csvCell(v) {
+        var s = String(v == null ? "" : v);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+
+      function copyTextWithFeedback(btn, text, origLabel) {
+        var done = function () {
+          btn.textContent = "✓ Đã copy";
+          setTimeout(function () { btn.textContent = origLabel; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fb);
+        } else fb();
+        function fb() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (_e) {}
+          ta.remove();
+          done();
+        }
+      }
 
       var NOTIFY_KEY_STORAGE = "ket_notify_admin_key_v1";
       try { localStorage.removeItem(NOTIFY_KEY_STORAGE); } catch (_e) {}
@@ -42,6 +134,10 @@
         referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
         ctvPromoCodes: [],
         ctvStaff: [],
+        ctvSettlements: [],
+        commPeriod: "unpaid",
+        expandedCommEmail: null,
+        activeSettleCtx: null,
         notifyCfg: {
           enabled: false,
           webhookUrl: "",
@@ -203,7 +299,7 @@
             { id: "req-demo-combo", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo Full 2 môn Du lịch (285 câu)", txCode: "COMBODL DEMO01", amount: 15000, note: "Em chuyển combo 2 môn 15k ạ", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "MBBank", time: "Hôm nay · 10:08" }) : "", status: "pending", createdMs: now - 4 * 60000 },
             { id: "req-demo-ktdl", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Mở Full Kinh tế Du lịch (150 câu)", txCode: "KTDL DEMO02", amount: 10000, note: "MB 10k lúc 09:20", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KTDL DEMO02", amount: 10000, displayName: "Trần Quốc Bảo", bank: "MBBank", time: "Hôm nay · 09:20" }) : "", status: "pending", createdMs: now - 11 * 60000 },
             { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", product: "listening_vip", productLabel: "Listening VIP (20k)", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP DEMO03", amount: 20000, displayName: "Lê Thu Hà", bank: "Vietcombank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000 },
-            { id: "req-demo-hist1", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo 2 môn DL (15k)", txCode: "COMBODL DEMO01 CTV20", referralCode: "CTV20", amount: 15000, note: "Đã duyệt qua CTV", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01 CTV20", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "MBBank", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
+            { id: "req-demo-hist1", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo 2 môn DL (15k)", txCode: "COMBODL DEMO01 CTV20", referralCode: "CTV20", amount: 15000, note: "Đã duyệt qua CTV", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01 CTV20", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "MBBank", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "ctv.demo@gmail.com", reviewedByRole: "ctv", commissionSettled: false },
             { id: "req-demo-hist2", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Kinh tế DL (10k)", txCode: "KTDL DEMO02 UHL50", referralCode: "UHL50", amount: 10000, note: "Đơn tháng trước", status: "approved", createdMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedBy: "admin" }
           ],
           payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0987654321", accountName: "NGUYEN VAN DEMO", amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 09xx.xxx.xxx" },
@@ -213,8 +309,9 @@
           ],
           ctvPromoCodes: [],
           ctvStaff: [
-            { email: "ctv.demo@gmail.com", name: "Trần Lan Anh", promoCode: "CTV20", commissionPct: 20, active: true }
+            { email: "ctv.demo@gmail.com", name: "Trần Lan Anh", promoCode: "CTV20", commissionPct: 25, active: true, payoutBankId: "MB", payoutBankName: "MBBank", payoutAccNo: "0912345678", payoutAccName: "TRAN LAN ANH" }
           ],
+          ctvSettlements: [],
           notifyCfg: {
             enabled: false,
             webhookUrl: "",
@@ -292,6 +389,7 @@
         fillQrForm();
         renderReferrals();
         renderCtvStaff();
+        renderCtvCommission();
         fillNotifyForm();
         renderNotifyPanel();
         renderTable();
@@ -552,7 +650,7 @@
           return '<tr data-ctv-email="' + esc(c.email) + '">' +
             '<td><strong>' + esc(c.name || "Cộng tác viên") + '</strong><br><small style="color:#94A3B8;">' + esc(c.email) + '</small></td>' +
             '<td>' + (c.promoCode ? '<span class="badge ref-tag">🎟 ' + esc(c.promoCode) + '</span>' : '<span style="color:#94A3B8;">—</span>') + '</td>' +
-            '<td><strong>' + (Number(c.commissionPct) || 0) + '%</strong></td>' +
+            '<td><strong>' + (Number(c.commissionPct) || CTV_COMMISSION_PCT) + '%</strong></td>' +
             '<td><strong>' + approvedCnt + '</strong></td>' +
             '<td>' + (active ? '<span class="badge approved">Hoạt động</span> <span class="badge vip" style="margin-top:3px;">👑 VIP 5 môn</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
             '<td style="white-space:nowrap;">' +
@@ -571,6 +669,7 @@
             if (state.demo) {
               state.ctvStaff = state.ctvStaff.map(function (x) { return x.email === em ? next : x; });
               renderCtvStaff();
+              renderCtvCommission();
               renderNotifyPanel();
               renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã " + (next.active ? "mở lại" : "tạm khóa") + " CTV " + em + ".");
@@ -582,6 +681,7 @@
               await fs.setDoc(fs.doc(api._fb.db, "ctv_staff", em), { active: next.active }, { merge: true });
               state.ctvStaff = state.ctvStaff.map(function (x) { return x.email === em ? next : x; });
               renderCtvStaff();
+              renderCtvCommission();
               renderNotifyPanel();
               syncNotifyIfLive();
               renderTable();
@@ -598,6 +698,7 @@
             if (state.demo) {
               state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== em; });
               renderCtvStaff();
+              renderCtvCommission();
               renderNotifyPanel();
               renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã xóa CTV " + em + ".");
@@ -609,6 +710,7 @@
               await fs.deleteDoc(fs.doc(api._fb.db, "ctv_staff", em));
               state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== em; });
               renderCtvStaff();
+              renderCtvCommission();
               renderNotifyPanel();
               syncNotifyIfLive();
               renderTable();
@@ -618,6 +720,388 @@
             }
           });
         });
+      }
+
+      function commPeriodMatch(order) {
+        var mode = state.commPeriod || "unpaid";
+        if (mode === "unpaid") return !order.commissionSettled;
+        if (mode === "all") return true;
+        var cur = revMonthKeyFromMs(Date.now());
+        var target = mode === "prev_month" ? revShiftMonth(cur, -1) : cur;
+        return revOrderMonth(order) === target;
+      }
+
+      function buildCtvCommissionRows() {
+        var staffMap = Object.create(null);
+        var orderMap = Object.create(null);
+        (state.ctvStaff || []).forEach(function (c) {
+          var em = String(c.email || "").trim().toLowerCase();
+          if (!em) return;
+          staffMap[em] = Object.assign({}, c, { email: em, _unlisted: false });
+          orderMap[em] = [];
+        });
+        (state.paymentRequests || []).forEach(function (r) {
+          if (!isCtvApprovedOrder(r)) return;
+          var em = String(r.reviewedBy || "").trim().toLowerCase();
+          if (!staffMap[em]) {
+            staffMap[em] = { email: em, name: em.split("@")[0], active: false, _unlisted: true };
+            orderMap[em] = [];
+          }
+          orderMap[em].push(r);
+        });
+        return Object.keys(staffMap).map(function (em) {
+          var staff = staffMap[em];
+          var allApproved = (orderMap[em] || []).slice().sort(function (a, b) {
+            return (Number(b.reviewedMs || b.createdMs) || 0) - (Number(a.reviewedMs || a.createdMs) || 0);
+          });
+          var unpaidOrders = allApproved.filter(function (o) { return !o.commissionSettled; });
+          var settledOrders = allApproved.filter(function (o) { return Boolean(o.commissionSettled); });
+          var periodOrders = allApproved.filter(commPeriodMatch);
+          var unpaidRev = unpaidOrders.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
+          var unpaidComm = unpaidOrders.reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
+          var settledComm = settledOrders.reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
+          return {
+            email: em,
+            staff: staff,
+            allApproved: allApproved,
+            periodOrders: periodOrders,
+            unpaidOrders: unpaidOrders,
+            settledOrders: settledOrders,
+            unpaidRev: unpaidRev,
+            unpaidComm: unpaidComm,
+            settledComm: settledComm
+          };
+        }).sort(function (a, b) {
+          if (b.unpaidComm !== a.unpaidComm) return b.unpaidComm - a.unpaidComm;
+          return a.email.localeCompare(b.email);
+        });
+      }
+
+      function renderCtvCommission() {
+        var tbody = $("comm-ctv-tbody");
+        if (!tbody) return;
+        var rows = buildCtvCommissionRows();
+        var allCtvOrders = (state.paymentRequests || []).filter(isCtvApprovedOrder);
+        var totalUnpaidOrders = allCtvOrders.filter(function (o) { return !o.commissionSettled; });
+        var totalUnpaidComm = totalUnpaidOrders.reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
+        var totalPaidComm = (state.ctvSettlements || []).reduce(function (s, x) { return s + (Number(x.commissionAmount) || 0); }, 0);
+        if (!totalPaidComm) {
+          totalPaidComm = allCtvOrders.filter(function (o) { return o.commissionSettled; })
+            .reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
+        }
+        var periodOrders = allCtvOrders.filter(commPeriodMatch);
+        var periodRev = periodOrders.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
+
+        if ($("comm-kpi-unpaid")) $("comm-kpi-unpaid").textContent = formatVnd(totalUnpaidComm);
+        if ($("comm-kpi-unpaid-sub")) $("comm-kpi-unpaid-sub").textContent = totalUnpaidOrders.length + " đơn chờ trả (" + CTV_COMMISSION_PCT + "%/đơn)";
+        if ($("comm-kpi-paid")) $("comm-kpi-paid").textContent = formatVnd(totalPaidComm);
+        if ($("comm-kpi-paid-sub")) $("comm-kpi-paid-sub").textContent = (state.ctvSettlements || []).length + " đợt đã chuyển khoản";
+        if ($("comm-kpi-orders")) $("comm-kpi-orders").textContent = String(periodOrders.length);
+        if ($("comm-kpi-orders-sub")) {
+          var pLabels = { unpaid: "Đơn chưa tất toán", cur_month: "Trong tháng này", prev_month: "Trong tháng trước", all: "Tất cả thời gian" };
+          $("comm-kpi-orders-sub").textContent = pLabels[state.commPeriod || "unpaid"] || "Theo kỳ chọn";
+        }
+        if ($("comm-kpi-rev")) $("comm-kpi-rev").textContent = formatVnd(periodRev);
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Chưa có CTV hoặc đơn CTV đã duyệt nào.</td></tr>';
+        } else {
+          var html = "";
+          rows.forEach(function (row) {
+            var c = row.staff;
+            var hasBank = Boolean(c.payoutBankId && c.payoutAccNo);
+            var bankTxt = hasBank
+              ? '<span class="badge approved">📱 Có VietQR</span><br><small style="color:var(--muted);">' + esc(c.payoutBankName || BANK_NAMES[c.payoutBankId] || c.payoutBankId) + " · " + esc(c.payoutAccNo) + (c.payoutAccName ? "<br>" + esc(c.payoutAccName) : "") + "</small>"
+              : '<span class="badge rejected">Chưa có QR</span>';
+            var extraTag = c._unlisted ? ' <span class="badge admin-ro">Ngoài DS CTV</span>' : "";
+            var disableSettle = row.unpaidComm <= 0 ? " disabled" : "";
+            html += '<tr data-comm-email="' + esc(row.email) + '">' +
+              '<td><strong>' + esc(c.name || row.email) + '</strong>' + extraTag + '<br><small style="color:var(--muted);">' + esc(row.email) + '</small></td>' +
+              '<td>' + bankTxt + '</td>' +
+              '<td><strong>' + row.unpaidOrders.length + ' đơn</strong><br><small style="color:var(--muted);">Doanh thu: ' + esc(formatVnd(row.unpaidRev)) + '</small></td>' +
+              '<td><strong style="font-size:0.95rem;">' + esc(formatVnd(row.unpaidComm)) + '</strong><br><small style="color:var(--muted);">25% × ' + esc(formatVnd(row.unpaidRev)) + '</small></td>' +
+              '<td><strong>' + esc(formatVnd(row.settledComm)) + '</strong><br><small style="color:var(--muted);">' + row.settledOrders.length + ' đơn đã trả</small></td>' +
+              '<td style="white-space:nowrap;">' +
+                '<button type="button" class="btn xs" data-comm-detail="' + esc(row.email) + '">📋 Chi tiết (' + row.periodOrders.length + ')</button> ' +
+                '<button type="button" class="btn xs amber" data-comm-settle="' + esc(row.email) + '"' + disableSettle + '>📱 QR &amp; Tất toán</button>' +
+              '</td>' +
+            '</tr>';
+
+            if (state.expandedCommEmail === row.email) {
+              var detailRows = row.periodOrders.length
+                ? row.periodOrders.map(function (o) {
+                  var pm = getProductMeta(o.product);
+                  var st = o.commissionSettled
+                    ? '<span class="badge approved">✓ Đã tất toán</span>'
+                    : '<span class="badge pending">⏳ Chưa trả</span>';
+                  return '<tr>' +
+                    '<td>' + esc(formatDateTimeVi(o.reviewedMs || o.createdMs)) + '</td>' +
+                    '<td>' + esc(o.displayName || o.email || "Học viên") + '</td>' +
+                    '<td><span class="badge ' + pm.cls + '">' + esc(pm.short) + '</span></td>' +
+                    '<td><code>' + esc(o.txCode || "—") + '</code></td>' +
+                    '<td>' + esc(formatVnd(o.amount)) + '</td>' +
+                    '<td><strong>' + esc(formatVnd(calcOrderCommission(o))) + '</strong></td>' +
+                    '<td>' + st + '</td>' +
+                  '</tr>';
+                }).join("")
+                : '<tr><td colspan="7" class="empty-row">Không có đơn nào trong kỳ lọc hiện tại.</td></tr>';
+              html += '<tr class="detail-row"><td colspan="6"><div class="tbl-scroll"><table class="compact comm-detail-tbl">' +
+                '<thead><tr><th>Thời gian duyệt</th><th>Học viên</th><th>Gói</th><th>Mã CK</th><th>Tiền đơn</th><th>Hoa hồng 25%</th><th>Trạng thái</th></tr></thead>' +
+                '<tbody>' + detailRows + '</tbody></table></div></td></tr>';
+            }
+          });
+          tbody.innerHTML = html;
+
+          tbody.querySelectorAll("[data-comm-detail]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var em = b.getAttribute("data-comm-detail");
+              state.expandedCommEmail = state.expandedCommEmail === em ? null : em;
+              renderCtvCommission();
+            });
+          });
+          tbody.querySelectorAll("[data-comm-settle]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              openSettleModal(b.getAttribute("data-comm-settle"));
+            });
+          });
+        }
+
+        var histBody = $("comm-history-tbody");
+        if (histBody) {
+          var hist = state.ctvSettlements || [];
+          if (!hist.length) {
+            histBody.innerHTML = '<tr><td colspan="7" class="empty-row">Chưa có đợt tất toán hoa hồng nào.</td></tr>';
+          } else {
+            histBody.innerHTML = hist.map(function (s) {
+              var bankInfo = s.bankAccNo
+                ? esc((s.bankName || s.bankId || "") + " · " + s.bankAccNo)
+                : '<span style="color:var(--muted);">—</span>';
+              return '<tr data-settlement-id="' + esc(s.id) + '">' +
+                '<td><small>' + esc(formatDateTimeVi(s.settledMs)) + '</small></td>' +
+                '<td><strong>' + esc(s.ctvName || s.ctvEmail) + '</strong><br><small style="color:var(--muted);">' + esc(s.ctvEmail) + '</small></td>' +
+                '<td><strong>' + (Number(s.orderCount) || 0) + '</strong></td>' +
+                '<td>' + esc(formatVnd(s.totalRevenue)) + '</td>' +
+                '<td><strong>' + esc(formatVnd(s.commissionAmount)) + '</strong></td>' +
+                '<td>' + bankInfo + '</td>' +
+                '<td>' + esc(s.note || "—") + '</td>' +
+              '</tr>';
+            }).join("");
+          }
+        }
+      }
+
+      function openSettleModal(email) {
+        var rows = buildCtvCommissionRows();
+        var row = rows.find(function (x) { return x.email === String(email || "").toLowerCase(); });
+        if (!row || !row.unpaidOrders.length) return;
+        var c = row.staff;
+        var vn = new Date(Date.now() + 7 * 3600000);
+        var ddmm = String(vn.getUTCDate()).padStart(2, "0") + String(vn.getUTCMonth() + 1).padStart(2, "0");
+        var totalRev = row.unpaidRev;
+        var commAmt = row.unpaidComm;
+        var txNote = ("TT HOA HONG CTV " + toAsciiUpper(c.name || row.email.split("@")[0]).slice(0, 18) + " " + ddmm).trim();
+        var ctx = {
+          email: row.email,
+          name: c.name || row.email,
+          orders: row.unpaidOrders.slice(),
+          totalRevenue: totalRev,
+          commissionAmount: commAmt,
+          bankId: String(c.payoutBankId || "").trim().toUpperCase(),
+          bankName: String(c.payoutBankName || BANK_NAMES[c.payoutBankId] || c.payoutBankId || "").trim(),
+          accNo: String(c.payoutAccNo || "").trim().replace(/\s+/g, ""),
+          accName: toAsciiUpper(c.payoutAccName || ""),
+          txNote: txNote
+        };
+        state.activeSettleCtx = ctx;
+
+        $("settle-modal-ctv").textContent = ctx.name + " · " + ctx.email;
+        $("settle-modal-summary").innerHTML =
+          '<div><div style="font-weight:700;">' + ctx.orders.length + ' đơn duyệt chưa tất toán</div>' +
+          '<small>Tổng doanh thu đơn: <strong>' + esc(formatVnd(ctx.totalRevenue)) + '</strong> · Tỷ lệ: <strong>' + CTV_COMMISSION_PCT + '%</strong></small></div>' +
+          '<div style="text-align:right;"><div style="font-size:0.72rem;font-weight:700;opacity:0.8;">CẦN CHUYỂN KHOẢN</div>' +
+          '<div class="settle-amount-val">' + esc(formatVnd(ctx.commissionAmount)) + '</div></div>';
+
+        var qrUrl = buildVietQrUrl(ctx.bankId, ctx.accNo, ctx.accName, ctx.commissionAmount, ctx.txNote);
+        var qrImg = $("settle-qr-img");
+        var qrEmpty = $("settle-qr-empty");
+        var qrLbl = $("settle-qr-lbl");
+        if (qrUrl) {
+          qrImg.src = qrUrl;
+          qrImg.classList.remove("hidden");
+          qrEmpty.classList.add("hidden");
+          qrLbl.textContent = ctx.bankName + " · " + ctx.accNo + " · " + formatVnd(ctx.commissionAmount);
+        } else {
+          qrImg.src = "";
+          qrImg.classList.add("hidden");
+          qrEmpty.classList.remove("hidden");
+          qrLbl.textContent = "Chưa có tài khoản ngân hàng";
+        }
+
+        $("settle-bank-meta").innerHTML =
+          '<div class="settle-meta-row"><span class="settle-meta-lbl">Ngân hàng</span><strong>' + esc(ctx.bankName || "Chưa thiết lập") + '</strong></div>' +
+          '<div class="settle-meta-row"><span class="settle-meta-lbl">Số tài khoản</span><span><code>' + esc(ctx.accNo || "—") + '</code> ' + (ctx.accNo ? '<button type="button" class="btn xs" id="btn-copy-stl-acc">Copy</button>' : "") + '</span></div>' +
+          '<div class="settle-meta-row"><span class="settle-meta-lbl">Chủ tài khoản</span><strong>' + esc(ctx.accName || "—") + '</strong></div>' +
+          '<div class="settle-meta-row"><span class="settle-meta-lbl">Số tiền (25%)</span><strong>' + esc(formatVnd(ctx.commissionAmount)) + '</strong></div>' +
+          '<div class="settle-meta-row"><span class="settle-meta-lbl">Nội dung CK</span><span><code style="font-size:0.72rem;">' + esc(ctx.txNote) + '</code> <button type="button" class="btn xs" id="btn-copy-stl-note">Copy</button></span></div>';
+
+        if ($("btn-copy-stl-acc")) {
+          $("btn-copy-stl-acc").addEventListener("click", function () { copyTextWithFeedback(this, ctx.accNo, "Copy"); });
+        }
+        if ($("btn-copy-stl-note")) {
+          $("btn-copy-stl-note").addEventListener("click", function () { copyTextWithFeedback(this, ctx.txNote, "Copy"); });
+        }
+
+        $("settle-orders-preview").innerHTML = ctx.orders.map(function (o) {
+          var pm = getProductMeta(o.product);
+          return '<tr>' +
+            '<td><small>' + esc(formatDateTimeVi(o.reviewedMs || o.createdMs)) + '</small></td>' +
+            '<td>' + esc(o.displayName || o.email || "HV") + '<br><small style="color:var(--muted);">' + esc(pm.short) + '</small></td>' +
+            '<td><code>' + esc(o.txCode || "—") + '</code></td>' +
+            '<td>' + esc(formatVnd(o.amount)) + '</td>' +
+            '<td><strong>' + esc(formatVnd(calcOrderCommission(o))) + '</strong></td>' +
+          '</tr>';
+        }).join("");
+
+        $("settle-note-input").value = "";
+        $("btn-confirm-settle").disabled = false;
+        $("comm-settle-modal").classList.remove("hidden");
+      }
+
+      function closeSettleModal() {
+        state.activeSettleCtx = null;
+        if ($("comm-settle-modal")) $("comm-settle-modal").classList.add("hidden");
+      }
+
+      async function confirmSettleCommission() {
+        var ctx = state.activeSettleCtx;
+        if (!ctx || !ctx.orders.length) return;
+        var btn = $("btn-confirm-settle");
+        btn.disabled = true;
+        var note = $("settle-note-input").value.trim().slice(0, 160);
+        var now = Date.now();
+        var settlementId = "stl_" + now + "_" + Math.random().toString(36).slice(2, 6);
+        var orderIds = ctx.orders.map(function (o) { return o.id; });
+        var adminEmail = getCurrentAdminEmail();
+        var stlObj = {
+          id: settlementId,
+          ctvEmail: ctx.email,
+          ctvName: ctx.name,
+          orderIds: orderIds,
+          orderCount: orderIds.length,
+          totalRevenue: ctx.totalRevenue,
+          commissionPct: CTV_COMMISSION_PCT,
+          commissionAmount: ctx.commissionAmount,
+          bankId: ctx.bankId,
+          bankName: ctx.bankName,
+          bankAccNo: ctx.accNo,
+          bankAccName: ctx.accName,
+          note: note,
+          settledBy: adminEmail,
+          settledMs: now
+        };
+        try {
+          if (state.demo) {
+            state.paymentRequests = state.paymentRequests.map(function (r) {
+              if (orderIds.indexOf(r.id) < 0) return r;
+              return Object.assign({}, r, {
+                commissionSettled: true,
+                commissionSettlementId: settlementId,
+                commissionSettledMs: now,
+                commissionAmount: calcOrderCommission(r)
+              });
+            });
+            state.ctvSettlements = [stlObj].concat(state.ctvSettlements || []);
+            closeSettleModal();
+            renderCtvCommission();
+            showBoxMsg("comm-msg", "ok", "✓ (Demo) Đã tất toán " + formatVnd(ctx.commissionAmount) + " cho " + ctx.name + " (" + orderIds.length + " đơn).");
+            return;
+          }
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          var db = api._fb.db;
+          var chunks = [];
+          for (var i = 0; i < ctx.orders.length; i += 400) chunks.push(ctx.orders.slice(i, i + 400));
+          for (var ci = 0; ci < chunks.length; ci++) {
+            var chunk = chunks[ci];
+            if (typeof fs.writeBatch === "function") {
+              var batch = fs.writeBatch(db);
+              if (ci === 0) {
+                var docData = Object.assign({}, stlObj, { settledAt: fs.serverTimestamp() });
+                delete docData.id;
+                delete docData.settledMs;
+                batch.set(fs.doc(db, "ctv_settlements", settlementId), docData);
+              }
+              chunk.forEach(function (ord) {
+                batch.set(fs.doc(db, "payment_requests", ord.id), {
+                  commissionSettled: true,
+                  commissionSettlementId: settlementId,
+                  commissionSettledAt: fs.serverTimestamp(),
+                  commissionAmount: calcOrderCommission(ord)
+                }, { merge: true });
+              });
+              await batch.commit();
+            } else {
+              if (ci === 0) {
+                var d2 = Object.assign({}, stlObj, { settledAt: fs.serverTimestamp() });
+                delete d2.id;
+                delete d2.settledMs;
+                await fs.setDoc(fs.doc(db, "ctv_settlements", settlementId), d2);
+              }
+              await Promise.all(chunk.map(function (ord) {
+                return fs.setDoc(fs.doc(db, "payment_requests", ord.id), {
+                  commissionSettled: true,
+                  commissionSettlementId: settlementId,
+                  commissionSettledAt: fs.serverTimestamp(),
+                  commissionAmount: calcOrderCommission(ord)
+                }, { merge: true });
+              }));
+            }
+          }
+          state.paymentRequests = state.paymentRequests.map(function (r) {
+            if (orderIds.indexOf(r.id) < 0) return r;
+            return Object.assign({}, r, {
+              commissionSettled: true,
+              commissionSettlementId: settlementId,
+              commissionSettledMs: now,
+              commissionAmount: calcOrderCommission(r)
+            });
+          });
+          state.ctvSettlements = [stlObj].concat(state.ctvSettlements || []);
+          closeSettleModal();
+          renderCtvCommission();
+          showBoxMsg("comm-msg", "ok", "✓ Đã tất toán " + formatVnd(ctx.commissionAmount) + " cho " + ctx.name + " (" + orderIds.length + " đơn) và lưu lịch sử!");
+        } catch (err) {
+          btn.disabled = false;
+          handleFirestoreErr("comm-msg", "Lỗi tất toán hoa hồng", err);
+        }
+      }
+
+      function exportCommissionCsv() {
+        var header = ["CTV", "Email", "Ngan hang", "STK", "Chu TK", "Don chua tat toan", "Doanh thu chua tra", "Hoa hong 25% can tra", "Don da tat toan", "Da tat toan"];
+        var lines = [header.join(",")];
+        buildCtvCommissionRows().forEach(function (r) {
+          lines.push([
+            r.staff.name || "",
+            r.email,
+            r.staff.payoutBankName || r.staff.payoutBankId || "",
+            r.staff.payoutAccNo || "",
+            r.staff.payoutAccName || "",
+            r.unpaidOrders.length,
+            r.unpaidRev,
+            r.unpaidComm,
+            r.settledOrders.length,
+            r.settledComm
+          ].map(csvCell).join(","));
+        });
+        var blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "hoa-hong-ctv-" + dayKeyOffset(0) + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
       }
 
       function renderReferrals() {
@@ -922,10 +1406,11 @@
 
       async function approvePayment(reqId, uid, product) {
         var pm = getProductMeta(product);
+        var adminEmail = getCurrentAdminEmail();
         try {
           if (state.demo) {
             state.paymentRequests = state.paymentRequests.map(function (r) {
-              return r.id === reqId ? Object.assign({}, r, { status: "approved", reviewedMs: Date.now() }) : r;
+              return r.id === reqId ? Object.assign({}, r, { status: "approved", reviewedMs: Date.now(), reviewedBy: adminEmail, reviewedByRole: "admin" }) : r;
             });
             await setEntitlement(uid, pm.patch, "Duyệt demo: " + pm.short);
             showBoxMsg("pay-msg", "ok", "✓ (Demo) Đã duyệt và mở khóa " + pm.short + " cho UID " + uid);
@@ -934,7 +1419,7 @@
           var api = window.KETAuth;
           var fs = api._fb.fsMod;
           var entPayload = Object.assign({}, pm.patch, { requestId: reqId, grantedAt: fs.serverTimestamp(), updatedAt: fs.serverTimestamp() });
-          var reqPayload = { status: "approved", reviewedAt: fs.serverTimestamp() };
+          var reqPayload = { status: "approved", reviewedAt: fs.serverTimestamp(), reviewedBy: adminEmail, reviewedByRole: "admin" };
           if (typeof fs.writeBatch === "function") {
             var batch = fs.writeBatch(api._fb.db);
             batch.set(fs.doc(api._fb.db, "entitlements", uid), entPayload, { merge: true });
@@ -948,7 +1433,7 @@
           }
           state.entitlements[uid] = Object.assign({}, state.entitlements[uid] || {}, pm.patch);
           state.paymentRequests = state.paymentRequests.map(function (r) {
-            return r.id === reqId ? Object.assign({}, r, { status: "approved", reviewedMs: Date.now() }) : r;
+            return r.id === reqId ? Object.assign({}, r, { status: "approved", reviewedMs: Date.now(), reviewedBy: adminEmail, reviewedByRole: "admin" }) : r;
           });
           showBoxMsg("pay-msg", "ok", "✓ Đã duyệt và mở khóa " + pm.short + " vĩnh viễn!");
           renderDashboard();
@@ -958,10 +1443,11 @@
       }
 
       async function rejectPayment(reqId) {
+        var adminEmail = getCurrentAdminEmail();
         try {
           if (state.demo) {
             state.paymentRequests = state.paymentRequests.map(function (r) {
-              return r.id === reqId ? Object.assign({}, r, { status: "rejected" }) : r;
+              return r.id === reqId ? Object.assign({}, r, { status: "rejected", reviewedMs: Date.now(), reviewedBy: adminEmail, reviewedByRole: "admin" }) : r;
             });
             showBoxMsg("pay-msg", "warn", "(Demo) Đã đánh dấu từ chối yêu cầu " + reqId);
             renderDashboard();
@@ -970,10 +1456,10 @@
           var api = window.KETAuth;
           var fs = api._fb.fsMod;
           await fs.setDoc(fs.doc(api._fb.db, "payment_requests", reqId), {
-            status: "rejected", reviewedAt: fs.serverTimestamp()
+            status: "rejected", reviewedAt: fs.serverTimestamp(), reviewedBy: adminEmail, reviewedByRole: "admin"
           }, { merge: true });
           state.paymentRequests = state.paymentRequests.map(function (r) {
-            return r.id === reqId ? Object.assign({}, r, { status: "rejected" }) : r;
+            return r.id === reqId ? Object.assign({}, r, { status: "rejected", reviewedMs: Date.now(), reviewedBy: adminEmail, reviewedByRole: "admin" }) : r;
           });
           showBoxMsg("pay-msg", "warn", "Đã từ chối yêu cầu.");
           renderDashboard();
@@ -1238,7 +1724,8 @@
             fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return { exists: function () { return false; } }; }),
             fs.getDocs(fs.collection(db, "custom_tests")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "ctv_staff")).catch(function () { return { docs: [] }; }),
-            fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; })
+            fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; }),
+            fs.getDocs(fs.collection(db, "ctv_settlements")).catch(function () { return { docs: [] }; })
           ]);
 
           state.summary = results[0].exists() ? results[0].data() : { totalVisits: 0, uniqueBrowsers: 0, pages: {} };
@@ -1290,6 +1777,7 @@
             d.id = ds.id;
             d.createdMs = tsToMs(d.createdAt);
             d.reviewedMs = tsToMs(d.reviewedAt);
+            d.commissionSettledMs = tsToMs(d.commissionSettledAt);
             return d;
           }).sort(function (a, b) { return b.createdMs - a.createdMs; });
 
@@ -1330,6 +1818,12 @@
           state.ctvPromoCodes = results[8].docs.map(function (ds) {
             var d = ds.data() || {}; d.code = String(d.code || ds.id).toUpperCase(); return d;
           });
+          state.ctvSettlements = (results[9] && Array.isArray(results[9].docs) ? results[9].docs : []).map(function (ds) {
+            var d = ds.data() || {};
+            d.id = ds.id;
+            d.settledMs = tsToMs(d.settledAt);
+            return d;
+          }).sort(function (a, b) { return (Number(b.settledMs) || 0) - (Number(a.settledMs) || 0); });
           if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
 
           state.demo = false;
@@ -1564,12 +2058,14 @@
         }
         var name = $("ctv-name-input").value.trim().slice(0, 80) || email.split("@")[0];
         var promoCode = window.KETReferral ? window.KETReferral.normalizeCode($("ctv-code-input").value) : $("ctv-code-input").value.trim().toUpperCase();
-        var comm = Math.min(80, Math.max(0, Math.round(Number($("ctv-comm-input").value) || 0)));
-        var entry = { email: email, name: name, promoCode: promoCode, commissionPct: comm, active: true };
+        var comm = Math.min(80, Math.max(0, Math.round(Number($("ctv-comm-input").value) || CTV_COMMISSION_PCT)));
+        var existing = state.ctvStaff.find(function (x) { return x.email === email; }) || {};
+        var entry = Object.assign({}, existing, { email: email, name: name, promoCode: promoCode, commissionPct: comm, active: true });
         if (state.demo) {
           state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== email; }).concat([entry]);
           $("ctv-email-input").value = ""; $("ctv-name-input").value = ""; $("ctv-code-input").value = "";
           renderCtvStaff();
+          renderCtvCommission();
           renderNotifyPanel();
           renderTable();
           showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn!");
@@ -1582,12 +2078,36 @@
           state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== email; }).concat([entry]);
           $("ctv-email-input").value = ""; $("ctv-name-input").value = ""; $("ctv-code-input").value = "";
           renderCtvStaff();
+          renderCtvCommission();
           renderNotifyPanel();
           syncNotifyIfLive();
           renderTable();
           showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn! Gửi link ctv.html cho họ đăng nhập.");
         } catch (err) {
           handleFirestoreErr("ctv-staff-msg", "Lỗi thêm CTV", err);
+        }
+      });
+
+      if ($("comm-period-select")) {
+        $("comm-period-select").addEventListener("change", function () {
+          state.commPeriod = this.value || "unpaid";
+          renderCtvCommission();
+        });
+      }
+      if ($("btn-export-comm-csv")) {
+        $("btn-export-comm-csv").addEventListener("click", exportCommissionCsv);
+      }
+      if ($("btn-close-settle")) $("btn-close-settle").addEventListener("click", closeSettleModal);
+      if ($("btn-close-settle-x")) $("btn-close-settle-x").addEventListener("click", closeSettleModal);
+      if ($("btn-confirm-settle")) $("btn-confirm-settle").addEventListener("click", confirmSettleCommission);
+      if ($("comm-settle-modal")) {
+        $("comm-settle-modal").addEventListener("click", function (e) {
+          if (e.target === this) closeSettleModal();
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && $("comm-settle-modal") && !$("comm-settle-modal").classList.contains("hidden")) {
+          closeSettleModal();
         }
       });
 

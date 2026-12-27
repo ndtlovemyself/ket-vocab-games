@@ -602,6 +602,127 @@ html[data-lms-editorial="1"] .bar-fill-tq {
   background: linear-gradient(90deg, #004646, #27C4B5);
 }
 
+/* CTV Commission & Admin Settlement VietQR Modal */
+html[data-lms-editorial="1"] .qr-preview-box {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+}
+html[data-lms-editorial="1"] .qr-preview-box small {
+  color: #334155 !important;
+}
+.settle-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.settle-modal.hidden { display: none !important; }
+.settle-modal-card {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface, #111A2E);
+  color: var(--ink, #F8FAFC);
+  border: 1px solid var(--line-strong, rgba(148, 163, 184, 0.3));
+  border-radius: 20px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-lg, 0 24px 60px rgba(0, 0, 0, 0.45));
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .settle-modal-card {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+html[data-lms-editorial="1"][data-theme="dark"] .settle-modal-card {
+  background: #1B2726;
+  color: #ECF5F3;
+  border-color: #314845;
+}
+.settle-amount-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  border-radius: 13px;
+  margin-bottom: 0.85rem;
+  background: var(--mint-soft, rgba(39, 196, 181, 0.14));
+  border: 1px solid rgba(10, 125, 116, 0.35);
+  color: var(--ink, #F8FAFC);
+  font-size: 0.86rem;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .settle-amount-box {
+  color: #004646;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .rev-sub-title {
+  color: var(--ink);
+}
+.settle-amount-val {
+  font-family: var(--ff-display, inherit);
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.settle-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 225px;
+  gap: 0.9rem;
+  align-items: start;
+}
+.settle-bank-meta {
+  background: var(--cream, rgba(15, 23, 42, 0.55));
+  border: 1px solid var(--line, rgba(148, 163, 184, 0.22));
+  border-radius: 13px;
+  padding: 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+html[data-lms-editorial="1"][data-theme="dark"] .settle-bank-meta {
+  background: #141D1C;
+  border-color: #2E423F;
+}
+.settle-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px dashed var(--line, rgba(148, 163, 184, 0.2));
+  flex-wrap: wrap;
+}
+.settle-meta-row:last-child { border-bottom: 0; }
+.settle-meta-lbl { color: var(--muted, #94A3B8); font-size: 0.76rem; }
+.settle-qr-empty {
+  padding: 1.6rem 0.65rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #854D0E;
+  background: #FDF3E2;
+  border: 1px solid #D9A63A;
+  border-radius: 10px;
+}
+.comm-detail-tbl {
+  font-size: 0.75rem;
+  min-width: 520px;
+}
+.comm-detail-tbl th, .comm-detail-tbl td {
+  padding: 0.45rem 0.55rem;
+}
+@media (max-width: 640px) {
+  .settle-grid { grid-template-columns: minmax(0, 1fr); }
+  .settle-modal-card { padding: 1rem; }
+  .settle-grid .qr-preview-box { max-width: 260px; width: 100%; margin: 0 auto; }
+}
+
 /* Ensure subtle theme button fits cleanly in flex topbars on mobile */
 @media (max-width: 520px) {
   .lms-theme-btn {

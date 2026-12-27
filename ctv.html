@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=202606ui1" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=202606comm1" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202606ui1" />
   <script src="./shared/theme-toggle.js?v=202606ui1"></script>
   <style>
@@ -149,6 +149,19 @@
     @media (max-width: 600px) {
       .promo-form-grid { grid-template-columns: minmax(0, 1fr); }
     }
+    .qr-ctv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 235px; gap: 1rem; align-items: start; }
+    .qr-ctv-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+    .qr-ctv-form .field-full { grid-column: 1 / -1; }
+    .qr-ctv-form .input, .qr-ctv-form select { width: 100%; }
+    .qr-preview-box { background: #FFFFFF; color: #0F172A; border-radius: 14px; padding: 0.75rem; text-align: center; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .qr-preview-box img { width: 100%; border-radius: 8px; display: block; }
+    .qr-preview-box small { display: block; font-size: 0.72rem; font-weight: 700; color: #334155; margin-top: 6px; line-height: 1.35; }
+    .qr-empty-note { padding: 2rem 0.6rem; font-size: 0.78rem; color: #475569; line-height: 1.45; }
+    @media (max-width: 820px) {
+      .qr-ctv-grid { grid-template-columns: minmax(0, 1fr); }
+      .qr-ctv-form { grid-template-columns: minmax(0, 1fr); }
+      .qr-preview-box { max-width: 280px; margin: 0 auto; width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -194,7 +207,7 @@
       <div id="ctv-ag-err" class="banner err hidden" style="margin-top:1rem;margin-bottom:0;text-align:left;"></div>
     </section>
 
-    <!-- MAIN DASHBOARD: STRICTLY 2 SECTIONS -->
+    <!-- MAIN DASHBOARD -->
     <main id="ctv-dashboard" class="hidden">
       <div id="ctv-demo-banner" class="banner info hidden">
         <span><strong>👁 ĐANG XEM DỮ LIỆU MẪU CTV</strong> — Mọi thao tác duyệt đơn và tạo mã khuyến mại chạy trong bộ nhớ.</span>
@@ -294,6 +307,67 @@
           </table>
         </div>
       </section>
+
+      <!-- 3. CTV PERSONAL VIETQR PAYOUT SETUP -->
+      <section class="panel" id="ctv-payout-qr-section" aria-label="Tài khoản và mã VietQR nhận hoa hồng">
+        <div class="sec-head">
+          <h2>🏦 Tài khoản &amp; Mã VietQR nhận hoa hồng (25% / đơn duyệt)</h2>
+          <span class="badge free" id="ctv-qr-status-badge">⚠ Chưa thiết lập</span>
+        </div>
+        <div class="banner info" id="ctv-own-comm-summary">
+          <span>💸 Hoa hồng duyệt đơn của bạn: <strong>0 đơn chưa tất toán</strong> · Cần nhận: <strong>0đ</strong> (25% / mỗi đơn bạn bấm duyệt).</span>
+        </div>
+        <div id="ctv-qr-msg" class="banner hidden"></div>
+        <div class="qr-ctv-grid">
+          <div class="qr-ctv-form">
+            <div class="field field-full">
+              <label for="ctv-qr-bank">Ngân hàng nhận lương / hoa hồng (VietQR)</label>
+              <select id="ctv-qr-bank" class="input">
+                <option value="">-- Chọn ngân hàng --</option>
+                <option value="MB">MBBank (MB)</option>
+                <option value="VCB">Vietcombank (VCB)</option>
+                <option value="TCB">Techcombank (TCB)</option>
+                <option value="ACB">ACB</option>
+                <option value="BIDV">BIDV</option>
+                <option value="ICB">VietinBank (ICB)</option>
+                <option value="VPB">VPBank (VPB)</option>
+                <option value="TPB">TPBank (TPB)</option>
+                <option value="STB">Sacombank (STB)</option>
+                <option value="VBA">Agribank (VBA)</option>
+                <option value="MSB">MSB</option>
+                <option value="OCB">OCB</option>
+                <option value="SHB">SHB</option>
+                <option value="VIB">VIB</option>
+                <option value="HDB">HDBank (HDB)</option>
+                <option value="LPB">LPBank (LPB)</option>
+                <option value="CAKE">CAKE by VPBank</option>
+                <option value="TIMO">Timo by BVBank</option>
+                <option value="SCB">SCB</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ctv-qr-acc-no">Số tài khoản nhận tiền</label>
+              <input type="text" id="ctv-qr-acc-no" class="input" maxlength="30" placeholder="VD: 0912345678" />
+            </div>
+            <div class="field">
+              <label for="ctv-qr-acc-name">Tên chủ tài khoản (không dấu)</label>
+              <input type="text" id="ctv-qr-acc-name" class="input" maxlength="80" placeholder="VD: TRAN LAN ANH" style="text-transform:uppercase;" />
+            </div>
+            <div class="field-full" style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.2rem;">
+              <button type="button" class="btn primary" id="btn-ctv-save-qr">💾 Lưu tài khoản &amp; Mã VietQR</button>
+              <button type="button" class="btn" id="btn-ctv-preview-qr">👁 Xem trước QR</button>
+            </div>
+            <div class="field-full" style="font-size:0.76rem;color:var(--muted);line-height:1.45;">
+              🔒 Thông tin này chỉ hiển thị cho chính bạn và Super Admin để quét QR tất toán hoa hồng 25% nhanh chóng. Các CTV khác không thể xem số tài khoản của bạn.
+            </div>
+          </div>
+          <div class="qr-preview-box">
+            <img id="ctv-qr-preview-img" src="" alt="Mã VietQR nhận hoa hồng CTV" class="hidden" />
+            <div id="ctv-qr-preview-empty" class="qr-empty-note">Chọn ngân hàng, nhập STK và tên chủ tài khoản để tạo mã VietQR nhận hoa hồng tự động.</div>
+            <small id="ctv-qr-preview-lbl">Chưa có STK</small>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -301,6 +375,6 @@
   <script src="./shared/auth-sync.js?v=202606sec1"></script>
   <script src="./shared/referral.js?v=202606sec1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
-  <script src="./shared/ctv-page.js?v=202606sec1"></script>
+  <script src="./shared/ctv-page.js?v=202606comm1"></script>
 </body>
 </html>

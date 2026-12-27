@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=202606ui1" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=202606comm1" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202606ui1" />
   <script src="./shared/theme-toggle.js?v=202606ui1"></script>
   <style>
@@ -391,7 +391,24 @@ service cloud.firestore {
         || (request.auth != null
           &amp;&amp; request.auth.token.email_verified == true
           &amp;&amp; request.auth.token.email.lower() == email);
-      allow write: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isCTV()
+          &amp;&amp; request.auth.token.email.lower() == email
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['payoutBankId', 'payoutBankName', 'payoutAccNo', 'payoutAccName', 'payoutUpdatedAt'])
+          &amp;&amp; request.resource.data.payoutBankId is string
+          &amp;&amp; request.resource.data.payoutBankId.matches('^[A-Z0-9]{2,12}$')
+          &amp;&amp; request.resource.data.payoutBankName is string
+          &amp;&amp; request.resource.data.payoutBankName.size() &lt;= 60
+          &amp;&amp; request.resource.data.payoutAccNo is string
+          &amp;&amp; request.resource.data.payoutAccNo.matches('^[0-9A-Za-z]{4,30}$')
+          &amp;&amp; request.resource.data.payoutAccName is string
+          &amp;&amp; request.resource.data.payoutAccName.size() &lt;= 80);
+    }
+
+    match /ctv_settlements/{settlementId} {
+      allow read, write: if isAdmin();
     }
 
     match /users/{uid} {
@@ -787,6 +804,7 @@ service cloud.firestore {
                 <option value="VPB">VPBank (VPB)</option>
                 <option value="TPB">TPBank (TPB)</option>
                 <option value="STB">Sacombank (STB)</option>
+                <option value="VBA">Agribank (VBA)</option>
                 <option value="MSB">MSB</option>
                 <option value="OCB">OCB</option>
                 <option value="SHB">SHB</option>
@@ -912,8 +930,8 @@ service cloud.firestore {
             <input type="text" id="ctv-code-input" class="input" maxlength="32" placeholder="VD: CTV20" style="text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;" />
           </div>
           <div class="field">
-            <label for="ctv-comm-input">Hoa hồng (%)</label>
-            <input type="number" id="ctv-comm-input" class="input" value="20" min="0" max="80" step="5" />
+            <label for="ctv-comm-input">Hoa hồng duyệt đơn (%)</label>
+            <input type="number" id="ctv-comm-input" class="input" value="25" min="0" max="80" step="5" />
           </div>
           <button type="button" class="btn amber" id="btn-add-ctv">➕ Thêm / Lưu CTV</button>
         </div>
@@ -933,7 +951,78 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn) và tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi. CTV đang hoạt động được <strong>tự động mở VIP Full tất cả 5 môn học</strong> (tạm khóa/xóa sẽ tự thu hồi VIP CTV, không ảnh hưởng gói từng mua riêng). CTV không thể xem tổng doanh thu, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
+          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi, và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. CTV đang hoạt động được <strong>tự động mở VIP Full tất cả 5 môn học</strong> (tạm khóa/xóa sẽ tự thu hồi VIP CTV, không ảnh hưởng gói từng mua riêng). CTV không thể xem tổng doanh thu, lịch sử tất toán của người khác, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
+        </div>
+      </section>
+
+      <!-- CTV 25% APPROVAL COMMISSION & PAYROLL SETTLEMENT -->
+      <section class="panel" id="ctv-commission-section" aria-label="Hoa hồng CTV 25% và tất toán lương">
+        <div class="sec-head">
+          <h2>💸 Hoa Hồng CTV (25% / Đơn Duyệt) &amp; Tất Toán Lương</h2>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;min-width:0;">
+            <select id="comm-period-select" class="input" style="max-width:100%;" aria-label="Lọc kỳ hoa hồng">
+              <option value="unpaid" selected>Đơn chưa tất toán (Mặc định)</option>
+              <option value="cur_month">Tháng này</option>
+              <option value="prev_month">Tháng trước</option>
+              <option value="all">Tất cả thời gian</option>
+            </select>
+            <button type="button" class="btn xs" id="btn-export-comm-csv">↓ Xuất CSV hoa hồng</button>
+          </div>
+        </div>
+        <div id="comm-msg" class="banner hidden"></div>
+        <div class="rev-kpi-grid">
+          <article class="rev-kpi amber">
+            <div class="rev-kpi-lbl">Hoa hồng chưa tất toán</div>
+            <div class="rev-kpi-val" id="comm-kpi-unpaid">0đ</div>
+            <div class="rev-kpi-sub" id="comm-kpi-unpaid-sub">0 đơn chờ trả (25%/đơn)</div>
+          </article>
+          <article class="rev-kpi">
+            <div class="rev-kpi-lbl">Hoa hồng đã tất toán</div>
+            <div class="rev-kpi-val" id="comm-kpi-paid">0đ</div>
+            <div class="rev-kpi-sub" id="comm-kpi-paid-sub">0 đợt đã chuyển khoản</div>
+          </article>
+          <article class="rev-kpi sky">
+            <div class="rev-kpi-lbl">Đơn CTV đã duyệt</div>
+            <div class="rev-kpi-val" id="comm-kpi-orders">0</div>
+            <div class="rev-kpi-sub" id="comm-kpi-orders-sub">Theo kỳ đang chọn</div>
+          </article>
+          <article class="rev-kpi purple">
+            <div class="rev-kpi-lbl">Doanh thu từ đơn CTV duyệt</div>
+            <div class="rev-kpi-val" id="comm-kpi-rev">0đ</div>
+            <div class="rev-kpi-sub" id="comm-kpi-rev-sub">Không tính đơn Admin tự duyệt</div>
+          </article>
+        </div>
+        <div class="tbl-scroll" style="margin-bottom:1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Cộng tác viên</th>
+                <th>Tài khoản / VietQR</th>
+                <th>Đơn chưa tất toán</th>
+                <th>Hoa hồng 25% cần trả</th>
+                <th>Đã tất toán</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="comm-ctv-tbody"></tbody>
+          </table>
+        </div>
+        <div class="rev-sub-title">🧾 Lịch sử các đợt đã tất toán</div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Cộng tác viên</th>
+                <th>Số đơn</th>
+                <th>Doanh thu duyệt</th>
+                <th>Hoa hồng 25%</th>
+                <th>Ngân hàng / STK</th>
+                <th>Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody id="comm-history-tbody"></tbody>
+          </table>
         </div>
       </section>
 
@@ -1051,12 +1140,49 @@ service cloud.firestore {
     </main>
   </div>
 
+  <!-- ADMIN PAYOUT VIETQR SETTLEMENT MODAL -->
+  <div id="comm-settle-modal" class="settle-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settle-modal-title">
+    <div class="settle-modal-card">
+      <div class="sec-head" style="margin-bottom:0.75rem;">
+        <div>
+          <h2 id="settle-modal-title">📱 Quét VietQR &amp; Tất toán hoa hồng CTV</h2>
+          <small id="settle-modal-ctv">—</small>
+        </div>
+        <button type="button" class="btn xs" id="btn-close-settle-x" aria-label="Đóng">✕</button>
+      </div>
+      <div id="settle-modal-summary" class="settle-amount-box"></div>
+      <div class="settle-grid">
+        <div id="settle-bank-meta" class="settle-bank-meta"></div>
+        <div id="settle-qr-wrap" class="qr-preview-box">
+          <img id="settle-qr-img" src="" alt="Mã VietQR trả hoa hồng CTV" class="hidden" />
+          <div id="settle-qr-empty" class="settle-qr-empty">CTV chưa thiết lập tài khoản ngân hàng / VietQR trên trang ctv.html.</div>
+          <small id="settle-qr-lbl">Chưa có VietQR</small>
+        </div>
+      </div>
+      <div class="rev-sub-title" style="margin-top:0.85rem;">Danh sách đơn sẽ được chốt tất toán</div>
+      <div class="tbl-scroll" style="max-height:175px;overflow-y:auto;margin-bottom:0.8rem;">
+        <table class="compact comm-detail-tbl">
+          <thead><tr><th>Thời gian</th><th>Học viên / Gói</th><th>Mã CK</th><th>Tiền đơn</th><th>25%</th></tr></thead>
+          <tbody id="settle-orders-preview"></tbody>
+        </table>
+      </div>
+      <div class="field" style="margin-bottom:0.85rem;">
+        <label for="settle-note-input">Ghi chú chuyển khoản / đợt lương (tùy chọn)</label>
+        <input type="text" id="settle-note-input" class="input" maxlength="160" placeholder="VD: Đã CK MB lúc 20:30 · Đợt T12/2026" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.55rem;flex-wrap:wrap;">
+        <button type="button" class="btn" id="btn-close-settle">Đóng</button>
+        <button type="button" class="btn green" id="btn-confirm-settle">✓ Xác nhận đã CK &amp; Tất toán</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./shared/firebase-config.js?v=202605live"></script>
   <script src="./shared/auth-sync.js?v=202606sec1"></script>
   <script src="./shared/referral.js?v=202606sec1"></script>
   <script src="./shared/monthly-vip.js?v=202606sec1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202606sec1"></script>
+  <script src="./shared/admin-page.js?v=202606comm1"></script>
 </body>
 </html>
