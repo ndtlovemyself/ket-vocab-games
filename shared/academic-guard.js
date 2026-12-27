@@ -275,6 +275,9 @@
       if (Date.now() < _filePickerGraceUntil) return;
       if (window.__LMS_GUARD_ALLOW_BLUR) return;
       if (!_hadFocus && !window.__LMS_GUARD_FORCE_BLUR) return;
+      // Do not falsely obscure when focus enters embedded music iframe inside Pomodoro widget
+      var ae = document.activeElement;
+      if (ae && ae.closest && ae.closest("#ndt-pomo-root")) return;
       showCurtain("Cửa sổ học tập vừa mất tiêu điểm (có thể do mở công cụ chụp/quay màn hình). Bấm vào trang để tiếp tục học.");
     });
 
