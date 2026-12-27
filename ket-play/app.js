@@ -47,8 +47,8 @@
       id: 'synonym-match',
       title: 'Synonym Link',
       vi: 'Ghép Cụm Đồng Nghĩa',
-      desc: 'Ghép 6 cặp từ đồng nghĩa / cùng họ (mum ↔ mother, big ↔ large, trip ↔ journey...) vừa ghép vừa nghe phát âm!',
-      tags: ['🔗 Đồng nghĩa', '1.739 từ cụm', 'Mẹo nhớ nhanh'],
+      desc: 'Ghép 6 cặp từ đồng nghĩa / cùng họ (A1–C2: mum ↔ mother, mitigate ↔ alleviate...) vừa ghép vừa nghe phát âm!',
+      tags: ['🔗 Đồng nghĩa', 'Đủ 6 cấp A1–C2', 'Mẹo nhớ nhanh'],
       color: 'teal',
       btnColor: 'teal',
       art: '🔗'
@@ -57,8 +57,8 @@
       id: 'context-fill',
       title: 'Context Listen',
       vi: 'Nghe Câu Điền Từ',
-      desc: 'Nghe trọn câu hội thoại A2/KET rồi chọn đúng từ còn thiếu trong câu. Rèn tai bắt từ khóa giữa câu nói nhanh!',
-      tags: ['🎙 Nghe cả câu', '1.941 ví dụ', 'Sát đề thật'],
+      desc: 'Nghe trọn câu hội thoại chuẩn CEFR A1–C2 rồi chọn đúng từ còn thiếu trong câu. Rèn tai bắt từ khóa giữa câu nói nhanh!',
+      tags: ['🎙 Nghe cả câu', '3.698 ví dụ', 'Sát đề thật'],
       color: 'blue',
       btnColor: 'blue',
       art: '🎧'
@@ -182,18 +182,47 @@
     leaveCurrentGame();
     const pool = Store.getFilteredPool();
     const totalWords = Store.DATA.words.length;
+    const lvCounts = Store.getLevelCounts(0);
+    const activeLv = Store.state.level || 'all';
+    const levelBase = Store.DATA.words.filter((w) => activeLv === 'all' || (w.lv || 'A2') === activeLv);
+    const lvHighCnt = levelBase.filter((w) => w.tier === 'h').length;
+    const lvLowCnt = levelBase.filter((w) => w.tier === 'l').length;
+    const lvAllCnt = levelBase.length;
+    const lvMastered = levelBase.filter((w) => Store.masteredSet.has(w.id)).length;
     const masteredInPool = pool.filter((w) => Store.masteredSet.has(w.id)).length;
     const poolPct = pool.length ? Math.round((masteredInPool * 100) / pool.length) : 0;
-    const errCount = Store.getMistakeCount();
+    const errCount = Store.getMistakeCount(activeLv);
     const activeTopic = Store.state.topicId ? Store.topicsById.get(Store.state.topicId) : null;
 
+    const LEVEL_META = {
+      all: { label: 'Tất cả A1–C2', short: 'Tất cả' },
+      A1: { label: 'A1 Sơ cấp', short: 'A1' },
+      A2: { label: 'A2 Cơ bản (KET)', short: 'A2' },
+      B1: { label: 'B1 Trung cấp (PET)', short: 'B1' },
+      B2: { label: 'B2 Trung cao (FCE)', short: 'B2' },
+      C1: { label: 'C1 Nâng cao (CAE)', short: 'C1' },
+      C2: { label: 'C2 Thành thạo (CPE)', short: 'C2' }
+    };
+
     const tierLabel = {
-      h: '★ Lặp nhiều ≥10 (871 từ)',
-      l: '○ Lặp ít 1–9 (1.070 từ)',
-      all: 'Tất cả 1.941 từ',
+      h: `★ Cốt lõi / Lặp nhiều (${lvHighCnt.toLocaleString('vi-VN')} từ)`,
+      l: `○ Mở rộng / Lặp ít (${lvLowCnt.toLocaleString('vi-VN')} từ)`,
+      all: `Tất cả ${lvAllCnt.toLocaleString('vi-VN')} từ`,
       unmastered: 'Chưa thuộc',
       mistakes: `Hay sai (${errCount})`
     }[Store.state.tier];
+
+    const levelTabsHtml = ['all', ...Store.LEVELS]
+      .map((lv) => {
+        const cnt = lvCounts[lv] || 0;
+        const isOn = activeLv === lv;
+        const cls = lv === 'all' ? 'lv-all' : `lv-${lv}`;
+        return `<button type="button" role="tab" aria-selected="${isOn}" class="cefr-pill-btn ${cls} ${isOn ? 'active' : ''}" data-level="${lv}">
+          <strong>${LEVEL_META[lv].short}</strong>
+          <span>${cnt.toLocaleString('vi-VN')}</span>
+        </button>`;
+      })
+      .join('');
 
     const gamesHtml = GAME_CATALOG.map(
       (g) => `
@@ -217,13 +246,13 @@
 
     const topicsHtml = [
       `<button type="button" class="topic-tile ${Store.state.topicId === 0 ? 'selected' : ''}" data-tid="0">
-        <div class="tt-top"><span class="tt-ico">📚</span><span class="tt-cnt">${totalWords}</span></div>
+        <div class="tt-top"><span class="tt-ico">📚</span><span class="tt-cnt">${lvAllCnt.toLocaleString('vi-VN')}</span></div>
         <div class="tt-vi">Tất cả 18 chủ đề</div>
-        <div class="tt-bar"><div class="tt-bar-fill" style="width:${Math.round((Store.masteredSet.size * 100) / totalWords)}%"></div></div>
+        <div class="tt-bar"><div class="tt-bar-fill" style="width:${lvAllCnt ? Math.round((lvMastered * 100) / lvAllCnt) : 0}%"></div></div>
       </button>`,
       ...Store.DATA.topics.map((t) => {
-        const prog = Store.getTopicProgress(t.id);
-        const cnt = Store.state.tier === 'h' ? t.highCount : Store.state.tier === 'l' ? t.lowCount : t.totalCount;
+        const prog = Store.getTopicProgress(t.id, activeLv);
+        const cnt = Store.getFilteredPool({ level: activeLv, topicId: t.id, tier: Store.state.tier === 'h' || Store.state.tier === 'l' ? Store.state.tier : 'all' }).length;
         return `<button type="button" class="topic-tile ${Store.state.topicId === t.id ? 'selected' : ''}" data-tid="${t.id}">
           <div class="tt-top"><span class="tt-ico">${t.icon}</span><span class="tt-cnt">${cnt} từ</span></div>
           <div class="tt-vi">${t.id}. ${esc(t.vi)}</div>
@@ -236,20 +265,25 @@
       <section class="scope-bar" aria-label="Bộ lọc bộ từ học">
         <div class="scope-top">
           <div class="scope-heading">
-            <h1>Chọn bộ từ &amp; chơi ngay để thuộc trọn 1.941 từ A2/KET!</h1>
-            <p>100% từ sạch đã bỏ tên riêng · Có phát âm chuẩn · Gom cụm đồng nghĩa &amp; câu ví dụ nghe thật.</p>
+            <h1>Chọn cấp độ CEFR A1–C2 &amp; chơi ngay để thuộc trọn ${totalWords.toLocaleString('vi-VN')} từ vựng!</h1>
+            <p>Đủ 6 cấp độ A1 · A2 · B1 · B2 · C1 · C2 · Có phát âm chuẩn · Gom cụm đồng nghĩa &amp; câu ví dụ ngữ cảnh thật.</p>
           </div>
           <div class="tier-tabs" role="tablist" aria-label="Chọn bảng tần suất">
-            <button type="button" role="tab" class="tier-tab t-high ${Store.state.tier === 'h' ? 'active' : ''}" data-tier="h">★ Lặp nhiều (871)</button>
-            <button type="button" role="tab" class="tier-tab t-low ${Store.state.tier === 'l' ? 'active' : ''}" data-tier="l">○ Lặp ít (1.070)</button>
-            <button type="button" role="tab" class="tier-tab ${Store.state.tier === 'all' ? 'active' : ''}" data-tier="all">Tất cả (1.941)</button>
+            <button type="button" role="tab" class="tier-tab t-high ${Store.state.tier === 'h' ? 'active' : ''}" data-tier="h">★ Cốt lõi (${lvHighCnt.toLocaleString('vi-VN')})</button>
+            <button type="button" role="tab" class="tier-tab t-low ${Store.state.tier === 'l' ? 'active' : ''}" data-tier="l">○ Mở rộng (${lvLowCnt.toLocaleString('vi-VN')})</button>
+            <button type="button" role="tab" class="tier-tab ${Store.state.tier === 'all' ? 'active' : ''}" data-tier="all">Tất cả (${lvAllCnt.toLocaleString('vi-VN')})</button>
             <button type="button" role="tab" class="tier-tab ${Store.state.tier === 'unmastered' ? 'active' : ''}" data-tier="unmastered">Chưa thuộc</button>
             <button type="button" role="tab" class="tier-tab t-err ${Store.state.tier === 'mistakes' ? 'active' : ''}" data-tier="mistakes">⚠ Hay sai (${errCount})</button>
           </div>
         </div>
+        <div class="cefr-level-bar" id="cefr-level-bar" role="tablist" aria-label="Chọn cấp độ CEFR">
+          <span class="cefr-bar-lbl">🎯 Cấp độ CEFR:</span>
+          <div class="cefr-pills-wrap">${levelTabsHtml}</div>
+        </div>
         <div class="scope-meta">
           <div class="active-filter-summary">
             <span>Đang chọn:</span>
+            <span class="cefr-badge lv-${esc(activeLv === 'all' ? 'ALL' : activeLv)}">${esc(LEVEL_META[activeLv].label)}</span>
             <span class="chip">${esc(tierLabel)}</span>
             <span class="chip green">${activeTopic ? `${activeTopic.icon} ${esc(activeTopic.vi)}` : '📚 Cả 18 chủ đề'}</span>
             <span class="chip amber">${pool.length.toLocaleString('vi-VN')} từ trong bộ</span>
@@ -279,6 +313,15 @@
       </section>
     `;
 
+    root.querySelectorAll('.cefr-pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        Store.state.level = btn.dataset.level;
+        Store.save();
+        Audio.playClick();
+        renderHub();
+      });
+    });
+
     root.querySelectorAll('.tier-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         Store.state.tier = btn.dataset.tier;
@@ -304,6 +347,7 @@
 
   /* ==================== WORD EXPLORER MODAL ==================== */
   function initExplorer() {
+    const selLevel = document.getElementById('explorer-level');
     const selTopic = document.getElementById('explorer-topic');
     selTopic.innerHTML =
       `<option value="0">Tất cả 18 chủ đề</option>` +
@@ -316,10 +360,12 @@
 
     function renderExplorerList() {
       const q = searchIn.value.trim().toLowerCase();
+      const lv = selLevel ? selLevel.value : 'all';
       const tid = Number(selTopic.value);
       const tier = selTier.value;
 
       const filtered = Store.DATA.words.filter((w) => {
+        if (lv && lv !== 'all' && (w.lv || 'A2') !== lv) return false;
         if (tid && w.t !== tid) return false;
         if (tier === 'h' && w.tier !== 'h') return false;
         if (tier === 'l' && w.tier !== 'l') return false;
@@ -338,7 +384,7 @@
       });
 
       const shown = filtered.slice(0, 180);
-      countEl.textContent = `Hiển thị ${shown.length} / ${filtered.length.toLocaleString('vi-VN')} từ khớp bộ lọc${filtered.length > 180 ? ' (gõ thêm từ khóa hoặc chọn chủ đề để xem chi tiết)' : ''}`;
+      countEl.textContent = `Hiển thị ${shown.length} / ${filtered.length.toLocaleString('vi-VN')} từ khớp bộ lọc${filtered.length > 180 ? ' (gõ thêm từ khóa hoặc chọn cấp/chủ đề để xem chi tiết)' : ''}`;
 
       if (!shown.length) {
         listEl.innerHTML = `<div style="text-align:center;padding:2rem;color:#64748B;">Không tìm thấy từ nào khớp bộ lọc hiện tại.</div>`;
@@ -348,11 +394,15 @@
       listEl.innerHTML = shown
         .map((w) => {
           const isM = Store.masteredSet.has(w.id);
+          const lvCode = esc(w.lv || 'A2');
           return `<div class="exp-row ${isM ? 'is-mastered' : ''}">
             <button type="button" class="exp-chk ${isM ? 'on' : ''}" data-toggle="${w.id}" aria-label="Đánh dấu thuộc ${esc(w.w)}">${isM ? '✓' : ''}</button>
             <button type="button" class="exp-spk" data-say="${esc(w.w)}" aria-label="Nghe ${esc(w.w)}">🔊</button>
             <div>
-              <strong>${esc(w.w)}</strong>
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span class="cefr-badge lv-${lvCode}">${lvCode}</span>
+                <strong>${esc(w.w)}</strong>
+              </div>
               ${w.g ? `<div style="font-size:0.7rem;color:#0F766E;font-weight:700;">≈ ${esc(w.g)}</div>` : ''}
             </div>
             <div class="exp-mean-col">${esc(w.m)}</div>
@@ -377,10 +427,12 @@
     }
 
     searchIn.addEventListener('input', renderExplorerList);
+    if (selLevel) selLevel.addEventListener('change', renderExplorerList);
     selTopic.addEventListener('change', renderExplorerList);
     selTier.addEventListener('change', renderExplorerList);
 
     document.getElementById('btn-explorer').addEventListener('click', () => {
+      if (selLevel) selLevel.value = Store.state.level || 'all';
       selTopic.value = String(Store.state.topicId || 0);
       modal.classList.remove('hidden');
       renderExplorerList();

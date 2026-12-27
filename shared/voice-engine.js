@@ -682,7 +682,7 @@
         '<div class="kv-head">' +
           '<div>' +
             '<h2 id="kv-modal-title">🎙 Giọng AI Studio (OmniVoice &amp; Neural HD)</h2>' +
-            '<p>Chọn nguồn giọng cho 1.941 từ vựng, ví dụ và toàn bộ đề luyện nghe.</p>' +
+            '<p>Chọn nguồn giọng cho 3.698 từ vựng A1–C2, ví dụ và toàn bộ đề luyện nghe.</p>' +
           '</div>' +
           '<button type="button" class="kv-close" id="kv-close-btn" aria-label="Đóng">✕</button>' +
         '</div>' +

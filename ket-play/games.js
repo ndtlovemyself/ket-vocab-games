@@ -23,6 +23,11 @@
     return esc(ex).replace(/\*\*(.+?)\*\*/g, '<strong class="kw">________</strong>');
   }
 
+  function levelBadgeHtml(lv) {
+    const code = String(lv || 'A2').toUpperCase();
+    return `<span class="cefr-badge lv-${esc(code)}">${esc(code)}</span>`;
+  }
+
   function freqBadgeHtml(f) {
     if (f >= 30) return `<span class="freq-pill hi">★ Siêu cốt lõi · ${f} lần</span>`;
     if (f >= 10) return `<span class="freq-pill mid">● Trọng tâm · ${f} lần</span>`;
@@ -65,6 +70,7 @@
         (r) => `
       <div class="sw-row ${r.ok ? 'passed' : 'missed'}">
         <div>
+          ${levelBadgeHtml(r.word.lv)}
           <strong>${esc(r.word.w)}</strong>
           <span style="color:#64748B;">— ${esc(r.word.m)}</span>
         </div>
@@ -174,6 +180,7 @@
               <div class="prompt-word" id="prompt-word">${listenOnly ? '🎧 Nghe và chọn nghĩa...' : esc(cur.w)}</div>
               ${!listenOnly && cur.v ? `<div class="prompt-variants">Biến thể: ${esc(cur.v)}</div>` : ''}
               <div class="prompt-meta-row">
+                ${levelBadgeHtml(cur.lv)}
                 ${freqBadgeHtml(cur.f)}
                 ${cur.g ? `<span class="syn-pill">≈ ${esc(cur.g)}</span>` : ''}
               </div>
@@ -380,7 +387,7 @@
         <button type="button" class="preview-card ${heardIds.has(w.id) ? 'heard' : ''}" data-wid="${w.id}">
           <div class="pc-word-row">
             <span class="pc-word">${esc(w.w)}</span>
-            <span style="font-size:1.05rem;">🔊</span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">${levelBadgeHtml(w.lv)}<span style="font-size:1.05rem;">🔊</span></span>
           </div>
           ${w.g ? `<span class="syn-pill" style="align-self:flex-start;">≈ ${esc(w.g)}</span>` : ''}
           <div class="pc-mean">${esc(w.m)}</div>
@@ -693,6 +700,7 @@
               <div class="prompt-word" style="font-size:1.55rem;color:#B45309;">${esc(cur.m)}</div>
               <div style="font-size:0.9rem;color:#334155;">${blankExample(cur.e)}</div>
               <div class="prompt-meta-row">
+                ${levelBadgeHtml(cur.lv)}
                 ${freqBadgeHtml(cur.f)}
                 ${cur.g ? `<span class="syn-pill">≈ ${esc(cur.g)}</span>` : ''}
               </div>
@@ -915,7 +923,7 @@
                 .map((c) => {
                   const isPicked = picked && picked.cid === c.cid;
                   return `<button type="button" class="syn-card ${c.matched ? 'matched' : isPicked ? 'picked' : ''}" data-cid="${c.cid}" ${c.matched ? 'disabled' : ''}>
-                    <strong>${esc(c.word.w)}</strong>
+                    <div style="display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;">${levelBadgeHtml(c.word.lv)}<strong>${esc(c.word.w)}</strong></div>
                     <small>${c.matched ? `≈ ${esc(c.group)}` : esc(c.word.m)}</small>
                   </button>`;
                 })
@@ -1045,6 +1053,7 @@
               </div>
               <div style="font-size:0.9rem;font-weight:700;color:#0284C7;">Gợi ý nghĩa từ cần điền: “${esc(cur.m)}”</div>
               <div class="prompt-meta-row">
+                ${levelBadgeHtml(cur.lv)}
                 ${freqBadgeHtml(cur.f)}
                 ${cur.g ? `<span class="syn-pill">≈ ${esc(cur.g)}</span>` : ''}
               </div>
@@ -1202,6 +1211,7 @@
           <div class="stage-body">
             <div class="flash-card">
               <div class="prompt-meta-row">
+                ${levelBadgeHtml(cur.lv)}
                 <span class="chip">${topic ? `${topic.icon} ${esc(topic.vi)}` : ''}</span>
                 ${freqBadgeHtml(cur.f)}
                 ${cur.g ? `<span class="syn-pill">≈ ${esc(cur.g)}</span>` : ''}

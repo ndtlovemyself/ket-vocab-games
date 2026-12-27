@@ -1,6 +1,7 @@
 (function () {
   const KEY = 'ket_fire_br_v1';
   const DATA = window.KET_VOCAB_DATA || { topics: [], words: [] };
+  const LEVELS = Array.isArray(DATA.levels) && DATA.levels.length ? DATA.levels : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
   const defaults = {
     mastered: [],
@@ -8,6 +9,7 @@
     kills: 0,
     headshots: 0,
     booyahs: 0,
+    level: 'all', // 'all' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
     tier: 'h',
     topicId: 0,
     mode: 'pvp', // 'pvp' | 'br' | 'cs' | 'awm'
@@ -15,6 +17,10 @@
     sfx: true,
     nickname: 'FirePro_' + Math.floor(100 + Math.random() * 899)
   };
+
+  function normLevel(lv) {
+    return LEVELS.includes(lv) ? lv : 'all';
+  }
 
   function load() {
     try {
@@ -24,6 +30,7 @@
       return {
         ...defaults,
         ...p,
+        level: normLevel(p.level),
         mastered: Array.isArray(p.mastered) ? p.mastered : [],
         mistakes: p.mistakes && typeof p.mistakes === 'object' ? p.mistakes : {}
       };
@@ -49,19 +56,36 @@
     return a;
   }
 
-  function getPool() {
+  function getPool(opts = {}) {
+    const lv = normLevel(opts.level !== undefined ? opts.level : state.level);
+    const tier = opts.tier !== undefined ? opts.tier : state.tier;
+    const topicId = opts.topicId !== undefined ? opts.topicId : state.topicId;
     return DATA.words.filter((w) => {
-      if (state.topicId && w.t !== state.topicId) return false;
-      if (state.tier === 'h') return w.tier === 'h';
-      if (state.tier === 'l') return w.tier === 'l';
-      if (state.tier === 'mistakes') return (state.mistakes[w.id] || 0) > 0;
+      if (lv !== 'all' && (w.lv || 'A2') !== lv) return false;
+      if (topicId && w.t !== topicId) return false;
+      if (tier === 'h') return w.tier === 'h';
+      if (tier === 'l') return w.tier === 'l';
+      if (tier === 'mistakes') return (state.mistakes[w.id] || 0) > 0;
       return true;
     });
   }
 
+  function getLevelCounts() {
+    const c = { all: DATA.words.length };
+    LEVELS.forEach((lv) => { c[lv] = 0; });
+    for (const w of DATA.words) {
+      const lv = w.lv || 'A2';
+      if (c[lv] !== undefined) c[lv] += 1;
+    }
+    return c;
+  }
+
   function pickWord(excludeIds) {
+    const lv = normLevel(state.level);
     let pool = getPool();
-    if (!pool.length) pool = DATA.words.filter((w) => !state.topicId || w.t === state.topicId);
+    if (!pool.length) pool = DATA.words.filter((w) => (lv === 'all' || (w.lv || 'A2') === lv) && (!state.topicId || w.t === state.topicId));
+    if (!pool.length) pool = DATA.words.filter((w) => lv === 'all' || (w.lv || 'A2') === lv);
+    if (!pool.length) pool = DATA.words;
     const avail = pool.filter((w) => !excludeIds || !excludeIds.has(w.id));
     const src = avail.length ? avail : pool;
     // Prioritize mistakes -> unmastered -> random
@@ -73,26 +97,22 @@
   }
 
   function pickSynonymQuestion(excludeIds) {
+    const lv = normLevel(state.level);
     let pool = getPool();
-    if (pool.length < 10) pool = DATA.words;
-    const groups = new Map();
-    for (const w of pool) {
-      if (!w.g) continue;
-      const k = `${w.t}::${w.g}`;
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(w);
-    }
-    let pairs = shuffle(Array.from(groups.values()).filter((g) => g.length >= 2));
-    if (!pairs.length) {
-      const allG = new Map();
-      for (const w of DATA.words) {
+    if (pool.length < 10) pool = DATA.words.filter((w) => lv === 'all' || (w.lv || 'A2') === lv);
+    const buildPairs = (src) => {
+      const groups = new Map();
+      for (const w of src) {
         if (!w.g) continue;
         const k = `${w.t}::${w.g}`;
-        if (!allG.has(k)) allG.set(k, []);
-        allG.get(k).push(w);
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(w);
       }
-      pairs = shuffle(Array.from(allG.values()).filter((g) => g.length >= 2));
-    }
+      return shuffle(Array.from(groups.values()).filter((g) => g.length >= 2));
+    };
+    let pairs = buildPairs(pool);
+    if (!pairs.length && lv !== 'all') pairs = buildPairs(DATA.words.filter((w) => (w.lv || 'A2') === lv));
+    if (!pairs.length) pairs = buildPairs(DATA.words);
     const chosen = pairs[0];
     const [a, b] = shuffle(chosen);
     const distractors = pickDistractors(b, 3, [a.w.toLowerCase()]);
@@ -102,6 +122,7 @@
   function pickDistractors(target, count, extraForbiddenWords = []) {
     const forb = new Set([target.w.toLowerCase(), ...extraForbiddenWords]);
     const usedM = new Set([target.m.trim().toLowerCase()]);
+    const targetLv = target.lv || 'A2';
     const ok = (c) => {
       if (c.id === target.id) return false;
       if (forb.has(c.w.toLowerCase())) return false;
@@ -110,18 +131,8 @@
       return true;
     };
     const out = [];
-    const sameT = shuffle(DATA.words.filter((w) => w.t === target.t && ok(w)));
-    for (const c of sameT) {
-      if (out.length >= count) break;
-      if (ok(c)) {
-        forb.add(c.w.toLowerCase());
-        usedM.add(c.m.trim().toLowerCase());
-        out.push(c);
-      }
-    }
-    if (out.length < count) {
-      const rest = shuffle(DATA.words.filter((w) => w.t !== target.t && ok(w)));
-      for (const c of rest) {
+    const pushList = (list) => {
+      for (const c of list) {
         if (out.length >= count) break;
         if (ok(c)) {
           forb.add(c.w.toLowerCase());
@@ -129,7 +140,11 @@
           out.push(c);
         }
       }
-    }
+    };
+    pushList(shuffle(DATA.words.filter((w) => (w.lv || 'A2') === targetLv && w.t === target.t && ok(w))));
+    if (out.length < count) pushList(shuffle(DATA.words.filter((w) => (w.lv || 'A2') === targetLv && w.t !== target.t && ok(w))));
+    if (out.length < count) pushList(shuffle(DATA.words.filter((w) => (w.lv || 'A2') !== targetLv && w.t === target.t && ok(w))));
+    if (out.length < count) pushList(shuffle(DATA.words.filter((w) => (w.lv || 'A2') !== targetLv && w.t !== target.t && ok(w))));
     return out;
   }
 
@@ -146,11 +161,13 @@
 
   window.FFStore = {
     DATA,
+    LEVELS,
     state,
     masteredSet,
     save,
     shuffle,
     getPool,
+    getLevelCounts,
     pickWord,
     pickSynonymQuestion,
     pickDistractors,

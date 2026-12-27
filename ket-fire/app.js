@@ -78,10 +78,18 @@
 
   function populateTopicSelect() {
     const sel = document.getElementById('lobby-topic');
+    const lv = Store.state.level || 'all';
+    const baseWords = Store.DATA.words.filter((w) => lv === 'all' || (w.lv || 'A2') === lv);
+    const lvLabel = lv === 'all' ? 'A1–C2' : lv;
     sel.innerHTML =
-      `<option value="0">🗺 Tất cả 18 khu vực (1.941 từ)</option>` +
+      `<option value="0">🗺 Tất cả 18 khu vực (${baseWords.length.toLocaleString('vi-VN')} từ ${lvLabel})</option>` +
       Store.DATA.topics
-        .map((t) => `<option value="${t.id}">${t.icon} ${t.id}. ${esc(t.vi)} (${t.highCount} nhiều · ${t.lowCount} ít)</option>`)
+        .map((t) => {
+          const inT = baseWords.filter((w) => w.t === t.id);
+          const hCnt = inT.filter((w) => w.tier === 'h').length;
+          const lCnt = inT.length - hCnt;
+          return `<option value="${t.id}">${t.icon} ${t.id}. ${esc(t.vi)} (${hCnt} cốt lõi · ${lCnt} mở rộng)</option>`;
+        })
         .join('');
     sel.value = String(Store.state.topicId || 0);
   }
@@ -92,7 +100,18 @@
     document.getElementById('lobby-booyah').textContent = `${Store.state.booyahs} BOOYAH`;
     document.getElementById('lobby-kills').textContent = `${Store.state.kills} KILLS`;
 
-    const errCnt = Object.keys(Store.state.mistakes).length;
+    const lv = Store.state.level || 'all';
+    const lvBase = Store.DATA.words.filter((w) => lv === 'all' || (w.lv || 'A2') === lv);
+    const lvHigh = lvBase.filter((w) => w.tier === 'h').length;
+    const lvLow = lvBase.filter((w) => w.tier === 'l').length;
+    const errCnt = lvBase.filter((w) => (Store.state.mistakes[w.id] || 0) > 0).length;
+
+    const hSub = document.getElementById('lobby-h-sub');
+    const lSub = document.getElementById('lobby-l-sub');
+    const allSub = document.getElementById('lobby-all-sub');
+    if (hSub) hSub.textContent = `${lvHigh.toLocaleString('vi-VN')} từ trọng tâm`;
+    if (lSub) lSub.textContent = `${lvLow.toLocaleString('vi-VN')} từ mở rộng`;
+    if (allSub) allSub.textContent = `${lvBase.length.toLocaleString('vi-VN')} từ ${lv === 'all' ? 'A1–C2' : lv}`;
     document.getElementById('lobby-err-sub').textContent = `${errCnt} từ đang nợ máu`;
 
     const pool = Store.getPool();
@@ -102,12 +121,14 @@
     document.getElementById('lobby-pool-bar').style.width = pct + '%';
     document.getElementById('lobby-pool-pct').textContent = `Đã hạ gục: ${doneInPool}/${pool.length} (${pct}%)`;
 
+    document.querySelectorAll('.ff-lv-btn').forEach((b) => b.classList.toggle('active', b.dataset.level === lv));
     document.querySelectorAll('.ammo-btn').forEach((b) => b.classList.toggle('active', b.dataset.tier === Store.state.tier));
     document.querySelectorAll('.mode-card').forEach((b) => b.classList.toggle('active', b.dataset.mode === Store.state.mode));
 
     const modeName = { pvp: 'Đấu Trường PvP Online', br: 'Sinh Tồn Bermuda', cs: 'Tử Chiến 4v4', awm: 'Bắn Tỉa AWM' }[Store.state.mode] || 'Đấu Trường PvP Online';
-    const tierName = { h: 'Lặp nhiều', l: 'Lặp ít', all: 'Toàn bộ', mistakes: 'Trả thù từ sai' }[Store.state.tier];
-    document.getElementById('start-sub').textContent = `${modeName} · ${pool.length.toLocaleString('vi-VN')} từ (${tierName})`;
+    const tierName = { h: 'Cốt lõi', l: 'Mở rộng', all: 'Toàn bộ', mistakes: 'Trả thù từ sai' }[Store.state.tier];
+    const lvTag = lv === 'all' ? 'A1–C2' : lv;
+    document.getElementById('start-sub').textContent = `${modeName} · ${lvTag} · ${pool.length.toLocaleString('vi-VN')} từ (${tierName})`;
     const mainBtnTxt = document.querySelector('#btn-drop-in .start-main');
     if (mainBtnTxt) mainBtnTxt.textContent = Store.state.mode === 'pvp' ? '🌐 VÀO PHÒNG PVP NGAY!' : 'BẮT ĐẦU · NHẢY DÙ!';
     if (pvpBox) pvpBox.classList.toggle('hidden', Store.state.mode !== 'pvp');
@@ -317,6 +338,16 @@
   }
 
   // Lobby bindings
+  document.querySelectorAll('.ff-lv-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      Store.state.level = b.dataset.level;
+      Store.save();
+      Audio.click();
+      populateTopicSelect();
+      syncLobby();
+    });
+  });
+
   document.querySelectorAll('.ammo-btn').forEach((b) => {
     b.addEventListener('click', () => {
       Store.state.tier = b.dataset.tier;
@@ -364,14 +395,17 @@
 
   // Armory modal
   const armSearch = document.getElementById('armory-search');
+  const armLevel = document.getElementById('armory-level');
   const armTier = document.getElementById('armory-tier');
   const armList = document.getElementById('armory-list');
   const armCount = document.getElementById('armory-count');
 
   function renderArmory() {
     const q = armSearch.value.trim().toLowerCase();
+    const lv = armLevel ? armLevel.value : 'all';
     const tier = armTier.value;
     const rows = Store.DATA.words.filter((w) => {
+      if (lv && lv !== 'all' && (w.lv || 'A2') !== lv) return false;
       if (tier === 'h' && w.tier !== 'h') return false;
       if (tier === 'l' && w.tier !== 'l') return false;
       if (tier === 'mastered' && !Store.masteredSet.has(w.id)) return false;
@@ -386,10 +420,17 @@
     armList.innerHTML = slice
       .map((w) => {
         const done = Store.masteredSet.has(w.id);
+        const lvCode = esc(w.lv || 'A2');
         return `<div class="ar-row ${done ? 'done' : ''}">
           <button type="button" class="ar-chk ${done ? 'on' : ''}" data-tg="${w.id}">${done ? '✓' : ''}</button>
           <button type="button" class="ff-mini-btn" style="padding:3px 6px;" data-say="${esc(w.w)}">🔊</button>
-          <div><strong>${esc(w.w)}</strong>${w.g ? `<div style="font-size:0.68rem;color:#5EEAD4;">≈ ${esc(w.g)}</div>` : ''}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="ff-cefr-badge lv-${lvCode}">${lvCode}</span>
+              <strong>${esc(w.w)}</strong>
+            </div>
+            ${w.g ? `<div style="font-size:0.68rem;color:#5EEAD4;">≈ ${esc(w.g)}</div>` : ''}
+          </div>
           <div class="ar-m">${esc(w.m)}</div>
           <div class="ar-ex" style="color:#94A3B8;font-size:0.75rem;">${esc(w.e).replace(/\*\*(.+?)\*\*/g, '<strong style="color:#FEF08A;">$1</strong>')}</div>
           <div style="text-align:right;font-weight:800;font-size:0.74rem;color:${w.f >= 30 ? '#4ADE80' : w.f >= 10 ? '#FACC15' : '#94A3B8'};">${w.f}</div>
@@ -409,6 +450,7 @@
   }
 
   document.getElementById('btn-armory').addEventListener('click', () => {
+    if (armLevel) armLevel.value = Store.state.level || 'all';
     armoryModal.classList.remove('hidden');
     renderArmory();
     armSearch.focus();
@@ -416,6 +458,7 @@
   document.getElementById('btn-close-armory').addEventListener('click', () => armoryModal.classList.add('hidden'));
   armoryModal.addEventListener('click', (e) => { if (e.target === armoryModal) armoryModal.classList.add('hidden'); });
   armSearch.addEventListener('input', renderArmory);
+  if (armLevel) armLevel.addEventListener('change', renderArmory);
   armTier.addEventListener('change', renderArmory);
 
   populateTopicSelect();

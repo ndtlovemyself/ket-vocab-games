@@ -34,7 +34,7 @@
   ];
   var ACTIVITY_KEY = "lms_study_activity_v1";
   var CAPTURE_LOG_KEY = "lms_capture_log_v1";
-  var TOTAL_VOCAB = 1941;
+  var TOTAL_VOCAB = (window.KET_VOCAB_DATA && Array.isArray(window.KET_VOCAB_DATA.words)) ? window.KET_VOCAB_DATA.words.length : 3698;
   var ACTIVE_UID_KEY = "ket_active_uid";
   var BROWSER_FLAG_KEY = "ket_browser_counted_v1";
   var SETUP_DISMISS_KEY = "ket_setup_pill_dismissed";
@@ -1282,7 +1282,7 @@
       "<small>" + escapeHtml(user.email || "") + "</small>" +
       "</div>" +
       '<div class="ka-menu-stat">' +
-      "<span>Đã thuộc: <strong id=\"ka-menu-mastered\">" + snap.uniqueMastered + " / 1.941</strong></span>" +
+      "<span>Đã thuộc: <strong id=\"ka-menu-mastered\">" + snap.uniqueMastered + " / " + TOTAL_VOCAB.toLocaleString("vi-VN") + "</strong></span>" +
       '<span id="ka-sync-status">' + escapeHtml(lastSyncedText) + "</span>" +
       "</div>" +
       adminLink +

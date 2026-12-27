@@ -15,6 +15,11 @@
     return esc(ex).replace(/\*\*(.+?)\*\*/g, '<strong class="kw">$1</strong>');
   }
 
+  function lvBadge(lv) {
+    const code = String(lv || 'A2').toUpperCase();
+    return `<span class="k-cefr-badge lv-${esc(code)}">${esc(code)}</span>`;
+  }
+
   function weaponSvg(w) {
     const HD = window.KGfxHD;
     return HD && HD.getWeaponSvg ? HD.getWeaponSvg(w) : '';
@@ -141,16 +146,34 @@
         })
         .join('');
 
+      const curLv = Store.state.level || 'all';
+      const lvCounts = Store.getLevelCounts ? Store.getLevelCounts() : { all: Store.DATA.words.length };
+      const lvBase = Store.DATA.words.filter((w) => curLv === 'all' || (w.lv || 'A2') === curLv);
+      const hCnt = lvBase.filter((w) => w.tier === 'h').length;
+      const lCnt = lvBase.filter((w) => w.tier === 'l').length;
+      const allCnt = lvBase.length;
+
+      const levelOpts = [
+        ['all', `🌐 Tất cả A1–C2 (${(lvCounts.all || Store.DATA.words.length).toLocaleString('vi-VN')})`],
+        ['A1', `A1 · Sơ cấp (${(lvCounts.A1 || 0).toLocaleString('vi-VN')})`],
+        ['A2', `A2 · Cơ bản KET (${(lvCounts.A2 || 0).toLocaleString('vi-VN')})`],
+        ['B1', `B1 · Trung cấp PET (${(lvCounts.B1 || 0).toLocaleString('vi-VN')})`],
+        ['B2', `B2 · Trung cao FCE (${(lvCounts.B2 || 0).toLocaleString('vi-VN')})`],
+        ['C1', `C1 · Nâng cao CAE (${(lvCounts.C1 || 0).toLocaleString('vi-VN')})`],
+        ['C2', `C2 · Thành thạo CPE (${(lvCounts.C2 || 0).toLocaleString('vi-VN')})`]
+      ].map(([v, lbl]) => `<option value="${v}" ${curLv === v ? 'selected' : ''}>${lbl}</option>`).join('');
+
       const topicOpts =
         `<option value="0">Tất cả 18 chủ đề</option>` +
         Store.DATA.topics.map((t) => `<option value="${t.id}" ${Store.state.topicId === t.id ? 'selected' : ''}>${t.icon} ${t.id}. ${esc(t.vi)}</option>`).join('');
 
       const filterHtml = `
         <div class="filter-row">
+          <select id="g-level" class="k-select" aria-label="Chọn cấp độ CEFR">${levelOpts}</select>
           <select id="g-tier" class="k-select" aria-label="Chọn bảng tần suất">
-            <option value="h" ${Store.state.tier === 'h' ? 'selected' : ''}>★ Lặp nhiều ≥10 (871)</option>
-            <option value="l" ${Store.state.tier === 'l' ? 'selected' : ''}>○ Lặp ít 1–9 (1.070)</option>
-            <option value="all" ${Store.state.tier === 'all' ? 'selected' : ''}>⚡ Toàn bộ (1.941)</option>
+            <option value="h" ${Store.state.tier === 'h' ? 'selected' : ''}>★ Cốt lõi (${hCnt.toLocaleString('vi-VN')})</option>
+            <option value="l" ${Store.state.tier === 'l' ? 'selected' : ''}>○ Mở rộng (${lCnt.toLocaleString('vi-VN')})</option>
+            <option value="all" ${Store.state.tier === 'all' ? 'selected' : ''}>⚡ Toàn bộ (${allCnt.toLocaleString('vi-VN')})</option>
           </select>
           <select id="g-topic" class="k-select" aria-label="Chọn chủ đề">${topicOpts}</select>
           <button type="button" class="k-btn sm" id="g-redraw" title="Rút bộ ${gateSize} từ mới khác">🎲 Đổi ${gateSize} từ</button>
@@ -274,7 +297,7 @@
             (w) => `<button type="button" class="study-card ${passed.has(w.id) ? 'passed' : ''}" data-say="${esc(w.w)}">
               <div class="sc-top">
                 <span class="sc-w">${esc(w.w)}</span>
-                <span style="font-size:0.85rem;">${passed.has(w.id) ? '✓' : '🔊'}</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;">${lvBadge(w.lv)}<span style="font-size:0.85rem;">${passed.has(w.id) ? '✓' : '🔊'}</span></span>
               </div>
               ${w.g ? `<span class="sc-g">≈ ${esc(w.g)}</span>` : ''}
               <div class="sc-m">${esc(w.m)}</div>
@@ -320,7 +343,8 @@
             </div>
 
             <div class="drill-word" id="d-word">${lo ? '🎧 NGHE PHÁT ÂM...' : esc(cur.w)}</div>
-            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;">
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;justify-content:center;align-items:center;">
+              ${lvBadge(cur.lv)}
               ${!lo && cur.v ? `<span class="k-stat-box" style="font-size:0.72rem;">Biến thể: ${esc(cur.v)}</span>` : ''}
               ${cur.g ? `<span class="k-stat-box" style="font-size:0.72rem;color:#5EEAD4;">≈ ${esc(cur.g)}</span>` : ''}
             </div>
@@ -463,9 +487,19 @@
 
       bindInviteStrip();
 
+      const levelSel = stageEl.querySelector('#g-level');
       const tierSel = stageEl.querySelector('#g-tier');
       const topicSel = stageEl.querySelector('#g-topic');
       const redrawBtn = stageEl.querySelector('#g-redraw');
+      if (levelSel) {
+        levelSel.addEventListener('change', () => {
+          Store.state.level = levelSel.value;
+          Store.drawNewBatch(gateMode, false);
+          mode = 'study';
+          activeMag = 0;
+          draw();
+        });
+      }
       if (tierSel) {
         tierSel.addEventListener('change', () => {
           Store.state.tier = tierSel.value;
@@ -817,7 +851,7 @@
             </div>
             <div class="study-grid">
               ${slice.map((w) => `<button type="button" class="study-card ${passed.has(w.id) ? 'passed' : ''}" data-usay="${esc(w.w)}">
-                <div class="sc-top"><span class="sc-w">${esc(w.w)}</span><span>${passed.has(w.id) ? '✓' : '🔊'}</span></div>
+                <div class="sc-top"><span class="sc-w">${esc(w.w)}</span><span style="display:inline-flex;align-items:center;gap:4px;">${lvBadge(w.lv)}<span>${passed.has(w.id) ? '✓' : '🔊'}</span></span></div>
                 <div class="sc-m">${esc(w.m)}</div>
                 <div class="sc-e">${fmtEx(w.e)}</div>
               </button>`).join('')}
@@ -843,7 +877,7 @@
                 <strong style="color:#38BDF8;font-size:0.84rem;">🔓 MỞ ${esc(g.name)} · BĂNG ${unlockMag + 1}/2 · CÒN ${unlockQueue.length} TỪ</strong>
                 <button type="button" class="k-btn sm" id="ud-speak">🔊 Nghe (Space)</button>
               </div>
-              <div class="drill-word">${esc(cur.w)}</div>
+              <div class="drill-word">${esc(cur.w)} ${lvBadge(cur.lv)}</div>
               <div class="drill-opts">
                 ${optsList.map((o, i) => `<button type="button" class="drill-opt" data-idx="${i}" data-oid="${o.id}"><span class="dk">${i + 1}</span>${esc(o.m)}</button>`).join('')}
               </div>

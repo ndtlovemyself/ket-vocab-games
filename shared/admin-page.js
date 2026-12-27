@@ -1,7 +1,7 @@
 (function () {
       "use strict";
 
-      var TOTAL_VOCAB = 1941;
+      var TOTAL_VOCAB = 3698;
       var CTV_COMMISSION_PCT = 25;
       var BANK_NAMES = {
         MB: "MBBank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",

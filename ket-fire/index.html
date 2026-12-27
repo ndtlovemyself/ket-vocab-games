@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: http://127.0.0.1:8765 http://localhost:8765 https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com http://127.0.0.1:8765 http://localhost:8765 wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://w.soundcloud.com https://embed.music.apple.com https://www.mixcloud.com https://player-widget.mixcloud.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <title>LMS CỦA NDT · KET FIRE — Free Fire Học 1.941 Từ Vựng A2/KET</title>
+  <title>LMS CỦA NDT · KET FIRE — Free Fire Học 3.698 Từ Vựng CEFR A1–C2</title>
   <meta name="theme-color" content="#004646" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=202612ic1" />
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png?v=202612ic1" />
@@ -13,12 +13,12 @@
   <link rel="shortcut icon" href="../favicon.ico?v=202612ic1" />
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=202612ic1" />
   <link rel="manifest" href="../site.webmanifest?v=202612ic1" />
-  <meta name="description" content="LMS CỦA NDT — Game sinh tồn KET FIRE học trọn 1.941 từ vựng A2/KET, hỗ trợ PvP Online, PC và Điện thoại." />
+  <meta name="description" content="LMS CỦA NDT — Game sinh tồn KET FIRE học trọn 3.698 từ vựng CEFR A1–C2, hỗ trợ PvP Online, PC và Điện thoại." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content="LMS CỦA NDT" />
   <meta property="og:title" content="LMS CỦA NDT · KET FIRE" />
-  <meta property="og:description" content="LMS CỦA NDT — Game sinh tồn học trọn 1.941 từ vựng A2/KET." />
+  <meta property="og:description" content="LMS CỦA NDT — Game sinh tồn học trọn 3.698 từ vựng CEFR A1–C2." />
   <meta property="og:image" content="https://lmsndt.ap.vn/shared/og-lms-ndt.png?v=202606og1" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=202605hd" />
+  <link rel="stylesheet" href="styles.css?v=202612cefr1" />
   <link rel="stylesheet" href="../shared/auth-sync.css?v=202606ui1" />
   <link rel="stylesheet" href="../shared/voice-engine.css?v=202606v1" />
   <link rel="stylesheet" href="../shared/pomodoro-companion.css?v=202612pomo1" />
@@ -50,14 +50,14 @@
             <strong class="ff-brand">KET FIRE</strong>
             <span class="ff-rank-badge" id="lobby-rank">🥉 ĐỒNG I</span>
           </div>
-          <div class="ff-sub">LMS Của NDT · Đảo Quân Sự · 1.941 Từ Sạch A2/KET</div>
+          <div class="ff-sub">LMS Của NDT · Đảo Quân Sự · 3.698 Từ CEFR A1–C2</div>
         </div>
       </div>
 
       <div class="ff-currencies">
         <div class="ff-cur-pill" title="Tổng số từ đã thuộc">
           <span class="cur-ico">🎯</span>
-          <span id="lobby-mastered">0 / 1.941</span>
+          <span id="lobby-mastered">0 / 3.698</span>
         </div>
         <div class="ff-cur-pill gold" title="Tổng số lần BOOYAH!">
           <span class="cur-ico">🏆</span>
@@ -86,18 +86,29 @@
           <h2>KHO ĐẠN TỪ VỰNG (AMMO LOADOUT)</h2>
         </div>
 
+        <label class="field-lbl">CẤP ĐỘ CEFR (A1–C2)</label>
+        <div class="ff-level-grid" id="level-grid" role="tablist" aria-label="Chọn cấp độ CEFR">
+          <button type="button" class="ff-lv-btn lv-all active" data-level="all"><span>ALL</span><small>3.698</small></button>
+          <button type="button" class="ff-lv-btn lv-A1" data-level="A1"><span>A1</span><small>798</small></button>
+          <button type="button" class="ff-lv-btn lv-A2" data-level="A2"><span>A2</span><small>1.343</small></button>
+          <button type="button" class="ff-lv-btn lv-B1" data-level="B1"><span>B1</span><small>451</small></button>
+          <button type="button" class="ff-lv-btn lv-B2" data-level="B2"><span>B2</span><small>402</small></button>
+          <button type="button" class="ff-lv-btn lv-C1" data-level="C1"><span>C1</span><small>363</small></button>
+          <button type="button" class="ff-lv-btn lv-C2" data-level="C2"><span>C2</span><small>341</small></button>
+        </div>
+
         <div class="ammo-grid" id="tier-grid" role="tablist">
           <button type="button" class="ammo-btn active" data-tier="h">
-            <strong>★ LẶP NHIỀU (≥10)</strong>
-            <small>871 từ · 85% đề nghe</small>
+            <strong>★ CỐT LÕI (≥10)</strong>
+            <small id="lobby-h-sub">1.687 từ trọng tâm</small>
           </button>
           <button type="button" class="ammo-btn" data-tier="l">
-            <strong>○ LẶP ÍT (1–9)</strong>
-            <small>1.070 từ mở rộng</small>
+            <strong>○ MỞ RỘNG (1–9)</strong>
+            <small id="lobby-l-sub">2.011 từ mở rộng</small>
           </button>
           <button type="button" class="ammo-btn" data-tier="all">
             <strong>⚡ TOÀN BỘ</strong>
-            <small>1.941 từ sạch</small>
+            <small id="lobby-all-sub">3.698 từ A1–C2</small>
           </button>
           <button type="button" class="ammo-btn danger" data-tier="mistakes">
             <strong>💀 TRẢ THÙ TỪ SAI</strong>
@@ -394,17 +405,26 @@
     <div class="armory-panel">
       <div class="armory-head">
         <div>
-          <h2>📖 KHO ĐẠN 1.941 TỪ VỰNG SẠCH A2/KET</h2>
-          <p>Bấm loa để nghe phát âm · Tích ✓ các từ đã thuộc</p>
+          <h2>📖 KHO ĐẠN 3.698 TỪ VỰNG CEFR A1–C2</h2>
+          <p>Bấm loa để nghe phát âm · Lọc theo cấp A1–C2 · Tích ✓ các từ đã thuộc</p>
         </div>
         <button type="button" class="hud-icon-btn danger" id="btn-close-armory">✕</button>
       </div>
       <div class="armory-tools">
         <input type="search" id="armory-search" class="ff-input" placeholder="Tìm từ tiếng Anh, nghĩa tiếng Việt, cụm đồng nghĩa..." />
+        <select id="armory-level" class="ff-select sm" aria-label="Lọc theo cấp độ CEFR">
+          <option value="all">Tất cả cấp A1–C2 (3.698)</option>
+          <option value="A1">A1 · Sơ cấp (798)</option>
+          <option value="A2">A2 · Cơ bản (1.343)</option>
+          <option value="B1">B1 · Trung cấp (451)</option>
+          <option value="B2">B2 · Trung cao (402)</option>
+          <option value="C1">C1 · Nâng cao (363)</option>
+          <option value="C2">C2 · Thành thạo (341)</option>
+        </select>
         <select id="armory-tier" class="ff-select sm">
-          <option value="all">Tất cả (1.941)</option>
-          <option value="h">Lặp nhiều ≥10 (871)</option>
-          <option value="l">Lặp ít 1–9 (1.070)</option>
+          <option value="all">Tất cả (3.698)</option>
+          <option value="h">Cốt lõi (1.687)</option>
+          <option value="l">Mở rộng (2.011)</option>
           <option value="mistakes">Từ hay sai 💀</option>
           <option value="mastered">Đã hạ gục ✓</option>
         </select>
@@ -443,16 +463,16 @@
     </div>
   </div>
 
-  <script src="vocab-data.js?v=202605hd"></script>
+  <script src="../shared/vocab-data.js?v=202612cefr1"></script>
   <script src="../shared/audio/vocab/manifest.js?v=202606v1"></script>
-  <script src="../shared/voice-engine.js?v=202606v1"></script>
+  <script src="../shared/voice-engine.js?v=202612cefr1"></script>
   <script src="sfx.js?v=202606v1"></script>
-  <script src="store.js?v=202605hd"></script>
+  <script src="store.js?v=202612cefr1"></script>
   <script src="mp.js?v=202605hd"></script>
-  <script src="engine.js?v=202605hd"></script>
-  <script src="app.js?v=202605hd"></script>
+  <script src="engine.js?v=202612cefr1"></script>
+  <script src="app.js?v=202612cefr1"></script>
   <script src="../shared/firebase-config.js?v=202605live"></script>
-  <script src="../shared/auth-sync.js?v=202612lb1"></script>
+  <script src="../shared/auth-sync.js?v=202612cefr1"></script>
   <script src="../shared/pomodoro-companion.js?v=202612pomo1"></script>
 </body>
 </html>

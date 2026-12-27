@@ -573,7 +573,7 @@
         .reverse()
         .map(
           (r) => `<div class="rw-row ${r.ok ? 'ok' : 'bad'}">
-            <div><strong>${esc(r.word.w)}</strong> <span style="color:#94A3B8;">— ${esc(r.word.m)}</span> ${r.hs ? '🔥HS' : ''}</div>
+            <div><span class="ff-cefr-badge lv-${esc(r.word.lv || 'A2')}">${esc(r.word.lv || 'A2')}</span> <strong>${esc(r.word.w)}</strong> <span style="color:#94A3B8;">— ${esc(r.word.m)}</span> ${r.hs ? '🔥HS' : ''}</div>
             <button type="button" class="ff-mini-btn" data-say="${esc(r.word.w)}" style="padding:2px 7px;">🔊</button>
           </div>`
         )
@@ -691,7 +691,9 @@
       wordEl.textContent = isSniper ? '🎧 NGHE PHÁT ÂM...' : word.w;
 
       const metaEl = document.getElementById('cb-meta');
+      const lvCode = esc(word.lv || 'A2');
       metaEl.innerHTML =
+        `<span class="cb-pill ff-cefr-badge lv-${lvCode}">${lvCode}</span>` +
         (!isSniper && word.v ? `<span class="cb-pill">Biến thể: ${esc(word.v)}</span>` : '') +
         `<span class="cb-pill hi">${word.f >= 30 ? '★ Siêu cốt lõi' : word.f >= 10 ? '● Trọng tâm' : '○ Lặp ít'} · ${word.f} lần</span>` +
         (word.g ? `<span class="cb-pill syn">≈ ${esc(word.g)}</span>` : '');

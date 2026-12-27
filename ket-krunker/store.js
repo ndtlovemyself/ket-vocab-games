@@ -1,6 +1,7 @@
 (function () {
   const KEY = 'ket_krunker_v1';
   const DATA = window.KET_VOCAB_DATA || { topics: [], words: [] };
+  const LEVELS = Array.isArray(DATA.levels) && DATA.levels.length ? DATA.levels : ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const W = window.KWeapons;
   const BATCH_SIZE = 30;
   const BATCH_100_SIZE = 100;
@@ -37,6 +38,7 @@
     gunUnlockPassed: [],
     // Profile & settings
     classId: 'triggerman',
+    level: 'all',          // 'all' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2'
     tier: 'h',             // 'h' | 'l' | 'all'
     topicId: 0,
     kr: 0,
@@ -78,6 +80,10 @@
     return out;
   }
 
+  function normLevel(lv) {
+    return LEVELS.includes(lv) ? lv : 'all';
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -88,6 +94,7 @@
       return {
         ...defaults,
         ...p,
+        level: normLevel(p.level),
         gateMode: p.gateMode === '100' ? '100' : '30',
         mastered: arrOf(p.mastered),
         batchIds: arrOf(p.batchIds),
@@ -130,16 +137,31 @@
     return a;
   }
 
-  function getFilteredWords() {
+  function getFilteredWords(opts = {}) {
+    const lv = normLevel(opts.level !== undefined ? opts.level : state.level);
+    const tier = opts.tier !== undefined ? opts.tier : state.tier;
+    const topicId = opts.topicId !== undefined ? opts.topicId : state.topicId;
     return DATA.words.filter((w) => {
-      if (state.topicId && w.t !== state.topicId) return false;
-      if (state.tier === 'h') return w.tier === 'h';
-      if (state.tier === 'l') return w.tier === 'l';
+      if (lv !== 'all' && (w.lv || 'A2') !== lv) return false;
+      if (topicId && w.t !== topicId) return false;
+      if (tier === 'h') return w.tier === 'h';
+      if (tier === 'l') return w.tier === 'l';
       return true;
     });
   }
 
+  function getLevelCounts() {
+    const c = { all: DATA.words.length };
+    LEVELS.forEach((lv) => { c[lv] = 0; });
+    for (const w of DATA.words) {
+      const lv = w.lv || 'A2';
+      if (c[lv] !== undefined) c[lv] += 1;
+    }
+    return c;
+  }
+
   function drawWords(count, skipIds = [], skipCurrent = false) {
+    const lv = normLevel(state.level);
     let pool = getFilteredWords();
     const curSet = new Set(skipIds || []);
     // Prefer brand-new UNMASTERED words first (keeping synonym clusters adjacent!)
@@ -155,6 +177,22 @@
       unm = unm.filter((w) => !curSet.has(w.id)).concat(unm.filter((w) => curSet.has(w.id)));
     }
     let picked = unm.slice(0, count);
+    // Keep drawn words inside selected CEFR level first before broadening!
+    if (picked.length < count && lv !== 'all') {
+      const used = new Set(picked.map((w) => w.id));
+      const sameLvUnm = DATA.words.filter((w) => (w.lv || 'A2') === lv && !masteredSet.has(w.id) && !used.has(w.id) && !curSet.has(w.id));
+      picked = picked.concat(sameLvUnm.slice(0, count - picked.length));
+    }
+    if (picked.length < count && lv !== 'all') {
+      const used = new Set(picked.map((w) => w.id));
+      const sameLvAny = shuffle(DATA.words.filter((w) => (w.lv || 'A2') === lv && !used.has(w.id) && !curSet.has(w.id)));
+      picked = picked.concat(sameLvAny.slice(0, count - picked.length));
+    }
+    if (picked.length < count && lv !== 'all') {
+      const used = new Set(picked.map((w) => w.id));
+      const sameLvRest = shuffle(DATA.words.filter((w) => (w.lv || 'A2') === lv && !used.has(w.id)));
+      picked = picked.concat(sameLvRest.slice(0, count - picked.length));
+    }
     if (picked.length < count) {
       const used = new Set(picked.map((w) => w.id));
       const moreUnm = DATA.words.filter((w) => !masteredSet.has(w.id) && !used.has(w.id) && !curSet.has(w.id));
@@ -391,6 +429,7 @@
   function pickDistractors(target, count) {
     const forbW = new Set([target.w.toLowerCase()]);
     const forbM = new Set([target.m.trim().toLowerCase()]);
+    const targetLv = target.lv || 'A2';
     const ok = (c) => {
       if (c.id === target.id) return false;
       if (forbW.has(c.w.toLowerCase())) return false;
@@ -399,16 +438,16 @@
       return true;
     };
     const out = [];
-    for (const c of shuffle(DATA.words.filter((w) => w.t === target.t && ok(w)))) {
-      if (out.length >= count) break;
-      if (ok(c)) { forbW.add(c.w.toLowerCase()); forbM.add(c.m.trim().toLowerCase()); out.push(c); }
-    }
-    if (out.length < count) {
-      for (const c of shuffle(DATA.words.filter((w) => w.t !== target.t && ok(w)))) {
+    const pushList = (list) => {
+      for (const c of list) {
         if (out.length >= count) break;
         if (ok(c)) { forbW.add(c.w.toLowerCase()); forbM.add(c.m.trim().toLowerCase()); out.push(c); }
       }
-    }
+    };
+    pushList(shuffle(DATA.words.filter((w) => (w.lv || 'A2') === targetLv && w.t === target.t && ok(w))));
+    if (out.length < count) pushList(shuffle(DATA.words.filter((w) => (w.lv || 'A2') === targetLv && w.t !== target.t && ok(w))));
+    if (out.length < count) pushList(shuffle(DATA.words.filter((w) => (w.lv || 'A2') !== targetLv && w.t === target.t && ok(w))));
+    if (out.length < count) pushList(shuffle(DATA.words.filter((w) => (w.lv || 'A2') !== targetLv && w.t !== target.t && ok(w))));
     return out;
   }
 
@@ -417,6 +456,7 @@
 
   window.KStore = {
     DATA,
+    LEVELS,
     CLASSES,
     BATCH_SIZE,
     BATCH_100_SIZE,
@@ -427,6 +467,8 @@
     byId,
     save,
     shuffle,
+    getFilteredWords,
+    getLevelCounts,
     getGateSize,
     setGateMode,
     getBatchWords,
