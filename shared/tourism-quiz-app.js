@@ -124,7 +124,7 @@
         '<div class="tq-logo-ico" aria-hidden="true">' + esc(DATA.icon) + '</div>' +
         '<div>' +
           '<div class="tq-logo-txt">' + esc(DATA.title) + '</div>' +
-          '<div class="tq-brand-sub">' + esc(DATA.subtitle) + '</div>' +
+          '<div class="tq-brand-sub">LMS Của NDT · ' + esc(DATA.subtitle) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="tq-stats-row">' +
@@ -133,7 +133,7 @@
         '<span class="tq-chip ' + (unlocked ? "vip" : "free") + '">' + (unlocked ? "👑 FULL ĐÃ MỞ" : "🆓 Free 50% (" + DATA.freeLimit + " câu)") + '</span>' +
       '</div>' +
       '<div class="tq-actions">' +
-        '<a class="tq-btn sm" href="../index.html">← Trang chủ</a>' +
+        '<a class="tq-btn sm" href="../index.html">← LMS Của NDT</a>' +
         '<a class="tq-btn sm" href="' + esc(DATA.otherSubjectUrl) + '">' + esc(DATA.otherSubjectLabel) + '</a>' +
         (showProvBtn ? '<button type="button" class="tq-btn sm primary" id="btn-prov-2025">🗺 Tra cứu 34 tỉnh 2025</button>' : '') +
         simBtn +

@@ -276,7 +276,7 @@
         '<div class="sp-logo-ico" aria-hidden="true">' + esc(DATA.icon) + '</div>' +
         '<div>' +
           '<div class="sp-logo-txt">' + esc(DATA.title) + '</div>' +
-          '<div class="sp-brand-sub">' + esc(DATA.subtitle) + '</div>' +
+          '<div class="sp-brand-sub">LMS Của NDT · ' + esc(DATA.subtitle) + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="sp-stats-row">' +
@@ -284,7 +284,7 @@
         '<span class="sp-chip ' + (unlocked ? "vip" : "free") + '">' + (unlocked ? "👑 FULL ĐÃ MỞ" : "🆓 Free 1/3") + '</span>' +
       '</div>' +
       '<div class="sp-actions">' +
-        '<a class="sp-btn sm" href="../index.html">← Trang chủ</a>' +
+        '<a class="sp-btn sm" href="../index.html">← LMS Của NDT</a>' +
         '<a class="sp-btn sm" href="' + esc(DATA.otherSubjectUrl) + '">' + esc(DATA.otherSubjectLabel) + '</a>' +
         simBtn +
         upBtn +

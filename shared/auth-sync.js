@@ -29,7 +29,8 @@
   var settings = window.KET_AUTH_SETTINGS || {};
   var firebaseVersion = settings.firebaseVersion || "10.14.1";
   var requireLogin = settings.requireLogin !== false;
-  var siteName = settings.siteName || "A2 & KET Vocab Games";
+  var rawSiteName = String(settings.siteName || "").trim();
+  var siteName = (!rawSiteName || rawSiteName === "A2 & KET Vocab Games") ? "LMS Của NDT" : rawSiteName;
 
   var GOOGLE_SVG =
     '<svg viewBox="0 0 48 48" aria-hidden="true">' +
@@ -584,12 +585,12 @@
       (allowClose ? '<button type="button" class="ka-gate-close" id="ka-gate-close" aria-label="Đóng">✕</button>' : "") +
       previewTop +
       '<div class="ka-gate-logo" aria-hidden="true">🎓</div>' +
-      '<h1 class="ka-gate-title" id="ka-gate-title">Đăng nhập Google để học</h1>' +
-      '<p class="ka-gate-sub">Vào <strong>' + escapeHtml(siteName) + '</strong> bằng tài khoản Google để tự động lưu và đồng bộ trọn bộ <strong>1.941 từ vựng A2/KET</strong> trên mọi thiết bị.</p>' +
+      '<h1 class="ka-gate-title" id="ka-gate-title">Đăng nhập ' + escapeHtml(siteName) + '</h1>' +
+      '<p class="ka-gate-sub">Vào <strong>' + escapeHtml(siteName) + '</strong> bằng tài khoản Google để tự động lưu và đồng bộ tiến độ học tập (Từ vựng, Listening A1–C2, Quiz Du lịch &amp; Speaking) trên mọi thiết bị.</p>' +
       '<div class="ka-gate-perks">' +
       '<div class="ka-perk"><span>☁️</span>Lưu tiến độ đám mây</div>' +
-      '<div class="ka-perk"><span>📊</span>Thống kê 3 game</div>' +
-      '<div class="ka-perk"><span>📱</span>Chơi chéo PC &amp; ĐT</div>' +
+      '<div class="ka-perk"><span>📚</span>Đủ 8 học phần</div>' +
+      '<div class="ka-perk"><span>📱</span>Học chéo PC &amp; ĐT</div>' +
       "</div>" +
       '<button type="button" class="ka-google-btn" id="ka-google-signin-btn">' +
       GOOGLE_SVG +

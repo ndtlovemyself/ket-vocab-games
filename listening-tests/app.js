@@ -132,7 +132,7 @@
 
     var subEl = document.querySelector(".lt-brand-sub");
     if (subEl) {
-      subEl.textContent = catalog.length + " đề chuẩn thi thật CEFR A1–C2 · 2 đề Free/cấp · Tự cập nhật hàng tuần";
+      subEl.textContent = "LMS Của NDT · " + catalog.length + " đề chuẩn thi thật CEFR A1–C2 · 2 đề Free/cấp · Tự cập nhật hàng tuần";
     }
 
     var doneEl = document.getElementById("st-done");
