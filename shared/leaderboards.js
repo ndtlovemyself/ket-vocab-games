@@ -70,26 +70,38 @@
     return PAGE_NAMES[String(p || "")] || String(p || "Học thuật");
   }
 
+  function safeName(r) {
+    if (window.KETAuth && typeof window.KETAuth.safePublicDisplayName === "function") {
+      return window.KETAuth.safePublicDisplayName(r && r.displayName, r && r.uid);
+    }
+    var raw = String((r && r.displayName) || "").replace(/\s+/g, " ").trim();
+    var suffix = String((r && r.uid) || "LMS").replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase() || "0001";
+    if (!raw || raw.indexOf("@") >= 0 || /(gmail|googlemail|yahoo|outlook|hotmail|icloud)\./i.test(raw)) {
+      return "Học viên #" + suffix;
+    }
+    return raw.slice(0, 60);
+  }
+
   function buildDemoRows() {
     var now = Date.now();
     var DAY = 86400000;
     return [
       {
-        uid: "demo-top-1", displayName: "Nguyễn Minh Anh", emailMask: "min***@gmail.com",
+        uid: "demo-top-1", displayName: "Nguyễn Minh Anh", visitCount: 34,
         studyPoints: 1480, streakDays: 18, longestStreak: 18, activeDays: 22,
         totalMastered: 385, uniqueMastered: 240, quizTotal: 110, listeningTests: 7, speakingTotal: 28, csvhMastered: 65,
         lastPage: "quiz-csvh", lastSeenMs: now - 12 * 60000, lastStudyMs: now - 12 * 60000, firstSeenMs: now - 30 * DAY,
         captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, lastCaptureMs: 0, top1PrizeGranted: false
       },
       {
-        uid: "demo-top-2", displayName: "Lê Thu Hà", emailMask: "thu***@gmail.com",
+        uid: "demo-top-2", displayName: "Lê Thu Hà", visitCount: 25,
         studyPoints: 1120, streakDays: 12, longestStreak: 14, activeDays: 16,
         totalMastered: 290, uniqueMastered: 195, quizTotal: 75, listeningTests: 5, speakingTotal: 15, csvhMastered: 40,
         lastPage: "listening-tests", lastSeenMs: now - 55 * 60000, lastStudyMs: now - 55 * 60000, firstSeenMs: now - 25 * DAY,
         captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, lastCaptureMs: 0, top1PrizeGranted: false
       },
       {
-        uid: "demo-top-3", displayName: "Trần Quốc Bảo", emailMask: "quo***@gmail.com",
+        uid: "demo-top-3", displayName: "Trần Quốc Bảo", visitCount: 16,
         studyPoints: 760, streakDays: 7, longestStreak: 9, activeDays: 11,
         totalMastered: 184, uniqueMastered: 120, quizTotal: 52, listeningTests: 3, speakingTotal: 9, csvhMastered: 22,
         lastPage: "quiz-ktdl", lastSeenMs: now - 3 * 3600000, lastStudyMs: now - 3 * 3600000, firstSeenMs: now - 19 * DAY,
@@ -97,21 +109,21 @@
         lastCaptureMs: now - 6 * 3600000, lastCaptureType: "printscreen", lastCapturePage: "quiz-ktdl"
       },
       {
-        uid: "demo-top-4", displayName: "Phạm Hải Yến", emailMask: "hai***@gmail.com",
+        uid: "demo-top-4", displayName: "Phạm Hải Yến", visitCount: 11,
         studyPoints: 495, streakDays: 5, longestStreak: 5, activeDays: 7,
         totalMastered: 118, uniqueMastered: 88, quizTotal: 20, listeningTests: 2, speakingTotal: 8, csvhMastered: 10,
         lastPage: "speaking-ta12", lastSeenMs: now - 7 * 3600000, lastStudyMs: now - 7 * 3600000, firstSeenMs: now - 12 * DAY,
         captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, lastCaptureMs: 0
       },
       {
-        uid: "demo-sleep-1", displayName: "Vũ Hoàng Nam", emailMask: "nam***@gmail.com",
+        uid: "demo-sleep-1", displayName: "Vũ Hoàng Nam", visitCount: 4,
         studyPoints: 0, streakDays: 0, longestStreak: 0, activeDays: 0,
         totalMastered: 0, uniqueMastered: 0, quizTotal: 0, listeningTests: 0, speakingTotal: 0, csvhMastered: 0,
         lastPage: "hub", lastSeenMs: now - 19 * DAY, lastStudyMs: 0, firstSeenMs: now - 19 * DAY,
         captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, lastCaptureMs: 0
       },
       {
-        uid: "demo-sleep-2", displayName: "Đặng Khánh Linh", emailMask: "lin***@gmail.com",
+        uid: "demo-sleep-2", displayName: "Đặng Khánh Linh", visitCount: 3,
         studyPoints: 0, streakDays: 0, longestStreak: 0, activeDays: 0,
         totalMastered: 0, uniqueMastered: 0, quizTotal: 0, listeningTests: 0, speakingTotal: 0, csvhMastered: 0,
         lastPage: "hub", lastSeenMs: now - 11 * DAY, lastStudyMs: 0, firstSeenMs: now - 11 * DAY,
@@ -119,7 +131,7 @@
         lastCaptureMs: now - 25 * 60000, lastCaptureType: "screen_record", lastCapturePage: "quiz-csvh"
       },
       {
-        uid: "demo-sleep-3", displayName: "Bùi Gia Huy", emailMask: "huy***@gmail.com",
+        uid: "demo-sleep-3", displayName: "Bùi Gia Huy", visitCount: 2,
         studyPoints: 0, streakDays: 0, longestStreak: 0, activeDays: 0,
         totalMastered: 0, uniqueMastered: 0, quizTotal: 0, listeningTests: 0, speakingTotal: 0, csvhMastered: 0,
         lastPage: "hub", lastSeenMs: now - 5 * DAY, lastStudyMs: 0, firstSeenMs: now - 5 * DAY,
@@ -127,7 +139,7 @@
         lastCaptureMs: now - 2 * 3600000, lastCaptureType: "printscreen", lastCapturePage: "listening-tests"
       },
       {
-        uid: "demo-sleep-4", displayName: "Ngô Thảo Vy", emailMask: "vy.***@gmail.com",
+        uid: "demo-sleep-4", displayName: "Ngô Thảo Vy", visitCount: 1,
         studyPoints: 0, streakDays: 0, longestStreak: 0, activeDays: 0,
         totalMastered: 0, uniqueMastered: 0, quizTotal: 0, listeningTests: 0, speakingTotal: 0, csvhMastered: 0,
         lastPage: "hub", lastSeenMs: now - 2 * DAY, lastStudyMs: 0, firstSeenMs: now - 2 * DAY,
@@ -140,7 +152,7 @@
     if (isSafeAvatar(r.photoURL)) {
       return '<img class="lms-b-ava" src="' + esc(r.photoURL) + '" alt="" referrerpolicy="no-referrer" loading="lazy" />';
     }
-    return '<span class="lms-b-ava" aria-hidden="true">' + esc(initialLetter(r.displayName)) + "</span>";
+    return '<span class="lms-b-ava" aria-hidden="true">' + esc(initialLetter(safeName(r))) + "</span>";
   }
 
   function computeRankings(rows) {
@@ -240,16 +252,17 @@
           var streakTxt = (Number(r.streakDays) || 0) > 0
             ? '<span class="lms-b-chip fire">🔥 Chuỗi ' + (Number(r.streakDays) || 0) + " ngày</span>"
             : '<span class="lms-b-chip">📅 ' + (Number(r.activeDays) || 1) + " ngày học</span>";
+          var visits = Math.max(1, Number(r.visitCount) || Number(r.activeDays) || 1);
           return (
             '<li class="lms-board-row' + (isTop1 ? " top1" : "") + (isMe ? " is-me" : "") + '">' +
               '<span class="lms-b-rank" aria-label="Hạng ' + (idx + 1) + '">' + rankLabel + "</span>" +
               renderAvatar(r) +
               '<div class="lms-b-main">' +
                 '<div class="lms-b-name-line">' +
-                  '<span class="lms-b-name">' + esc(r.displayName) + "</span>" +
+                  '<span class="lms-b-name">' + esc(safeName(r)) + "</span>" +
                   (isMe ? '<span class="lms-b-me-tag">Bạn</span>' : "") +
                 "</div>" +
-                '<div class="lms-b-sub">' + esc(r.emailMask || "Học viên LMS") + " · " + (Number(r.totalMastered) || 0) + " mục đã học</div>" +
+                '<div class="lms-b-sub">' + (Number(r.totalMastered) || 0) + " mục đã học · " + visits + " lượt vào web</div>" +
                 '<div class="lms-b-chips">' + streakTxt + prizeChip + "</div>" +
               "</div>" +
               '<div class="lms-b-metric">' +
@@ -290,16 +303,17 @@
           var isMe = Boolean(myUid && r.uid === myUid);
           var ico = sleepIcons[Math.min(idx, sleepIcons.length - 1)];
           var idleD = daysSince(r.lastStudyMs || r.lastSeenMs || r.firstSeenMs);
+          var visits = Math.max(1, Number(r.visitCount) || 1);
           return (
             '<li class="lms-board-row' + (isMe ? " is-me" : "") + '">' +
               '<span class="lms-b-rank" aria-hidden="true">' + ico + "</span>" +
               renderAvatar(r) +
               '<div class="lms-b-main">' +
                 '<div class="lms-b-name-line">' +
-                  '<span class="lms-b-name">' + esc(r.displayName) + "</span>" +
+                  '<span class="lms-b-name">' + esc(safeName(r)) + "</span>" +
                   (isMe ? '<span class="lms-b-me-tag">Bạn</span>' : "") +
                 "</div>" +
-                '<div class="lms-b-sub">' + esc(r.emailMask || "Học viên LMS") + " · Ghé cuối: " + esc(formatAgo(r.lastSeenMs || r.firstSeenMs)) + "</div>" +
+                '<div class="lms-b-sub">Vào web ' + visits + " lần · Ghé cuối: " + esc(formatAgo(r.lastSeenMs || r.firstSeenMs)) + "</div>" +
                 '<div class="lms-b-chips"><span class="lms-b-chip sleep">' + esc(sleepTagFor(r)) + "</span></div>" +
               "</div>" +
               '<div class="lms-b-metric">' +
@@ -340,10 +354,10 @@
               renderAvatar(r) +
               '<div class="lms-b-main">' +
                 '<div class="lms-b-name-line">' +
-                  '<span class="lms-b-name">' + esc(r.displayName) + "</span>" +
+                  '<span class="lms-b-name">' + esc(safeName(r)) + "</span>" +
                   (isMe ? '<span class="lms-b-me-tag">Bạn</span>' : "") +
                 "</div>" +
-                '<div class="lms-b-sub">' + esc(r.emailMask || "Học viên LMS") + " · " + esc(pageLabel(r.lastCapturePage)) + " · " + esc(formatAgo(r.lastCaptureMs)) + "</div>" +
+                '<div class="lms-b-sub">' + esc(pageLabel(r.lastCapturePage)) + " · " + esc(formatAgo(r.lastCaptureMs)) + "</div>" +
                 '<div class="lms-b-chips">' + chips.join("") + "</div>" +
               "</div>" +
               '<div class="lms-b-metric">' +
@@ -356,7 +370,7 @@
       }
     }
     if (capFootEl) {
-      capFootEl.innerHTML = "🔒 Số lần chụp/quay màn hình được lưu đồng bộ theo tài khoản Google và chỉ Admin mới có quyền xóa sau khi kiểm tra.";
+      capFootEl.innerHTML = "🔒 Chỉ hiển thị tên tài khoản (ẩn hoàn toàn Gmail). Số lần chụp/quay được lưu đồng bộ và chỉ Admin mới có quyền xóa.";
     }
   }
 

@@ -619,7 +619,7 @@ service cloud.firestore {
           &amp;&amp; request.auth.uid == uid
           &amp;&amp; request.resource.data.uid == uid
           &amp;&amp; request.resource.data.keys().hasOnly([
-            'uid', 'displayName', 'emailMask', 'photoURL',
+            'uid', 'displayName', 'photoURL', 'visitCount',
             'studyPoints', 'streakDays', 'longestStreak', 'activeDays',
             'totalMastered', 'uniqueMastered', 'quizTotal', 'listeningTests',
             'speakingTotal', 'csvhMastered', 'lastPage',
@@ -627,11 +627,11 @@ service cloud.firestore {
             'captureCount', 'captureRecordCount', 'captureShotCount', 'capturePrintCount',
             'lastCaptureMs', 'lastCaptureType', 'lastCapturePage', 'updatedAt'
           ])
-          &amp;&amp; (!('displayName' in request.resource.data) || request.resource.data.displayName.size() &lt;= 80)
-          &amp;&amp; (!('emailMask' in request.resource.data) || request.resource.data.emailMask.size() &lt;= 60)
+          &amp;&amp; (!('displayName' in request.resource.data) || (request.resource.data.displayName.size() &lt;= 80 &amp;&amp; !request.resource.data.displayName.matches('.*@.*')))
           &amp;&amp; (!('photoURL' in request.resource.data)
             || request.resource.data.photoURL == ''
             || request.resource.data.photoURL.matches('^https://lh[0-9]+\\.googleusercontent\\.com/.*'))
+          &amp;&amp; (!('visitCount' in request.resource.data) || (request.resource.data.visitCount is int &amp;&amp; request.resource.data.visitCount &gt;= 0 &amp;&amp; request.resource.data.visitCount &lt;= 100000))
           &amp;&amp; (!('studyPoints' in request.resource.data) || (request.resource.data.studyPoints is int &amp;&amp; request.resource.data.studyPoints &gt;= 0 &amp;&amp; request.resource.data.studyPoints &lt;= 500000))
           &amp;&amp; (!('captureCount' in request.resource.data) || (request.resource.data.captureCount is int &amp;&amp; request.resource.data.captureCount &gt;= 0 &amp;&amp; request.resource.data.captureCount &lt;= 100000)));
       allow update: if isAdmin()
@@ -639,7 +639,7 @@ service cloud.firestore {
           &amp;&amp; request.auth.uid == uid
           &amp;&amp; request.resource.data.uid == uid
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'uid', 'displayName', 'emailMask', 'photoURL',
+            'uid', 'displayName', 'photoURL', 'visitCount',
             'studyPoints', 'streakDays', 'longestStreak', 'activeDays',
             'totalMastered', 'uniqueMastered', 'quizTotal', 'listeningTests',
             'speakingTotal', 'csvhMastered', 'lastPage',
@@ -647,11 +647,11 @@ service cloud.firestore {
             'captureCount', 'captureRecordCount', 'captureShotCount', 'capturePrintCount',
             'lastCaptureMs', 'lastCaptureType', 'lastCapturePage', 'updatedAt'
           ])
-          &amp;&amp; (!('displayName' in request.resource.data) || request.resource.data.displayName.size() &lt;= 80)
-          &amp;&amp; (!('emailMask' in request.resource.data) || request.resource.data.emailMask.size() &lt;= 60)
+          &amp;&amp; (!('displayName' in request.resource.data) || (request.resource.data.displayName.size() &lt;= 80 &amp;&amp; !request.resource.data.displayName.matches('.*@.*')))
           &amp;&amp; (!('photoURL' in request.resource.data)
             || request.resource.data.photoURL == ''
             || request.resource.data.photoURL.matches('^https://lh[0-9]+\\.googleusercontent\\.com/.*'))
+          &amp;&amp; (!('visitCount' in request.resource.data) || (request.resource.data.visitCount is int &amp;&amp; request.resource.data.visitCount &gt;= 0 &amp;&amp; request.resource.data.visitCount &lt;= 100000))
           &amp;&amp; (!('studyPoints' in request.resource.data) || (request.resource.data.studyPoints is int &amp;&amp; request.resource.data.studyPoints &gt;= 0 &amp;&amp; request.resource.data.studyPoints &lt;= 500000))
           &amp;&amp; (!('captureCount' in resource.data) || request.resource.data.captureCount &gt;= resource.data.captureCount)
           &amp;&amp; (!('captureRecordCount' in resource.data) || request.resource.data.captureRecordCount &gt;= resource.data.captureRecordCount)
@@ -1295,11 +1295,11 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202612lb1"></script>
+  <script src="./shared/auth-sync.js?v=202612lb2"></script>
   <script src="./shared/referral.js?v=202612csvh2"></script>
   <script src="./shared/monthly-vip.js?v=202612csvh2"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202612lb1"></script>
+  <script src="./shared/admin-page.js?v=202612lb2"></script>
 </body>
 </html>

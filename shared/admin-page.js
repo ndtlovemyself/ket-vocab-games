@@ -345,9 +345,9 @@
             { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
           ],
           leaderboardPublic: [
-            { uid: "demo-3", displayName: "Lê Thu Hà", emailMask: "thu***@gmail.com", studyPoints: 2490, streakDays: 14, activeDays: 18, totalMastered: 1179, lastSeenMs: now - 26 * 3600000, lastStudyMs: now - 26 * 3600000, captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, top1PrizeGranted: false },
-            { uid: "demo-1", displayName: "Nguyễn Minh Anh", emailMask: "min***@gmail.com", studyPoints: 1820, streakDays: 9, activeDays: 12, totalMastered: 789, lastSeenMs: now - 14 * 60000, lastStudyMs: now - 14 * 60000, captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, top1PrizeGranted: false },
-            { uid: "demo-2", displayName: "Trần Quốc Bảo", emailMask: "quo***@gmail.com", studyPoints: 980, streakDays: 4, activeDays: 6, totalMastered: 442, lastSeenMs: now - 90 * 60000, lastStudyMs: now - 90 * 60000, captureCount: 3, captureRecordCount: 1, captureShotCount: 2, capturePrintCount: 0, lastCaptureMs: now - 35 * 60000, lastCaptureType: "screen_record", lastCapturePage: "quiz-csvh", top1PrizeGranted: false }
+            { uid: "demo-3", displayName: "Lê Thu Hà", visitCount: 28, studyPoints: 2490, streakDays: 14, activeDays: 18, totalMastered: 1179, lastSeenMs: now - 26 * 3600000, lastStudyMs: now - 26 * 3600000, captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, top1PrizeGranted: false },
+            { uid: "demo-1", displayName: "Nguyễn Minh Anh", visitCount: 19, studyPoints: 1820, streakDays: 9, activeDays: 12, totalMastered: 789, lastSeenMs: now - 14 * 60000, lastStudyMs: now - 14 * 60000, captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, top1PrizeGranted: false },
+            { uid: "demo-2", displayName: "Trần Quốc Bảo", visitCount: 9, studyPoints: 980, streakDays: 4, activeDays: 6, totalMastered: 442, lastSeenMs: now - 90 * 60000, lastStudyMs: now - 90 * 60000, captureCount: 3, captureRecordCount: 1, captureShotCount: 2, capturePrintCount: 0, lastCaptureMs: now - 35 * 60000, lastCaptureType: "screen_record", lastCapturePage: "quiz-csvh", top1PrizeGranted: false }
           ]
         };
       }
@@ -2211,7 +2211,9 @@
               if (!r.uid) continue;
               var pubDoc = Object.assign({}, r, { updatedAt: fs.serverTimestamp() });
               delete pubDoc._email;
-              await fs.setDoc(fs.doc(api._fb.db, "leaderboard_public", r.uid), pubDoc, { merge: true });
+              delete pubDoc.email;
+              delete pubDoc.emailMask;
+              await fs.setDoc(fs.doc(api._fb.db, "leaderboard_public", r.uid), pubDoc);
               written += 1;
             }
             state.leaderboardPublic = rows.map(function (r) { var c = Object.assign({}, r); delete c._email; return c; });

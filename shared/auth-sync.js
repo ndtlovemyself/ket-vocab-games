@@ -440,6 +440,11 @@
         .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); })
         .sort()
         .slice(-365);
+      out.visitDays = unionStrings(localObj.visitDays, cloudObj.visitDays)
+        .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); })
+        .sort()
+        .slice(-365);
+      out.visitCount = numMax(localObj.visitCount, cloudObj.visitCount);
       out.lastStudyMs = numMax(localObj.lastStudyMs, cloudObj.lastStudyMs);
       var lf = Number(localObj.firstSeenMs) || 0;
       var cf = Number(cloudObj.firstSeenMs) || 0;
@@ -492,14 +497,13 @@
     };
   }
 
-  function maskEmailPublic(email) {
-    var s = String(email || "").trim().toLowerCase();
-    var at = s.indexOf("@");
-    if (at <= 0) return "";
-    var local = s.slice(0, at);
-    var domain = s.slice(at + 1);
-    var head = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 3);
-    return head + "***@" + domain;
+  function safePublicDisplayName(displayName, uid) {
+    var raw = String(displayName || "").replace(/\s+/g, " ").trim();
+    var suffix = String(uid || "LMS").replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase() || "0001";
+    if (!raw || raw.indexOf("@") >= 0 || /(gmail|googlemail|yahoo|outlook|hotmail|icloud)\./i.test(raw)) {
+      return "Học viên #" + suffix;
+    }
+    return raw.slice(0, 60);
   }
 
   function parseDayToUtcNum(dayStr) {
@@ -547,12 +551,48 @@
   function readLocalActivity() {
     var a = safeParse(localStorage.getItem(ACTIVITY_KEY)) || {};
     var days = Array.isArray(a.studyDays) ? a.studyDays.filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); }) : [];
+    var vDays = Array.isArray(a.visitDays) ? a.visitDays.filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); }) : [];
     return {
       studyDays: days,
+      visitDays: vDays,
+      visitCount: Math.max(Number(a.visitCount) || 0, vDays.length),
       lastStudyMs: Number(a.lastStudyMs) || 0,
       firstSeenMs: Number(a.firstSeenMs) || knownFirstSeenMs || 0,
       sessions: Number(a.sessions) || 0
     };
+  }
+
+  function recordWebVisitTouch() {
+    if (pageKey === "admin" || pageKey === "ctv") return readLocalActivity();
+    try {
+      var today = getTodayKey();
+      var flagKey = "lms_user_visit_session_" + today;
+      var alreadyThisSession = sessionStorage.getItem(flagKey) === "1";
+      var a = readLocalActivity();
+      var changed = false;
+      if (!a.firstSeenMs) { a.firstSeenMs = Date.now(); changed = true; }
+      if (a.visitDays.indexOf(today) < 0) {
+        a.visitDays.push(today);
+        a.visitDays = a.visitDays.sort().slice(-365);
+        changed = true;
+      }
+      if (!alreadyThisSession) {
+        a.visitCount = (Number(a.visitCount) || 0) + 1;
+        sessionStorage.setItem(flagKey, "1");
+        changed = true;
+      }
+      if (changed) {
+        internalWrite = true;
+        try {
+          rawSetItem.call(localStorage, ACTIVITY_KEY, JSON.stringify(a));
+        } finally {
+          internalWrite = false;
+        }
+      }
+      return a;
+    } catch (_e) {
+      return readLocalActivity();
+    }
   }
 
   function recordStudyTouch(reasonKey) {
@@ -635,22 +675,19 @@
       activeDays * 15
     ));
 
-    var rawName = String(u.displayName || "").trim();
-    if (!rawName && u.email) rawName = String(u.email).split("@")[0];
-    if (!rawName) rawName = "Học viên";
-    rawName = rawName.slice(0, 60);
-
+    var rawName = safePublicDisplayName(u.displayName, u.uid);
     var safePhoto = isSafePhotoUrl(u.photoURL) ? u.photoURL : "";
     var nowMs = Date.now();
     var lastSeenMs = Number(u.lastSeenMs) || nowMs;
     var lastStudyMs = Number(act.lastStudyMs) || (totalMastered > 0 ? lastSeenMs : 0);
     var firstSeenMs = Number(act.firstSeenMs) || Number(u.firstSeenMs) || lastSeenMs || nowMs;
+    var visitCount = Math.min(100000, Math.max(1, Number(act.visitCount) || Number(u.visitCount) || activeDays || 1));
 
     return {
       uid: String(u.uid || ""),
       displayName: rawName,
-      emailMask: maskEmailPublic(u.email || u.emailMask || ""),
       photoURL: safePhoto,
+      visitCount: visitCount,
       studyPoints: studyPoints,
       streakDays: Math.min(1000, streakDays),
       longestStreak: Math.min(1000, longestStreak),
@@ -1374,6 +1411,7 @@
     }
 
     applyNicknameFromGoogle(user);
+    recordWebVisitTouch();
 
     // Reload once if cloud brought newer data into an active game page
     var reloadFlag = "ket_reloaded_" + pageKey;
@@ -1512,7 +1550,7 @@
     getCtvUrl: getCtvUrl,
     computeUserSnapshot: computeUserSnapshot,
     computeLeaderboardPayload: computeLeaderboardPayload,
-    maskEmailPublic: maskEmailPublic,
+    safePublicDisplayName: safePublicDisplayName,
     recordCaptureAttempt: recordCaptureAttempt,
     getLocalCaptureLog: readLocalCaptureLog,
     openPreviewGate: function () { renderLoginGate(true); },
