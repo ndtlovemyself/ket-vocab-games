@@ -146,7 +146,7 @@
     if (planChip) {
       if (isVip) {
         planChip.className = "lt-stat-chip vip";
-        planChip.textContent = Paywall.isAdminReal() ? "👑 Admin / FULL VIP" : "👑 FULL VIP";
+        planChip.textContent = Paywall.isAdminReal() ? "👑 Admin / FULL VIP" : (Paywall.isCtvReal && Paywall.isCtvReal() ? "🤝 CTV · FULL VIP" : "👑 FULL VIP");
       } else {
         planChip.className = "lt-stat-chip free";
         planChip.textContent = "🆓 Free 2 đề/cấp";

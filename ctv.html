@@ -226,7 +226,7 @@
           <small id="ctv-promo-count">0 mã</small>
         </div>
         <div class="banner info">
-          <span>🔒 Quyền hạn CTV: chỉ duyệt/từ chối đơn chờ duyệt, tạo và bật/tắt mã <strong>Giảm giá % (5%–50%)</strong> hoặc <strong>Theo dõi CTV</strong> kèm copy link gửi khách. Tổng doanh thu, mã <strong>FREE 100%</strong>, xóa mã, cấu hình ngân hàng VietQR, danh sách học viên và cấp VIP Gmail hàng loạt chỉ thuộc quyền Super Admin.</span>
+          <span>🔒 Quyền hạn CTV: chỉ duyệt/từ chối đơn chờ duyệt, tạo và bật/tắt mã <strong>Giảm giá % (5%–50%)</strong> hoặc <strong>Theo dõi CTV</strong> kèm copy link gửi khách. Tổng doanh thu, mã <strong>FREE 100%</strong>, xóa mã, cấu hình ngân hàng VietQR, danh sách học viên và cấp VIP Gmail hàng loạt chỉ thuộc quyền Super Admin. 👑 Đặc quyền CTV: Tài khoản của bạn được tự động mở VIP Full tất cả 5 môn học trên LMS Của NDT.</span>
         </div>
         <div id="ctv-promo-msg" class="banner hidden"></div>
         <div class="promo-form-grid">
@@ -282,7 +282,7 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606lms1"></script>
+  <script src="./shared/auth-sync.js?v=202606ctvvip1"></script>
   <script src="./shared/referral.js?v=202606ctv1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script>
@@ -803,13 +803,17 @@
         var isAdmin = Boolean(detail.isAdmin);
         var staffDoc = null;
         if (!isAdmin) {
-          try {
-            var fs = api._fb.fsMod;
-            var snap = await fs.getDoc(fs.doc(api._fb.db, "ctv_staff", emailLower));
-            if (snap.exists() && snap.data() && snap.data().active === true) {
-              staffDoc = Object.assign({ email: emailLower }, snap.data());
-            }
-          } catch (_e) {}
+          if (detail.isCtv && detail.ctvStaff && detail.ctvStaff.active === true) {
+            staffDoc = detail.ctvStaff;
+          } else {
+            try {
+              var fs = api._fb.fsMod;
+              var snap = await fs.getDoc(fs.doc(api._fb.db, "ctv_staff", emailLower));
+              if (snap.exists() && snap.data() && snap.data().active === true) {
+                staffDoc = Object.assign({ email: emailLower }, snap.data());
+              }
+            } catch (_e) {}
+          }
         }
         if (!isAdmin && !staffDoc) {
           $("ctv-hdr-sub").textContent = "Không có quyền CTV: " + emailLower;

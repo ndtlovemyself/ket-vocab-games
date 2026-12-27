@@ -45,9 +45,15 @@
     return Boolean(a && typeof a.isAdmin === "function" && u && a.isAdmin(u));
   }
 
+  function isCtvReal() {
+    var a = getAuth();
+    var u = getUser();
+    return Boolean(a && typeof a.isCtv === "function" && u && a.isCtv(u));
+  }
+
   function isSubjectUnlocked(subjectKey) {
     if (_simulateFree) return false;
-    if (isAdminReal()) return true;
+    if (isAdminReal() || isCtvReal()) return true;
     if (subjectKey === "ktdl" ? Boolean(_ent.quizKtdl) : Boolean(_ent.quizDldl)) return true;
     if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserVip()) return true;
     return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked(subjectKey));
@@ -124,6 +130,9 @@
     ];
 
     if (user && user.uid) {
+      if (getAuth() && typeof getAuth().refreshCtvStatus === "function") {
+        jobs.push(getAuth().refreshCtvStatus(user).catch(function () {}));
+      }
       jobs.push(
         fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
           if (snap.exists()) {
@@ -484,6 +493,7 @@
     formatVnd: formatVnd,
     getBankConfig: function () { return _bankCfg; },
     isAdminReal: isAdminReal,
+    isCtvReal: isCtvReal,
     isSimulateFree: function () { return _simulateFree; },
     setSimulateFree: setSimulateFree,
     isSubjectUnlocked: isSubjectUnlocked,

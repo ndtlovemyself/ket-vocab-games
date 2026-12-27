@@ -49,6 +49,7 @@
   var syncDotEl = null;
   var syncStatusTextEl = null;
   var currentUser = null;
+  var currentCtvStaff = null;
   var fb = null; // { auth, db, authMod, fsMod }
   var syncTimer = null;
   var syncInFlight = false;
@@ -89,6 +90,41 @@
   function getAdminUrl() {
     if (pageKey === "hub" || pageKey === "admin" || pageKey === "ctv") return "./admin.html";
     return "../admin.html";
+  }
+
+  function getCtvUrl() {
+    if (pageKey === "hub" || pageKey === "admin" || pageKey === "ctv") return "./ctv.html";
+    return "../ctv.html";
+  }
+
+  function isCtvUser(user) {
+    if (!currentCtvStaff || currentCtvStaff.active !== true) return false;
+    var u = user || currentUser;
+    if (u && u.email) {
+      return String(u.email).trim().toLowerCase() === currentCtvStaff.email;
+    }
+    return true;
+  }
+
+  async function refreshCtvStatus(user) {
+    var u = user || currentUser;
+    if (!fb || !u || !u.email) {
+      currentCtvStaff = null;
+      return false;
+    }
+    var emailLower = String(u.email).trim().toLowerCase();
+    try {
+      var snap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "ctv_staff", emailLower));
+      if (snap.exists() && snap.data() && snap.data().active === true) {
+        currentCtvStaff = Object.assign({ email: emailLower }, snap.data());
+        return true;
+      }
+      currentCtvStaff = null;
+      return false;
+    } catch (_e) {
+      currentCtvStaff = null;
+      return false;
+    }
   }
 
   function getTodayKey() {
@@ -700,6 +736,9 @@
     var adminLink = isAdminUser(user)
       ? '<a class="ka-menu-item" href="' + escapeHtml(getAdminUrl()) + '">📊 Quản trị &amp; Lượt truy cập</a>'
       : "";
+    var ctvLink = (!isAdminUser(user) && isCtvUser(user))
+      ? '<a class="ka-menu-item" href="' + escapeHtml(getCtvUrl()) + '">🤝 Cổng CTV · VIP Full</a>'
+      : "";
 
     wrap.innerHTML =
       '<div class="ka-user-menu hidden" id="ka-user-menu">' +
@@ -712,6 +751,7 @@
       '<span id="ka-sync-status">' + escapeHtml(lastSyncedText) + "</span>" +
       "</div>" +
       adminLink +
+      ctvLink +
       '<button type="button" class="ka-menu-item" id="ka-btn-sync-now">☁ Đồng bộ ngay</button>' +
       '<button type="button" class="ka-menu-item danger" id="ka-btn-signout">↪ Đăng xuất Google</button>' +
       "</div>" +
@@ -1041,11 +1081,12 @@
       authMod.onAuthStateChanged(auth, async function (user) {
         currentUser = user || null;
         if (!user) {
+          currentCtvStaff = null;
           if (pillWrapEl && pillWrapEl.parentNode) {
             pillWrapEl.parentNode.removeChild(pillWrapEl);
             pillWrapEl = null;
           }
-          document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: { user: null, isAdmin: false } }));
+          document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: { user: null, isAdmin: false, isCtv: false, ctvStaff: null } }));
           if (requireLogin && pageKey !== "admin" && pageKey !== "ctv") {
             renderLoginGate(false);
           }
@@ -1053,13 +1094,14 @@
         }
 
         removeLoginGate();
+        await refreshCtvStatus(user);
         renderUserPill(user);
         await reconcileUserStorage(user);
         var snap = computeUserSnapshot();
         var mEl = document.getElementById("ka-menu-mastered");
         if (mEl) mEl.textContent = snap.uniqueMastered + " / " + TOTAL_VOCAB;
         document.dispatchEvent(new CustomEvent("ket-auth-user", {
-          detail: { user: user, isAdmin: isAdminUser(user), snapshot: snap }
+          detail: { user: user, isAdmin: isAdminUser(user), isCtv: isCtvUser(user), ctvStaff: currentCtvStaff, snapshot: snap }
         }));
       });
     } catch (err) {
@@ -1092,7 +1134,11 @@
     _fb: null,
     getUser: function () { return currentUser; },
     isAdmin: function (u) { return isAdminUser(u || currentUser); },
+    isCtv: function (u) { return isCtvUser(u || currentUser); },
+    getCtvStaff: function () { return currentCtvStaff; },
+    refreshCtvStatus: refreshCtvStatus,
     getAdminUrl: getAdminUrl,
+    getCtvUrl: getCtvUrl,
     computeUserSnapshot: computeUserSnapshot,
     openPreviewGate: function () { renderLoginGate(true); },
     signIn: signInGoogle,

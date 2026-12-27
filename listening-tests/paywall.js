@@ -58,9 +58,15 @@
     return Boolean(a && typeof a.isAdmin === "function" && u && a.isAdmin(u));
   }
 
+  function isCtvReal() {
+    var a = getAuth();
+    var u = getUser();
+    return Boolean(a && typeof a.isCtv === "function" && u && a.isCtv(u));
+  }
+
   function isVipActive() {
     if (_simulateFree) return false;
-    if (isAdminReal() || _entitlement.active) return true;
+    if (isAdminReal() || isCtvReal() || _entitlement.active) return true;
     if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserVip()) return true;
     return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked("listening"));
   }
@@ -146,6 +152,9 @@
     ];
 
     if (user && user.uid) {
+      if (getAuth() && typeof getAuth().refreshCtvStatus === "function") {
+        jobs.push(getAuth().refreshCtvStatus(user).catch(function () {}));
+      }
       jobs.push(
         fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
           if (snap.exists()) {
@@ -507,6 +516,7 @@
     getRequests: function () { return _requests; },
     getCustomTests: function () { return _customTests; },
     isAdminReal: isAdminReal,
+    isCtvReal: isCtvReal,
     isSimulateFree: function () { return _simulateFree; },
     setSimulateFree: setSimulateFree,
     isVipActive: isVipActive,

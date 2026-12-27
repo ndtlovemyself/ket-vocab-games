@@ -459,6 +459,7 @@
     </div>
 
     <div id="hub-mv-banner" class="mv-hub-banner" style="display:none;" aria-live="polite"></div>
+    <div id="hub-ctv-banner" class="mv-hub-banner" style="display:none;border-color:rgba(45,212,191,0.6);background:linear-gradient(135deg,rgba(20,184,166,0.18),rgba(245,158,11,0.16));" aria-live="polite"></div>
 
     <main class="grid">
       <a class="card card-play" data-cat="games" href="./ket-play/">
@@ -635,7 +636,7 @@
     </footer>
   </div>
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606lms1"></script>
+  <script src="./shared/auth-sync.js?v=202606ctvvip1"></script>
   <script src="./shared/referral.js?v=202606ctv1"></script>
   <script src="./shared/monthly-vip.js?v=202606mv1"></script>
   <script>
@@ -663,6 +664,26 @@
       }
       document.addEventListener("ket-auth-user", paintMonthlyVip);
       paintMonthlyVip();
+
+      var ctvBanner = document.getElementById("hub-ctv-banner");
+      function paintCtvBanner() {
+        if (!ctvBanner) return;
+        var a = window.KETAuth;
+        var user = a && typeof a.getUser === "function" ? a.getUser() : null;
+        var isCtv = Boolean(a && typeof a.isCtv === "function" && a.isCtv(user));
+        if (isCtv && user && user.email) {
+          ctvBanner.style.display = "flex";
+          ctvBanner.innerHTML =
+            "🤝 Cộng tác viên <strong>" + escMv(user.email) +
+            "</strong> được tự động mở <strong>VIP Full tất cả 5 môn học</strong>!" +
+            '<a href="./ctv.html" style="color:#5EEAD4;font-weight:800;margin-left:auto;text-decoration:none;">↗ Mở Cổng CTV</a>';
+        } else {
+          ctvBanner.style.display = "none";
+          ctvBanner.textContent = "";
+        }
+      }
+      document.addEventListener("ket-auth-user", paintCtvBanner);
+      paintCtvBanner();
 
       var filterBtns = Array.from(document.querySelectorAll(".lms-filter-btn"));
       var courseCards = Array.from(document.querySelectorAll("main.grid .card"));

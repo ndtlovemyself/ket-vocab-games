@@ -281,7 +281,7 @@
       '</div>' +
       '<div class="sp-stats-row">' +
         '<span class="sp-chip">Đã thuộc: <strong>' + store.learnedIds.length + '/' + total + '</strong></span>' +
-        '<span class="sp-chip ' + (unlocked ? "vip" : "free") + '">' + (unlocked ? "👑 FULL ĐÃ MỞ" : "🆓 Free 1/3") + '</span>' +
+        '<span class="sp-chip ' + (unlocked ? "vip" : "free") + '">' + (unlocked ? ((PW.isCtvReal && PW.isCtvReal() && !PW.isAdminReal() && !PW.isSimulateFree()) ? "🤝 CTV · FULL VIP" : "👑 FULL ĐÃ MỞ") : "🆓 Free 1/3") + '</span>' +
       '</div>' +
       '<div class="sp-actions">' +
         '<a class="sp-btn sm" href="../index.html">← LMS Của NDT</a>' +

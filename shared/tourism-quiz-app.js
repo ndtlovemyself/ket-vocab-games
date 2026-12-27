@@ -130,7 +130,7 @@
       '<div class="tq-stats-row">' +
         '<span class="tq-chip">Đã thuộc: <strong>' + mCount + '/' + DATA.totalQuestions + '</strong></span>' +
         '<span class="tq-chip">Sai tồn: <strong>' + store.wrongIds.length + '</strong></span>' +
-        '<span class="tq-chip ' + (unlocked ? "vip" : "free") + '">' + (unlocked ? "👑 FULL ĐÃ MỞ" : "🆓 Free 50% (" + DATA.freeLimit + " câu)") + '</span>' +
+        '<span class="tq-chip ' + (unlocked ? "vip" : "free") + '">' + (unlocked ? ((PW.isCtvReal && PW.isCtvReal() && !PW.isAdminReal() && !PW.isSimulateFree()) ? "🤝 CTV · FULL VIP" : "👑 FULL ĐÃ MỞ") : "🆓 Free 50% (" + DATA.freeLimit + " câu)") + '</span>' +
       '</div>' +
       '<div class="tq-actions">' +
         '<a class="tq-btn sm" href="../index.html">← LMS Của NDT</a>' +

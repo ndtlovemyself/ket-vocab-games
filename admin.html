@@ -794,7 +794,7 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn) và tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi. CTV không thể xem tổng doanh thu, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
+          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn) và tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi. CTV đang hoạt động được <strong>tự động mở VIP Full tất cả 5 môn học</strong> (tạm khóa/xóa sẽ tự thu hồi VIP CTV, không ảnh hưởng gói từng mua riêng). CTV không thể xem tổng doanh thu, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
         </div>
       </section>
 
@@ -860,7 +860,7 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202606lms1"></script>
+  <script src="./shared/auth-sync.js?v=202606ctvvip1"></script>
   <script src="./shared/referral.js?v=202606ctv1"></script>
   <script src="./shared/monthly-vip.js?v=202606mv1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
@@ -1144,6 +1144,17 @@ service cloud.firestore {
         return null;
       }
 
+      function isActiveCtvEmail(email) {
+        var norm = String(email || "").trim().toLowerCase();
+        if (!norm) return false;
+        var list = state.ctvStaff || [];
+        for (var i = 0; i < list.length; i++) {
+          var c = list[i];
+          if (c && c.active !== false && String(c.email || "").trim().toLowerCase() === norm) return true;
+        }
+        return false;
+      }
+
       function sanitizeMonthlyEntries(arr) {
         var mv = window.KETMonthlyVip;
         var seen = Object.create(null);
@@ -1306,7 +1317,7 @@ service cloud.firestore {
             '<td>' + (c.promoCode ? '<span class="badge ref-tag">🎟 ' + esc(c.promoCode) + '</span>' : '<span style="color:#94A3B8;">—</span>') + '</td>' +
             '<td><strong>' + (Number(c.commissionPct) || 0) + '%</strong></td>' +
             '<td><strong>' + approvedCnt + '</strong></td>' +
-            '<td>' + (active ? '<span class="badge approved">Hoạt động</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
+            '<td>' + (active ? '<span class="badge approved">Hoạt động</span> <span class="badge vip" style="margin-top:3px;">👑 VIP 5 môn</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
             '<td style="white-space:nowrap;">' +
               '<button type="button" class="btn xs ' + (active ? "amber" : "green") + '" data-ctvs-toggle="' + esc(c.email) + '">' + (active ? "Tạm khóa" : "Mở lại") + '</button> ' +
               '<button type="button" class="btn xs red" data-ctvs-del="' + esc(c.email) + '">🗑 Xóa</button>' +
@@ -1323,6 +1334,7 @@ service cloud.firestore {
             if (state.demo) {
               state.ctvStaff = state.ctvStaff.map(function (x) { return x.email === em ? next : x; });
               renderCtvStaff();
+              renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã " + (next.active ? "mở lại" : "tạm khóa") + " CTV " + em + ".");
               return;
             }
@@ -1332,6 +1344,7 @@ service cloud.firestore {
               await fs.setDoc(fs.doc(api._fb.db, "ctv_staff", em), { active: next.active }, { merge: true });
               state.ctvStaff = state.ctvStaff.map(function (x) { return x.email === em ? next : x; });
               renderCtvStaff();
+              renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cập nhật trạng thái CTV " + em + ".");
             } catch (err) {
               handleFirestoreErr("ctv-staff-msg", "Lỗi cập nhật CTV", err);
@@ -1345,6 +1358,7 @@ service cloud.firestore {
             if (state.demo) {
               state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== em; });
               renderCtvStaff();
+              renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã xóa CTV " + em + ".");
               return;
             }
@@ -1354,6 +1368,7 @@ service cloud.firestore {
               await fs.deleteDoc(fs.doc(api._fb.db, "ctv_staff", em));
               state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== em; });
               renderCtvStaff();
+              renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ Đã thu hồi quyền và xóa CTV " + em + ".");
             } catch (err) {
               handleFirestoreErr("ctv-staff-msg", "Lỗi xóa CTV", err);
@@ -1824,6 +1839,9 @@ service cloud.firestore {
           var mvBadge = mvHit
             ? '<span class="badge vip" title="VIP Full theo tháng đến ' + esc(window.KETMonthlyVip.formatDateVi(mvHit.expiresAt)) + '">📅 VIP tháng (' + mvDays + 'n)</span>'
             : '';
+          var ctvBadge = isActiveCtvEmail(u.email)
+            ? '<span class="badge ktdl" title="Cộng tác viên đang hoạt động — tự động mở VIP Full tất cả 5 môn">🤝 CTV · VIP Full</span>'
+            : '';
 
           html +=
             '<tr class="learner-row" data-uid="' + esc(u.uid) + '">' +
@@ -1840,6 +1858,7 @@ service cloud.firestore {
                 '<button type="button" class="vp-btn s12 ' + (isS12 ? "on" : "") + '" data-toggle-flag="speakingTa12" data-uid="' + esc(u.uid) + '" data-next="' + (isS12 ? "0" : "1") + '" title="Bật/tắt Speaking TA 1–2 10k">S12 ' + (isS12 ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn s34 ' + (isS34 ? "on" : "") + '" data-toggle-flag="speakingTa34" data-uid="' + esc(u.uid) + '" data-next="' + (isS34 ? "0" : "1") + '" title="Bật/tắt Speaking TA 3–4 10k">S34 ' + (isS34 ? "✓" : "×") + '</button>' +
                 mvBadge +
+                ctvBadge +
               '</div></td>' +
               '<td>' + esc(formatAgo(u.lastSeenMs)) + '</td>' +
             '</tr>';
@@ -2265,7 +2284,8 @@ service cloud.firestore {
           state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== email; }).concat([entry]);
           $("ctv-email-input").value = ""; $("ctv-name-input").value = ""; $("ctv-code-input").value = "";
           renderCtvStaff();
-          showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + "!");
+          renderTable();
+          showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn!");
           return;
         }
         try {
@@ -2275,7 +2295,8 @@ service cloud.firestore {
           state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== email; }).concat([entry]);
           $("ctv-email-input").value = ""; $("ctv-name-input").value = ""; $("ctv-code-input").value = "";
           renderCtvStaff();
-          showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + "! Gửi link ctv.html cho họ đăng nhập.");
+          renderTable();
+          showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn! Gửi link ctv.html cho họ đăng nhập.");
         } catch (err) {
           handleFirestoreErr("ctv-staff-msg", "Lỗi thêm CTV", err);
         }
