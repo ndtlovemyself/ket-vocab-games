@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="vi" data-ka-page="ctv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Cộng Tác Viên (CTV) — Duyệt VIP, Doanh Thu Tháng &amp; Mã Khuyến Mại</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=202605auth" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #071315;
+      --panel: rgba(12, 29, 34, 0.94);
+      --panel-2: rgba(18, 41, 48, 0.88);
+      --border: rgba(94, 234, 212, 0.2);
+      --text: #F0FDFA;
+      --muted: #94A3B8;
+      --teal: #2DD4BF;
+      --amber: #F59E0B;
+      --green: #22C55E;
+      --red: #EF4444;
+      --sky: #38BDF8;
+    }
+    body {
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.14), transparent 42%);
+      padding: 1.2rem 1rem 3.5rem;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.9rem; flex-wrap: wrap;
+      padding: 1rem 1.2rem; border-radius: 18px;
+      background: var(--panel); border: 1px solid var(--border);
+      margin-bottom: 1.15rem;
+    }
+    .brand-row { display: flex; align-items: center; gap: 0.8rem; }
+    .brand-ico {
+      width: 44px; height: 44px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #10B981, #F59E0B);
+      font-size: 1.35rem; flex-shrink: 0;
+    }
+    .brand-title { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 1.65rem; letter-spacing: 0.4px; line-height: 1; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .top-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 0.5rem 0.88rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      font-family: inherit; font-size: 0.8rem; font-weight: 700; text-decoration: none;
+      cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn.xs { padding: 0.3rem 0.58rem; font-size: 0.72rem; border-radius: 8px; }
+    .btn:hover:not(:disabled) { background: rgba(30, 64, 72, 0.96); border-color: rgba(45, 212, 191, 0.6); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(180deg, #14B8A6, #0D9488); border-color: #5EEAD4; color: #042F2E; }
+    .btn.amber { background: linear-gradient(180deg, #FBBF24, #D97706); border-color: #FDE68A; color: #0F172A; }
+    .btn.green { background: rgba(34, 197, 94, 0.2); border-color: rgba(74, 222, 128, 0.55); color: #86EFAC; }
+    .btn.red { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
+    .btn.active { box-shadow: 0 0 0 2px #2DD4BF; border-color: #2DD4BF; }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.25rem; margin-bottom: 1.15rem;
+    }
+    .banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
+      padding: 0.8rem 1rem; border-radius: 13px; margin-bottom: 0.95rem;
+      font-size: 0.83rem; line-height: 1.45;
+    }
+    .banner.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); color: #FDE68A; }
+    .banner.info { background: rgba(20, 184, 166, 0.14); border: 1px solid rgba(94, 234, 212, 0.4); color: #99F6E4; }
+    .banner.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.45); color: #BBF7D0; }
+    .banner.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(248, 113, 113, 0.45); color: #FECACA; }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap; margin-bottom: 0.95rem; }
+    .sec-head h2 { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .sec-head small { color: var(--muted); font-size: 0.78rem; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; margin-bottom: 1rem; }
+    .kpi-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 15px; padding: 1rem 1.1rem; position: relative; overflow: hidden; }
+    .kpi-card::after { content: ""; position: absolute; inset: 0 auto auto 0; width: 100%; height: 3px; background: var(--accent, var(--teal)); }
+    .kpi-card.amber { --accent: var(--amber); }
+    .kpi-card.green { --accent: var(--green); }
+    .kpi-card.sky { --accent: var(--sky); }
+    .kpi-lbl { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .kpi-val { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2.05rem; line-height: 1.12; margin: 0.25rem 0 0.25rem; color: var(--text); }
+    .kpi-sub { font-size: 0.75rem; color: #CBD5E1; line-height: 1.4; }
+
+    .chart-wrap {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.65rem;
+      align-items: end; height: 175px; padding: 1.25rem 0.6rem 0.4rem;
+      border-radius: 13px; background: rgba(5, 16, 19, 0.6); border: 1px solid rgba(94, 234, 212, 0.14);
+      margin-bottom: 1rem;
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; min-width: 0; }
+    .bar-val { font-size: 0.7rem; font-weight: 700; color: #99F6E4; min-height: 15px; white-space: nowrap; }
+    .bar-track { width: 100%; max-width: 56px; flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+    .bar-fill { width: 100%; min-height: 4px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #2DD4BF, #0F766E); }
+    .bar-fill.selected { background: linear-gradient(180deg, #FDE047, #F59E0B); }
+    .bar-lbl { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+
+    .rev-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+    .sub-box-title { font-size: 0.82rem; font-weight: 800; color: #CCFBF1; margin-bottom: 0.5rem; }
+
+    .input {
+      background: #061013; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 0.52rem 0.78rem; font-family: inherit; font-size: 0.82rem; outline: none;
+      min-width: 0; max-width: 100%;
+    }
+    .input:focus { border-color: var(--teal); }
+    .input.search { flex: 1; min-width: 200px; }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .field label { font-size: 0.74rem; font-weight: 700; color: #CBD5E1; }
+
+    .tbl-tools { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.8rem; }
+    .promo-form-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(0, 0.7fr) minmax(0, 1.2fr); gap: 0.65rem; margin-bottom: 0.65rem; }
+    .promo-form-grid .input, .promo-form-grid select { width: 100%; }
+    .ref-scopes { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; padding: 0.35rem 0 0.7rem; }
+    .ref-scopes label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #CBD5E1; cursor: pointer; }
+
+    .tbl-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.8rem; }
+    table.compact { min-width: 300px; }
+    th, td { padding: 0.64rem 0.72rem; text-align: left; border-bottom: 1px solid rgba(94, 234, 212, 0.12); vertical-align: middle; }
+    th { background: rgba(7, 20, 24, 0.92); color: #CCFBF1; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+    .empty-row { text-align: center; color: var(--muted); padding: 1.25rem !important; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 800; white-space: nowrap; }
+    .badge.vip { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
+    .badge.ktdl { background: rgba(20, 184, 166, 0.2); border: 1px solid rgba(45, 212, 191, 0.55); color: #99F6E4; }
+    .badge.dldl { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
+    .badge.sp12 { background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #A7F3D0; }
+    .badge.sp34 { background: rgba(236, 72, 153, 0.22); border: 1px solid rgba(244, 114, 182, 0.55); color: #FBCFE8; }
+    .badge.combo { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.55); color: #FECACA; }
+    .badge.pending { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #BAE6FD; }
+    .badge.approved { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.5); color: #86EFAC; }
+    .badge.rejected { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.5); color: #FECACA; }
+    .badge.ref-tag { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7DD3FC; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.65rem; }
+    .badge.admin-ro { background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.35); color: #CBD5E1; }
+
+    .auth-card { max-width: 460px; margin: 3rem auto; text-align: center; padding: 2rem 1.7rem; }
+    .auth-card h2 { font-size: 1.32rem; margin-bottom: 0.5rem; }
+    .auth-card p { color: #CBD5E1; font-size: 0.87rem; line-height: 1.5; margin-bottom: 1.15rem; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rev-split-grid { grid-template-columns: minmax(0, 1fr); }
+      .promo-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid, .promo-form-grid { grid-template-columns: minmax(0, 1fr); }
+      .chart-wrap { gap: 4px; height: 155px; }
+      .bar-val { font-size: 0.6rem; }
+      .bar-lbl { font-size: 0.62rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-ico" aria-hidden="true">🤝</div>
+        <div>
+          <div class="brand-title">CỔNG CỘNG TÁC VIÊN (CTV) · DUYỆT VIP &amp; DOANH THU</div>
+          <div class="brand-sub" id="ctv-hdr-sub">Đang kiểm tra phiên đăng nhập Google...</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="./index.html">← Trang chủ</a>
+        <a class="btn amber hidden" id="btn-go-admin" href="./admin.html">📊 Về Admin chính</a>
+        <button type="button" class="btn hidden" id="btn-ctv-refresh">↻ Làm mới</button>
+        <button type="button" class="btn hidden" id="btn-ctv-signout">↪ Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- SETUP / DEMO BAR -->
+    <section id="ctv-setup-sec" class="panel hidden">
+      <div class="banner warn" style="margin-bottom:0;">
+        <span><strong>⚠ Chưa kết nối Firebase thật.</strong> Bấm nút bên cạnh để xem thử giao diện CTV (dữ liệu mẫu trong bộ nhớ).</span>
+        <button type="button" class="btn amber" id="btn-ctv-demo">👁 Xem thử giao diện CTV (Dữ liệu mẫu)</button>
+      </div>
+    </section>
+
+    <!-- AUTH GATE -->
+    <section id="ctv-auth-gate" class="panel auth-card hidden">
+      <h2 id="ctv-ag-title">Đăng nhập Google Cộng tác viên</h2>
+      <p id="ctv-ag-desc">Vui lòng đăng nhập bằng Gmail CTV đã được Super Admin cấp quyền trong trang quản trị.</p>
+      <button type="button" class="ka-google-btn" id="btn-ctv-google">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+        </svg>
+        <span>Đăng nhập bằng Google</span>
+      </button>
+      <div id="ctv-ag-err" class="banner err hidden" style="margin-top:1rem;margin-bottom:0;text-align:left;"></div>
+    </section>
+
+    <!-- MAIN DASHBOARD: STRICTLY 3 SECTIONS -->
+    <main id="ctv-dashboard" class="hidden">
+      <div id="ctv-demo-banner" class="banner info hidden">
+        <span><strong>👁 ĐANG XEM DỮ LIỆU MẪU CTV</strong> — Mọi thao tác duyệt đơn và tạo mã khuyến mại chạy trong bộ nhớ.</span>
+        <button type="button" class="btn xs" id="btn-ctv-close-demo">Ẩn dữ liệu mẫu</button>
+      </div>
+
+      <!-- 1. MONTHLY REVENUE -->
+      <section class="panel" id="ctv-revenue-section" aria-label="Doanh thu theo tháng">
+        <div class="sec-head">
+          <h2>📊 Doanh thu theo tháng</h2>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <label for="ctv-month-select" style="font-size:0.78rem;color:#CBD5E1;font-weight:700;">Kỳ xem:</label>
+            <select id="ctv-month-select" class="input" aria-label="Chọn tháng xem doanh thu"></select>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi-card green">
+            <div class="kpi-lbl" id="kpi-month-lbl">Doanh thu tháng</div>
+            <div class="kpi-val" id="kpi-month-rev">0đ</div>
+            <div class="kpi-sub" id="kpi-month-rev-sub">Chỉ tính đơn đã duyệt</div>
+          </article>
+          <article class="kpi-card sky">
+            <div class="kpi-lbl">Đơn đã duyệt</div>
+            <div class="kpi-val" id="kpi-month-orders">0</div>
+            <div class="kpi-sub" id="kpi-month-avg">TB/đơn: 0đ</div>
+          </article>
+          <article class="kpi-card amber">
+            <div class="kpi-lbl">Đơn chờ duyệt</div>
+            <div class="kpi-val" id="kpi-pending-count">0</div>
+            <div class="kpi-sub">Tổng chờ duyệt trên toàn hệ thống</div>
+          </article>
+          <article class="kpi-card">
+            <div class="kpi-lbl" id="kpi-compare-lbl">Tháng trước / Hoa hồng</div>
+            <div class="kpi-val" id="kpi-prev-compare">0đ</div>
+            <div class="kpi-sub" id="kpi-prev-sub">So với tháng liền trước</div>
+          </article>
+        </div>
+
+        <div class="chart-wrap" id="ctv-rev-chart" aria-label="Biểu đồ doanh thu 6 tháng gần nhất"></div>
+
+        <div class="rev-split-grid">
+          <div>
+            <div class="sub-box-title">📚 Tách theo gói / môn học</div>
+            <div class="tbl-scroll">
+              <table class="compact">
+                <thead><tr><th>Gói mở khóa</th><th>Số đơn</th><th>Doanh thu</th></tr></thead>
+                <tbody id="ctv-by-prod-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div class="sub-box-title">🎟 Tách theo mã khuyến mại / CTV</div>
+            <div class="tbl-scroll">
+              <table class="compact">
+                <thead><tr><th>Mã áp dụng</th><th>Số đơn</th><th>Doanh thu</th></tr></thead>
+                <tbody id="ctv-by-code-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. APPROVE / REJECT PENDING ORDERS -->
+      <section class="panel" id="ctv-payments-section" aria-label="Duyệt đơn chuyển khoản VIP">
+        <div class="sec-head">
+          <h2>💳 Duyệt đơn chuyển khoản VIP</h2>
+          <small id="ctv-pay-count">0 đơn</small>
+        </div>
+        <div id="ctv-pay-msg" class="banner hidden"></div>
+        <div class="tbl-tools">
+          <button type="button" class="btn xs active" data-pay-filter="pending">⏳ Chờ duyệt</button>
+          <button type="button" class="btn xs" data-pay-filter="approved">✓ Đã duyệt</button>
+          <button type="button" class="btn xs" data-pay-filter="rejected">✕ Từ chối</button>
+          <button type="button" class="btn xs" data-pay-filter="all">Tất cả</button>
+          <input type="search" id="ctv-pay-search" class="input search" placeholder="Tìm tên, Gmail, mã CK hoặc mã CTV..." />
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Học viên</th>
+                <th>Gói mở khóa</th>
+                <th>Mã CK</th>
+                <th>Số tiền</th>
+                <th>Ghi chú</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="ctv-pay-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. PROMO CODE SUPPORT (DISCOUNT % & TRACK ONLY) -->
+      <section class="panel" id="ctv-promo-section" aria-label="Hỗ trợ mã khuyến mại">
+        <div class="sec-head">
+          <h2>🎟 Hỗ trợ Mã Khuyến Mại (Giảm giá % &amp; Theo dõi CTV)</h2>
+          <small id="ctv-promo-count">0 mã</small>
+        </div>
+        <div class="banner info">
+          <span>🔒 Quyền hạn CTV: chỉ tạo và bật/tắt mã <strong>Giảm giá % (5%–50%)</strong> hoặc <strong>Theo dõi CTV</strong> kèm copy link gửi khách. Mã <strong>FREE 100%</strong>, xóa mã, cấu hình ngân hàng VietQR, danh sách học viên và cấp VIP Gmail hàng loạt chỉ thuộc quyền Super Admin.</span>
+        </div>
+        <div id="ctv-promo-msg" class="banner hidden"></div>
+        <div class="promo-form-grid">
+          <div class="field">
+            <label for="ctv-promo-code">Mã khuyến mại (tự viết hoa)</label>
+            <input type="text" id="ctv-promo-code" class="input" maxlength="32" placeholder="VD: CTV20, UHL2026" style="text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;" />
+          </div>
+          <div class="field">
+            <label for="ctv-promo-type">Loại mã được phép</label>
+            <select id="ctv-promo-type" class="input">
+              <option value="discount">💸 Giảm giá % VietQR (tối đa 50%)</option>
+              <option value="track">📊 Mã theo dõi CTV (0%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ctv-promo-pct">Giảm (5–50%)</label>
+            <input type="number" id="ctv-promo-pct" class="input" value="20" min="5" max="50" step="5" />
+          </div>
+          <div class="field">
+            <label for="ctv-promo-note">Ghi chú</label>
+            <input type="text" id="ctv-promo-note" class="input" maxlength="120" placeholder="VD: Ưu đãi tháng 12 từ CTV" />
+          </div>
+        </div>
+        <div class="ref-scopes">
+          <strong style="font-size:0.76rem;color:#94A3B8;">Phạm vi áp dụng:</strong>
+          <label><input type="checkbox" id="ctv-sc-all" checked /> Toàn bộ web (5 mục)</label>
+          <label><input type="checkbox" data-ctv-scope="listening" /> Listening A1–C2</label>
+          <label><input type="checkbox" data-ctv-scope="ktdl" /> Kinh tế DL</label>
+          <label><input type="checkbox" data-ctv-scope="dldl" /> Địa lý DL VN</label>
+          <label><input type="checkbox" data-ctv-scope="ta12" /> Speaking TA 1–2</label>
+          <label><input type="checkbox" data-ctv-scope="ta34" /> Speaking TA 3–4</label>
+          <button type="button" class="btn primary" id="btn-ctv-add-promo" style="margin-left:auto;">➕ Lưu mã khuyến mại</button>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Loại ưu đãi</th>
+                <th>Phạm vi</th>
+                <th>Đơn đã duyệt</th>
+                <th>Ghi chú</th>
+                <th>Nguồn</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="ctv-promo-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./shared/firebase-config.js?v=202605live"></script>
+  <script src="./shared/auth-sync.js?v=202606ctv1"></script>
+  <script src="./shared/referral.js?v=202606ctv1"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var VN_OFFSET_MS = 7 * 3600000;
+      var MAX_CTV_PCT = 50;
+
+      var PRODUCT_META = {
+        listening_vip: { label: "🎧 Listening 20k", short: "Listening VIP", cls: "vip", patch: { active: true, plan: "vip_20k" } },
+        quiz_ktdl: { label: "📘 Kinh tế DL 10k", short: "Kinh tế DL", cls: "ktdl", patch: { quizKtdl: true } },
+        quiz_dldl: { label: "🗺 Địa lý DL 10k", short: "Địa lý DL", cls: "dldl", patch: { quizDldl: true } },
+        quiz_tourism_combo: { label: "🔥 Combo 2 môn 15k", short: "Combo 2 môn DL", cls: "combo", patch: { quizKtdl: true, quizDldl: true } },
+        speaking_ta12: { label: "🗣 Speaking 1–2 10k", short: "Speaking TA 1–2", cls: "sp12", patch: { speakingTa12: true } },
+        speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
+        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } }
+      };
+
+      var state = {
+        demo: false,
+        isAdmin: false,
+        staff: null,             // { email, name, promoCode, commissionPct, active }
+        orders: [],              // [{ id, uid, displayName, email, product, amount, txCode, referralCode, note, status, createdMs, reviewedMs, reviewedBy }]
+        ctvCodes: [],            // Editable promo_codes docs
+        adminVisibleCodes: [],   // Read-only discount/track codes from config/payment
+        adminReservedCodes: [],  // All uppercase admin codes (incl. hidden free codes) to prevent collision
+        payFilter: "pending",
+        selectedMonth: ""        // "YYYY-MM" or "ALL"
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function formatVnd(n) {
+        return (Number(n) || 0).toLocaleString("vi-VN") + "đ";
+      }
+
+      function formatShortVnd(n) {
+        var v = Number(n) || 0;
+        if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, "") + "tr";
+        if (v >= 1000) return Math.round(v / 1000) + "k";
+        return v ? (v + "đ") : "";
+      }
+
+      function getProductMeta(prod) {
+        return PRODUCT_META[prod] || PRODUCT_META.listening_vip;
+      }
+
+      function showMsg(id, kind, text) {
+        var el = $(id);
+        if (!el) return;
+        el.className = "banner " + kind;
+        el.textContent = text;
+        el.classList.remove("hidden");
+      }
+
+      function tsToMs(v) {
+        if (!v) return 0;
+        if (typeof v === "number") return v;
+        if (typeof v.toMillis === "function") return v.toMillis();
+        if (v.seconds) return v.seconds * 1000;
+        var parsed = Date.parse(String(v));
+        return isNaN(parsed) ? 0 : parsed;
+      }
+
+      function monthKeyFromMs(ms) {
+        var t = Number(ms) || Date.now();
+        var vn = new Date(t + VN_OFFSET_MS);
+        return vn.getUTCFullYear() + "-" + String(vn.getUTCMonth() + 1).padStart(2, "0");
+      }
+
+      function shiftMonthKey(key, delta) {
+        var p = String(key || "").split("-");
+        var y = Number(p[0]) || 2026;
+        var m = (Number(p[1]) || 1) - 1 + delta;
+        var d = new Date(Date.UTC(y, m, 1));
+        return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+      }
+
+      function labelMonth(key) {
+        if (key === "ALL") return "Tất cả tháng";
+        var p = String(key || "").split("-");
+        return p.length === 2 ? ("T" + p[1] + "/" + p[0]) : key;
+      }
+
+      function formatDateTimeVi(ms) {
+        if (!ms) return "—";
+        try {
+          return new Intl.DateTimeFormat("vi-VN", {
+            timeZone: "Asia/Ho_Chi_Minh",
+            day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+          }).format(new Date(ms));
+        } catch (_e) {
+          var vn = new Date(ms + VN_OFFSET_MS);
+          return String(vn.getUTCDate()).padStart(2, "0") + "/" + String(vn.getUTCMonth() + 1).padStart(2, "0");
+        }
+      }
+
+      function getCurrentUserEmail() {
+        if (state.demo && state.staff && state.staff.email) return state.staff.email;
+        var u = window.KETAuth && typeof window.KETAuth.getUser === "function" ? window.KETAuth.getUser() : null;
+        return u && u.email ? String(u.email).trim().toLowerCase() : "";
+      }
+
+      function orderMonthKey(o) {
+        return monthKeyFromMs(o.reviewedMs || o.createdMs || Date.now());
+      }
+
+      function extractOrderCode(o) {
+        return String(o.referralCode || "").trim().toUpperCase();
+      }
+
+      function buildDemoData() {
+        var now = Date.now();
+        var cur = monthKeyFromMs(now);
+        var prev1 = shiftMonthKey(cur, -1);
+        var prev2 = shiftMonthKey(cur, -2);
+        function midMonthMs(mk, day) {
+          var p = mk.split("-");
+          return Date.UTC(Number(p[0]), Number(p[1]) - 1, Math.min(day, 25), 5, 0, 0);
+        }
+        var orders = [
+          { id: "ord-p1", uid: "u-101", displayName: "Nguyễn Minh Khoa", email: "khoa.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KHOA01", referralCode: "CTV20", note: "CK MB luc 10:15", status: "pending", createdMs: now - 15 * 60000, reviewedMs: 0 },
+          { id: "ord-p2", uid: "u-102", displayName: "Phạm Thảo Vy", email: "vy.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP VY02", referralCode: "", note: "Em vua CK 20k", status: "pending", createdMs: now - 42 * 60000, reviewedMs: 0 },
+          { id: "ord-a1", uid: "u-103", displayName: "Lê Hoàng Nam", email: "nam.demo@gmail.com", product: "speaking_ta_combo", amount: 12000, txCode: "COMBOTA NAM03 CTV20", referralCode: "CTV20", note: "Dùng mã CTV20", status: "approved", createdMs: now - 2 * 86400000, reviewedMs: now - 2 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
+          { id: "ord-a2", uid: "u-104", displayName: "Đỗ Gia Hân", email: "han.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP HAN04", referralCode: "", note: "VCB 20k", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "admin" },
+          { id: "ord-a3", uid: "u-105", displayName: "Vũ Đức Anh", email: "anh.demo@gmail.com", product: "quiz_ktdl", amount: 8000, txCode: "KTDL ANH05 CTV20", referralCode: "CTV20", note: "MBBank", status: "approved", createdMs: now - 5 * 86400000, reviewedMs: now - 5 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
+          { id: "ord-m1", uid: "u-106", displayName: "Bùi Ngọc Mai", email: "mai.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP MAI06", referralCode: "UHL50", note: "Đơn tháng trước", status: "approved", createdMs: midMonthMs(prev1, 14), reviewedMs: midMonthMs(prev1, 14), reviewedBy: "admin" },
+          { id: "ord-m2", uid: "u-107", displayName: "Hoàng Tuấn Kiệt", email: "kiet.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KIET07", referralCode: "CTV20", note: "Đơn tháng trước", status: "approved", createdMs: midMonthMs(prev1, 18), reviewedMs: midMonthMs(prev1, 18), reviewedBy: "ctv.demo@gmail.com" },
+          { id: "ord-m3", uid: "u-108", displayName: "Ngô Khánh Linh", email: "linh.demo@gmail.com", product: "quiz_dldl", amount: 10000, txCode: "DLDL LINH08", referralCode: "", note: "2 tháng trước", status: "approved", createdMs: midMonthMs(prev2, 11), reviewedMs: midMonthMs(prev2, 11), reviewedBy: "admin" },
+          { id: "ord-r1", uid: "u-109", displayName: "Trương Hải Đăng", email: "dang.demo@gmail.com", product: "speaking_ta12", amount: 10000, txCode: "TA12 DANG09", referralCode: "", note: "Sai số tiền", status: "rejected", createdMs: now - 4 * 86400000, reviewedMs: now - 4 * 86400000, reviewedBy: "ctv.demo@gmail.com" }
+        ];
+        return {
+          demo: true,
+          isAdmin: false,
+          staff: { email: "ctv.demo@gmail.com", name: "Trần Lan Anh (CTV)", promoCode: "CTV20", commissionPct: 20, active: true },
+          orders: orders,
+          ctvCodes: [
+            { code: "CTV20", type: "discount", discountPct: 20, scopes: ["all"], active: true, note: "Ưu đãi 20% của CTV Lan Anh", createdBy: "ctv.demo@gmail.com" },
+            { code: "CTVLAN", type: "track", discountPct: 0, scopes: ["all"], active: true, note: "Link chia sẻ group Zalo", createdBy: "ctv.demo@gmail.com" }
+          ],
+          adminVisibleCodes: [
+            { code: "UHL50", type: "discount", discountPct: 50, scopes: ["ktdl", "dldl", "ta12", "ta34"], active: true, note: "Chương trình chung từ Admin", source: "admin" }
+          ],
+          adminReservedCodes: (window.KETReferral ? window.KETReferral.getDefaultCodes().map(function (c) { return c.code; }) : []).concat(["UHL50"]),
+          selectedMonth: cur
+        };
+      }
+
+      function renderMonthSelect() {
+        var cur = monthKeyFromMs(Date.now());
+        var set = Object.create(null);
+        set[cur] = true;
+        for (var i = 1; i < 6; i++) set[shiftMonthKey(cur, -i)] = true;
+        state.orders.forEach(function (o) { set[orderMonthKey(o)] = true; });
+        var keys = Object.keys(set).sort().reverse();
+        if (!state.selectedMonth || (state.selectedMonth !== "ALL" && !set[state.selectedMonth])) {
+          state.selectedMonth = cur;
+        }
+        $("ctv-month-select").innerHTML = keys.map(function (k) {
+          return '<option value="' + esc(k) + '"' + (k === state.selectedMonth ? " selected" : "") + '>' + esc(labelMonth(k)) + (k === cur ? " (Tháng này)" : "") + '</option>';
+        }).join("") + '<option value="ALL"' + (state.selectedMonth === "ALL" ? " selected" : "") + '>Tất cả các tháng</option>';
+      }
+
+      function renderRevenue() {
+        renderMonthSelect();
+        var sel = state.selectedMonth;
+        var approvedInPeriod = state.orders.filter(function (o) {
+          if (o.status !== "approved") return false;
+          return sel === "ALL" || orderMonthKey(o) === sel;
+        });
+        var totalRev = approvedInPeriod.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
+        var avg = approvedInPeriod.length ? Math.round(totalRev / approvedInPeriod.length) : 0;
+        var pendingAll = state.orders.filter(function (o) { return o.status === "pending"; }).length;
+
+        $("kpi-month-lbl").textContent = sel === "ALL" ? "Tổng doanh thu (tất cả)" : ("Doanh thu " + labelMonth(sel));
+        $("kpi-month-rev").textContent = formatVnd(totalRev);
+        $("kpi-month-rev-sub").textContent = "Chỉ tính đơn đã duyệt trong kỳ";
+        $("kpi-month-orders").textContent = approvedInPeriod.length.toLocaleString("vi-VN");
+        $("kpi-month-avg").textContent = "TB/đơn: " + formatVnd(avg);
+        $("kpi-pending-count").textContent = pendingAll.toLocaleString("vi-VN");
+
+        var prevKey = sel === "ALL" ? shiftMonthKey(monthKeyFromMs(Date.now()), -1) : shiftMonthKey(sel, -1);
+        var prevRev = state.orders
+          .filter(function (o) { return o.status === "approved" && orderMonthKey(o) === prevKey; })
+          .reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
+
+        if (state.staff && state.staff.promoCode && Number(state.staff.commissionPct) > 0) {
+          var myCode = String(state.staff.promoCode).toUpperCase();
+          var myRev = approvedInPeriod
+            .filter(function (o) { return extractOrderCode(o) === myCode; })
+            .reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
+          var comm = Math.round(myRev * (Number(state.staff.commissionPct) / 100));
+          $("kpi-compare-lbl").textContent = "Hoa hồng mã " + myCode + " (" + state.staff.commissionPct + "%)";
+          $("kpi-prev-compare").textContent = formatVnd(comm);
+          $("kpi-prev-sub").textContent = "Doanh thu mã riêng: " + formatVnd(myRev) + " · Tháng trước: " + formatVnd(prevRev);
+        } else {
+          var diffPct = prevRev > 0 ? Math.round(((totalRev - prevRev) / prevRev) * 100) : (totalRev > 0 ? 100 : 0);
+          $("kpi-compare-lbl").textContent = "So với " + labelMonth(prevKey);
+          $("kpi-prev-compare").textContent = formatVnd(prevRev);
+          $("kpi-prev-sub").textContent = (diffPct >= 0 ? "+" : "") + diffPct + "% so với tháng trước";
+        }
+
+        // 6-month bar chart
+        var cur = monthKeyFromMs(Date.now());
+        var bars = [];
+        for (var i = 5; i >= 0; i--) {
+          var mk = shiftMonthKey(cur, -i);
+          var rev = state.orders
+            .filter(function (o) { return o.status === "approved" && orderMonthKey(o) === mk; })
+            .reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
+          bars.push({ mk: mk, rev: rev });
+        }
+        var maxRev = Math.max(1000, bars.reduce(function (m, b) { return Math.max(m, b.rev); }, 0));
+        $("ctv-rev-chart").innerHTML = bars.map(function (b) {
+          var h = b.rev > 0 ? Math.max(8, Math.round((b.rev / maxRev) * 100)) : 4;
+          return '<div class="bar-col" title="' + esc(labelMonth(b.mk) + ": " + formatVnd(b.rev)) + '">' +
+            '<span class="bar-val">' + esc(formatShortVnd(b.rev)) + '</span>' +
+            '<div class="bar-track"><div class="bar-fill' + (b.mk === sel ? " selected" : "") + '" style="height:' + h + '%"></div></div>' +
+            '<span class="bar-lbl">' + esc(labelMonth(b.mk)) + '</span></div>';
+        }).join("");
+
+        // Breakdown by product
+        var prodMap = Object.create(null);
+        approvedInPeriod.forEach(function (o) {
+          var pk = o.product || "listening_vip";
+          if (!prodMap[pk]) prodMap[pk] = { count: 0, sum: 0 };
+          prodMap[pk].count += 1;
+          prodMap[pk].sum += Number(o.amount) || 0;
+        });
+        var prodKeys = Object.keys(prodMap).sort(function (a, b) { return prodMap[b].sum - prodMap[a].sum; });
+        $("ctv-by-prod-tbody").innerHTML = prodKeys.length
+          ? prodKeys.map(function (pk) {
+            var pm = getProductMeta(pk);
+            return '<tr><td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span></td><td>' + prodMap[pk].count + '</td><td><strong>' + esc(formatVnd(prodMap[pk].sum)) + '</strong></td></tr>';
+          }).join("")
+          : '<tr><td colspan="3" class="empty-row">Chưa có đơn duyệt trong kỳ này.</td></tr>';
+
+        // Breakdown by promo code
+        var codeMap = Object.create(null);
+        approvedInPeriod.forEach(function (o) {
+          var ck = extractOrderCode(o) || "__NONE__";
+          if (!codeMap[ck]) codeMap[ck] = { count: 0, sum: 0 };
+          codeMap[ck].count += 1;
+          codeMap[ck].sum += Number(o.amount) || 0;
+        });
+        var codeKeys = Object.keys(codeMap).sort(function (a, b) { return codeMap[b].sum - codeMap[a].sum; });
+        $("ctv-by-code-tbody").innerHTML = codeKeys.length
+          ? codeKeys.map(function (ck) {
+            var lbl = ck === "__NONE__" ? '<span style="color:#94A3B8;">Không dùng mã</span>' : '<span class="badge ref-tag">🎟 ' + esc(ck) + '</span>';
+            return '<tr><td>' + lbl + '</td><td>' + codeMap[ck].count + '</td><td><strong>' + esc(formatVnd(codeMap[ck].sum)) + '</strong></td></tr>';
+          }).join("")
+          : '<tr><td colspan="3" class="empty-row">Chưa có dữ liệu theo mã.</td></tr>';
+      }
+
+      function renderPayments() {
+        var q = String($("ctv-pay-search").value || "").trim().toLowerCase();
+        var filtered = state.orders.filter(function (o) {
+          if (state.payFilter !== "all" && o.status !== state.payFilter) return false;
+          if (!q) return true;
+          return (String(o.displayName || "") + " " + String(o.email || "") + " " + String(o.txCode || "") + " " + String(o.referralCode || "")).toLowerCase().indexOf(q) >= 0;
+        }).slice().sort(function (a, b) { return (Number(b.createdMs) || 0) - (Number(a.createdMs) || 0); });
+
+        $("ctv-pay-count").textContent = filtered.length + " đơn hiển thị";
+        if (!filtered.length) {
+          $("ctv-pay-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Không có đơn nào trong mục lọc này.</td></tr>';
+          return;
+        }
+        $("ctv-pay-tbody").innerHTML = filtered.map(function (r) {
+          var pm = getProductMeta(r.product);
+          var stBadge = r.status === "approved"
+            ? '<span class="badge approved">✓ Đã duyệt</span>'
+            : r.status === "rejected"
+              ? '<span class="badge rejected">✕ Từ chối</span>'
+              : '<span class="badge pending">⏳ Chờ duyệt</span>';
+          var byTxt = r.reviewedBy ? ('<br><small style="color:#94A3B8;">bởi ' + esc(r.reviewedBy) + '</small>') : "";
+          var acts = r.status === "pending"
+            ? '<button type="button" class="btn xs green" data-ctv-ok="' + esc(r.id) + '" data-ctv-uid="' + esc(r.uid) + '" data-ctv-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở VIP</button> ' +
+              '<button type="button" class="btn xs red" data-ctv-no="' + esc(r.id) + '">✕ Từ chối</button>'
+            : '<small style="color:#94A3B8;">Đã xử lý</small>';
+          return '<tr data-ord-id="' + esc(r.id) + '">' +
+            '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
+            '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + (r.referralCode ? '<br><span class="badge ref-tag" style="margin-top:3px;">🎟 ' + esc(r.referralCode) + '</span>' : '') + '</td>' +
+            '<td><code>' + esc(r.txCode) + '</code></td>' +
+            '<td><strong>' + esc(formatVnd(r.amount)) + '</strong></td>' +
+            '<td>' + esc(r.note || "—") + '</td>' +
+            '<td><small>' + esc(formatDateTimeVi(r.createdMs)) + '</small></td>' +
+            '<td>' + stBadge + byTxt + '</td>' +
+            '<td style="white-space:nowrap;">' + acts + '</td>' +
+          '</tr>';
+        }).join("");
+
+        $("ctv-pay-tbody").querySelectorAll("[data-ctv-ok]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            approveOrder(b.getAttribute("data-ctv-ok"), b.getAttribute("data-ctv-uid"), b.getAttribute("data-ctv-prod"));
+          });
+        });
+        $("ctv-pay-tbody").querySelectorAll("[data-ctv-no]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            rejectOrder(b.getAttribute("data-ctv-no"));
+          });
+        });
+      }
+
+      async function approveOrder(reqId, uid, product) {
+        var pm = getProductMeta(product);
+        var reviewer = getCurrentUserEmail() || "ctv";
+        var now = Date.now();
+        try {
+          if (state.demo) {
+            state.orders = state.orders.map(function (o) {
+              return o.id === reqId ? Object.assign({}, o, { status: "approved", reviewedMs: now, reviewedBy: reviewer }) : o;
+            });
+            showMsg("ctv-pay-msg", "ok", "✓ (Demo) Đã duyệt và mở " + pm.short + " cho đơn " + reqId + ".");
+            renderAll();
+            return;
+          }
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          var db = api._fb.db;
+          // Sequential: write entitlement referencing existing pending request first, then mark request approved
+          var entPayload = Object.assign({}, pm.patch, {
+            requestId: reqId,
+            grantedBy: reviewer,
+            grantedAt: fs.serverTimestamp(),
+            updatedAt: fs.serverTimestamp()
+          });
+          await fs.setDoc(fs.doc(db, "entitlements", uid), entPayload, { merge: true });
+          await fs.setDoc(fs.doc(db, "payment_requests", reqId), {
+            status: "approved",
+            reviewedAt: fs.serverTimestamp(),
+            reviewedBy: reviewer,
+            reviewedByRole: state.isAdmin ? "admin" : "ctv"
+          }, { merge: true });
+          state.orders = state.orders.map(function (o) {
+            return o.id === reqId ? Object.assign({}, o, { status: "approved", reviewedMs: now, reviewedBy: reviewer }) : o;
+          });
+          showMsg("ctv-pay-msg", "ok", "✓ Đã duyệt và mở khóa " + pm.short + " thành công!");
+          renderAll();
+        } catch (err) {
+          showMsg("ctv-pay-msg", "err", "Lỗi duyệt đơn: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      async function rejectOrder(reqId) {
+        var reviewer = getCurrentUserEmail() || "ctv";
+        var now = Date.now();
+        try {
+          if (state.demo) {
+            state.orders = state.orders.map(function (o) {
+              return o.id === reqId ? Object.assign({}, o, { status: "rejected", reviewedMs: now, reviewedBy: reviewer }) : o;
+            });
+            showMsg("ctv-pay-msg", "warn", "(Demo) Đã từ chối đơn " + reqId + ".");
+            renderAll();
+            return;
+          }
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          await fs.setDoc(fs.doc(api._fb.db, "payment_requests", reqId), {
+            status: "rejected",
+            reviewedAt: fs.serverTimestamp(),
+            reviewedBy: reviewer,
+            reviewedByRole: state.isAdmin ? "admin" : "ctv"
+          }, { merge: true });
+          state.orders = state.orders.map(function (o) {
+            return o.id === reqId ? Object.assign({}, o, { status: "rejected", reviewedMs: now, reviewedBy: reviewer }) : o;
+          });
+          showMsg("ctv-pay-msg", "warn", "Đã từ chối đơn.");
+          renderAll();
+        } catch (err) {
+          showMsg("ctv-pay-msg", "err", "Lỗi từ chối đơn: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      function renderPromos() {
+        var refApi = window.KETReferral;
+        // NEVER display "free" codes on CTV portal
+        var combined = [];
+        state.ctvCodes.forEach(function (c) {
+          if (c && (c.type === "discount" || c.type === "track")) {
+            combined.push(Object.assign({}, c, { _editable: true }));
+          }
+        });
+        state.adminVisibleCodes.forEach(function (c) {
+          if (c && (c.type === "discount" || c.type === "track")) {
+            combined.push(Object.assign({}, c, { _editable: false }));
+          }
+        });
+        $("ctv-promo-count").textContent = combined.length + " mã (" + combined.filter(function (c) { return c.active !== false; }).length + " đang bật)";
+        if (!combined.length) {
+          $("ctv-promo-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Chưa có mã khuyến mại nào. Tạo mã giảm % hoặc theo dõi CTV ở khung trên.</td></tr>';
+          return;
+        }
+        $("ctv-promo-tbody").innerHTML = combined.map(function (c) {
+          var active = c.active !== false;
+          var usedApproved = state.orders.filter(function (o) {
+            return o.status === "approved" && extractOrderCode(o) === c.code;
+          }).length;
+          var typeBadge = c.type === "discount"
+            ? '<span class="badge vip">💸 Giảm ' + (Number(c.discountPct) || 10) + '%</span>'
+            : '<span class="badge pending">📊 Theo dõi CTV</span>';
+          var scopeTxt = refApi ? refApi.describeScopes(c.scopes) : (Array.isArray(c.scopes) ? c.scopes.join(", ") : "Toàn bộ web");
+          var srcBadge = c._editable
+            ? '<span class="badge approved">CTV</span>'
+            : '<span class="badge admin-ro">Admin</span>';
+          var actBtns = (c._editable
+            ? '<button type="button" class="btn xs ' + (active ? "amber" : "green") + '" data-cp-toggle="' + esc(c.code) + '">' + (active ? "Tắt" : "Bật") + '</button> '
+            : '') + '<button type="button" class="btn xs" data-cp-copy="' + esc(c.code) + '">🔗 Copy link</button>';
+          return '<tr data-ctv-promo="' + esc(c.code) + '">' +
+            '<td><code style="color:#7DD3FC;font-weight:800;">' + esc(c.code) + '</code></td>' +
+            '<td>' + typeBadge + '</td>' +
+            '<td>' + esc(scopeTxt) + '</td>' +
+            '<td><strong>' + usedApproved + '</strong></td>' +
+            '<td>' + esc(c.note || "—") + '</td>' +
+            '<td>' + srcBadge + '</td>' +
+            '<td>' + (active ? '<span class="badge approved">Đang bật</span>' : '<span class="badge rejected">Đã tắt</span>') + '</td>' +
+            '<td style="white-space:nowrap;">' + actBtns + '</td>' +
+          '</tr>';
+        }).join("");
+
+        $("ctv-promo-tbody").querySelectorAll("[data-cp-toggle]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            togglePromoCode(b.getAttribute("data-cp-toggle"));
+          });
+        });
+        $("ctv-promo-tbody").querySelectorAll("[data-cp-copy]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var code = b.getAttribute("data-cp-copy");
+            var link = "https://ndtlovemyself.github.io/ket-vocab-games/?ref=" + encodeURIComponent(code);
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+            b.textContent = "✓ Đã copy";
+            setTimeout(function () { b.textContent = "🔗 Copy link"; }, 1800);
+          });
+        });
+      }
+
+      async function savePromoDoc(entry, isNew, msgText) {
+        if (state.demo) {
+          state.ctvCodes = state.ctvCodes.filter(function (c) { return c.code !== entry.code; }).concat([entry]);
+          if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvCodes);
+          renderPromos();
+          showMsg("ctv-promo-msg", "ok", "✓ (Demo) " + msgText);
+          return;
+        }
+        try {
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          var email = getCurrentUserEmail();
+          var payload = {
+            type: entry.type,
+            discountPct: entry.discountPct,
+            scopes: entry.scopes,
+            active: entry.active !== false,
+            note: entry.note,
+            updatedBy: email,
+            updatedAt: fs.serverTimestamp()
+          };
+          if (isNew) {
+            payload.code = entry.code;
+            payload.createdBy = email;
+          }
+          await fs.setDoc(fs.doc(api._fb.db, "promo_codes", entry.code), payload, { merge: true });
+          state.ctvCodes = state.ctvCodes.filter(function (c) { return c.code !== entry.code; }).concat([entry]);
+          if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvCodes);
+          renderPromos();
+          showMsg("ctv-promo-msg", "ok", "✓ " + msgText);
+        } catch (err) {
+          showMsg("ctv-promo-msg", "err", "Lỗi lưu mã khuyến mại: " + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      function togglePromoCode(code) {
+        var found = state.ctvCodes.find(function (c) { return c.code === code; });
+        if (!found) return;
+        var next = Object.assign({}, found, { active: found.active === false });
+        savePromoDoc(next, false, "Đã đổi trạng thái mã " + code + " thành " + (next.active ? "Đang bật" : "Đã tắt") + ".");
+      }
+
+      function renderAll() {
+        $("ctv-dashboard").classList.remove("hidden");
+        $("ctv-demo-banner").classList.toggle("hidden", !state.demo);
+        $("btn-go-admin").classList.toggle("hidden", !state.isAdmin);
+        renderRevenue();
+        renderPayments();
+        renderPromos();
+      }
+
+      async function loadLiveCtv() {
+        var api = window.KETAuth;
+        if (!api || !api._fb) return;
+        var fs = api._fb.fsMod;
+        var db = api._fb.db;
+        $("ctv-hdr-sub").textContent = "Đang tải doanh thu & đơn chờ duyệt...";
+        try {
+          var results = await Promise.all([
+            fs.getDocs(fs.collection(db, "payment_requests")),
+            fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; }),
+            fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return { exists: function () { return false; } }; })
+          ]);
+          state.orders = results[0].docs.map(function (ds) {
+            var d = ds.data() || {};
+            d.id = ds.id;
+            d.createdMs = tsToMs(d.createdAt);
+            d.reviewedMs = tsToMs(d.reviewedAt);
+            return d;
+          });
+          state.ctvCodes = results[1].docs.map(function (ds) {
+            var d = ds.data() || {};
+            var code = String(d.code || ds.id || "").toUpperCase();
+            if (d.type !== "discount" && d.type !== "track") return null;
+            return {
+              code: code,
+              type: d.type,
+              discountPct: d.type === "discount" ? Math.min(MAX_CTV_PCT, Math.max(5, Math.round(Number(d.discountPct) || 10))) : 0,
+              scopes: Array.isArray(d.scopes) && d.scopes.length ? d.scopes : ["all"],
+              active: d.active !== false,
+              note: String(d.note || ""),
+              createdBy: String(d.createdBy || "")
+            };
+          }).filter(Boolean);
+
+          state.adminVisibleCodes = [];
+          state.adminReservedCodes = [];
+          if (results[2].exists()) {
+            var pCfg = results[2].data() || {};
+            var rawRefs = Array.isArray(pCfg.referralCodes) ? pCfg.referralCodes : [];
+            rawRefs.forEach(function (c) {
+              if (!c || !c.code) return;
+              var norm = String(c.code).trim().toUpperCase();
+              state.adminReservedCodes.push(norm);
+              if (c.type === "discount" || c.type === "track") {
+                state.adminVisibleCodes.push({
+                  code: norm,
+                  type: c.type,
+                  discountPct: Number(c.discountPct) || 0,
+                  scopes: Array.isArray(c.scopes) ? c.scopes : ["all"],
+                  active: c.active !== false,
+                  note: String(c.note || "")
+                });
+              }
+            });
+          }
+
+          var roleLabel = state.isAdmin ? "Super Admin xem giao diện CTV" : ("CTV: " + ((state.staff && state.staff.name) || getCurrentUserEmail()));
+          $("ctv-hdr-sub").textContent = roleLabel + " · Cập nhật " + new Date().toLocaleTimeString("vi-VN");
+          renderAll();
+        } catch (err) {
+          showMsg("ctv-pay-msg", "err", "Lỗi tải dữ liệu CTV: " + (err && err.message ? err.message : "kiểm tra Firestore Rules mới nhất."));
+          $("ctv-dashboard").classList.remove("hidden");
+        }
+      }
+
+      // Wire events
+      $("btn-ctv-demo").addEventListener("click", function () {
+        Object.assign(state, buildDemoData());
+        $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20 · hoa hồng 20%)";
+        renderAll();
+      });
+      $("btn-ctv-close-demo").addEventListener("click", function () {
+        state.demo = false;
+        $("ctv-dashboard").classList.add("hidden");
+      });
+      $("btn-ctv-refresh").addEventListener("click", loadLiveCtv);
+      $("btn-ctv-signout").addEventListener("click", function () { if (window.KETAuth) window.KETAuth.signOut(); });
+      $("ctv-month-select").addEventListener("change", function () {
+        state.selectedMonth = this.value;
+        renderRevenue();
+      });
+      $("ctv-pay-search").addEventListener("input", renderPayments);
+      document.querySelectorAll("[data-pay-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.payFilter = btn.getAttribute("data-pay-filter");
+          document.querySelectorAll("[data-pay-filter]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+          renderPayments();
+        });
+      });
+
+      $("ctv-promo-type").addEventListener("change", function () {
+        $("ctv-promo-pct").disabled = this.value !== "discount";
+      });
+      $("ctv-sc-all").addEventListener("change", function () {
+        if (this.checked) document.querySelectorAll("[data-ctv-scope]").forEach(function (cb) { cb.checked = false; });
+      });
+      document.querySelectorAll("[data-ctv-scope]").forEach(function (cb) {
+        cb.addEventListener("change", function () {
+          if (this.checked) $("ctv-sc-all").checked = false;
+          var any = Array.from(document.querySelectorAll("[data-ctv-scope]")).some(function (x) { return x.checked; });
+          if (!any) $("ctv-sc-all").checked = true;
+        });
+      });
+
+      $("btn-ctv-add-promo").addEventListener("click", function () {
+        var raw = $("ctv-promo-code").value;
+        var code = window.KETReferral ? window.KETReferral.normalizeCode(raw) : String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        if (!code || code.length < 3) {
+          showMsg("ctv-promo-msg", "warn", "Mã khuyến mại phải dài tối thiểu 3 ký tự (chữ hoa, số, - hoặc _).");
+          return;
+        }
+        if (state.adminReservedCodes.indexOf(code) >= 0) {
+          showMsg("ctv-promo-msg", "err", "Mã này thuộc quyền quản trị hệ thống, hãy chọn tên mã khác.");
+          return;
+        }
+        var type = $("ctv-promo-type").value === "track" ? "track" : "discount";
+        var rawPct = Math.round(Number($("ctv-promo-pct").value) || 20);
+        var pct = type === "discount" ? Math.min(MAX_CTV_PCT, Math.max(5, rawPct)) : 0;
+        var scopes = $("ctv-sc-all").checked
+          ? ["all"]
+          : Array.from(document.querySelectorAll("[data-ctv-scope]:checked")).map(function (cb) { return cb.getAttribute("data-ctv-scope"); });
+        if (!scopes.length) scopes = ["all"];
+        var existed = state.ctvCodes.some(function (c) { return c.code === code; });
+        var entry = {
+          code: code,
+          type: type,
+          discountPct: pct,
+          scopes: scopes,
+          active: true,
+          note: $("ctv-promo-note").value.trim().slice(0, 120),
+          createdBy: getCurrentUserEmail()
+        };
+        $("ctv-promo-code").value = "";
+        $("ctv-promo-note").value = "";
+        var clampedNote = (type === "discount" && rawPct > MAX_CTV_PCT) ? " (đã giới hạn tối đa " + MAX_CTV_PCT + "%)" : "";
+        savePromoDoc(entry, !existed, "Đã lưu mã " + code + clampedNote + "!");
+      });
+
+      $("btn-ctv-google").addEventListener("click", function () {
+        $("ctv-ag-err").classList.add("hidden");
+        window.KETAuth.signIn().catch(function (err) {
+          $("ctv-ag-err").textContent = "Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối");
+          $("ctv-ag-err").classList.remove("hidden");
+        });
+      });
+
+      document.addEventListener("ket-auth-user", async function (e) {
+        var api = window.KETAuth;
+        if (!api || !api.configured) return;
+        $("ctv-setup-sec").classList.add("hidden");
+        var detail = e.detail || {};
+        var user = detail.user;
+        if (!user) {
+          $("ctv-hdr-sub").textContent = "Chưa đăng nhập Google CTV";
+          $("ctv-dashboard").classList.add("hidden");
+          $("btn-ctv-refresh").classList.add("hidden");
+          $("btn-ctv-signout").classList.add("hidden");
+          $("ctv-auth-gate").classList.remove("hidden");
+          $("ctv-ag-title").textContent = "Đăng nhập Google Cộng tác viên";
+          $("ctv-ag-desc").textContent = "Vui lòng đăng nhập bằng Gmail CTV đã được Super Admin cấp quyền.";
+          $("btn-ctv-google").classList.remove("hidden");
+          return;
+        }
+        $("btn-ctv-signout").classList.remove("hidden");
+        var emailLower = String(user.email || "").trim().toLowerCase();
+        var isAdmin = Boolean(detail.isAdmin);
+        var staffDoc = null;
+        if (!isAdmin) {
+          try {
+            var fs = api._fb.fsMod;
+            var snap = await fs.getDoc(fs.doc(api._fb.db, "ctv_staff", emailLower));
+            if (snap.exists() && snap.data() && snap.data().active === true) {
+              staffDoc = Object.assign({ email: emailLower }, snap.data());
+            }
+          } catch (_e) {}
+        }
+        if (!isAdmin && !staffDoc) {
+          $("ctv-hdr-sub").textContent = "Không có quyền CTV: " + emailLower;
+          $("ctv-dashboard").classList.add("hidden");
+          $("btn-ctv-refresh").classList.add("hidden");
+          $("ctv-auth-gate").classList.remove("hidden");
+          $("ctv-ag-title").textContent = "⛔ Chỉ dành cho Cộng tác viên";
+          $("ctv-ag-desc").textContent = "Tài khoản " + emailLower + " chưa được Admin cấp quyền hoặc đang tạm khóa trong mục Quản lý CTV.";
+          $("btn-ctv-google").classList.add("hidden");
+          return;
+        }
+        state.demo = false;
+        state.isAdmin = isAdmin;
+        state.staff = staffDoc;
+        $("ctv-auth-gate").classList.add("hidden");
+        $("btn-ctv-refresh").classList.remove("hidden");
+        loadLiveCtv();
+      });
+
+      document.addEventListener("DOMContentLoaded", function () {
+        var api = window.KETAuth;
+        if (!api || !api.configured) {
+          $("ctv-hdr-sub").textContent = "Chế độ xem thử — Chưa kết nối Firebase";
+          $("ctv-setup-sec").classList.remove("hidden");
+          var params = new URLSearchParams(location.search || "");
+          if (params.get("demo") === "1") {
+            Object.assign(state, buildDemoData());
+            $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20 · hoa hồng 20%)";
+            renderAll();
+          }
+        } else {
+          $("ctv-hdr-sub").textContent = "Đang xác thực quyền Cộng tác viên...";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

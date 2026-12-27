@@ -73,6 +73,7 @@
     if (attr) return attr;
     var p = (location.pathname || "").toLowerCase();
     if (p.indexOf("admin.html") >= 0) return "admin";
+    if (p.indexOf("ctv.html") >= 0) return "ctv";
     if (p.indexOf("/ket-play") >= 0 || p.indexOf("/web-game") >= 0) return "ket-play";
     if (p.indexOf("/ket-fire") >= 0) return "ket-fire";
     if (p.indexOf("/ket-krunker") >= 0) return "ket-krunker";
@@ -85,7 +86,7 @@
   }
 
   function getAdminUrl() {
-    if (pageKey === "hub" || pageKey === "admin") return "./admin.html";
+    if (pageKey === "hub" || pageKey === "admin" || pageKey === "ctv") return "./admin.html";
     return "../admin.html";
   }
 
@@ -652,7 +653,7 @@
   }
 
   function renderSetupPill() {
-    if (pageKey === "admin") return;
+    if (pageKey === "admin" || pageKey === "ctv") return;
     if (sessionStorage.getItem(SETUP_DISMISS_KEY) === "1") return;
     if (pillWrapEl && pillWrapEl.parentNode) pillWrapEl.parentNode.removeChild(pillWrapEl);
 
@@ -875,7 +876,7 @@
   }
 
   async function recordPageVisit() {
-    if (!fb || pageKey === "admin") return;
+    if (!fb || pageKey === "admin" || pageKey === "ctv") return;
     var dayKey = getTodayKey();
     var sessKey = "ket_visit_tracked_" + dayKey + "_" + pageKey;
     if (sessionStorage.getItem(sessKey) === "1") return;
@@ -966,7 +967,7 @@
 
     // Reload once if cloud brought newer data into an active game page
     var reloadFlag = "ket_reloaded_" + pageKey;
-    if ((localChanged || switchedAccount) && pageKey !== "hub" && pageKey !== "admin" && sessionStorage.getItem(reloadFlag) !== "1") {
+    if ((localChanged || switchedAccount) && pageKey !== "hub" && pageKey !== "admin" && pageKey !== "ctv" && sessionStorage.getItem(reloadFlag) !== "1") {
       sessionStorage.setItem(reloadFlag, "1");
       await syncNow().catch(function () {});
       location.reload();
@@ -1044,7 +1045,7 @@
             pillWrapEl = null;
           }
           document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: { user: null, isAdmin: false } }));
-          if (requireLogin && pageKey !== "admin") {
+          if (requireLogin && pageKey !== "admin" && pageKey !== "ctv") {
             renderLoginGate(false);
           }
           return;
@@ -1061,7 +1062,7 @@
         }));
       });
     } catch (err) {
-      if (pageKey !== "admin") {
+      if (pageKey !== "admin" && pageKey !== "ctv") {
         renderLoginGate(true, {
           initialError: "Không tải được Firebase SDK (" + (err && err.message ? err.message : "offline") + "). Kiểm tra kết nối mạng."
         });
@@ -1074,7 +1075,7 @@
     if (!configured) {
       document.dispatchEvent(new CustomEvent("ket-auth-ready", { detail: window.KETAuth }));
       var params = new URLSearchParams(location.search || "");
-      if (params.get("preview_auth") === "1" && pageKey !== "admin") {
+      if (params.get("preview_auth") === "1" && pageKey !== "admin" && pageKey !== "ctv") {
         renderLoginGate(true);
       }
       renderSetupPill();

@@ -34,7 +34,10 @@
     }
   ];
 
-  var _codes = DEFAULT_CODES.map(function (c) { return Object.assign({}, c, { scopes: c.scopes.slice() }); });
+  var CTV_MAX_DISCOUNT_PCT = 50;
+  var _adminCodes = DEFAULT_CODES.map(function (c) { return Object.assign({}, c, { scopes: c.scopes.slice() }); });
+  var _ctvCodes = [];
+  var _codes = [];
   var _loadedCloud = false;
   var _pendingUrlRef = "";
   var _listeners = [];
@@ -42,6 +45,23 @@
   function cloneDefaults() {
     return DEFAULT_CODES.map(function (c) { return Object.assign({}, c, { scopes: c.scopes.slice() }); });
   }
+
+  function rebuildCodes() {
+    var seen = Object.create(null);
+    var merged = [];
+    _adminCodes.forEach(function (c) {
+      if (!c || !c.code || seen[c.code]) return;
+      seen[c.code] = true;
+      merged.push(c);
+    });
+    _ctvCodes.forEach(function (c) {
+      if (!c || !c.code || seen[c.code]) return;
+      seen[c.code] = true;
+      merged.push(c);
+    });
+    _codes = merged;
+  }
+  rebuildCodes();
 
   function normalizeCode(raw) {
     return String(raw || "")
@@ -101,15 +121,58 @@
     if (typeof fn === "function") _listeners.push(fn);
   }
 
+  function sanitizeCtvCodeEntry(c) {
+    if (!c || typeof c !== "object") return null;
+    var code = normalizeCode(c.code);
+    if (!code) return null;
+    // Strict defense-in-depth: CTV promo codes can NEVER be "free" and discount caps at 50%
+    if (c.type !== "discount" && c.type !== "track") return null;
+    var type = c.type;
+    var pct = type === "discount" ? Math.min(CTV_MAX_DISCOUNT_PCT, Math.max(5, Math.round(Number(c.discountPct) || 10))) : 0;
+    var rawScopes = Array.isArray(c.scopes) ? c.scopes : ["all"];
+    var scopes = rawScopes.indexOf("all") >= 0
+      ? ["all"]
+      : rawScopes.filter(function (s) { return ALL_SCOPES.indexOf(s) >= 0; });
+    if (!scopes.length) scopes = ["all"];
+    return {
+      code: code,
+      type: type,
+      discountPct: pct,
+      scopes: scopes,
+      active: c.active !== false,
+      note: String(c.note || "").trim().slice(0, 120),
+      source: "ctv",
+      createdBy: String(c.createdBy || "").trim().toLowerCase()
+    };
+  }
+
   function getCodes() {
     return _codes.map(function (c) { return Object.assign({}, c, { scopes: c.scopes.slice() }); });
   }
 
+  function getCtvCodes() {
+    return _ctvCodes.map(function (c) { return Object.assign({}, c, { scopes: c.scopes.slice() }); });
+  }
+
   function setCodesFromConfig(arr) {
     if (!Array.isArray(arr)) return;
-    _codes = arr.map(sanitizeCodeEntry).filter(Boolean);
+    _adminCodes = arr.map(sanitizeCodeEntry).filter(Boolean);
+    rebuildCodes();
     _loadedCloud = true;
     if (_pendingUrlRef) {
+      var ref = _pendingUrlRef;
+      _pendingUrlRef = "";
+      applyCode(ref);
+      return;
+    }
+    emit();
+  }
+
+  function setCtvCodesFromCloud(arr) {
+    if (!Array.isArray(arr)) return;
+    _ctvCodes = arr.map(sanitizeCtvCodeEntry).filter(Boolean);
+    rebuildCodes();
+    if (_pendingUrlRef && findCodeObj(_pendingUrlRef)) {
       var ref = _pendingUrlRef;
       _pendingUrlRef = "";
       applyCode(ref);
@@ -243,14 +306,36 @@
     }
     try {
       var fs = a._fb.fsMod;
-      var snap = await fs.getDoc(fs.doc(a._fb.db, "config", "payment"));
-      if (snap.exists()) {
-        var d = snap.data() || {};
+      var db = a._fb.db;
+      var results = await Promise.all([
+        fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return null; }),
+        fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return null; })
+      ]);
+      var cfgSnap = results[0];
+      var promoSnap = results[1];
+      if (cfgSnap && cfgSnap.exists && cfgSnap.exists()) {
+        var d = cfgSnap.data() || {};
         if (Array.isArray(d.referralCodes)) {
-          setCodesFromConfig(d.referralCodes);
-          return;
+          _adminCodes = d.referralCodes.map(sanitizeCodeEntry).filter(Boolean);
+          _loadedCloud = true;
         }
       }
+      if (promoSnap && Array.isArray(promoSnap.docs)) {
+        _ctvCodes = promoSnap.docs.map(function (ds) {
+          var row = ds.data() || {};
+          row.code = row.code || ds.id;
+          return sanitizeCtvCodeEntry(row);
+        }).filter(Boolean);
+      }
+      rebuildCodes();
+      if (_pendingUrlRef) {
+        var r1 = _pendingUrlRef;
+        _pendingUrlRef = "";
+        applyCode(r1);
+        return;
+      }
+      emit();
+      return;
     } catch (_e) {}
     if (_pendingUrlRef) {
       var r2 = _pendingUrlRef;
@@ -281,11 +366,14 @@
     STORAGE_KEY: STORAGE_KEY,
     ALL_SCOPES: ALL_SCOPES,
     SCOPE_LABELS: SCOPE_LABELS,
+    CTV_MAX_DISCOUNT_PCT: CTV_MAX_DISCOUNT_PCT,
     normalizeCode: normalizeCode,
     getDefaultCodes: cloneDefaults,
     getCodes: getCodes,
+    getCtvCodes: getCtvCodes,
     isCloudLoaded: function () { return _loadedCloud; },
     setCodesFromConfig: setCodesFromConfig,
+    setCtvCodesFromCloud: setCtvCodesFromCloud,
     getSavedState: readSaved,
     getAppliedCode: getAppliedCode,
     findCodeObj: findCodeObj,
