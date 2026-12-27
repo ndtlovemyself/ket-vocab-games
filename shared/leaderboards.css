@@ -105,6 +105,27 @@
   background: var(--mint-soft, #E6F7F5);
 }
 
+.lms-boards-month-select {
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong, #CBD5E1);
+  background: var(--page, #F7F5EF);
+  color: var(--ink, #0F172A);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+.lms-boards-month-select:focus {
+  border-color: var(--forest, #004646);
+}
+:root[data-theme="dark"] .lms-boards-month-select {
+  background: rgba(15, 25, 24, 0.92);
+  color: #EAF2F1;
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
 /* 3-column grid visible immediately on desktop */
 .lms-boards-grid {
   display: grid;

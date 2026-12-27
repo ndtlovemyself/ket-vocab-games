@@ -621,6 +621,7 @@ service cloud.firestore {
           &amp;&amp; request.resource.data.keys().hasOnly([
             'uid', 'displayName', 'photoURL', 'visitCount',
             'studyPoints', 'streakDays', 'longestStreak', 'activeDays',
+            'activeMonths', 'lastMonth', 'monthlyStats',
             'totalMastered', 'uniqueMastered', 'quizTotal', 'listeningTests',
             'speakingTotal', 'csvhMastered', 'lastPage',
             'lastSeenMs', 'lastStudyMs', 'firstSeenMs',
@@ -641,6 +642,7 @@ service cloud.firestore {
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'uid', 'displayName', 'photoURL', 'visitCount',
             'studyPoints', 'streakDays', 'longestStreak', 'activeDays',
+            'activeMonths', 'lastMonth', 'monthlyStats',
             'totalMastered', 'uniqueMastered', 'quizTotal', 'listeningTests',
             'speakingTotal', 'csvhMastered', 'lastPage',
             'lastSeenMs', 'lastStudyMs', 'firstSeenMs',
@@ -1164,12 +1166,13 @@ service cloud.firestore {
       </section>
 
       <!-- 3 PUBLIC LEADERBOARDS MANAGEMENT -->
-      <section class="panel" id="leaderboard-admin-section" aria-label="Quản lý 3 Bảng Xếp Hạng Trang Chủ">
+      <section class="panel" id="leaderboard-admin-section" aria-label="Quản lý 3 Bảng Xếp Hạng Theo Tháng">
         <div class="sec-head">
-          <h2>🏆 Quản lý 3 Bảng Xếp Hạng Trang Chủ (Top 1 Free VV · Ngủ Đông · Chụp/Quay Màn Hình)</h2>
+          <h2>🏆 Quản lý 3 Bảng Xếp Hạng Theo Tháng (Top 1 Free VV · Ngủ Đông · Chụp/Quay Màn Hình)</h2>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <select id="lb-admin-month" class="input" aria-label="Chọn tháng quản lý BXH" style="padding:0.32rem 0.65rem;font-size:0.75rem;"></select>
             <small id="lb-admin-summary">0 chăm học · 0 ngủ đông · 0 cảnh báo</small>
-            <button type="button" class="btn primary xs" id="btn-sync-leaderboard">↻ Đồng bộ toàn bộ học viên lên 3 Bảng</button>
+            <button type="button" class="btn primary xs" id="btn-sync-leaderboard">↻ Đồng bộ toàn bộ lịch sử từ trước tới nay</button>
           </div>
         </div>
         <div id="lb-admin-msg" class="banner hidden"></div>
@@ -1295,11 +1298,11 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202612lb2"></script>
+  <script src="./shared/auth-sync.js?v=202612lb3"></script>
   <script src="./shared/referral.js?v=202612csvh2"></script>
   <script src="./shared/monthly-vip.js?v=202612csvh2"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202612lb2"></script>
+  <script src="./shared/admin-page.js?v=202612lb3"></script>
 </body>
 </html>

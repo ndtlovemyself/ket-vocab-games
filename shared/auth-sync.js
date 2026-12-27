@@ -79,6 +79,7 @@
   var knownCloudCaptureShot = 0;
   var knownCloudCapturePrint = 0;
   var knownFirstSeenMs = 0;
+  var knownCloudLbDoc = null;
 
   function isConfigured() {
     var apiKey = String(cfg.apiKey || "").trim();
@@ -497,6 +498,25 @@
     };
   }
 
+  function getCurrentMonthKey() {
+    return getTodayKey().slice(0, 7);
+  }
+
+  function monthKeyFromMs(ms) {
+    var n = Number(ms) || 0;
+    if (!n) return getCurrentMonthKey();
+    try {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        year: "numeric",
+        month: "2-digit"
+      }).format(new Date(n));
+    } catch (_e) {
+      var d = new Date(n + 7 * 3600000);
+      return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+    }
+  }
+
   function safePublicDisplayName(displayName, uid) {
     var raw = String(displayName || "").replace(/\s+/g, " ").trim();
     var suffix = String(uid || "LMS").replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase() || "0001";
@@ -622,6 +642,7 @@
 
   function readLocalCaptureLog() {
     var c = safeParse(localStorage.getItem(CAPTURE_LOG_KEY)) || {};
+    var byMonth = c.byMonth && typeof c.byMonth === "object" ? c.byMonth : {};
     return {
       captureCount: Math.max(Number(c.captureCount) || 0, knownCloudCaptureCount),
       captureRecordCount: Math.max(Number(c.captureRecordCount) || 0, knownCloudCaptureRecord),
@@ -629,20 +650,54 @@
       capturePrintCount: Math.max(Number(c.capturePrintCount) || 0, knownCloudCapturePrint),
       lastCaptureMs: Number(c.lastCaptureMs) || 0,
       lastCaptureType: String(c.lastCaptureType || "").slice(0, 32),
-      lastCapturePage: String(c.lastCapturePage || "").slice(0, 40)
+      lastCapturePage: String(c.lastCapturePage || "").slice(0, 40),
+      byMonth: byMonth
     };
   }
 
-  function computeLeaderboardPayload(profile, snap, activity, capInfo) {
+  function ensureMonthBucket(map, ym) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ""))) return null;
+    if (!map[ym]) {
+      map[ym] = { points: 0, mastered: 0, visits: 0, activeDays: 0, captures: 0, rec: 0, shot: 0, prt: 0 };
+    }
+    return map[ym];
+  }
+
+  function trimMonthlyStats(map) {
+    var keys = Object.keys(map || {}).filter(function (k) { return /^\d{4}-\d{2}$/.test(k); }).sort().slice(-24);
+    var out = {};
+    keys.forEach(function (k) {
+      var m = map[k] || {};
+      out[k] = {
+        points: Math.min(500000, Math.max(0, Math.round(Number(m.points) || 0))),
+        mastered: Math.min(100000, Math.max(0, Math.round(Number(m.mastered) || 0))),
+        visits: Math.min(100000, Math.max(0, Math.round(Number(m.visits) || 0))),
+        activeDays: Math.min(31, Math.max(0, Math.round(Number(m.activeDays) || 0))),
+        captures: Math.min(100000, Math.max(0, Math.round(Number(m.captures) || 0))),
+        rec: Math.min(100000, Math.max(0, Math.round(Number(m.rec) || 0))),
+        shot: Math.min(100000, Math.max(0, Math.round(Number(m.shot) || 0))),
+        prt: Math.min(100000, Math.max(0, Math.round(Number(m.prt) || 0)))
+      };
+    });
+    return out;
+  }
+
+  function computeLeaderboardPayload(profile, snap, activity, capInfo, existingPub) {
     var u = profile || {};
     var s = snap || {};
     var act = activity || {};
     var cap = capInfo || {};
+    var prevPub = existingPub || {};
     var today = getTodayKey();
+    var curMonth = getCurrentMonthKey();
     var uniqueM = Number(s.uniqueMastered) || 0;
     var ltTests = Number(s.ketListening && s.ketListening.testsCompleted) || 0;
+    var ltAttempts = Number(s.ketListening && s.ketListening.totalAttempts) || 0;
+    var krMatches = Number(s.ketKrunker && s.ketKrunker.matches) || 0;
     var ktdlM = Number(s.quizKtdl && s.quizKtdl.mastered) || 0;
+    var ktdlAtt = Number(s.quizKtdl && s.quizKtdl.attempts) || 0;
     var dldlM = Number(s.quizDldl && s.quizDldl.mastered) || 0;
+    var dldlAtt = Number(s.quizDldl && s.quizDldl.attempts) || 0;
     var sp12L = Number(s.speakingTa12 && s.speakingTa12.learned) || 0;
     var sp34L = Number(s.speakingTa34 && s.speakingTa34.learned) || 0;
     var csvhM = Number(s.quizCsvh && s.quizCsvh.mastered) || 0;
@@ -652,6 +707,7 @@
     var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests;
 
     var days = Array.isArray(act.studyDays) ? act.studyDays.slice() : [];
+    var vDays = Array.isArray(act.visitDays) ? act.visitDays.slice() : [];
     var st = computeStreakFromDays(days, today);
     var activeDays = st.activeDays;
     var streakDays = st.streakDays;
@@ -662,6 +718,140 @@
       longestStreak = 1;
     }
 
+    var nowMs = Date.now();
+    var lastSeenMs = Number(u.lastSeenMs) || nowMs;
+    var lastStudyMs = Number(act.lastStudyMs) || (totalMastered > 0 ? lastSeenMs : 0);
+    var firstSeenMs = Number(act.firstSeenMs) || Number(u.firstSeenMs) || lastSeenMs || nowMs;
+    var histAttempts = ltAttempts + krMatches + ktdlAtt + dldlAtt + csvhEx;
+    var visitCount = Math.min(100000, Math.max(
+      1,
+      Number(act.visitCount) || 0,
+      Number(u.visitCount) || 0,
+      Number(prevPub.visitCount) || 0,
+      vDays.length,
+      activeDays,
+      histAttempts > 0 ? histAttempts : 1
+    ));
+
+    // Reconstruct per-month historical stats from existingPub + studyDays/visitDays + rawJson histories + lastSeenMs
+    var mMap = {};
+    if (prevPub.monthlyStats && typeof prevPub.monthlyStats === "object") {
+      Object.keys(prevPub.monthlyStats).forEach(function (ym) {
+        var b = ensureMonthBucket(mMap, ym);
+        var pm = prevPub.monthlyStats[ym] || {};
+        if (b) {
+          b.points = Math.max(b.points, Number(pm.points) || 0);
+          b.mastered = Math.max(b.mastered, Number(pm.mastered) || 0);
+          b.visits = Math.max(b.visits, Number(pm.visits) || 0);
+          b.activeDays = Math.max(b.activeDays, Number(pm.activeDays) || 0);
+          b.captures = Math.max(b.captures, Number(pm.captures) || 0);
+          b.rec = Math.max(b.rec, Number(pm.rec) || 0);
+          b.shot = Math.max(b.shot, Number(pm.shot) || 0);
+          b.prt = Math.max(b.prt, Number(pm.prt) || 0);
+        }
+      });
+    }
+
+    // Count distinct studyDays & visitDays per month
+    var studyDaysByMonth = Object.create(null);
+    days.forEach(function (d) {
+      var ym = String(d).slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(ym)) return;
+      if (!studyDaysByMonth[ym]) studyDaysByMonth[ym] = Object.create(null);
+      studyDaysByMonth[ym][d] = true;
+    });
+    Object.keys(studyDaysByMonth).forEach(function (ym) {
+      var b = ensureMonthBucket(mMap, ym);
+      var cnt = Object.keys(studyDaysByMonth[ym]).length;
+      if (b) {
+        b.activeDays = Math.max(b.activeDays, cnt);
+        b.visits = Math.max(b.visits, cnt);
+      }
+    });
+
+    var visitDaysByMonth = Object.create(null);
+    vDays.forEach(function (d) {
+      var ym = String(d).slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(ym)) return;
+      if (!visitDaysByMonth[ym]) visitDaysByMonth[ym] = Object.create(null);
+      visitDaysByMonth[ym][d] = true;
+    });
+    Object.keys(visitDaysByMonth).forEach(function (ym) {
+      var b = ensureMonthBucket(mMap, ym);
+      var cnt = Object.keys(visitDaysByMonth[ym]).length;
+      if (b) b.visits = Math.max(b.visits, cnt);
+    });
+
+    // Extract historical timestamps from rawJson (Listening, KTDL, DLDL, CSVH)
+    var rawJson = (s.rawJson && typeof s.rawJson === "object") ? s.rawJson : ((u.rawJson && typeof u.rawJson === "object") ? u.rawJson : null);
+    if (rawJson) {
+      var ltRaw = safeParse(rawJson.ket_listening_v1);
+      if (ltRaw && Array.isArray(ltRaw.history)) {
+        ltRaw.history.forEach(function (h) {
+          if (!h || !h.ts) return;
+          var ym = monthKeyFromMs(h.ts);
+          var b = ensureMonthBucket(mMap, ym);
+          if (b) {
+            b.visits = Math.max(b.visits, 1);
+            b.activeDays = Math.max(b.activeDays, 1);
+          }
+          if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
+        });
+      }
+      ["ket_quiz_ktdl_v1", "ket_quiz_dldl_v1"].forEach(function (qk) {
+        var qr = safeParse(rawJson[qk]);
+        if (qr && Array.isArray(qr.history)) {
+          qr.history.forEach(function (h) {
+            if (!h || !h.ts) return;
+            var ym = monthKeyFromMs(h.ts);
+            var b = ensureMonthBucket(mMap, ym);
+            if (b) {
+              b.visits = Math.max(b.visits, 1);
+              b.activeDays = Math.max(b.activeDays, 1);
+            }
+            if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
+          });
+        }
+      });
+      var csRaw = safeParse(rawJson.lms_csvh_2026_v1);
+      if (csRaw && Array.isArray(csRaw.examHistory)) {
+        csRaw.examHistory.forEach(function (h) {
+          if (!h || !h.ts) return;
+          var ym = monthKeyFromMs(h.ts);
+          var b = ensureMonthBucket(mMap, ym);
+          if (b) {
+            b.visits = Math.max(b.visits, 1);
+            b.activeDays = Math.max(b.activeDays, 1);
+          }
+          if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
+        });
+      }
+    }
+
+    // Merge local/cloud per-month captures
+    if (cap.byMonth && typeof cap.byMonth === "object") {
+      Object.keys(cap.byMonth).forEach(function (ym) {
+        var b = ensureMonthBucket(mMap, ym);
+        var cm = cap.byMonth[ym] || {};
+        if (b) {
+          b.captures = Math.max(b.captures, Number(cm.captures) || 0);
+          b.rec = Math.max(b.rec, Number(cm.rec) || 0);
+          b.shot = Math.max(b.shot, Number(cm.shot) || 0);
+          b.prt = Math.max(b.prt, Number(cm.prt) || 0);
+        }
+      });
+    }
+
+    var primaryMonth = monthKeyFromMs(lastStudyMs || lastSeenMs || nowMs);
+    var pBucket = ensureMonthBucket(mMap, primaryMonth);
+
+    // Count active study months
+    var monthKeysAll = Object.keys(mMap);
+    var activeMonthsCount = monthKeysAll.filter(function (k) {
+      return (mMap[k].activeDays || 0) > 0 || (mMap[k].points || 0) > 0 || (mMap[k].mastered || 0) > 0;
+    }).length;
+    if (totalMastered > 0 && activeMonthsCount === 0) activeMonthsCount = 1;
+
     var studyPoints = Math.min(500000, Math.round(
       uniqueM * 2 +
       ltTests * 25 +
@@ -671,17 +861,63 @@
       csvhEx * 30 +
       sp12L * 4 +
       sp34L * 5 +
-      streakDays * 30 +
-      activeDays * 15
+      activeDays * 20 +
+      activeMonthsCount * 40 +
+      visitCount * 3
     ));
 
+    // Ensure primaryMonth holds at least the unallocated delta vs prior months so monthly totals stay faithful to all-time history
+    if (pBucket) {
+      var otherPts = 0;
+      var otherMastered = 0;
+      var otherVisits = 0;
+      var otherCap = 0;
+      var otherRec = 0;
+      var otherShot = 0;
+      var otherPrt = 0;
+      Object.keys(mMap).forEach(function (ym) {
+        if (ym === primaryMonth) return;
+        otherPts += mMap[ym].points || 0;
+        otherMastered += mMap[ym].mastered || 0;
+        otherVisits += mMap[ym].visits || 0;
+        otherCap += mMap[ym].captures || 0;
+        otherRec += mMap[ym].rec || 0;
+        otherShot += mMap[ym].shot || 0;
+        otherPrt += mMap[ym].prt || 0;
+      });
+      pBucket.points = Math.max(pBucket.points, Math.max(0, studyPoints - otherPts));
+      pBucket.mastered = Math.max(pBucket.mastered, Math.max(0, totalMastered - otherMastered));
+      pBucket.visits = Math.max(pBucket.visits, Math.max(1, visitCount - otherVisits));
+      if (pBucket.points > 0 || pBucket.mastered > 0) {
+        pBucket.activeDays = Math.max(pBucket.activeDays, 1);
+      }
+      var capMonth = cap.lastCaptureMs ? monthKeyFromMs(cap.lastCaptureMs) : primaryMonth;
+      var cBucket = ensureMonthBucket(mMap, capMonth) || pBucket;
+      var totalCap = Math.max(0, Math.round(Number(cap.captureCount) || 0));
+      var totalRec = Math.max(0, Math.round(Number(cap.captureRecordCount) || 0));
+      var totalShot = Math.max(0, Math.round(Number(cap.captureShotCount) || 0));
+      var totalPrt = Math.max(0, Math.round(Number(cap.capturePrintCount) || 0));
+      var capDelta = Math.max(0, totalCap - otherCap);
+      if (totalCap > 0 && capMonth === primaryMonth) {
+        cBucket.captures = Math.max(cBucket.captures, capDelta);
+        cBucket.rec = Math.max(cBucket.rec, Math.max(0, totalRec - otherRec));
+        cBucket.shot = Math.max(cBucket.shot, Math.max(0, totalShot - otherShot));
+        cBucket.prt = Math.max(cBucket.prt, Math.max(0, totalPrt - otherPrt));
+      } else if (totalCap > 0) {
+        cBucket.captures = Math.max(cBucket.captures, totalCap);
+        cBucket.rec = Math.max(cBucket.rec, totalRec);
+        cBucket.shot = Math.max(cBucket.shot, totalShot);
+        cBucket.prt = Math.max(cBucket.prt, totalPrt);
+      }
+    }
+
+    var cleanMonthly = trimMonthlyStats(mMap);
+    var activeMonths = Object.keys(cleanMonthly).filter(function (k) {
+      return (cleanMonthly[k].points || 0) > 0 || (cleanMonthly[k].mastered || 0) > 0;
+    }).length;
+    var lastMonth = Object.keys(cleanMonthly).sort().slice(-1)[0] || curMonth;
     var rawName = safePublicDisplayName(u.displayName, u.uid);
     var safePhoto = isSafePhotoUrl(u.photoURL) ? u.photoURL : "";
-    var nowMs = Date.now();
-    var lastSeenMs = Number(u.lastSeenMs) || nowMs;
-    var lastStudyMs = Number(act.lastStudyMs) || (totalMastered > 0 ? lastSeenMs : 0);
-    var firstSeenMs = Number(act.firstSeenMs) || Number(u.firstSeenMs) || lastSeenMs || nowMs;
-    var visitCount = Math.min(100000, Math.max(1, Number(act.visitCount) || Number(u.visitCount) || activeDays || 1));
 
     return {
       uid: String(u.uid || ""),
@@ -692,6 +928,9 @@
       streakDays: Math.min(1000, streakDays),
       longestStreak: Math.min(1000, longestStreak),
       activeDays: Math.min(1000, activeDays),
+      activeMonths: Math.min(120, activeMonths),
+      lastMonth: lastMonth,
+      monthlyStats: cleanMonthly,
       totalMastered: Math.min(100000, totalMastered),
       uniqueMastered: Math.min(50000, uniqueM),
       quizTotal: Math.min(50000, quizTotal),
@@ -1209,7 +1448,8 @@
           lastPage: pageKey,
           lastSeenMs: Date.now(),
           firstSeenMs: knownFirstSeenMs || Date.now()
-        }, snap, snap.studyActivity, capInfo);
+        }, snap, snap.studyActivity, capInfo, knownCloudLbDoc);
+        knownCloudLbDoc = lbPayload;
         lbPayload.updatedAt = fs.serverTimestamp();
         await fs.setDoc(fs.doc(fb.db, "leaderboard_public", currentUser.uid), lbPayload, { merge: true });
       } catch (_lbErr) {
@@ -1284,10 +1524,21 @@
     var isPrint = !isRec && !isShot;
 
     var log = readLocalCaptureLog();
+    var ymNow = getCurrentMonthKey();
+    if (!log.byMonth || typeof log.byMonth !== "object") log.byMonth = {};
+    if (!log.byMonth[ymNow]) log.byMonth[ymNow] = { captures: 0, rec: 0, shot: 0, prt: 0 };
     log.captureCount += 1;
-    if (isRec) log.captureRecordCount += 1;
-    else if (isShot) log.captureShotCount += 1;
-    else log.capturePrintCount += 1;
+    log.byMonth[ymNow].captures = (Number(log.byMonth[ymNow].captures) || 0) + 1;
+    if (isRec) {
+      log.captureRecordCount += 1;
+      log.byMonth[ymNow].rec = (Number(log.byMonth[ymNow].rec) || 0) + 1;
+    } else if (isShot) {
+      log.captureShotCount += 1;
+      log.byMonth[ymNow].shot = (Number(log.byMonth[ymNow].shot) || 0) + 1;
+    } else {
+      log.capturePrintCount += 1;
+      log.byMonth[ymNow].prt = (Number(log.byMonth[ymNow].prt) || 0) + 1;
+    }
     log.lastCaptureMs = now;
     log.lastCaptureType = cleanType;
     log.lastCapturePage = cleanPage;
@@ -1317,7 +1568,8 @@
         lastPage: cleanPage,
         lastSeenMs: now,
         firstSeenMs: knownFirstSeenMs || now
-      }, snap, snap.studyActivity, log);
+      }, snap, snap.studyActivity, log, knownCloudLbDoc);
+      knownCloudLbDoc = lbPayload;
       lbPayload.updatedAt = fs.serverTimestamp();
 
       await Promise.all([
@@ -1355,6 +1607,7 @@
       knownCloudCaptureShot = 0;
       knownCloudCapturePrint = 0;
       knownFirstSeenMs = 0;
+      knownCloudLbDoc = null;
     }
     rawSetItem.call(localStorage, ACTIVE_UID_KEY, user.uid);
 
@@ -1378,6 +1631,7 @@
       var lbSnap = await fs.getDoc(fs.doc(fb.db, "leaderboard_public", user.uid)).catch(function () { return null; });
       if (lbSnap && lbSnap.exists()) {
         var lbD = lbSnap.data() || {};
+        knownCloudLbDoc = lbD;
         knownCloudCaptureCount = Math.max(knownCloudCaptureCount, Number(lbD.captureCount) || 0);
         knownCloudCaptureRecord = Math.max(knownCloudCaptureRecord, Number(lbD.captureRecordCount) || 0);
         knownCloudCaptureShot = Math.max(knownCloudCaptureShot, Number(lbD.captureShotCount) || 0);
@@ -1557,7 +1811,9 @@
     signIn: signInGoogle,
     signOut: signOutGoogle,
     syncNow: syncNow,
-    getTodayKey: getTodayKey
+    getTodayKey: getTodayKey,
+    getCurrentMonthKey: getCurrentMonthKey,
+    monthKeyFromMs: monthKeyFromMs
   };
 
   if (document.readyState === "loading") {
