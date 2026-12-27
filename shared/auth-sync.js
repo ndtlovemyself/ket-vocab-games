@@ -12,7 +12,9 @@
     "ket_play_v1_state",
     "ket_fire_br_v1",
     "ket_krunker_v1",
-    "ket_listening_v1"
+    "ket_listening_v1",
+    "ket_quiz_ktdl_v1",
+    "ket_quiz_dldl_v1"
   ];
   var TOTAL_VOCAB = 1941;
   var ACTIVE_UID_KEY = "ket_active_uid";
@@ -72,6 +74,8 @@
     if (p.indexOf("/ket-fire") >= 0) return "ket-fire";
     if (p.indexOf("/ket-krunker") >= 0) return "ket-krunker";
     if (p.indexOf("/listening-tests") >= 0) return "listening-tests";
+    if (p.indexOf("/quiz-kinh-te-du-lich") >= 0) return "quiz-ktdl";
+    if (p.indexOf("/quiz-dia-ly-du-lich") >= 0) return "quiz-dldl";
     return "hub";
   }
 
@@ -316,8 +320,46 @@
       out.history = Object.keys(histMap).map(function (hk) { return histMap[hk]; })
         .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
         .slice(-120);
+    } else if (key === "ket_quiz_ktdl_v1" || key === "ket_quiz_dldl_v1") {
+      delete out.mastered;
+      out.masteredIds = unionStrings(localObj.masteredIds, cloudObj.masteredIds);
+      out.wrongIds = unionStrings(localObj.wrongIds, cloudObj.wrongIds);
+      var mergedBest = Object.assign({}, cloudObj.bestScores || {});
+      var lBest = localObj.bestScores && typeof localObj.bestScores === "object" ? localObj.bestScores : {};
+      Object.keys(lBest).forEach(function (secId) {
+        var lb = lBest[secId];
+        var cb = mergedBest[secId];
+        if (!cb || (Number(lb && lb.pct) || 0) >= (Number(cb && cb.pct) || 0)) {
+          mergedBest[secId] = lb;
+        }
+      });
+      out.bestScores = mergedBest;
+      var qHistMap = Object.create(null);
+      var qCombined = (Array.isArray(cloudObj.history) ? cloudObj.history : []).concat(
+        Array.isArray(localObj.history) ? localObj.history : []
+      );
+      qCombined.forEach(function (h) {
+        if (!h) return;
+        qHistMap[String(h.label || "") + "_" + (h.ts || 0)] = h;
+      });
+      out.history = Object.keys(qHistMap).map(function (hk) { return qHistMap[hk]; })
+        .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
+        .slice(-60);
     }
     return out;
+  }
+
+  function summarizeTourismQuiz(obj) {
+    var bs = obj && obj.bestScores && typeof obj.bestScores === "object" ? obj.bestScores : {};
+    var keys = Object.keys(bs);
+    var pctSum = 0;
+    keys.forEach(function (k) { pctSum += Number(bs[k] && bs[k].pct) || 0; });
+    return {
+      mastered: obj && Array.isArray(obj.masteredIds) ? obj.masteredIds.length : 0,
+      wrong: obj && Array.isArray(obj.wrongIds) ? obj.wrongIds.length : 0,
+      bestAvg: keys.length ? Math.round(pctSum / keys.length) : 0,
+      attempts: obj && Array.isArray(obj.history) ? obj.history.length : 0
+    };
   }
 
   function computeUserSnapshot() {
@@ -325,6 +367,8 @@
     var fire = safeParse(localStorage.getItem("ket_fire_br_v1")) || {};
     var krunker = safeParse(localStorage.getItem("ket_krunker_v1")) || {};
     var listening = safeParse(localStorage.getItem("ket_listening_v1")) || {};
+    var qKtdl = safeParse(localStorage.getItem("ket_quiz_ktdl_v1")) || {};
+    var qDldl = safeParse(localStorage.getItem("ket_quiz_dldl_v1")) || {};
 
     var ltAtt = listening.attempts && typeof listening.attempts === "object" ? listening.attempts : {};
     var ltIds = Object.keys(ltAtt).filter(function (tid) { return ltAtt[tid] && (Number(ltAtt[tid].count) || 0) > 0; });
@@ -411,6 +455,8 @@
         weakestSkill: weakestSkill,
         freeDone: ltFreeDone
       },
+      quizKtdl: summarizeTourismQuiz(qKtdl),
+      quizDldl: summarizeTourismQuiz(qDldl),
       rawJson: rawJson
     };
   }
@@ -771,6 +817,8 @@
         ketFire: snap.ketFire,
         ketKrunker: snap.ketKrunker,
         ketListening: snap.ketListening,
+        quizKtdl: snap.quizKtdl,
+        quizDldl: snap.quizDldl,
         rawJson: snap.rawJson
       }, { merge: true });
       var now = new Date();
