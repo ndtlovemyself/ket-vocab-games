@@ -117,11 +117,24 @@
     document.body.appendChild(pn);
   }
 
+  function logCaptureAttempt(type) {
+    if (!isGuardEnabled) return;
+    try {
+      var pKey = (window.KETAuth && window.KETAuth.pageKey) ||
+        document.documentElement.getAttribute("data-ka-page") ||
+        "academic";
+      if (window.KETAuth && typeof window.KETAuth.recordCaptureAttempt === "function") {
+        window.KETAuth.recordCaptureAttempt(type, pKey);
+      }
+    } catch (_e) {}
+  }
+
   function installDisplayMediaBlock() {
     if (!isGuardEnabled) return;
     try {
       if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
         var blockedFn = function () {
+          logCaptureAttempt("screen_record");
           showCurtain("Phát hiện yêu cầu quay / chia sẻ màn hình. Nội dung học thuật trên LMS Của NDT không cho phép ghi hình.", 4500);
           showToast("🛡️ Không cho phép quay hoặc chia sẻ màn hình nội dung học thuật.");
           return Promise.reject(new DOMException("Screen capture is disabled on LMS Của NDT academic pages.", "NotAllowedError"));
@@ -197,6 +210,7 @@
       // PrintScreen (Windows/Linux)
       if (key === "printscreen" || code === 44) {
         e.preventDefault();
+        logCaptureAttempt("printscreen");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText("Nội dung học thuật LMS Của NDT không cho phép chụp màn hình.").catch(function () {});
         }
@@ -209,6 +223,7 @@
       if ((e.metaKey && shift && (key === "3" || key === "4" || key === "5" || key === "s")) ||
           (ctrl && shift && key === "s")) {
         e.preventDefault();
+        logCaptureAttempt("shortcut");
         showCurtain("Phát hiện phím tắt chụp hoặc quay màn hình. Nội dung học thuật đã được tạm ẩn.", 3500);
         showToast("🛡️ Không cho phép chụp / quay màn hình nội dung học thuật.");
         return;
@@ -219,6 +234,7 @@
           key === "f12" ||
           (ctrl && shift && (key === "i" || key === "j" || key === "c"))) {
         e.preventDefault();
+        logCaptureAttempt(key === "p" ? "print_pdf" : "save_source");
         showCurtain("Tính năng in, lưu trang và soi mã nguồn bị tắt trên khu vực học thuật LMS Của NDT.", 2800);
         showToast("🛡️ Thao tác bị chặn để bảo vệ tài liệu học thuật.");
         return;
@@ -239,6 +255,7 @@
     }, true);
 
     window.addEventListener("beforeprint", function () {
+      logCaptureAttempt("print_pdf");
       showCurtain("LMS Của NDT không hỗ trợ in hoặc xuất PDF tài liệu học thuật.", 3000);
     });
 

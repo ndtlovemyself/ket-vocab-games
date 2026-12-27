@@ -148,6 +148,7 @@
         },
         revMonth: "",
         monthlyVip: { cycleMode: "30days", entries: [] },
+        leaderboardPublic: [],
         customTests: [],
         expandedUid: null,
         sortKey: "uniqueMastered",
@@ -342,6 +343,11 @@
           },
           customTests: [
             { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
+          ],
+          leaderboardPublic: [
+            { uid: "demo-3", displayName: "Lê Thu Hà", emailMask: "thu***@gmail.com", studyPoints: 2490, streakDays: 14, activeDays: 18, totalMastered: 1179, lastSeenMs: now - 26 * 3600000, lastStudyMs: now - 26 * 3600000, captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, top1PrizeGranted: false },
+            { uid: "demo-1", displayName: "Nguyễn Minh Anh", emailMask: "min***@gmail.com", studyPoints: 1820, streakDays: 9, activeDays: 12, totalMastered: 789, lastSeenMs: now - 14 * 60000, lastStudyMs: now - 14 * 60000, captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, top1PrizeGranted: false },
+            { uid: "demo-2", displayName: "Trần Quốc Bảo", emailMask: "quo***@gmail.com", studyPoints: 980, streakDays: 4, activeDays: 6, totalMastered: 442, lastSeenMs: now - 90 * 60000, lastStudyMs: now - 90 * 60000, captureCount: 3, captureRecordCount: 1, captureShotCount: 2, capturePrintCount: 0, lastCaptureMs: now - 35 * 60000, lastCaptureType: "screen_record", lastCapturePage: "quiz-csvh", top1PrizeGranted: false }
           ]
         };
       }
@@ -395,8 +401,142 @@
         renderCtvCommission();
         if (!isSilent) fillNotifyForm();
         renderNotifyPanel();
+        renderLeaderboardAdmin();
         renderTable();
         renderCustomTests();
+      }
+
+      function computeAdminLeaderboardRows() {
+        var pubMap = Object.create(null);
+        (state.leaderboardPublic || []).forEach(function (p) {
+          if (p && p.uid) pubMap[p.uid] = p;
+        });
+        var rows = [];
+        var seen = Object.create(null);
+        (state.learners || []).forEach(function (u) {
+          if (!u || !u.uid) return;
+          seen[u.uid] = true;
+          var pub = pubMap[u.uid] || {};
+          var cap = {
+            captureCount: Math.max(Number(u.captureCount) || 0, Number(pub.captureCount) || 0),
+            captureRecordCount: Math.max(Number(u.captureRecordCount) || 0, Number(pub.captureRecordCount) || 0),
+            captureShotCount: Math.max(Number(u.captureShotCount) || 0, Number(pub.captureShotCount) || 0),
+            capturePrintCount: Math.max(Number(u.capturePrintCount) || 0, Number(pub.capturePrintCount) || 0),
+            lastCaptureMs: Math.max(Number(u.lastCaptureMs) || 0, Number(pub.lastCaptureMs) || 0),
+            lastCaptureType: pub.lastCaptureType || u.lastCaptureType || "",
+            lastCapturePage: pub.lastCapturePage || u.lastCapturePage || ""
+          };
+          var payload = (window.KETAuth && typeof window.KETAuth.computeLeaderboardPayload === "function")
+            ? window.KETAuth.computeLeaderboardPayload(u, u, u.studyActivity || {}, cap)
+            : Object.assign({}, pub, cap, { uid: u.uid, displayName: u.displayName || u.email || u.uid });
+          if (Number(pub.studyPoints) > Number(payload.studyPoints)) payload.studyPoints = Number(pub.studyPoints);
+          if (Number(pub.streakDays) > Number(payload.streakDays)) payload.streakDays = Number(pub.streakDays);
+          if (Number(pub.activeDays) > Number(payload.activeDays)) payload.activeDays = Number(pub.activeDays);
+          payload.top1PrizeGranted = Boolean(pub.top1PrizeGranted);
+          payload.top1PrizeLabel = String(pub.top1PrizeLabel || "");
+          payload._email = u.email || "";
+          rows.push(payload);
+        });
+        Object.keys(pubMap).forEach(function (uid) {
+          if (!seen[uid]) {
+            rows.push(Object.assign({}, pubMap[uid], { _email: "" }));
+          }
+        });
+        return rows;
+      }
+
+      function renderLeaderboardAdmin() {
+        var tbody = $("lb-capture-tbody");
+        var top1El = $("lb-top1-info");
+        var sumEl = $("lb-admin-summary");
+        if (!tbody || !top1El) return;
+
+        var rows = computeAdminLeaderboardRows();
+        var topStudy = rows
+          .filter(function (r) { return (Number(r.studyPoints) || 0) > 0 || (Number(r.totalMastered) || 0) > 0; })
+          .sort(function (a, b) {
+            var sa = (Number(a.streakDays) || 0) * 60 + (Number(a.activeDays) || 0) * 20 + (Number(a.studyPoints) || 0);
+            var sb = (Number(b.streakDays) || 0) * 60 + (Number(b.activeDays) || 0) * 20 + (Number(b.studyPoints) || 0);
+            return sb - sa;
+          });
+        var sleepers = rows.filter(function (r) { return (Number(r.studyPoints) || 0) === 0 && (Number(r.totalMastered) || 0) === 0; });
+        var captures = rows
+          .filter(function (r) { return (Number(r.captureCount) || 0) > 0; })
+          .sort(function (a, b) { return (Number(b.captureCount) || 0) - (Number(a.captureCount) || 0); });
+
+        if (sumEl) {
+          sumEl.textContent = topStudy.length + " chăm học · " + sleepers.length + " ngủ đông · " + captures.length + " cảnh báo chụp/quay";
+        }
+
+        var top1 = topStudy[0] || null;
+        if (top1) {
+          var prizeNote = top1.top1PrizeGranted
+            ? ' · <span class="badge approved">✓ Đã tặng gói Free VV' + (top1.top1PrizeLabel ? " (" + esc(top1.top1PrizeLabel) + ")" : "") + "</span>"
+            : ' · <span class="badge vip">Chưa trao quà</span>';
+          top1El.innerHTML =
+            "👑 <strong>Top 1 Chăm Học:</strong> " + esc(top1.displayName) +
+            (top1._email ? " (<code>" + esc(top1._email) + "</code>)" : "") +
+            " · 🔥 Chuỗi <strong>" + (Number(top1.streakDays) || 0) + " ngày</strong> · ⭐ <strong>" +
+            (Number(top1.studyPoints) || 0).toLocaleString("vi-VN") + " điểm</strong>" + prizeNote;
+          if ($("btn-grant-top1-prize")) $("btn-grant-top1-prize").setAttribute("data-top1-uid", top1.uid);
+        } else {
+          top1El.textContent = "👑 Chưa có học viên nào ghi nhận tiến độ học tập.";
+          if ($("btn-grant-top1-prize")) $("btn-grant-top1-prize").removeAttribute("data-top1-uid");
+        }
+
+        if (!captures.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-row">✨ Chưa ghi nhận tài khoản nào chụp ảnh hay quay màn hình.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = captures.map(function (r) {
+          return (
+            "<tr>" +
+              "<td><strong>" + esc(r.displayName) + "</strong><br><span class=\"u-mail\">" + esc(r._email || r.emailMask || r.uid) + "</span></td>" +
+              "<td><span class=\"badge rejected\">🚨 " + (Number(r.captureCount) || 0) + " lần</span></td>" +
+              "<td>🎥 Quay: <strong>" + (Number(r.captureRecordCount) || 0) + "</strong> · 📸 Chụp: <strong>" + (Number(r.captureShotCount) || 0) + "</strong> · 🖨 In/Lưu: <strong>" + (Number(r.capturePrintCount) || 0) + "</strong></td>" +
+              "<td><code>" + esc(r.lastCapturePage || "—") + "</code></td>" +
+              "<td>" + esc(formatAgo(r.lastCaptureMs)) + "</td>" +
+              '<td><button type="button" class="btn xs" data-clear-capture="' + esc(r.uid) + '">↺ Xóa cảnh báo</button></td>' +
+            "</tr>"
+          );
+        }).join("");
+
+        tbody.querySelectorAll("[data-clear-capture]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var uid = btn.getAttribute("data-clear-capture");
+            if (!uid) return;
+            var zeroPatch = { captureCount: 0, captureRecordCount: 0, captureShotCount: 0, capturePrintCount: 0, lastCaptureMs: 0, lastCaptureType: "", lastCapturePage: "" };
+            if (state.demo) {
+              state.leaderboardPublic = (state.leaderboardPublic || []).map(function (x) {
+                return x.uid === uid ? Object.assign({}, x, zeroPatch) : x;
+              });
+              state.learners = (state.learners || []).map(function (x) {
+                return x.uid === uid ? Object.assign({}, x, zeroPatch) : x;
+              });
+              renderLeaderboardAdmin();
+              showBoxMsg("lb-admin-msg", "ok", "✓ (Demo) Đã xóa cảnh báo chụp/quay màn hình cho UID " + uid + ".");
+              return;
+            }
+            try {
+              var api = window.KETAuth;
+              var fs = api._fb.fsMod;
+              await Promise.all([
+                fs.setDoc(fs.doc(api._fb.db, "leaderboard_public", uid), Object.assign({}, zeroPatch, { updatedAt: fs.serverTimestamp() }), { merge: true }),
+                fs.setDoc(fs.doc(api._fb.db, "users", uid), zeroPatch, { merge: true }).catch(function () {})
+              ]);
+              state.leaderboardPublic = (state.leaderboardPublic || []).map(function (x) {
+                return x.uid === uid ? Object.assign({}, x, zeroPatch) : x;
+              });
+              state.learners = (state.learners || []).map(function (x) {
+                return x.uid === uid ? Object.assign({}, x, zeroPatch) : x;
+              });
+              renderLeaderboardAdmin();
+              showBoxMsg("lb-admin-msg", "ok", "✓ Đã xóa cảnh báo chụp/quay màn hình cho UID " + uid + ".");
+            } catch (err) {
+              handleFirestoreErr("lb-admin-msg", "Lỗi xóa cảnh báo", err);
+            }
+          });
+        });
       }
 
       function getActiveMonthlyVipEntries() {
@@ -1863,7 +2003,8 @@
             fs.getDocs(fs.collection(db, "custom_tests")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "ctv_staff")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; }),
-            fs.getDocs(fs.collection(db, "ctv_settlements")).catch(function () { return { docs: [] }; })
+            fs.getDocs(fs.collection(db, "ctv_settlements")).catch(function () { return { docs: [] }; }),
+            fs.getDocs(fs.collection(db, "leaderboard_public")).catch(function () { return { docs: [] }; })
           ]);
 
           state.summary = results[0].exists() ? results[0].data() : { totalVisits: 0, uniqueBrowsers: 0, pages: {} };
@@ -1962,6 +2103,11 @@
             d.settledMs = tsToMs(d.settledAt);
             return d;
           }).sort(function (a, b) { return (Number(b.settledMs) || 0) - (Number(a.settledMs) || 0); });
+          state.leaderboardPublic = (results[10] && Array.isArray(results[10].docs) ? results[10].docs : []).map(function (ds) {
+            var d = ds.data() || {};
+            d.uid = d.uid || ds.id;
+            return d;
+          });
           if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
 
           state.demo = false;
@@ -2041,6 +2187,76 @@
           renderTable();
         });
       });
+
+      if ($("btn-sync-leaderboard")) {
+        $("btn-sync-leaderboard").addEventListener("click", async function () {
+          var rows = computeAdminLeaderboardRows();
+          if (state.demo) {
+            state.leaderboardPublic = rows.map(function (r) {
+              var copy = Object.assign({}, r);
+              delete copy._email;
+              return copy;
+            });
+            renderLeaderboardAdmin();
+            showBoxMsg("lb-admin-msg", "ok", "✓ (Demo) Đã đồng bộ " + rows.length + " học viên lên 3 Bảng công khai trang chủ.");
+            return;
+          }
+          try {
+            var api = window.KETAuth;
+            var fs = api._fb.fsMod;
+            showBoxMsg("lb-admin-msg", "info", "⏳ Đang đồng bộ " + rows.length + " học viên lên leaderboard_public...");
+            var written = 0;
+            for (var i = 0; i < rows.length; i++) {
+              var r = rows[i];
+              if (!r.uid) continue;
+              var pubDoc = Object.assign({}, r, { updatedAt: fs.serverTimestamp() });
+              delete pubDoc._email;
+              await fs.setDoc(fs.doc(api._fb.db, "leaderboard_public", r.uid), pubDoc, { merge: true });
+              written += 1;
+            }
+            state.leaderboardPublic = rows.map(function (r) { var c = Object.assign({}, r); delete c._email; return c; });
+            renderLeaderboardAdmin();
+            showBoxMsg("lb-admin-msg", "ok", "✓ Đã đồng bộ thành công " + written + " học viên lên 3 Bảng công khai trên trang chủ!");
+          } catch (err) {
+            handleFirestoreErr("lb-admin-msg", "Lỗi đồng bộ 3 Bảng công khai (kiểm tra đã Publish Firestore Rules mới chưa)", err);
+          }
+        });
+      }
+
+      if ($("btn-grant-top1-prize")) {
+        $("btn-grant-top1-prize").addEventListener("click", async function () {
+          var uid = this.getAttribute("data-top1-uid");
+          var prod = $("lb-top1-plan") ? $("lb-top1-plan").value : "quiz_csvh";
+          var pm = getProductMeta(prod);
+          if (!uid) {
+            showBoxMsg("lb-admin-msg", "warn", "Chưa có học viên Top 1 để trao gói tài liệu Free vĩnh viễn.");
+            return;
+          }
+          try {
+            await setEntitlement(uid, pm.patch, "Quà Top 1 Chăm Học Free VV: " + pm.short);
+            if (state.demo) {
+              state.leaderboardPublic = (state.leaderboardPublic || []).map(function (x) {
+                return x.uid === uid ? Object.assign({}, x, { top1PrizeGranted: true, top1PrizeLabel: pm.short }) : x;
+              });
+            } else {
+              var api = window.KETAuth;
+              var fs = api._fb.fsMod;
+              await fs.setDoc(fs.doc(api._fb.db, "leaderboard_public", uid), {
+                top1PrizeGranted: true,
+                top1PrizeLabel: pm.short,
+                updatedAt: fs.serverTimestamp()
+              }, { merge: true });
+              state.leaderboardPublic = (state.leaderboardPublic || []).map(function (x) {
+                return x.uid === uid ? Object.assign({}, x, { top1PrizeGranted: true, top1PrizeLabel: pm.short }) : x;
+              });
+            }
+            renderLeaderboardAdmin();
+            showBoxMsg("lb-admin-msg", "ok", "🎁 Đã tặng gói " + pm.short + " FREE vĩnh viễn cho Top 1 (UID " + uid + ")!");
+          } catch (err) {
+            handleFirestoreErr("lb-admin-msg", "Lỗi tặng gói Free cho Top 1", err);
+          }
+        });
+      }
 
       $("btn-manual-vip").addEventListener("click", function () {
         var raw = $("manual-vip-input").value.trim();

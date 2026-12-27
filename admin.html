@@ -611,6 +611,54 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.uniqueBrowsers &gt;= resource.data.uniqueBrowsers
         &amp;&amp; request.resource.data.uniqueBrowsers &lt;= resource.data.uniqueBrowsers + 1;
     }
+
+    match /leaderboard_public/{uid} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (request.auth != null
+          &amp;&amp; request.auth.uid == uid
+          &amp;&amp; request.resource.data.uid == uid
+          &amp;&amp; request.resource.data.keys().hasOnly([
+            'uid', 'displayName', 'emailMask', 'photoURL',
+            'studyPoints', 'streakDays', 'longestStreak', 'activeDays',
+            'totalMastered', 'uniqueMastered', 'quizTotal', 'listeningTests',
+            'speakingTotal', 'csvhMastered', 'lastPage',
+            'lastSeenMs', 'lastStudyMs', 'firstSeenMs',
+            'captureCount', 'captureRecordCount', 'captureShotCount', 'capturePrintCount',
+            'lastCaptureMs', 'lastCaptureType', 'lastCapturePage', 'updatedAt'
+          ])
+          &amp;&amp; (!('displayName' in request.resource.data) || request.resource.data.displayName.size() &lt;= 80)
+          &amp;&amp; (!('emailMask' in request.resource.data) || request.resource.data.emailMask.size() &lt;= 60)
+          &amp;&amp; (!('photoURL' in request.resource.data)
+            || request.resource.data.photoURL == ''
+            || request.resource.data.photoURL.matches('^https://lh[0-9]+\\.googleusercontent\\.com/.*'))
+          &amp;&amp; (!('studyPoints' in request.resource.data) || (request.resource.data.studyPoints is int &amp;&amp; request.resource.data.studyPoints &gt;= 0 &amp;&amp; request.resource.data.studyPoints &lt;= 500000))
+          &amp;&amp; (!('captureCount' in request.resource.data) || (request.resource.data.captureCount is int &amp;&amp; request.resource.data.captureCount &gt;= 0 &amp;&amp; request.resource.data.captureCount &lt;= 100000)));
+      allow update: if isAdmin()
+        || (request.auth != null
+          &amp;&amp; request.auth.uid == uid
+          &amp;&amp; request.resource.data.uid == uid
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'uid', 'displayName', 'emailMask', 'photoURL',
+            'studyPoints', 'streakDays', 'longestStreak', 'activeDays',
+            'totalMastered', 'uniqueMastered', 'quizTotal', 'listeningTests',
+            'speakingTotal', 'csvhMastered', 'lastPage',
+            'lastSeenMs', 'lastStudyMs', 'firstSeenMs',
+            'captureCount', 'captureRecordCount', 'captureShotCount', 'capturePrintCount',
+            'lastCaptureMs', 'lastCaptureType', 'lastCapturePage', 'updatedAt'
+          ])
+          &amp;&amp; (!('displayName' in request.resource.data) || request.resource.data.displayName.size() &lt;= 80)
+          &amp;&amp; (!('emailMask' in request.resource.data) || request.resource.data.emailMask.size() &lt;= 60)
+          &amp;&amp; (!('photoURL' in request.resource.data)
+            || request.resource.data.photoURL == ''
+            || request.resource.data.photoURL.matches('^https://lh[0-9]+\\.googleusercontent\\.com/.*'))
+          &amp;&amp; (!('studyPoints' in request.resource.data) || (request.resource.data.studyPoints is int &amp;&amp; request.resource.data.studyPoints &gt;= 0 &amp;&amp; request.resource.data.studyPoints &lt;= 500000))
+          &amp;&amp; (!('captureCount' in resource.data) || request.resource.data.captureCount &gt;= resource.data.captureCount)
+          &amp;&amp; (!('captureRecordCount' in resource.data) || request.resource.data.captureRecordCount &gt;= resource.data.captureRecordCount)
+          &amp;&amp; (!('captureShotCount' in resource.data) || request.resource.data.captureShotCount &gt;= resource.data.captureShotCount)
+          &amp;&amp; (!('capturePrintCount' in resource.data) || request.resource.data.capturePrintCount &gt;= resource.data.capturePrintCount));
+      allow delete: if isAdmin();
+    }
   }
 }</pre>
     </section>
@@ -1115,6 +1163,48 @@ service cloud.firestore {
         <div class="chart-wrap" id="chart-14"></div>
       </section>
 
+      <!-- 3 PUBLIC LEADERBOARDS MANAGEMENT -->
+      <section class="panel" id="leaderboard-admin-section" aria-label="Quản lý 3 Bảng Xếp Hạng Trang Chủ">
+        <div class="sec-head">
+          <h2>🏆 Quản lý 3 Bảng Xếp Hạng Trang Chủ (Top 1 Free VV · Ngủ Đông · Chụp/Quay Màn Hình)</h2>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <small id="lb-admin-summary">0 chăm học · 0 ngủ đông · 0 cảnh báo</small>
+            <button type="button" class="btn primary xs" id="btn-sync-leaderboard">↻ Đồng bộ toàn bộ học viên lên 3 Bảng</button>
+          </div>
+        </div>
+        <div id="lb-admin-msg" class="banner hidden"></div>
+        <div class="tbl-tools" style="padding:0.7rem 0.85rem;border-radius:12px;background:rgba(245,158,11,0.1);border:1px solid rgba(251,191,36,0.35);">
+          <div id="lb-top1-info" style="flex:1;min-width:220px;font-size:0.82rem;line-height:1.45;">👑 Chưa có Top 1 chăm học.</div>
+          <select id="lb-top1-plan" class="input" aria-label="Chọn gói tài liệu tặng Top 1">
+            <option value="quiz_csvh">🏛️ Cơ sở VH VN (35k)</option>
+            <option value="listening_vip">🎧 Listening VIP (20k)</option>
+            <option value="quiz_tourism_combo">🔥 Combo 2 môn Du lịch (15k)</option>
+            <option value="speaking_ta_combo">🔥 Combo Speaking TA 1–4 (15k)</option>
+            <option value="quiz_ktdl">📘 Kinh tế DL (10k)</option>
+            <option value="quiz_dldl">🗺 Địa lý DL (10k)</option>
+            <option value="speaking_ta12">🗣 Speaking TA 1–2 (10k)</option>
+            <option value="speaking_ta34">🎙 Speaking TA 3–4 (10k)</option>
+          </select>
+          <button type="button" class="btn amber" id="btn-grant-top1-prize">🎁 Tặng gói Free VV cho Top 1</button>
+        </div>
+        <div class="rev-sub-title" style="margin:0.35rem 0 0.5rem;">🚨 Danh sách ghi nhận chụp / quay màn hình (chỉ Admin xem email gốc &amp; có quyền xóa cảnh báo)</div>
+        <div class="tbl-scroll">
+          <table class="compact">
+            <thead>
+              <tr>
+                <th>Học viên</th>
+                <th>Tổng lượt</th>
+                <th>Chi tiết (Quay / Chụp / In)</th>
+                <th>Trang gần nhất</th>
+                <th>Thời gian</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="lb-capture-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- LEARNERS TABLE -->
       <section class="panel" aria-label="Danh sách học viên Google">
         <div class="sec-head">
@@ -1205,11 +1295,11 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202612csvh2"></script>
+  <script src="./shared/auth-sync.js?v=202612lb1"></script>
   <script src="./shared/referral.js?v=202612csvh2"></script>
   <script src="./shared/monthly-vip.js?v=202612csvh2"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202612ar1"></script>
+  <script src="./shared/admin-page.js?v=202612lb1"></script>
 </body>
 </html>

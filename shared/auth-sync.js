@@ -18,8 +18,22 @@
     "ket_speaking_ta12_v1",
     "ket_speaking_ta34_v1",
     "lms_csvh_2026_v1",
+    "lms_study_activity_v1",
     "ket_referral_v1"
   ];
+  var STUDY_PROGRESS_KEYS = [
+    "ket_play_v1_state",
+    "ket_fire_br_v1",
+    "ket_krunker_v1",
+    "ket_listening_v1",
+    "ket_quiz_ktdl_v1",
+    "ket_quiz_dldl_v1",
+    "ket_speaking_ta12_v1",
+    "ket_speaking_ta34_v1",
+    "lms_csvh_2026_v1"
+  ];
+  var ACTIVITY_KEY = "lms_study_activity_v1";
+  var CAPTURE_LOG_KEY = "lms_capture_log_v1";
   var TOTAL_VOCAB = 1941;
   var ACTIVE_UID_KEY = "ket_active_uid";
   var BROWSER_FLAG_KEY = "ket_browser_counted_v1";
@@ -59,6 +73,12 @@
   var storageHooked = false;
   var internalWrite = false;
   var lastSyncedText = "Chưa đồng bộ";
+  var lastCaptureSentMs = 0;
+  var knownCloudCaptureCount = 0;
+  var knownCloudCaptureRecord = 0;
+  var knownCloudCaptureShot = 0;
+  var knownCloudCapturePrint = 0;
+  var knownFirstSeenMs = 0;
 
   function isConfigured() {
     var apiKey = String(cfg.apiKey || "").trim();
@@ -399,6 +419,32 @@
       delete out.mastered;
       out.learnedIds = unionStrings(localObj.learnedIds, cloudObj.learnedIds);
       out.bookmarkedIds = unionStrings(localObj.bookmarkedIds, cloudObj.bookmarkedIds);
+    } else if (key === "lms_csvh_2026_v1") {
+      delete out.mastered;
+      out.masteredIds = unionStrings(localObj.masteredIds, cloudObj.masteredIds);
+      out.wrongIds = unionStrings(localObj.wrongIds, cloudObj.wrongIds);
+      out.bookmarkedIds = unionStrings(localObj.bookmarkedIds, cloudObj.bookmarkedIds);
+      var exL = Array.isArray(localObj.examHistory) ? localObj.examHistory : [];
+      var exC = Array.isArray(cloudObj.examHistory) ? cloudObj.examHistory : [];
+      var exMap = Object.create(null);
+      exC.concat(exL).forEach(function (h) {
+        if (!h) return;
+        exMap[String(h.ts || 0) + "_" + String(h.total || 0)] = h;
+      });
+      out.examHistory = Object.keys(exMap).map(function (ek) { return exMap[ek]; })
+        .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
+        .slice(-40);
+    } else if (key === "lms_study_activity_v1") {
+      delete out.mastered;
+      out.studyDays = unionStrings(localObj.studyDays, cloudObj.studyDays)
+        .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); })
+        .sort()
+        .slice(-365);
+      out.lastStudyMs = numMax(localObj.lastStudyMs, cloudObj.lastStudyMs);
+      var lf = Number(localObj.firstSeenMs) || 0;
+      var cf = Number(cloudObj.firstSeenMs) || 0;
+      out.firstSeenMs = (lf && cf) ? Math.min(lf, cf) : (lf || cf || Date.now());
+      out.sessions = numMax(localObj.sessions, cloudObj.sessions);
     } else if (key === "ket_referral_v1") {
       delete out.mastered;
       var pickLocalRef = (Number(localObj.appliedAt) || 0) >= (Number(cloudObj.appliedAt) || 0);
@@ -431,6 +477,204 @@
     };
   }
 
+  function summarizeCsvh(obj) {
+    var hist = obj && Array.isArray(obj.examHistory) ? obj.examHistory : [];
+    var best10 = 0;
+    hist.forEach(function (h) {
+      var t = Number(h && h.total) || 0;
+      if (t > best10) best10 = t;
+    });
+    return {
+      mastered: obj && Array.isArray(obj.masteredIds) ? obj.masteredIds.length : 0,
+      wrong: obj && Array.isArray(obj.wrongIds) ? obj.wrongIds.length : 0,
+      exams: hist.length,
+      best10: Math.round(best10 * 10) / 10
+    };
+  }
+
+  function maskEmailPublic(email) {
+    var s = String(email || "").trim().toLowerCase();
+    var at = s.indexOf("@");
+    if (at <= 0) return "";
+    var local = s.slice(0, at);
+    var domain = s.slice(at + 1);
+    var head = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 3);
+    return head + "***@" + domain;
+  }
+
+  function parseDayToUtcNum(dayStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dayStr || ""));
+    if (!m) return NaN;
+    return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  }
+
+  function computeStreakFromDays(daysArr, todayKey) {
+    var uniqMap = Object.create(null);
+    var nums = [];
+    (Array.isArray(daysArr) ? daysArr : []).forEach(function (d) {
+      var n = parseDayToUtcNum(d);
+      if (!isNaN(n) && !uniqMap[n]) {
+        uniqMap[n] = true;
+        nums.push(n);
+      }
+    });
+    nums.sort(function (a, b) { return a - b; });
+    if (!nums.length) return { streakDays: 0, longestStreak: 0, activeDays: 0 };
+
+    var longest = 1;
+    var cur = 1;
+    for (var i = 1; i < nums.length; i++) {
+      if (nums[i] === nums[i - 1] + 1) {
+        cur += 1;
+        if (cur > longest) longest = cur;
+      } else {
+        cur = 1;
+      }
+    }
+    var todayNum = parseDayToUtcNum(todayKey || getTodayKey());
+    var lastNum = nums[nums.length - 1];
+    var streak = 0;
+    if (!isNaN(todayNum) && (lastNum === todayNum || lastNum === todayNum - 1)) {
+      streak = 1;
+      for (var j = nums.length - 1; j > 0; j--) {
+        if (nums[j] === nums[j - 1] + 1) streak += 1;
+        else break;
+      }
+    }
+    return { streakDays: streak, longestStreak: longest, activeDays: nums.length };
+  }
+
+  function readLocalActivity() {
+    var a = safeParse(localStorage.getItem(ACTIVITY_KEY)) || {};
+    var days = Array.isArray(a.studyDays) ? a.studyDays.filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d)); }) : [];
+    return {
+      studyDays: days,
+      lastStudyMs: Number(a.lastStudyMs) || 0,
+      firstSeenMs: Number(a.firstSeenMs) || knownFirstSeenMs || 0,
+      sessions: Number(a.sessions) || 0
+    };
+  }
+
+  function recordStudyTouch(reasonKey) {
+    try {
+      var a = readLocalActivity();
+      var today = getTodayKey();
+      if (a.studyDays.indexOf(today) < 0) {
+        a.studyDays.push(today);
+        a.studyDays = a.studyDays.sort().slice(-365);
+      }
+      var now = Date.now();
+      if (!a.firstSeenMs) a.firstSeenMs = now;
+      if (now - (a.lastStudyMs || 0) > 20 * 60000) a.sessions = (a.sessions || 0) + 1;
+      a.lastStudyMs = now;
+      if (reasonKey) a.lastKey = String(reasonKey);
+      internalWrite = true;
+      try {
+        rawSetItem.call(localStorage, ACTIVITY_KEY, JSON.stringify(a));
+      } finally {
+        internalWrite = false;
+      }
+      return a;
+    } catch (_e) {
+      return readLocalActivity();
+    }
+  }
+
+  function readLocalCaptureLog() {
+    var c = safeParse(localStorage.getItem(CAPTURE_LOG_KEY)) || {};
+    return {
+      captureCount: Math.max(Number(c.captureCount) || 0, knownCloudCaptureCount),
+      captureRecordCount: Math.max(Number(c.captureRecordCount) || 0, knownCloudCaptureRecord),
+      captureShotCount: Math.max(Number(c.captureShotCount) || 0, knownCloudCaptureShot),
+      capturePrintCount: Math.max(Number(c.capturePrintCount) || 0, knownCloudCapturePrint),
+      lastCaptureMs: Number(c.lastCaptureMs) || 0,
+      lastCaptureType: String(c.lastCaptureType || "").slice(0, 32),
+      lastCapturePage: String(c.lastCapturePage || "").slice(0, 40)
+    };
+  }
+
+  function computeLeaderboardPayload(profile, snap, activity, capInfo) {
+    var u = profile || {};
+    var s = snap || {};
+    var act = activity || {};
+    var cap = capInfo || {};
+    var today = getTodayKey();
+    var uniqueM = Number(s.uniqueMastered) || 0;
+    var ltTests = Number(s.ketListening && s.ketListening.testsCompleted) || 0;
+    var ktdlM = Number(s.quizKtdl && s.quizKtdl.mastered) || 0;
+    var dldlM = Number(s.quizDldl && s.quizDldl.mastered) || 0;
+    var sp12L = Number(s.speakingTa12 && s.speakingTa12.learned) || 0;
+    var sp34L = Number(s.speakingTa34 && s.speakingTa34.learned) || 0;
+    var csvhM = Number(s.quizCsvh && s.quizCsvh.mastered) || 0;
+    var csvhEx = Number(s.quizCsvh && s.quizCsvh.exams) || 0;
+    var quizTotal = ktdlM + dldlM + csvhM;
+    var speakingTotal = sp12L + sp34L;
+    var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests;
+
+    var days = Array.isArray(act.studyDays) ? act.studyDays.slice() : [];
+    var st = computeStreakFromDays(days, today);
+    var activeDays = st.activeDays;
+    var streakDays = st.streakDays;
+    var longestStreak = st.longestStreak;
+    if (totalMastered > 0 && activeDays === 0) {
+      activeDays = 1;
+      streakDays = 1;
+      longestStreak = 1;
+    }
+
+    var studyPoints = Math.min(500000, Math.round(
+      uniqueM * 2 +
+      ltTests * 25 +
+      ktdlM * 3 +
+      dldlM * 3 +
+      csvhM * 2 +
+      csvhEx * 30 +
+      sp12L * 4 +
+      sp34L * 5 +
+      streakDays * 30 +
+      activeDays * 15
+    ));
+
+    var rawName = String(u.displayName || "").trim();
+    if (!rawName && u.email) rawName = String(u.email).split("@")[0];
+    if (!rawName) rawName = "Học viên";
+    rawName = rawName.slice(0, 60);
+
+    var safePhoto = isSafePhotoUrl(u.photoURL) ? u.photoURL : "";
+    var nowMs = Date.now();
+    var lastSeenMs = Number(u.lastSeenMs) || nowMs;
+    var lastStudyMs = Number(act.lastStudyMs) || (totalMastered > 0 ? lastSeenMs : 0);
+    var firstSeenMs = Number(act.firstSeenMs) || Number(u.firstSeenMs) || lastSeenMs || nowMs;
+
+    return {
+      uid: String(u.uid || ""),
+      displayName: rawName,
+      emailMask: maskEmailPublic(u.email || u.emailMask || ""),
+      photoURL: safePhoto,
+      studyPoints: studyPoints,
+      streakDays: Math.min(1000, streakDays),
+      longestStreak: Math.min(1000, longestStreak),
+      activeDays: Math.min(1000, activeDays),
+      totalMastered: Math.min(100000, totalMastered),
+      uniqueMastered: Math.min(50000, uniqueM),
+      quizTotal: Math.min(50000, quizTotal),
+      listeningTests: Math.min(5000, ltTests),
+      speakingTotal: Math.min(5000, speakingTotal),
+      csvhMastered: Math.min(50000, csvhM),
+      lastPage: String(u.lastPage || pageKey || "hub").slice(0, 40),
+      lastSeenMs: lastSeenMs,
+      lastStudyMs: lastStudyMs,
+      firstSeenMs: firstSeenMs,
+      captureCount: Math.max(0, Math.round(Number(cap.captureCount) || 0)),
+      captureRecordCount: Math.max(0, Math.round(Number(cap.captureRecordCount) || 0)),
+      captureShotCount: Math.max(0, Math.round(Number(cap.captureShotCount) || 0)),
+      capturePrintCount: Math.max(0, Math.round(Number(cap.capturePrintCount) || 0)),
+      lastCaptureMs: Number(cap.lastCaptureMs) || 0,
+      lastCaptureType: String(cap.lastCaptureType || "").slice(0, 32),
+      lastCapturePage: String(cap.lastCapturePage || "").slice(0, 40)
+    };
+  }
+
   function computeUserSnapshot() {
     var play = safeParse(localStorage.getItem("ket_play_v1_state")) || {};
     var fire = safeParse(localStorage.getItem("ket_fire_br_v1")) || {};
@@ -440,6 +684,8 @@
     var qDldl = safeParse(localStorage.getItem("ket_quiz_dldl_v1")) || {};
     var spTa12 = safeParse(localStorage.getItem("ket_speaking_ta12_v1")) || {};
     var spTa34 = safeParse(localStorage.getItem("ket_speaking_ta34_v1")) || {};
+    var qCsvh = safeParse(localStorage.getItem("lms_csvh_2026_v1")) || {};
+    var actObj = readLocalActivity();
     var refObj = safeParse(localStorage.getItem("ket_referral_v1")) || {};
 
     var ltAtt = listening.attempts && typeof listening.attempts === "object" ? listening.attempts : {};
@@ -531,6 +777,8 @@
       quizDldl: summarizeTourismQuiz(qDldl),
       speakingTa12: summarizeSpeaking(spTa12),
       speakingTa34: summarizeSpeaking(spTa34),
+      quizCsvh: summarizeCsvh(qCsvh),
+      studyActivity: actObj,
       referralCode: String(refObj.code || "").trim().toUpperCase(),
       referralAppliedAt: Number(refObj.appliedAt) || 0,
       rawJson: rawJson
@@ -840,8 +1088,13 @@
     storageHooked = true;
     Storage.prototype.setItem = function (key, value) {
       rawSetItem.call(this, key, value);
-      if (this === localStorage && !internalWrite && currentUser && STORAGE_KEYS.indexOf(key) >= 0) {
-        scheduleSync();
+      if (this === localStorage && !internalWrite) {
+        if (STUDY_PROGRESS_KEYS.indexOf(key) >= 0) {
+          recordStudyTouch(key);
+        }
+        if (currentUser && STORAGE_KEYS.indexOf(key) >= 0) {
+          scheduleSync();
+        }
       }
     };
 
@@ -901,10 +1154,31 @@
         quizDldl: snap.quizDldl,
         speakingTa12: snap.speakingTa12,
         speakingTa34: snap.speakingTa34,
+        quizCsvh: snap.quizCsvh,
+        studyActivity: snap.studyActivity,
         referralCode: snap.referralCode,
         referralAppliedAt: snap.referralAppliedAt,
         rawJson: snap.rawJson
       }, { merge: true });
+
+      // Sync privacy-safe public summary to leaderboard_public/{uid}
+      try {
+        var capInfo = readLocalCaptureLog();
+        var lbPayload = computeLeaderboardPayload({
+          uid: currentUser.uid,
+          email: currentUser.email || "",
+          displayName: currentUser.displayName || "",
+          photoURL: currentUser.photoURL || "",
+          lastPage: pageKey,
+          lastSeenMs: Date.now(),
+          firstSeenMs: knownFirstSeenMs || Date.now()
+        }, snap, snap.studyActivity, capInfo);
+        lbPayload.updatedAt = fs.serverTimestamp();
+        await fs.setDoc(fs.doc(fb.db, "leaderboard_public", currentUser.uid), lbPayload, { merge: true });
+      } catch (_lbErr) {
+        // Non-fatal if Firestore Rules haven't published leaderboard_public yet
+      }
+
       var now = new Date();
       var hh = String(now.getHours()).padStart(2, "0");
       var mm = String(now.getMinutes()).padStart(2, "0");
@@ -961,6 +1235,71 @@
     }
   }
 
+  async function recordCaptureAttempt(type, sourcePage) {
+    var now = Date.now();
+    if (now - lastCaptureSentMs < 2500) return false;
+    lastCaptureSentMs = now;
+
+    var cleanType = String(type || "screenshot").slice(0, 32);
+    var cleanPage = String(sourcePage || pageKey || "academic").slice(0, 40);
+    var isRec = cleanType === "screen_record";
+    var isShot = cleanType === "printscreen" || cleanType === "shortcut";
+    var isPrint = !isRec && !isShot;
+
+    var log = readLocalCaptureLog();
+    log.captureCount += 1;
+    if (isRec) log.captureRecordCount += 1;
+    else if (isShot) log.captureShotCount += 1;
+    else log.capturePrintCount += 1;
+    log.lastCaptureMs = now;
+    log.lastCaptureType = cleanType;
+    log.lastCapturePage = cleanPage;
+
+    knownCloudCaptureCount = Math.max(knownCloudCaptureCount, log.captureCount);
+    knownCloudCaptureRecord = Math.max(knownCloudCaptureRecord, log.captureRecordCount);
+    knownCloudCaptureShot = Math.max(knownCloudCaptureShot, log.captureShotCount);
+    knownCloudCapturePrint = Math.max(knownCloudCapturePrint, log.capturePrintCount);
+
+    internalWrite = true;
+    try {
+      rawSetItem.call(localStorage, CAPTURE_LOG_KEY, JSON.stringify(log));
+    } catch (_e) {}
+    finally { internalWrite = false; }
+
+    document.dispatchEvent(new CustomEvent("lms-capture-recorded", { detail: log }));
+
+    if (!fb || !currentUser) return true;
+    try {
+      var fs = fb.fsMod;
+      var snap = computeUserSnapshot();
+      var lbPayload = computeLeaderboardPayload({
+        uid: currentUser.uid,
+        email: currentUser.email || "",
+        displayName: currentUser.displayName || "",
+        photoURL: currentUser.photoURL || "",
+        lastPage: cleanPage,
+        lastSeenMs: now,
+        firstSeenMs: knownFirstSeenMs || now
+      }, snap, snap.studyActivity, log);
+      lbPayload.updatedAt = fs.serverTimestamp();
+
+      await Promise.all([
+        fs.setDoc(fs.doc(fb.db, "users", currentUser.uid), {
+          captureCount: log.captureCount,
+          captureRecordCount: log.captureRecordCount,
+          captureShotCount: log.captureShotCount,
+          capturePrintCount: log.capturePrintCount,
+          lastCaptureMs: now,
+          lastCaptureType: cleanType,
+          lastCapturePage: cleanPage,
+          lastCaptureAt: fs.serverTimestamp()
+        }, { merge: true }).catch(function () {}),
+        fs.setDoc(fs.doc(fb.db, "leaderboard_public", currentUser.uid), lbPayload, { merge: true }).catch(function () {})
+      ]);
+    } catch (_err) {}
+    return true;
+  }
+
   async function reconcileUserStorage(user) {
     var fs = fb.fsMod;
     var prevUid = localStorage.getItem(ACTIVE_UID_KEY) || "";
@@ -970,9 +1309,15 @@
       internalWrite = true;
       try {
         STORAGE_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+        localStorage.removeItem(CAPTURE_LOG_KEY);
       } finally {
         internalWrite = false;
       }
+      knownCloudCaptureCount = 0;
+      knownCloudCaptureRecord = 0;
+      knownCloudCaptureShot = 0;
+      knownCloudCapturePrint = 0;
+      knownFirstSeenMs = 0;
     }
     rawSetItem.call(localStorage, ACTIVE_UID_KEY, user.uid);
 
@@ -985,6 +1330,23 @@
         var data = docSnap.data() || {};
         if (data.rawJson && typeof data.rawJson === "object") {
           cloudRaw = data.rawJson;
+        }
+        knownCloudCaptureCount = Math.max(knownCloudCaptureCount, Number(data.captureCount) || 0);
+        knownCloudCaptureRecord = Math.max(knownCloudCaptureRecord, Number(data.captureRecordCount) || 0);
+        knownCloudCaptureShot = Math.max(knownCloudCaptureShot, Number(data.captureShotCount) || 0);
+        knownCloudCapturePrint = Math.max(knownCloudCapturePrint, Number(data.capturePrintCount) || 0);
+        var actFirst = Number(data.studyActivity && data.studyActivity.firstSeenMs) || 0;
+        if (actFirst) knownFirstSeenMs = actFirst;
+      }
+      var lbSnap = await fs.getDoc(fs.doc(fb.db, "leaderboard_public", user.uid)).catch(function () { return null; });
+      if (lbSnap && lbSnap.exists()) {
+        var lbD = lbSnap.data() || {};
+        knownCloudCaptureCount = Math.max(knownCloudCaptureCount, Number(lbD.captureCount) || 0);
+        knownCloudCaptureRecord = Math.max(knownCloudCaptureRecord, Number(lbD.captureRecordCount) || 0);
+        knownCloudCaptureShot = Math.max(knownCloudCaptureShot, Number(lbD.captureShotCount) || 0);
+        knownCloudCapturePrint = Math.max(knownCloudCapturePrint, Number(lbD.capturePrintCount) || 0);
+        if (Number(lbD.firstSeenMs) > 0 && (!knownFirstSeenMs || Number(lbD.firstSeenMs) < knownFirstSeenMs)) {
+          knownFirstSeenMs = Number(lbD.firstSeenMs);
         }
       }
     } catch (_err) {
@@ -1149,6 +1511,10 @@
     getAdminUrl: getAdminUrl,
     getCtvUrl: getCtvUrl,
     computeUserSnapshot: computeUserSnapshot,
+    computeLeaderboardPayload: computeLeaderboardPayload,
+    maskEmailPublic: maskEmailPublic,
+    recordCaptureAttempt: recordCaptureAttempt,
+    getLocalCaptureLog: readLocalCaptureLog,
     openPreviewGate: function () { renderLoginGate(true); },
     signIn: signInGoogle,
     signOut: signOutGoogle,

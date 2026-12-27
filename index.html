@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="./shared/lms-theme.css?v=202606ui1" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202606ui1" />
   <link rel="stylesheet" href="./shared/academic-guard.css?v=202612ag2" />
+  <link rel="stylesheet" href="./shared/leaderboards.css?v=202612lb1" />
   <script src="./shared/theme-toggle.js?v=202606ui1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -587,6 +588,63 @@
       </div>
     </header>
 
+    <section id="lms-boards-section" class="lms-boards-shell" aria-label="3 Bảng xếp hạng tiến độ học tập và theo dõi chụp quay màn hình">
+      <div class="lms-boards-head">
+        <div>
+          <div class="lms-sec-eyebrow">00 · Bảng vinh danh &amp; Theo dõi trực tiếp</div>
+          <h2 class="lms-boards-title">🏆 Đua Top Chăm Học · 😴 Hội Ngủ Đông · 🚨 Camera Chụp/Quay Màn Hình</h2>
+        </div>
+        <div class="lms-boards-meta">
+          <span id="lms-boards-status" class="lms-live-pill"><span class="lms-live-dot" aria-hidden="true"></span><span>Đang tải bảng xếp hạng...</span></span>
+          <button type="button" id="btn-boards-refresh" class="lms-boards-refresh">↻ Làm mới BXH</button>
+        </div>
+      </div>
+
+      <div class="lms-boards-grid">
+        <article id="board-top-study" class="lms-board-card study" aria-label="Bảng xếp hạng người chăm học nhất">
+          <div class="lms-board-top">
+            <div class="lms-board-head-row">
+              <h3 class="lms-board-h3">🏆 Top Chăm Học Nhất</h3>
+              <span id="board-top-study-count" class="lms-board-count">0 người</span>
+            </div>
+            <div class="lms-board-banner">
+              🎁 <strong>TOP 1 duy trì chăm học nhất</strong> sẽ được tặng <strong>1 gói tài liệu FREE vĩnh viễn</strong>!
+            </div>
+          </div>
+          <ol id="board-top-study-list" class="lms-board-list"></ol>
+          <div id="board-top-study-foot" class="lms-board-foot"></div>
+        </article>
+
+        <article id="board-sleepers" class="lms-board-card sleep" aria-label="Bảng vui những người chẳng bao giờ vào học">
+          <div class="lms-board-top">
+            <div class="lms-board-head-row">
+              <h3 class="lms-board-h3">😴 Hội Ngủ Đông</h3>
+              <span id="board-sleepers-count" class="lms-board-count">0 người</span>
+            </div>
+            <div class="lms-board-banner">
+              😂 Bảng vui điểm danh những người <strong>chẳng bao giờ vào học</strong> (tiến độ 0%) — học 1 bài là thoát bảng!
+            </div>
+          </div>
+          <ol id="board-sleepers-list" class="lms-board-list"></ol>
+          <div id="board-sleepers-foot" class="lms-board-foot"></div>
+        </article>
+
+        <article id="board-captures" class="lms-board-card capture" aria-label="Bảng theo dõi người hay chụp hoặc quay màn hình">
+          <div class="lms-board-top">
+            <div class="lms-board-head-row">
+              <h3 class="lms-board-h3">🚨 Hay Chụp / Quay Màn Hình</h3>
+              <span id="board-captures-count" class="lms-board-count">0 người</span>
+            </div>
+            <div class="lms-board-banner">
+              🛡️ Tự ghi nhận thao tác bấm <strong>PrintScreen, phím tắt chụp, quay màn hình &amp; in PDF</strong> trên khu vực học thuật.
+            </div>
+          </div>
+          <ol id="board-captures-list" class="lms-board-list"></ol>
+          <div id="board-captures-foot" class="lms-board-foot"></div>
+        </article>
+      </div>
+    </section>
+
     <section class="lms-flow-shell" aria-label="Chọn nội dung học">
       <div class="lms-flow-head">
         <div>
@@ -811,10 +869,11 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202612csvh2"></script>
+  <script src="./shared/auth-sync.js?v=202612lb1"></script>
   <script src="./shared/referral.js?v=202612csvh2"></script>
   <script src="./shared/monthly-vip.js?v=202612csvh2"></script>
   <script src="./shared/hub-page.js?v=202612csvh2"></script>
-  <script src="./shared/academic-guard.js?v=202612ag2"></script>
+  <script src="./shared/leaderboards.js?v=202612lb1"></script>
+  <script src="./shared/academic-guard.js?v=202612lb1"></script>
 </body>
 </html>
