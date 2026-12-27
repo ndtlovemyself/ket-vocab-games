@@ -1,6 +1,6 @@
 /*
- * CEFR Listening B2 Upper-Intermediate — Cambridge B2 First (FCE) Format
- * 5 original tests, 3 parts per test, 12 questions per test (60 questions total).
+ * CEFR Listening B2 — Authentic Exam Format (4 parts, 30 questions/test, 40 min).
+ * 5 full original tests (150 questions total). Zero copyrighted text copied.
  */
 (function () {
   "use strict";
@@ -8,1457 +8,5229 @@
   window.LTData = window.LTData || {};
 
   window.LTData.B2 = [
-    // =========================================================================
-    // TEST 1 — Remote Work Culture & Team Burnout
-    // =========================================================================
-    {
-      id: "b2-t1",
-      level: "B2",
-      index: 1,
-      free: true,
-      title: "Remote Work Culture & Team Burnout",
-      topic: "Business & Lifestyle",
-      durationMin: 14,
-      parts: [
-        {
-          num: 1,
-          type: "mcq",
-          title: "Part 1 — Workplace Extracts",
-          instructions: "You will hear people talking in four different workplace situations. For questions 1–4, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t1-q1", speaker: "Hannah", voice: "female_uk", text: "So did management finally sign off on the half-day Fridays we pitched last quarter?" },
-            { qId: "b2-t1-q1", speaker: "David", voice: "male_us", text: "Funny you should ask. We were on the verge of piloting that, actually, right up until the client-support team flagged a backlog on Fridays." },
-            { qId: "b2-t1-q1", speaker: "Hannah", voice: "female_uk", text: "Right, I did wonder how cover would work. So they shelved the whole flexibility idea then?" },
-            { qId: "b2-t1-q1", speaker: "David", voice: "male_us", text: "Not entirely. Instead, they rolled out no-meeting afternoons on Tuesdays and Thursdays and let people shift an hour either side of core time. Honestly, clawing back two uninterrupted blocks each week has made far more difference than knocking off early once." },
-
-            { qId: "b2-t1-q2", speaker: "Priya", voice: "female_au", text: "Have you had a chance to test that chat-analytics plug-in the vendor sent over?" },
-            { qId: "b2-t1-q2", speaker: "Marcus", voice: "male_uk", text: "Yes, for a week. Their brochure claimed it would cut response times in half, yet in practice messages just pinged back faster with less thought behind them." },
-            { qId: "b2-t1-q2", speaker: "Priya", voice: "female_au", text: "That's what I feared. Plus, my lot would immediately assume we were keeping tabs on every minute they spent online." },
-            { qId: "b2-t1-q2", speaker: "Marcus", voice: "male_uk", text: "Exactly—neither of us wants to turn team leads into hall monitors. It didn't actually improve problem-solving speed either, so I told procurement we're passing on it." },
-
-            { qId: "b2-t1-q3", speaker: "Tessa", voice: "female_us", text: "Our new director loves cameras-on stand-ups, even for the eight a.m. sync. How are you finding them?" },
-            { qId: "b2-t1-q3", speaker: "Ben", voice: "male_au", text: "Fine at first, though staring at my own face for four hours straight definitely drains me by lunch." },
-            { qId: "b2-t1-q3", speaker: "Tessa", voice: "female_us", text: "I wouldn't want to make a fuss during my probation, obviously. It's just—when he remarks that cameras build 'energy', it feels a bit awkward to ask for an audio-only slot, even when I'm barely running on fumes." },
-            { qId: "b2-t1-q3", speaker: "Ben", voice: "male_au", text: "I get that. Maybe we could float camera-optional Fridays once the quarterly push eases off." },
-
-            { qId: "b2-t1-q4", speaker: "Simon", voice: "male_uk", text: "How's the new cohort of graduate designers settling in without an office?" },
-            { qId: "b2-t1-q4", speaker: "Nadia", voice: "female_uk", text: "Their software skills are spotless, frankly. What's lagging is the softer stuff—knowing when to escalate an issue or push back politely on a vague brief." },
-            { qId: "b2-t1-q4", speaker: "Simon", voice: "male_uk", text: "Because there's no one sitting beside them to overhear." },
-            { qId: "b2-t1-q4", speaker: "Nadia", voice: "female_uk", text: "Precisely. In an office, juniors pick up those unwritten rules almost by osmosis, whereas remotely you have to spell every expectation out or pair them with a buddy on live calls." }
-          ],
-          questions: [
-            {
-              id: "b2-t1-q1",
-              skill: "distractor",
-              prompt: "What arrangement did management eventually introduce for the team?",
-              options: [
-                "Half-day Fridays for staff who finished their weekly targets",
-                "A full freeze on flexible scheduling until the backlog cleared",
-                "Meeting-free afternoons twice a week alongside flexible start times",
-                "Mandatory Friday client-support shifts rotated across departments"
-              ],
-              answer: 2,
-              evidence: "Instead, they rolled out no-meeting afternoons on Tuesdays and Thursdays and let people shift an hour either side of core time.",
-              whyWrong: {
-                0: "Sai: ý nghỉ nửa ngày thứ Sáu chỉ suýt được thử nghiệm ('on the verge of piloting'), sau đó bị chặn vì tồn đọng hỗ trợ khách hàng.",
-                1: "Sai: David nói rõ 'Not entirely', nghĩa là công ty không hề gạt bỏ hoàn toàn sự linh hoạt.",
-                3: "Sai: đoạn thoại không nhắc đến việc xoay tua ca trực hỗ trợ khách hàng giữa các phòng ban."
-              },
-              fixTip: "Nghe kỹ cụm chuyển ý 'Instead, they rolled out...' để tách phương án suýt làm khỏi chính sách được chốt cuối cùng.",
-              vocabTags: ["on the verge of", "rolled out", "clawing back", "knocking off early"]
+  {
+    "id": "b2-t1",
+    "level": "B2",
+    "index": 1,
+    "free": true,
+    "durationMin": 40,
+    "title": "Remote Work Culture & Team Burnout",
+    "topic": "Business & Lifestyle",
+    "parts": [
+      {
+        "num": 1,
+        "type": "mcq",
+        "title": "Part 1 — Multiple Choice (Short Extracts)",
+        "instructions": "You will hear people talking in eight different situations. For questions 1–8, choose the best answer (A, B or C).",
+        "multiExtract": true,
+        "script": [
+          {
+            "qId": "b2-t1-q1",
+            "speaker": "Rachel",
+            "voice": "female_uk",
+            "text": "Are you still heading into the office this Wednesday, Mark? I thought leadership had cancelled all midweek meetings after last month's survey."
+          },
+          {
+            "qId": "b2-t1-q1",
+            "speaker": "Mark",
+            "voice": "male_uk",
+            "text": "They scrapped internal check-ins on Wednesdays, yes, which gives us a solid morning for deep work. Fridays used to be the quiet day, remember, before client pitches crept in. I'm only commuting in on Wednesday because the printer there handles the oversized mock-ups I can't do at home."
+          },
+          {
+            "qId": "b2-t1-q2",
+            "speaker": "Sophie",
+            "voice": "female_us",
+            "text": "Hi Elena, it's Sophie. Just a quick heads-up that I've cancelled my desk at that downtown co-working hub. At first I loved the buzz and the free espresso, honestly, and it did stop me feeling isolated. The problem is my landlord finally converted the back conservatory into a sunlit office, so paying three hundred dollars a month on top of rent just stopped making sense. I'll still meet you for lunch on Tuesdays though!"
+          },
+          {
+            "qId": "b2-t1-q3",
+            "speaker": "Daniel",
+            "voice": "male_au",
+            "text": "Welcome back to Work Shift. Before the break we asked listeners how much unpaid overtime remote workers actually log each week. Most managers guessed around four hours, while staff feared the real number was closer to ten. Well, the national benchmark published this morning puts the average at seven extra hours per week—mostly short bursts of email checking after dinner."
+          },
+          {
+            "qId": "b2-t1-q4",
+            "speaker": "Chloe",
+            "voice": "female_au",
+            "text": "Have you tried those three-minute screen recordings instead of our daily ten-o'clock video call? I was sceptical at first, thinking we'd lose all sense of teamwork."
+          },
+          {
+            "qId": "b2-t1-q4",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "Same here, actually, yet they've saved my mornings. Because I don't have to drop everything mid-sketch to join a live call, I can finally finish a full concept before watching everyone's clips over coffee."
+          },
+          {
+            "qId": "b2-t1-q5",
+            "speaker": "Priya",
+            "voice": "female_uk",
+            "text": "Just to clarify the updated home-office allowance before you submit receipts. The company automatically reimburses headsets, external keyboards, and second monitors up to four hundred pounds. Ergonomic chairs require written sign-off from facilities first, and I'm afraid we still cannot cover monthly broadband bills or electricity costs under the current tax rules."
+          },
+          {
+            "qId": "b2-t1-q6",
+            "speaker": "Greg",
+            "voice": "male_uk",
+            "text": "My neighbour laughs whenever she sees me walking down to the corner shop in polished brogues when I've nowhere to go except my spare bedroom. I suppose it sounds absurd, yet the moment I lace them up and step inside the study, my brain switches out of weekend mode—and taking them off at six signals the day is properly done."
+          },
+          {
+            "qId": "b2-t1-q7",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Did you see Martin posted four project threads at eleven-thirty last night? He always adds a note saying 'no need to reply until morning', which somehow makes me feel worse."
+          },
+          {
+            "qId": "b2-t1-q7",
+            "speaker": "Lucas",
+            "voice": "male_uk",
+            "text": "Totally! Once my phone lights up in bed, I can't resist scanning the message and mentally drafting a response until two in the morning. If he wants to work late, he should schedule those drafts to send at nine."
+          },
+          {
+            "qId": "b2-t1-q8",
+            "speaker": "Nadia",
+            "voice": "female_au",
+            "text": "When clients book five video presentations back to back, the camera becomes exhausting because you end up staring at your own expression for hours. People often buy brighter ring lights or stand at a treadmill desk to fight the slump. What genuinely relieves the strain, though, is turning off self-view and taking a five-minute screen break between every call—even if that means starting at five past the hour."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t1-q1",
+            "num": 1,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "Why is Mark going into the office on Wednesday?",
+            "options": [
+              "To attend a weekly internal check-in meeting",
+              "To prepare for a client pitch originally scheduled for Friday",
+              "To print large materials that he cannot produce at home"
+            ],
+            "answer": 2,
+            "evidence": "only commuting in on Wednesday because the printer there handles the oversized mock-ups",
+            "whyWrong": {
+              "0": "Công ty đã hủy các cuộc họp nội bộ vào thứ Tư nên Mark không đi để họp.",
+              "1": "Thứ Sáu mới là ngày từng yên tĩnh trước khi chen lịch thuyết trình với khách hàng, không phải lý do Mark đến vào thứ Tư."
             },
-            {
-              id: "b2-t1-q2",
-              skill: "negation",
-              prompt: "Why did Marcus decide against buying the chat-analytics plug-in?",
-              options: [
-                "It failed to speed up real problem-solving despite encouraging quicker replies",
-                "The subscription fee exceeded the annual budget set by procurement",
-                "Priya's team refused to install tracking extensions on personal laptops",
-                "It blocked external messages sent outside regular office hours"
-              ],
-              answer: 0,
-              evidence: "It didn't actually improve problem-solving speed either, so I told procurement we're passing on it.",
-              whyWrong: {
-                1: "Sai: không có thông tin nào về giá hay vượt ngân sách; lý do là hiệu quả thực tế và cảm giác bị giám sát.",
-                2: "Sai: Priya chỉ lo ngại nhân viên sẽ cảm thấy bị theo dõi, không nói họ từ chối cài lên laptop cá nhân.",
-                3: "Sai: plug-in không hề chặn tin nhắn ngoài giờ; ngược lại nó khiến tin nhắn trả lời quá nhanh và thiếu suy nghĩ."
-              },
-              fixTip: "Chú ý phủ định 'didn't actually improve' và phân biệt 'nhắn lại nhanh hơn' với 'giải quyết vấn đề nhanh hơn'.",
-              vocabTags: ["keeping tabs on", "passing on", "in practice", "response times"]
+            "fixTip": "Chú ý câu cuối chứa lý do thật sự ('only commuting in... because') sau các thông tin nền.",
+            "vocabTags": [
+              "oversized mock-ups",
+              "deep work",
+              "scrapped"
+            ]
+          },
+          {
+            "id": "b2-t1-q2",
+            "num": 2,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What is Sophie's main reason for leaving the co-working space?",
+            "options": [
+              "She now has a suitable workspace at home",
+              "She found the atmosphere too noisy and distracting",
+              "She no longer needs to meet colleagues on Tuesdays"
+            ],
+            "answer": 0,
+            "evidence": "my landlord finally converted the back conservatory into a sunlit office, so paying three hundred dollars a month on top of rent just stopped making sense",
+            "whyWrong": {
+              "1": "Ngược lại, Sophie từng thích không khí sôi nổi ('buzz') ở đó chứ không hề phàn nàn ồn ào.",
+              "2": "Cô vẫn hẹn gặp Elena ăn trưa vào thứ Ba bình thường."
             },
-            {
-              id: "b2-t1-q3",
-              skill: "inference",
-              prompt: "What does Tessa's comment suggest about her attitude to cameras-on meetings?",
-              options: [
-                "She strongly believes they are essential for welcoming new hires",
-                "She plans to raise a formal complaint with HR before Friday",
-                "She is mostly indifferent as long as meetings start after nine",
-                "She feels drained by them yet hesitates to challenge her manager openly"
-              ],
-              answer: 3,
-              evidence: "it feels a bit awkward to ask for an audio-only slot, even when I'm barely running on fumes.",
-              whyWrong: {
-                0: "Sai: nhận định camera tạo 'energy' là lời sếp nói lại, không phải quan điểm của Tessa.",
-                1: "Sai: cô ấy nói rõ không muốn 'make a fuss during my probation', nên không hề định khiếu nại lên HR.",
-                2: "Sai: Tessa không hề thờ ơ; thành ngữ 'barely running on fumes' cho thấy cô ấy đang rất kiệt sức."
-              },
-              fixTip: "Nắm bắt sắc thái né tránh ('wouldn't want to make a fuss', 'awkward to ask') và thành ngữ 'running on fumes' để suy ra tâm lý e dè.",
-              vocabTags: ["make a fuss", "running on fumes", "probation", "camera-optional"]
+            "fixTip": "Xác định bước ngoặt ở cụm 'The problem is...' để bắt nguyên nhân chính dẫn đến quyết định.",
+            "vocabTags": [
+              "co-working hub",
+              "conservatory",
+              "isolated"
+            ]
+          },
+          {
+            "id": "b2-t1-q3",
+            "num": 3,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "According to the morning report, how much unpaid overtime do remote workers average per week?",
+            "options": [
+              "Four hours",
+              "Seven hours",
+              "Ten hours"
+            ],
+            "answer": 1,
+            "evidence": "the national benchmark published this morning puts the average at seven extra hours per week",
+            "whyWrong": {
+              "0": "4 giờ chỉ là con số phần lớn quản lý phỏng đoán ('guessed').",
+              "2": "10 giờ là mức nhân viên lo ngại, không phải số liệu báo cáo chính thức."
             },
-            {
-              id: "b2-t1-q4",
-              skill: "paraphrase",
-              prompt: "What does Nadia mean by saying juniors 'pick up those unwritten rules almost by osmosis'?",
-              options: [
-                "They read lengthy onboarding handbooks before starting work",
-                "They absorb informal workplace habits naturally by observing colleagues",
-                "They rely on automated tutorials built into design software",
-                "They imitate senior clients' communication styles during email threads"
-              ],
-              answer: 1,
-              evidence: "In an office, juniors pick up those unwritten rules almost by osmosis",
-              whyWrong: {
-                0: "Sai: cách học qua sổ tay là ngược lại với 'osmosis' và gần hơn với việc phải 'spell every expectation out' khi làm từ xa.",
-                2: "Sai: kỹ năng phần mềm đã rất tốt ('spotless'), vấn đề là kỹ năng ứng xử nơi công sở.",
-                3: "Sai: Nadia nói đến việc học qua nghe đồng nghiệp ngồi cạnh, không phải bắt chước khách hàng qua email."
-              },
-              fixTip: "Học nghĩa bóng 'by osmosis' (tiếp thu dần một cách tự nhiên nhờ sống/làm việc trong môi trường xung quanh) để chọn paraphrase chuẩn.",
-              vocabTags: ["unwritten rules", "by osmosis", "spell out", "push back"]
-            }
-          ]
-        },
-        {
-          num: 2,
-          type: "gap",
-          title: "Part 2 — Workplace Wellbeing Briefing",
-          instructions: "You will hear workplace psychologist Dr. Claire Whitaker giving a talk about preventing remote-team burnout. For questions 5–8, complete the sentences with a word or short phrase.",
-          formTitle: "Preventing Remote Burnout — Research Summary",
-          script: [
-            { qId: "b2-t1-q5", speaker: "Dr. Claire Whitaker", voice: "female_au", text: "When our lab began studying distributed teams two years ago, we expected to collect around three hundred surveys. In the end, valid diaries came back from four hundred and eighty employees across Europe and North America." },
-            { qId: "b2-t1-q6", speaker: "Dr. Claire Whitaker", voice: "female_au", text: "Interestingly, cutting meetings by half didn't fix evening exhaustion on its own. The real drop happened only when teams agreed to a strict digital shutdown lasting twelve hours overnight—usually starting at seven p.m. and lifting at seven the next morning." },
-            { qId: "b2-t1-q7", speaker: "Dr. Claire Whitaker", voice: "female_au", text: "To stop people falling behind on updates without adding yet another video grid, the highest-scoring firms swapped routine Monday status calls for short voice memos recorded asynchronously." },
-            { qId: "b2-t1-q8", speaker: "Dr. Claire Whitaker", voice: "female_au", text: "Finally, trust erodes almost overnight if leaders equate visibility with effort. Our guidelines advise managers never to monitor keystrokes, because tracking activity destroys ownership far faster than missed deadlines ever do." }
-          ],
-          questions: [
-            {
-              id: "b2-t1-q5",
-              skill: "detail_num",
-              prompt: "Dr. Whitaker's final dataset included completed diaries from ______ remote employees.",
-              answer: "480",
-              accept: ["480", "four hundred and eighty", "four hundred eighty"],
-              hint: "Số lượng nhân viên thực tế hoàn thành nhật ký (không phải con số dự kiến ban đầu).",
-              evidence: "In the end, valid diaries came back from four hundred and eighty employees across Europe and North America.",
-              whyWrong: "Dễ ghi nhầm '300' là con số dự kiến ban đầu ('expected to collect around three hundred') thay vì kết quả thực tế '480'.",
-              fixTip: "Chờ cụm chốt kết quả 'In the end...' sau khi người nói nêu kỳ vọng ban đầu rồi mới ghi con số.",
-              vocabTags: ["distributed teams", "valid diaries", "in the end"]
+            "fixTip": "Gắn nhãn nhanh từng con số khi nghe: 'managers guessed' = 4, 'staff feared' = 10, 'benchmark' = 7.",
+            "vocabTags": [
+              "unpaid overtime",
+              "benchmark",
+              "short bursts"
+            ]
+          },
+          {
+            "id": "b2-t1-q4",
+            "num": 4,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "What benefit does Ben mention about switching to recorded video updates?",
+            "options": [
+              "They make team discussions feel more lively",
+              "They allow him to skip checking colleagues' work entirely",
+              "They let him work without being interrupted mid-task"
+            ],
+            "answer": 2,
+            "evidence": "Because I don't have to drop everything mid-sketch to join a live call, I can finally finish a full concept",
+            "whyWrong": {
+              "0": "Không ai nói bản ghi sống động hơn; Chloe ban đầu còn lo mất tinh thần làm việc nhóm.",
+              "1": "Ben vẫn xem video của mọi người lúc uống cà phê chứ không hề bỏ qua."
             },
-            {
-              id: "b2-t1-q6",
-              skill: "detail_num",
-              prompt: "Evening exhaustion fell sharply once teams committed to an overnight digital shutdown lasting ______.",
-              answer: "12 hours",
-              accept: ["12 hours", "twelve hours", "12 hrs", "twelve hrs"],
-              hint: "Khoảng thời gian ngắt kết nối kỹ thuật số mỗi đêm.",
-              evidence: "a strict digital shutdown lasting twelve hours overnight—usually starting at seven p.m. and lifting at seven the next morning.",
-              whyWrong: "Dễ điền nhầm mốc giờ 'seven p.m.' hoặc 'half' (từ việc cắt một nửa cuộc họp) thay vì tổng thời lượng '12 hours'.",
-              fixTip: "Nhìn kỹ giới từ 'lasting ______' đòi hỏi độ dài thời gian chứ không phải giờ bắt đầu.",
-              vocabTags: ["digital shutdown", "lifting at", "evening exhaustion"]
+            "fixTip": "Đối chiếu cách diễn đạt tương đương: 'don't have to drop everything mid-sketch' = 'without being interrupted mid-task'.",
+            "vocabTags": [
+              "screen recordings",
+              "sceptical",
+              "concept"
+            ]
+          },
+          {
+            "id": "b2-t1-q5",
+            "num": 5,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "Which expense does the company refuse to reimburse under the new policy?",
+            "options": [
+              "External keyboards and headsets",
+              "Home internet and utility bills",
+              "Ergonomic chairs approved by facilities"
+            ],
+            "answer": 1,
+            "evidence": "we still cannot cover monthly broadband bills or electricity costs under the current tax rules",
+            "whyWrong": {
+              "0": "Tai nghe và bàn phím rời được hoàn tiền tự động tới 400 bảng.",
+              "2": "Ghế công thái học vẫn được duyệt nếu có xác nhận bằng văn bản từ bộ phận cơ sở vật chất."
             },
-            {
-              id: "b2-t1-q7",
-              skill: "paraphrase",
-              prompt: "Top-performing firms replaced standard Monday progress calls with brief ______.",
-              answer: "voice memos",
-              accept: ["voice memos", "voice memo"],
-              hint: "Hình thức cập nhật âm thanh ngắn không cần gọi video đồng thời.",
-              evidence: "the highest-scoring firms swapped routine Monday status calls for short voice memos recorded asynchronously.",
-              whyWrong: "Có thể ghi nhầm 'video grid' (chính là thứ họ muốn tránh) hoặc quên số nhiều 'memos' sau 'brief'.",
-              fixTip: "Khớp cấu trúc 'swapped X for Y' với 'replaced X with Y' để bắt đúng cụm 'voice memos'.",
-              vocabTags: ["status calls", "voice memos", "asynchronously"]
+            "fixTip": "Nghe kỹ động từ phủ định 'still cannot cover' để phân biệt khoản bị từ chối với khoản cần duyệt trước.",
+            "vocabTags": [
+              "reimburse",
+              "broadband bills",
+              "sign-off"
+            ]
+          },
+          {
+            "id": "b2-t1-q6",
+            "num": 6,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "Why does Greg wear formal shoes while working from his spare room?",
+            "options": [
+              "It creates a clear mental boundary between work and leisure",
+              "He frequently attends unexpected client meetings outdoors",
+              "His neighbour expects residents to dress professionally"
+            ],
+            "answer": 0,
+            "evidence": "my brain switches out of weekend mode—and taking them off at six signals the day is properly done",
+            "whyWrong": {
+              "1": "Anh nói rõ mình không có nơi nào để đi ngoài phòng làm việc ở nhà ('nowhere to go except my spare bedroom').",
+              "2": "Người hàng xóm còn bật cười chứ không hề yêu cầu anh ăn mặc chỉnh tề."
             },
-            {
-              id: "b2-t1-q8",
-              skill: "negation",
-              prompt: "The lab explicitly warns managers not to track employees' ______.",
-              answer: "keystrokes",
-              accept: ["keystrokes", "keystroke", "key strokes"],
-              hint: "Hành động gõ phím thường bị các phần mềm giám sát ghi lại.",
-              evidence: "Our guidelines advise managers never to monitor keystrokes",
-              whyWrong: "Dễ điền nhầm 'deadlines' hoặc 'visibility' vì hai từ đó nằm cùng câu, nhưng đối tượng bị cấm theo dõi trực tiếp là 'keystrokes'.",
-              fixTip: "Bắt cặp 'never to monitor' (bài nghe) tương ứng 'warns managers not to track' (đề bài) để nhặt đúng danh từ ngay sau động từ.",
-              vocabTags: ["equate with", "keystrokes", "erodes", "ownership"]
-            }
-          ]
-        },
-        {
-          num: 3,
-          type: "mcq",
-          title: "Part 3 — Extended Interview",
-          instructions: "You will hear an interview with occupational researcher Tomas Lindqvist about hybrid schedules and burnout. For questions 9–12, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t1-q9", speaker: "Priya Nair", voice: "female_uk", text: "Tomas, welcome back. Your latest report argues that remote work didn't cause today's burnout wave—it merely exposed something older. Could you unpack that?" },
-            { qId: "b2-t1-q9", speaker: "Tomas Lindqvist", voice: "male_us", text: "Certainly. People love blaming laptops on kitchen tables, as if geography itself were the culprit. What our longitudinal study points to is chronic overload and woolly priorities; working from home simply stripped away the commute that used to buffer those demands." },
-            { qId: "b2-t1-q9", speaker: "Priya Nair", voice: "female_uk", text: "So relocating everyone back to headquarters wouldn't magically fix morale." },
-            { qId: "b2-t1-q9", speaker: "Tomas Lindqvist", voice: "male_us", text: "Not a chance—it would only disguise the same workload behind longer travel hours." },
-
-            { qId: "b2-t1-q10", speaker: "Priya Nair", voice: "female_uk", text: "Still, plenty of respondents admit they log back on well past six. Is that mostly pressure from demanding bosses or clients across time zones?" },
-            { qId: "b2-t1-q10", speaker: "Tomas Lindqvist", voice: "male_us", text: "We assumed overseas clients would top the list, and direct manager messages certainly play a part on paper. Yet when we dug into the interviews, the biggest driver turned out to be employees' own guilt about looking idle if their status light went amber for twenty minutes." },
-            { qId: "b2-t1-q10", speaker: "Priya Nair", voice: "female_uk", text: "So they're essentially policing themselves." },
-            { qId: "b2-t1-q10", speaker: "Tomas Lindqvist", voice: "male_us", text: "Precisely—presenteeism simply moved from the office coat rack to the green dot on a chat app." },
-
-            { qId: "b2-t1-q11", speaker: "Priya Nair", voice: "female_uk", text: "Several governments and firms tested 'right-to-disconnect' charters last year. What separated the pilots that genuinely worked from those that fizzled out?" },
-            { qId: "b2-t1-q11", speaker: "Tomas Lindqvist", voice: "male_us", text: "Publishing a glossy charter achieves very little if senior directors keep firing off emails at ten at night. The turning point in successful companies was executive modelling—when department heads publicly scheduled delayed sends and stopped rewarding late-night heroics." },
-            { qId: "b2-t1-q11", speaker: "Priya Nair", voice: "female_uk", text: "Actions rather than slogans." },
-            { qId: "b2-t1-q11", speaker: "Tomas Lindqvist", voice: "male_us", text: "Exactly that. Policy only sticks once leadership proves it applies to them too." },
-
-            { qId: "b2-t1-q12", speaker: "Priya Nair", voice: "female_uk", text: "Finally, lots of commentators pitch the four-day week as the ultimate cure-all. Do you buy into that?" },
-            { qId: "b2-t1-q12", speaker: "Tomas Lindqvist", voice: "male_us", text: "I wouldn't go so far as to call it a silver bullet—compressing five days of chaos into four can actually backfire badly. That said, where teams ruthlessly prune unnecessary meetings first, the early retention numbers are genuinely encouraging. It's promising, provided firms do the groundwork." }
-          ],
-          questions: [
-            {
-              id: "b2-t1-q9",
-              skill: "main_idea",
-              prompt: "What is Tomas's central claim regarding remote work and burnout?",
-              options: [
-                "Working from kitchen tables directly reduces long-term creativity",
-                "Remote arrangements uncovered existing workload flaws rather than creating them",
-                "Returning to headquarters quickly boosts team morale and clarity",
-                "Long commutes remain the single biggest source of workplace anxiety"
-              ],
-              answer: 1,
-              evidence: "What our longitudinal study points to is chronic overload and woolly priorities; working from home simply stripped away the commute that used to buffer those demands.",
-              whyWrong: {
-                0: "Sai: không hề nói làm ở bàn bếp làm giảm sự sáng tạo dài hạn; ông chỉ lấy hình ảnh đó để phản bác cách đổ lỗi hời hợt.",
-                2: "Sai: Tomas khẳng định 'Not a chance' khi người dẫn hỏi quay về văn phòng có cứu tinh thần nhân viên không.",
-                3: "Sai: việc đi lại (commute) trước đây đóng vai trò làm vùng đệm (buffer), chứ không phải nguồn gây lo âu lớn nhất."
-              },
-              fixTip: "Tập trung vào mệnh đề 'What our longitudinal study points to...' để gom trọn luận điểm chính của cả đoạn.",
-              vocabTags: ["stripped away", "buffer", "woolly priorities", "longitudinal study"]
+            "fixTip": "Suy luận từ hành vi ẩn dụ: mang giày lúc bắt đầu và tháo giày lúc 6 giờ là nghi thức tạo ranh giới tâm lý.",
+            "vocabTags": [
+              "spare bedroom",
+              "signals",
+              "weekend mode"
+            ]
+          },
+          {
+            "id": "b2-t1-q7",
+            "num": 7,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What do Hannah and Lucas agree is the problem with their manager's late-night messages?",
+            "options": [
+              "They contain too many urgent instructions for the next morning",
+              "They force employees to miss weekly project deadlines",
+              "They still disrupt staff rest despite the disclaimer attached"
+            ],
+            "answer": 2,
+            "evidence": "Once my phone lights up in bed, I can't resist scanning the message and mentally drafting a response until two in the morning",
+            "whyWrong": {
+              "0": "Martin luôn ghi rõ không cần trả lời trước buổi sáng chứ không ra lệnh khẩn cấp.",
+              "1": "Cả hai không hề nhắc tới việc trễ hạn nộp dự án."
             },
-            {
-              id: "b2-t1-q10",
-              skill: "distractor",
-              prompt: "According to the interviews, what most commonly drove staff to log back on after six?",
-              options: [
-                "Urgent requests from clients located in distant time zones",
-                "Strict overtime quotas emailed directly by team supervisors",
-                "Fear of losing performance bonuses tied to chat-app logs",
-                "Self-imposed anxiety about appearing inactive on messaging tools"
-              ],
-              answer: 3,
-              evidence: "the biggest driver turned out to be employees' own guilt about looking idle if their status light went amber for twenty minutes.",
-              whyWrong: {
-                0: "Sai: khách hàng nước ngoài chỉ là giả định ban đầu ('We assumed overseas clients would top the list').",
-                1: "Sai: tin nhắn quản lý có góp phần nhưng không phải nguyên nhân lớn nhất, và không nhắc đến chỉ tiêu tăng ca.",
-                2: "Sai: đoạn thoại không đề cập đến việc trừ thưởng dựa trên nhật ký chat."
-              },
-              fixTip: "Đề phòng bẫy giả định ban đầu ('We assumed...'); đáp án thật luôn đi sau từ lật ngược 'Yet when we dug into...'.",
-              vocabTags: ["presenteeism", "looking idle", "status light", "turned out to be"]
+            "fixTip": "Tìm điểm đồng tình ('Totally!') sau nhận xét của Hannah rằng câu rào đón còn khiến cô thấy tệ hơn.",
+            "vocabTags": [
+              "project threads",
+              "disclaimer",
+              "schedule those drafts"
+            ]
+          },
+          {
+            "id": "b2-t1-q8",
+            "num": 8,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What does Nadia say actually reduces video-call fatigue?",
+            "options": [
+              "Switching to brighter studio lighting at a desk",
+              "Hiding your own image and pausing briefly between calls",
+              "Standing up throughout every client presentation"
+            ],
+            "answer": 1,
+            "evidence": "turning off self-view and taking a five-minute screen break between every call",
+            "whyWrong": {
+              "0": "Đèn chiếu sáng chỉ là cách nhiều người thử dùng, Nadia không khuyên cách này.",
+              "2": "Bàn đứng chạy bộ cũng chỉ là ví dụ bẫy trước khi cô nêu giải pháp thực sự ở câu sau."
             },
-            {
-              id: "b2-t1-q11",
-              skill: "main_idea",
-              prompt: "What mainly determined whether a 'right-to-disconnect' pilot succeeded?",
-              options: [
-                "Senior leaders consistently following the same after-hours boundaries themselves",
-                "Banning work email servers automatically between nine p.m. and seven a.m.",
-                "Distributing printed charters to every remote worker during onboarding",
-                "Offering extra holiday days to teams that reported zero weekend messages"
-              ],
-              answer: 0,
-              evidence: "The turning point in successful companies was executive modelling—when department heads publicly scheduled delayed sends and stopped rewarding late-night heroics.",
-              whyWrong: {
-                1: "Sai: không nhắc đến biện pháp khóa cứng máy chủ email tự động.",
-                2: "Sai: chính Tomas chê rằng bản hiến chương bóng bẩy ('glossy charter') chẳng giúp ích được mấy nếu sếp vẫn nhắn đêm.",
-                3: "Sai: không có chính sách thưởng ngày nghỉ phép trong phần trao đổi này."
-              },
-              fixTip: "Tìm cụm 'The turning point...' rồi ghép nghĩa với câu tóm tắt 'Actions rather than slogans' ngay sau đó.",
-              vocabTags: ["executive modelling", "fizzled out", "delayed sends", "sticks"]
+            "fixTip": "Nhận diện tín hiệu phản biện 'What genuinely relieves the strain, though' để bỏ qua các giải pháp phổ biến gây nhiễu.",
+            "vocabTags": [
+              "self-view",
+              "back to back",
+              "screen break"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 2,
+        "type": "gap",
+        "title": "Part 2 — Sentence Completion",
+        "instructions": "You will hear workplace consultant Owen Fletcher giving a talk about preventing burnout in remote teams. For questions 9–18, complete the sentences with a word or short phrase.",
+        "multiExtract": false,
+        "formTitle": "Preventing Burnout in Distributed Teams",
+        "script": [
+          {
+            "qId": "b2-t1-q9",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "Good afternoon, everyone. When my consultancy first pitched a study on hybrid burnout, our board suggested wrapping it up in six months. I pushed back, and we eventually followed forty distributed companies across a full 14 months so we could observe seasonal pressure points as well as quieter quarters."
+          },
+          {
+            "qId": "b2-t1-q10",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "One pattern jumped off the page almost immediately. Even when workloads were fairly realistic, staff hesitated to step away from their laptops because they worried silence might look like laziness. We coined the phrase silent overtime to capture those extra evenings spent nudging chat icons green purely to prove commitment."
+          },
+          {
+            "qId": "b2-t1-q11",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "Naturally, our team assumed junior recruits would struggle most with isolation while experienced leaders sailed through. Strangely enough, it turned out the opposite: senior managers had the hardest time switching off once they left their desk, routinely checking dashboards from the sofa long after dinner."
+          },
+          {
+            "qId": "b2-t1-q12",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "To cut down on endless back-and-forth across time zones, several firms tested a shared core collaboration window. Starting that block at nine left parents stressed, and noon felt too late for colleagues in Europe. In the end, teams that kicked off their shared window at 10:30 recorded dramatically fewer missed handovers."
+          },
+          {
+            "qId": "b2-t1-q13",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "Now, about daily task lists. Software firms love throwing yet another dashboard or shared tracking app at stressed employees. Ironically, my strongest personal recommendation is remarkably low-tech: keep a dedicated paper notebook on your desk, jot down just three priorities every morning, and close every other tab."
+          },
+          {
+            "qId": "b2-t1-q14",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "Of course, scheduling tricks only go so far if people feel constantly monitored. That is why the closing workshop in our programme ignores productivity software entirely and focuses on rebuilding trust between colleagues who have only ever seen each other as tiny squares on a screen."
+          },
+          {
+            "qId": "b2-t1-q15",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "Practical home conditions matter enormously too, especially for younger staff sharing flats. When we read through nearly two thousand open-ended survey comments, the single biggest gripe from people working at kitchen tables wasn't cramped screens—it was excessive background noise disrupting client calls."
+          },
+          {
+            "qId": "b2-t1-q16",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "Timing feedback matters just as much as setting. In our team handbook we now tell managers never to hold formal performance reviews on a Friday afternoon, because even mild criticism lingers all weekend when staff can't immediately ask follow-up questions."
+          },
+          {
+            "qId": "b2-t1-q17",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "Does any of this show up in hard data? We were hoping for a ten or fifteen percent dip in short-term absences. Instead, after twelve of our client companies banned routine weekend emails, average sick-leave requests dropped by 28 percent within two quarters."
+          },
+          {
+            "qId": "b2-t1-q18",
+            "speaker": "Owen",
+            "voice": "male_uk",
+            "text": "So if you take only one lesson home today, let it be this: yoga vouchers and snack boxes look great in recruitment adverts, yet long-term wellbeing depends far less on flashy office perks and far more on clear boundaries that everyone—especially leadership—actually respects."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t1-q9",
+            "num": 9,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Owen's consultancy tracked forty companies over a total period of ______ .",
+            "hint": "Khoảng thời gian (số + tháng)",
+            "answer": "14 months",
+            "accept": [
+              "14 months",
+              "fourteen months"
+            ],
+            "evidence": "followed forty distributed companies across a full 14 months",
+            "whyWrong": "Dễ ghi nhầm con số đề xuất ban đầu là 'six months' thay vì thời lượng thực tế '14 months'.",
+            "fixTip": "Nghe hết câu phản biện 'I pushed back, and we eventually...' để chốt số thực tế.",
+            "vocabTags": [
+              "distributed companies",
+              "seasonal pressure",
+              "quarters"
+            ]
+          },
+          {
+            "id": "b2-t1-q10",
+            "num": 10,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "Owen uses the term ______ to describe staying online late simply to appear busy.",
+            "hint": "Cụm 2 từ tiếng Anh",
+            "answer": "silent overtime",
+            "accept": [
+              "silent overtime"
+            ],
+            "evidence": "coined the phrase silent overtime to capture those extra evenings",
+            "whyWrong": "Cần chép đúng cụm thuật ngữ Owen đặt ra, tránh tự diễn đạt lại bằng 'extra evenings'.",
+            "fixTip": "Cụm 'coined the phrase' luôn báo hiệu chính xác thuật ngữ cần điền vào chỗ trống.",
+            "vocabTags": [
+              "silent overtime",
+              "commitment",
+              "workloads"
+            ]
+          },
+          {
+            "id": "b2-t1-q11",
+            "num": 11,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "Unlike junior recruits, senior managers struggled most with ______ after leaving their desk.",
+            "hint": "Cụm động từ V-ing (2 từ)",
+            "answer": "switching off",
+            "accept": [
+              "switching off"
+            ],
+            "evidence": "senior managers had the hardest time switching off once they left their desk",
+            "whyWrong": "Dễ điền nhầm 'isolation' (khó khăn người nghe đoán của nhân viên mới) thay vì khó khăn thật của cấp quản lý.",
+            "fixTip": "Chú ý cụm đảo chiều 'it turned out the opposite' để bám đúng chủ ngữ 'senior managers'.",
+            "vocabTags": [
+              "switching off",
+              "junior recruits",
+              "dashboards"
+            ]
+          },
+          {
+            "id": "b2-t1-q12",
+            "num": 12,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Teams saw fewer missed handovers when their core collaboration window began at ______ .",
+            "hint": "Giờ (vd: 10:30)",
+            "answer": "10:30",
+            "accept": [
+              "10:30",
+              "10.30",
+              "ten thirty",
+              "half past ten"
+            ],
+            "evidence": "kicked off their shared window at 10:30 recorded dramatically fewer missed handovers",
+            "whyWrong": "Trong bài có nhắc 'nine' và 'noon' làm phương án gây nhiễu trước khi chốt mốc thành công '10:30'.",
+            "fixTip": "Loại trừ các khung giờ bị chê ('stressed', 'too late') để bắt đúng giờ được giữ lại.",
+            "vocabTags": [
+              "core collaboration window",
+              "handovers",
+              "time zones"
+            ]
+          },
+          {
+            "id": "b2-t1-q13",
+            "num": 13,
+            "type": "gap",
+            "skill": "distractor",
+            "prompt": "Instead of using another shared tracking app, Owen advises keeping a dedicated ______ notebook.",
+            "hint": "1 tính từ/danh từ chỉ chất liệu",
+            "answer": "paper",
+            "accept": [
+              "paper"
+            ],
+            "evidence": "keep a dedicated paper notebook on your desk",
+            "whyWrong": "Đề bài hỏi chất liệu quyển sổ ('notebook' đã có sẵn sau chỗ trống) nên không được lặp lại 'paper notebook'.",
+            "fixTip": "Luôn kiểm tra từ đứng ngay sau chỗ trống trước khi viết để tránh thừa từ lặp nghĩa.",
+            "vocabTags": [
+              "low-tech",
+              "priorities",
+              "tracking app"
+            ]
+          },
+          {
+            "id": "b2-t1-q14",
+            "num": 14,
+            "type": "gap",
+            "skill": "main_idea",
+            "prompt": "The programme's final workshop concentrates on rebuilding ______ among colleagues working remotely.",
+            "hint": "1 danh từ trừu tượng",
+            "answer": "trust",
+            "accept": [
+              "trust"
+            ],
+            "evidence": "focuses on rebuilding trust between colleagues who have only ever seen each other",
+            "whyWrong": "Đừng ghi 'productivity software' vì phần hội thảo cuối tuyên bố bỏ qua phần mềm đó.",
+            "fixTip": "Cụm 'ignores X entirely and focuses on Y' chỉ thẳng đáp án đúng là Y.",
+            "vocabTags": [
+              "rebuilding trust",
+              "monitored",
+              "closing workshop"
+            ]
+          },
+          {
+            "id": "b2-t1-q15",
+            "num": 15,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "Staff working from shared kitchens complained mainly about excessive ______ during calls.",
+            "hint": "Cụm 2 danh từ",
+            "answer": "background noise",
+            "accept": [
+              "background noise"
+            ],
+            "evidence": "it was excessive background noise disrupting client calls",
+            "whyWrong": "Nhiều bạn nghe lướt tưởng 'cramped screens' là lý do chính nhưng câu nói phủ định điều đó.",
+            "fixTip": "Cấu trúc 'wasn't X—it was Y' giúp bạn tách nhanh nguyên nhân thật khỏi bẫy.",
+            "vocabTags": [
+              "background noise",
+              "open-ended",
+              "gripe"
+            ]
+          },
+          {
+            "id": "b2-t1-q16",
+            "num": 16,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "Owen's handbook advises managers never to schedule formal reviews on a ______ afternoon.",
+            "hint": "Tên một ngày trong tuần",
+            "answer": "Friday",
+            "accept": [
+              "Friday",
+              "friday"
+            ],
+            "evidence": "never to hold formal performance reviews on a Friday afternoon",
+            "whyWrong": "Nhớ viết hoa tên thứ trong tuần và không ghi thêm từ 'afternoon' vì đã có sẵn trên đề.",
+            "fixTip": "Nghe chính xác trạng từ phủ định mạnh 'never' đi kèm cụm thời gian.",
+            "vocabTags": [
+              "performance reviews",
+              "lingers",
+              "follow-up questions"
+            ]
+          },
+          {
+            "id": "b2-t1-q17",
+            "num": 17,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Once weekend emails were banned, average sick-leave requests fell by ______ percent.",
+            "hint": "Con số (không lặp chữ percent)",
+            "answer": "28",
+            "accept": [
+              "28",
+              "twenty-eight",
+              "28%"
+            ],
+            "evidence": "average sick-leave requests dropped by 28 percent within two quarters",
+            "whyWrong": "Coi chừng nhầm mức kỳ vọng 'ten or fifteen' hoặc số công ty 'twelve' với tỷ lệ giảm thực tế '28'.",
+            "fixTip": "Ghi đúng con số đứng sau 'dropped by' và bỏ chữ 'percent' nếu đề đã in sẵn.",
+            "vocabTags": [
+              "sick-leave requests",
+              "short-term absences",
+              "two quarters"
+            ]
+          },
+          {
+            "id": "b2-t1-q18",
+            "num": 18,
+            "type": "gap",
+            "skill": "inference",
+            "prompt": "Owen concludes that sustainable wellbeing relies most on respected, clear ______ .",
+            "hint": "1 danh từ số nhiều",
+            "answer": "boundaries",
+            "accept": [
+              "boundaries"
+            ],
+            "evidence": "long-term wellbeing depends far less on flashy office perks and far more on clear boundaries",
+            "whyWrong": "Tránh chép nhầm 'office perks' (những thứ bị đánh giá là kém quan trọng hơn).",
+            "fixTip": "Cấu trúc 'far less on X and far more on Y' luôn đặt đáp án cốt lõi ở vế sau.",
+            "vocabTags": [
+              "clear boundaries",
+              "office perks",
+              "wellbeing"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 3,
+        "type": "matching",
+        "title": "Part 3 — Multiple Matching",
+        "instructions": "You will hear five short extracts in which people talk about adapting to remote or hybrid work. For questions 19–23, choose from the list (A–H) what each speaker says about the experience. Use the letters only once. There are three extra letters which you do not need to use.",
+        "multiExtract": true,
+        "matchingHeading": "Adapting to remote work (A–H)",
+        "options": [
+          {
+            "key": "A",
+            "text": "It unexpectedly lowered my monthly commuting and meal expenses."
+          },
+          {
+            "key": "B",
+            "text": "It forced me to redesign a shared space in my home to stay focused."
+          },
+          {
+            "key": "C",
+            "text": "It helped me build closer relationships with teammates abroad."
+          },
+          {
+            "key": "D",
+            "text": "It made separating professional duties from family time far harder."
+          },
+          {
+            "key": "E",
+            "text": "It improved my physical health because I had time to exercise before work."
+          },
+          {
+            "key": "F",
+            "text": "It prompted me to turn down a promotion that required daily office travel."
+          },
+          {
+            "key": "G",
+            "text": "It initially left me feeling cut off from informal workplace decisions."
+          },
+          {
+            "key": "H",
+            "text": "It gave me confidence to launch a freelance consultancy of my own."
+          }
+        ],
+        "script": [
+          {
+            "qId": "b2-t1-q19",
+            "extractGroup": "s1",
+            "speaker": "Speaker 1",
+            "voice": "female_us",
+            "text": "When our firm closed the regional branch, I figured I'd just camp out at the dining table with my laptop. Two weeks later I was losing my mind because my partner uses that exact room for music lessons every afternoon. In the end we measured up the landing, installed a folding timber desk, and put up acoustic panels so I could actually concentrate without nagging anyone."
+          },
+          {
+            "qId": "b2-t1-q20",
+            "extractGroup": "s2",
+            "speaker": "Speaker 2",
+            "voice": "male_uk",
+            "text": "Friends assumed I'd put on weight raiding the fridge all day, and for the first month they weren't wrong. What surprised me was how quickly skipping the ninety-minute train ride transformed my mornings. Instead of squeezing onto a packed carriage at seven, I started jogging around the park every day before logging on, and my doctor says my blood pressure has never looked better."
+          },
+          {
+            "qId": "b2-t1-q21",
+            "extractGroup": "s3",
+            "speaker": "Speaker 3",
+            "voice": "female_au",
+            "text": "I'm a reasonably confident designer, so I never thought being away from headquarters would bother me. Yet during the first six months I'd join Monday calls only to discover two colleagues had already thrashed out a major layout change while grabbing coffee in the corridor. Feeling outside the loop like that stung until we started putting every quick decision into a shared log."
+          },
+          {
+            "qId": "b2-t1-q22",
+            "extractGroup": "s4",
+            "speaker": "Speaker 4",
+            "voice": "male_us",
+            "text": "Honestly, I saved barely anything on lunches because I just spent more on good coffee beans and utility bills. My real headache wasn't financial at all—it was the blurry line between Dad and Team Lead. My laptop sat inches from the kids' homework pile, so I'd answer 'just one urgent ticket' while dinner went cold and never felt completely present with either."
+          },
+          {
+            "qId": "b2-t1-q23",
+            "extractGroup": "s5",
+            "speaker": "Speaker 5",
+            "voice": "female_uk",
+            "text": "I've often thought about setting up independently as a consultant, though the mortgage has always kept me sensible. Still, working flexibly showed me what genuinely matters. When head office offered me a senior director role last spring—lovely salary bump, too—the catch was being on-site five days a week in London. I thanked them warmly and passed; keeping two calm mornings at home with my ageing mum was worth more."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t1-q19",
+            "num": 19,
+            "type": "matching",
+            "skill": "paraphrase",
+            "prompt": "Speaker 1 — Redesigning the workspace",
+            "answer": "B",
+            "evidence": "measured up the landing, installed a folding timber desk, and put up acoustic panels",
+            "whyWrong": "Không chọn A hay H vì người nói không hề nhắc tiết kiệm chi phí hay mở công ty tư vấn.",
+            "fixTip": "Kết nối chi tiết cụ thể (lắp bàn gấp, tấm cách âm trên chiếu nghỉ) với ý khái quát 'redesign a shared space'.",
+            "vocabTags": [
+              "acoustic panels",
+              "folding timber desk",
+              "concentrate"
+            ]
+          },
+          {
+            "id": "b2-t1-q20",
+            "num": 20,
+            "type": "matching",
+            "skill": "negation",
+            "prompt": "Speaker 2 — Morning routine change",
+            "answer": "E",
+            "evidence": "started jogging around the park every day before logging on, and my doctor says my blood pressure has never looked better",
+            "whyWrong": "Có bẫy về việc đi tàu và tủ lạnh nhưng không có ý nào nói tiết kiệm tiền đi lại (A).",
+            "fixTip": "Bỏ qua dự đoán ban đầu ('put on weight') và bám kết quả thật ở cuối đoạn.",
+            "vocabTags": [
+              "packed carriage",
+              "blood pressure",
+              "transformed"
+            ]
+          },
+          {
+            "id": "b2-t1-q21",
+            "num": 21,
+            "type": "matching",
+            "skill": "inference",
+            "prompt": "Speaker 3 — Headquarters communication",
+            "answer": "G",
+            "evidence": "two colleagues had already thrashed out a major layout change while grabbing coffee in the corridor",
+            "whyWrong": "Không chọn C vì mối quan hệ với đồng nghiệp nước ngoài không phải điều được nói đến ở đây.",
+            "fixTip": "Suy luận từ cụm 'outside the loop' và chuyện chốt ý ở hành lang sang phương án G.",
+            "vocabTags": [
+              "thrashed out",
+              "outside the loop",
+              "shared log"
+            ]
+          },
+          {
+            "id": "b2-t1-q22",
+            "num": 22,
+            "type": "matching",
+            "skill": "main_idea",
+            "prompt": "Speaker 4 — Work and family overlap",
+            "answer": "D",
+            "evidence": "it was the blurry line between Dad and Team Lead",
+            "whyWrong": "Phương án A là bẫy lớn vì người nói khẳng định rõ 'saved barely anything on lunches'.",
+            "fixTip": "Tập trung vào mệnh đề 'My real headache wasn't financial at all—it was...' để bắt chủ ý chính.",
+            "vocabTags": [
+              "blurry line",
+              "utility bills",
+              "present"
+            ]
+          },
+          {
+            "id": "b2-t1-q23",
+            "num": 23,
+            "type": "matching",
+            "skill": "distractor",
+            "prompt": "Speaker 5 — Career choice",
+            "answer": "F",
+            "evidence": "offered me a senior director role last spring—lovely salary bump, too—the catch was being on-site five days a week in London. I thanked them warmly and passed",
+            "whyWrong": "Phương án H là bẫy trực tiếp vì cô từng nghĩ tới làm tự do nhưng khoản vay nhà khiến cô chưa làm.",
+            "fixTip": "Nghe kỹ thành ngữ 'I thanked them warmly and passed' nghĩa là từ chối lời đề nghị thăng chức.",
+            "vocabTags": [
+              "salary bump",
+              "on-site",
+              "ageing"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 4,
+        "type": "mcq",
+        "title": "Part 4 — Interview",
+        "instructions": "You will hear an interview with Callum Reid, an engineering director whose software company switched to a four-day remote week. For questions 24–30, choose the best answer (A, B or C).",
+        "multiExtract": false,
+        "script": [
+          {
+            "qId": "b2-t1-q24",
+            "speaker": "Host",
+            "voice": "female_uk",
+            "text": "My guest today is Callum Reid, who runs engineering at a software company that cut its remote working week to four days last year. Callum, people often assume tech firms do that to grab headlines and attract graduates. Was that your motive?"
+          },
+          {
+            "qId": "b2-t1-q24",
+            "speaker": "Callum",
+            "voice": "male_au",
+            "text": "I wish it had been that glamorous! Recruitment was fine, and our board certainly didn't ask for publicity. The brutal truth is that three senior developers handed in their notice within six weeks, all citing chronic exhaustion from endless online sprints. We had to shake up how we worked before we lost the core team keeping the platform alive."
+          },
+          {
+            "qId": "b2-t1-q25",
+            "speaker": "Host",
+            "voice": "female_uk",
+            "text": "And once you kicked off the pilot—keeping everyone on full pay while dropping Fridays—what caught you off guard during that very first month?"
+          },
+          {
+            "qId": "b2-t1-q25",
+            "speaker": "Callum",
+            "voice": "male_au",
+            "text": "Honestly, I braced myself for missed release dates and frantic Monday mornings. Neither happened. What genuinely stunned me was how quickly staff voluntarily cut meeting lengths in half—without me sending a single memo. The moment Friday vanished, nobody could tolerate a rambling hour-long catch-up that could easily fit in a paragraph."
+          },
+          {
+            "qId": "b2-t1-q26",
+            "speaker": "Host",
+            "voice": "female_uk",
+            "text": "Investors obviously wanted hard proof that customers wouldn't suffer. Which figure finally persuaded your board that the schedule was actually working?"
+          },
+          {
+            "qId": "b2-t1-q26",
+            "speaker": "Callum",
+            "voice": "male_au",
+            "text": "They yawned at our employee happiness polls, predictably. What changed their tone overnight was support speed. While subscription growth stayed steady at twelve percent—pretty much our usual pace—average client response times fell by eighteen percent, simply because rested engineers spotted root causes far faster."
+          },
+          {
+            "qId": "b2-t1-q27",
+            "speaker": "Host",
+            "voice": "female_uk",
+            "text": "Still, no schedule is a magic cure. Is there any recurring headache that survived the switch?"
+          },
+          {
+            "qId": "b2-t1-q27",
+            "speaker": "Callum",
+            "voice": "male_au",
+            "text": "Oh, plenty, if I'm honest. The biggest one is onboarding newcomers. Veteran staff already know where every technical note lives, whereas brand-new hires still feel slightly marooned without sitting next to a buddy on their first couple of weeks. Dropping a day didn't fix that at all; we had to pair every newcomer with a dedicated mentor on Mondays."
+          },
+          {
+            "qId": "b2-t1-q28",
+            "speaker": "Host",
+            "voice": "female_uk",
+            "text": "Some executives reading about your trial say they'd only dare try remote flexibility if they could install activity-monitoring software on laptops. What's your reaction to that?"
+          },
+          {
+            "qId": "b2-t1-q28",
+            "speaker": "Callum",
+            "voice": "male_au",
+            "text": "Look, I can understand why nervous managers reach for mouse-jiggle detectors when they've spent twenty years measuring loyalty by hours in a chair. Still, all those tools actually guarantee is that your brightest people spend their energy faking keystrokes—or updating their CVs. You can't track creative problem-solving by counting clicks."
+          },
+          {
+            "qId": "b2-t1-q29",
+            "speaker": "Host",
+            "voice": "female_uk",
+            "text": "Since your engineers live in Auckland, London, and Toronto, how did you stop Monday mornings turning into chaos?"
+          },
+          {
+            "qId": "b2-t1-q29",
+            "speaker": "Callum",
+            "voice": "male_au",
+            "text": "The rule that saved us was forcing every outgoing team on Thursday afternoon to write a five-bullet handover summary before logging off. Nothing fancy—just what's finished, what's blocked, and who owns the next step. Without that brief written routine, the first team waking up on Monday wasted three hours playing detective."
+          },
+          {
+            "qId": "b2-t1-q30",
+            "speaker": "Host",
+            "voice": "female_uk",
+            "text": "Finally, Callum, if a tiny ten-person startup is listening and wants to copy your exact blueprint tomorrow, what would you tell them?"
+          },
+          {
+            "qId": "b2-t1-q30",
+            "speaker": "Callum",
+            "voice": "male_au",
+            "text": "Don't copy it blindly. A four-day week looks wonderfully neat on a slide deck, yet when you only have ten people covering urgent outages around the clock, squeezing five days of chaos into four just burns everyone out faster. Tidy up your processes first, trim pointless meetings for a month, and only then decide whether cutting hours is sustainable."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t1-q24",
+            "num": 24,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "Why did Callum originally launch the four-day remote work trial?",
+            "options": [
+              "To attract media coverage and graduate applicants",
+              "To prevent exhausted senior engineers from quitting",
+              "To satisfy a formal request from the company board"
+            ],
+            "answer": 1,
+            "evidence": "three senior developers handed in their notice within six weeks, all citing chronic exhaustion from endless online sprints",
+            "whyWrong": {
+              "0": "Thu hút truyền thông và sinh viên mới chỉ là suy đoán phổ biến bị Callum phủ nhận.",
+              "2": "Hội đồng quản trị không hề yêu cầu làm điều đó để quảng bá hình ảnh."
             },
-            {
-              id: "b2-t1-q12",
-              skill: "inference",
-              prompt: "How does Tomas feel about adopting a four-day working week?",
-              options: [
-                "Convinced it should become mandatory across every industry immediately",
-                "Dismissive of its benefits after observing widespread burnout in trials",
-                "Cautiously optimistic as long as teams streamline workflows first",
-                "Reluctant to comment until five-year economic datasets are released"
-              ],
-              answer: 2,
-              evidence: "It's promising, provided firms do the groundwork.",
-              whyWrong: {
-                0: "Sai: ông bác bỏ cách nhìn cực đoan ('I wouldn't go so far as to call it a silver bullet').",
-                1: "Sai: ông đánh giá số liệu giữ chân nhân sự rất tích cực ('genuinely encouraging'), không hề gạt bỏ.",
-                3: "Sai: ông vẫn nêu quan điểm rõ ràng chứ không từ chối bình luận."
-              },
-              fixTip: "Cẩn thận với đáp án quá mạnh (mandatory, dismissive); cấu trúc 'promising, provided...' báo hiệu thái độ lạc quan có điều kiện.",
-              vocabTags: ["buy into", "silver bullet", "backfire", "do the groundwork"]
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // TEST 2 — Urban Cycling Lanes & Smart Cities
-    // =========================================================================
-    {
-      id: "b2-t2",
-      level: "B2",
-      index: 2,
-      free: true,
-      title: "Urban Cycling Lanes & Smart Cities",
-      topic: "Urban Planning",
-      durationMin: 14,
-      parts: [
-        {
-          num: 1,
-          type: "mcq",
-          title: "Part 1 — City Street Debates",
-          instructions: "You will hear people talking in four different urban-planning situations. For questions 1–4, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t2-q1", speaker: "Alistair", voice: "male_uk", text: "You looked pretty worried when the council wiped out six kerbside parking spots outside your bakery last spring." },
-            { qId: "b2-t2-q1", speaker: "Lina", voice: "female_us", text: "I was furious, to be honest! I assumed drivers would vanish overnight. Turns out footfall actually picked up once the pavement felt wider and cyclists started popping in for pastries." },
-            { qId: "b2-t2-q1", speaker: "Alistair", voice: "male_uk", text: "So relocating the delivery bay round the corner didn't hurt takings?" },
-            { qId: "b2-t2-q1", speaker: "Lina", voice: "female_us", text: "Only during the first fortnight while vans adjusted. Now trade's steadier than it was three years ago." },
-
-            { qId: "b2-t2-q2", speaker: "Gavin", voice: "male_au", text: "The press release boasts a forty percent surge in cycle trips along Mill Road since the kerbs went in. Does that figure check out?" },
-            { qId: "b2-t2-q2", speaker: "Rachel", voice: "female_uk", text: "Mostly, though that compares peak summer against a rainy January baseline. Strip out seasonality and the real ridership lift is closer to twenty-two percent." },
-            { qId: "b2-t2-q2", speaker: "Gavin", voice: "male_au", text: "Still respectable, I suppose. What about minor collisions?" },
-            { qId: "b2-t2-q2", speaker: "Rachel", voice: "female_uk", text: "Those fell by twenty-eight percent—far cleaner metric than the headline rush-hour count everyone keeps quoting." },
-
-            { qId: "b2-t2-q3", speaker: "Maya", voice: "female_us", text: "The new dockless e-bike scheme looks sleek in the town square, doesn't it?" },
-            { qId: "b2-t2-q3", speaker: "Omar", voice: "male_uk", text: "Sure, if you happen to live within a mile of the station. Out by the ring road where I commute from, you're lucky to spot a single charged bike by seven-thirty." },
-            { qId: "b2-t2-q3", speaker: "Maya", voice: "female_us", text: "I noticed the rebalancing vans mostly hover around the retail park." },
-            { qId: "b2-t2-q3", speaker: "Omar", voice: "male_uk", text: "Which defeats the point of calling it a city-wide network. Until outer suburbs get reliable coverage, folks there won't ditch their cars." },
-
-            { qId: "b2-t2-q4", speaker: "Freya", voice: "female_au", text: "I read the smart junction sensors were only funded to keep express buses moving on schedule." },
-            { qId: "b2-t2-q4", speaker: "Ken", voice: "male_us", text: "That was the original grant pitch, yes—buses were supposed to get priority at every red light. During the autumn trial, though, engineers discovered queues cleared faster when the sensors gave bikes a five-second head start instead." },
-            { qId: "b2-t2-q4", speaker: "Freya", voice: "female_au", text: "Really? And drivers didn't kick off?" },
-            { qId: "b2-t2-q4", speaker: "Ken", voice: "male_us", text: "Surprisingly little, because clearing the junction upfront stopped bikes weaving across car lanes." }
-          ],
-          questions: [
-            {
-              id: "b2-t2-q1",
-              skill: "paraphrase",
-              prompt: "What happened to Lina's bakery after parking spaces outside were removed?",
-              options: [
-                "Delivery costs doubled because vans parked several streets away",
-                "Customer numbers grew once more pedestrians and cyclists stopped by",
-                "Regular shoppers stopped visiting until winter parking returned",
-                "The council offered a partial rent discount for lost passing trade"
-              ],
-              answer: 1,
-              evidence: "Turns out footfall actually picked up once the pavement felt wider and cyclists started popping in for pastries.",
-              whyWrong: {
-                0: "Sai: không hề nói chi phí giao hàng tăng gấp đôi; chỉ hơi bất tiện hai tuần đầu.",
-                2: "Sai: khách hàng không bỏ đi; trái lại doanh thu giờ ổn định hơn cả ba năm trước.",
-                3: "Sai: không có thông tin nào về việc hội đồng thành phố giảm tiền thuê."
-              },
-              fixTip: "Nhớ cụm 'footfall picked up' (lượng khách ghé cửa hàng tăng lên) và 'popping in' (ghé nhanh qua mua).",
-              vocabTags: ["footfall", "picked up", "popping in", "fortnight"]
+            "fixTip": "Tìm câu chứa 'The brutal truth is that...' để nắm động cơ thực sự thay vì giả định của MC.",
+            "vocabTags": [
+              "handed in their notice",
+              "chronic exhaustion",
+              "shake up"
+            ]
+          },
+          {
+            "id": "b2-t1-q25",
+            "num": 25,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What surprised Callum most during the first month of the trial?",
+            "options": [
+              "Project release deadlines were regularly missed",
+              "He had to circulate memos to tighten meeting agendas",
+              "Employees shortened meetings on their own initiative"
+            ],
+            "answer": 2,
+            "evidence": "staff voluntarily cut meeting lengths in half—without me sending a single memo",
+            "whyWrong": {
+              "0": "Callum chuẩn bị tâm lý bị trễ hạn nhưng thực tế điều đó không hề xảy ra ('Neither happened').",
+              "1": "Anh không phải gửi bất kỳ bản thông báo nhắc nhở nào về thời lượng họp."
             },
-            {
-              id: "b2-t2-q2",
-              skill: "detail_num",
-              prompt: "Once seasonal weather differences are excluded, how much did cycling actually increase on Mill Road?",
-              options: [
-                "Forty percent",
-                "Fourteen percent",
-                "Twenty-eight percent",
-                "Twenty-two percent"
-              ],
-              answer: 3,
-              evidence: "Strip out seasonality and the real ridership lift is closer to twenty-two percent.",
-              whyWrong: {
-                0: "Sai: 40% là con số so sánh lệch mùa giữa hè cao điểm và tháng Giêng mưa gió.",
-                1: "Sai: 14% không xuất hiện trong đoạn hội thoại (bẫy nghe nhầm âm -teen/-ty).",
-                2: "Sai: 28% là mức giảm va chạm nhẹ (minor collisions), không phải lượng người đạp xe tăng thêm."
-              },
-              fixTip: "Ghi nhanh cặp 'số – ý nghĩa' khi nghe nhiều phần trăm liên tiếp: 40% thô, 22% thực tăng, 28% giảm va chạm.",
-              vocabTags: ["baseline", "seasonality", "ridership", "check out"]
+            "fixTip": "Nghe cụm 'What genuinely stunned me was...' để lọc đúng bất ngờ chính.",
+            "vocabTags": [
+              "voluntarily",
+              "rambling",
+              "caught off guard"
+            ]
+          },
+          {
+            "id": "b2-t1-q26",
+            "num": 26,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "Which statistic finally convinced the board to approve the new schedule?",
+            "options": [
+              "An 18% drop in average client response times",
+              "A 12% rise in monthly subscription growth",
+              "A high score in employee happiness surveys"
+            ],
+            "answer": 0,
+            "evidence": "average client response times fell by eighteen percent, simply because rested engineers spotted root causes far faster",
+            "whyWrong": {
+              "1": "Mức tăng 12% chỉ là tốc độ bình thường trước đó của công ty.",
+              "2": "Nhà đầu tư phớt lờ kết quả khảo sát mức độ hài lòng ('yawned at')."
             },
-            {
-              id: "b2-t2-q3",
-              skill: "main_idea",
-              prompt: "What is Omar's primary criticism of the dockless e-bike scheme?",
-              options: [
-                "It fails to serve outer neighbourhoods reliably enough to replace cars",
-                "The hourly rental fee is far higher than regular commuter rail passes",
-                "Bikes are frequently parked across narrow pavements near shops",
-                "Batteries overheat whenever temperatures exceed thirty degrees"
-              ],
-              answer: 0,
-              evidence: "Until outer suburbs get reliable coverage, folks there won't ditch their cars.",
-              whyWrong: {
-                1: "Sai: đoạn thoại không bàn đến giá thuê hay so sánh với vé tàu.",
-                2: "Sai: không có phàn nàn nào về việc xe chắn lối đi bộ gần cửa hàng.",
-                3: "Sai: không có chi tiết về pin quá nhiệt; vấn đề là xe dồn ở trung tâm và khu mua sắm."
-              },
-              fixTip: "Bám câu chốt của người nói ('Until outer suburbs get reliable coverage...') để xác định phàn nàn cốt lõi.",
-              vocabTags: ["rebalancing vans", "defeats the point", "reliable coverage", "ditch"]
+            "fixTip": "Bám cụm 'changed their tone overnight' để khớp đúng con số tạo ra bước ngoặt.",
+            "vocabTags": [
+              "response times",
+              "subscription growth",
+              "root causes"
+            ]
+          },
+          {
+            "id": "b2-t1-q27",
+            "num": 27,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "Which issue does Callum say the shorter week failed to solve?",
+            "options": [
+              "Veteran staff forgetting where notes were stored",
+              "New employees struggling to integrate remotely",
+              "Long delays in resolving customer outages"
+            ],
+            "answer": 1,
+            "evidence": "brand-new hires still feel slightly marooned without sitting next to a buddy on their first couple of weeks. Dropping a day didn't fix that at all",
+            "whyWrong": {
+              "0": "Nhân viên kỳ cựu vẫn nắm rõ nơi lưu tài liệu kỹ thuật.",
+              "2": "Thời gian phản hồi khách hàng thực tế đã nhanh hơn chứ không bị kéo dài."
             },
-            {
-              id: "b2-t2-q4",
-              skill: "distractor",
-              prompt: "How were the smart junction sensors actually configured after the autumn trial?",
-              options: [
-                "They kept express buses on green lights throughout every commute",
-                "They halted all bicycle traffic during peak evening congestion",
-                "They gave cyclists a five-second lead before releasing car lanes",
-                "They lengthened red lights near schools to calm residential speeds"
-              ],
-              answer: 2,
-              evidence: "engineers discovered queues cleared faster when the sensors gave bikes a five-second head start instead.",
-              whyWrong: {
-                0: "Sai: ưu tiên xe buýt chỉ là bản đề xuất xin tài trợ ban đầu ('original grant pitch').",
-                1: "Sai: ngược hoàn toàn — đèn cảm biến ưu tiên xe đạp đi trước, không hề chặn lại.",
-                3: "Sai: không nhắc đến đèn đỏ gần trường học trong đoạn trao đổi."
-              },
-              fixTip: "Chú ý từ khóa đối chiếu 'original grant pitch... though... instead' để không rơi vào bẫy mục tiêu cũ.",
-              vocabTags: ["grant pitch", "head start", "kick off", "weaving across"]
-            }
-          ]
-        },
-        {
-          num: 2,
-          type: "gap",
-          title: "Part 2 — Smart Corridor Briefing",
-          instructions: "You will hear civil engineer Malcolm Reid briefing local residents on Phase Two of a protected cycling corridor. For questions 5–8, complete the sentences with a word or short phrase.",
-          formTitle: "Westgate Cycling Corridor — Phase Two Notes",
-          script: [
-            { qId: "b2-t2-q5", speaker: "Malcolm Reid", voice: "male_uk", text: "Because riders will travel in both directions alongside cargo bikes, the narrowest sections won't drop below three point two metres—wider than the two-metre strip many cyclists struggled with during Phase One." },
-            { qId: "b2-t2-q6", speaker: "Malcolm Reid", voice: "male_uk", text: "Surface choice came up repeatedly at the consultation. Instead of painted concrete, contractors are laying permeable asphalt so rainwater drains rapidly and tyres grip properly in wet weather." },
-            { qId: "b2-t2-q7", speaker: "Malcolm Reid", voice: "male_uk", text: "I want to put one rumour to bed straight away: widening the path will not mean felling mature street trees, nor are we removing disabled bays outside the clinic." },
-            { qId: "b2-t2-q8", speaker: "Malcolm Reid", voice: "male_uk", text: "People often measure success by how fast commuters zip through. From an engineering standpoint, what matters far more to hesitant newcomers is predictability—knowing every crossing behaves the exact same way." }
-          ],
-          questions: [
-            {
-              id: "b2-t2-q5",
-              skill: "detail_num",
-              prompt: "Even at its narrowest points, the two-way corridor will measure at least ______ wide.",
-              answer: "3.2 metres",
-              accept: ["3.2 metres", "3.2 meters", "3.2m", "three point two metres", "three point two meters"],
-              hint: "Chiều rộng tối thiểu của giai đoạn hai (không phải làn 2 mét của giai đoạn một).",
-              evidence: "the narrowest sections won't drop below three point two metres",
-              whyWrong: "Dễ điền nhầm '2 metres' của Phase One vốn là bề rộng cũ bị phàn nàn quá hẹp.",
-              fixTip: "Nghe chính xác số thập phân 'three point two' và đối chiếu đơn vị 'metres' cho làn mới.",
-              vocabTags: ["cargo bikes", "two-way corridor", "drop below"]
+            "fixTip": "Nhận diện từ 'marooned' (cô lập) và câu phủ định 'didn't fix that at all'.",
+            "vocabTags": [
+              "onboarding",
+              "marooned",
+              "mentor"
+            ]
+          },
+          {
+            "id": "b2-t1-q28",
+            "num": 28,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What is Callum's attitude toward laptop activity-monitoring software?",
+            "options": [
+              "He thinks it works best for senior staff with twenty years' experience",
+              "He plans to introduce it only for underperforming teams",
+              "He believes it undermines trust and drives away top talent"
+            ],
+            "answer": 2,
+            "evidence": "all those tools actually guarantee is that your brightest people spend their energy faking keystrokes—or updating their CVs",
+            "whyWrong": {
+              "0": "Hai mươi năm là cách các quản lý cũ quen đo sự trung thành, không phải nhóm Callum đề xuất giám sát.",
+              "1": "Anh không có kế hoạch áp dụng công cụ này cho bất kỳ đội nào."
             },
-            {
-              id: "b2-t2-q6",
-              skill: "paraphrase",
-              prompt: "Contractors will surface the route with ______ to improve drainage and wet-weather grip.",
-              answer: "permeable asphalt",
-              accept: ["permeable asphalt"],
-              hint: "Loại vật liệu mặt đường cho phép nước mưa thấm thoát nhanh.",
-              evidence: "contractors are laying permeable asphalt so rainwater drains rapidly and tyres grip properly in wet weather.",
-              whyWrong: "Dễ viết 'painted concrete' nhưng đó là phương án cũ bị thay thế sau cụm 'Instead of...'.",
-              fixTip: "Bắt cụm 'Instead of painted concrete, contractors are laying...' để lấy đúng vật liệu thay thế.",
-              vocabTags: ["permeable asphalt", "drains rapidly", "grip"]
+            "fixTip": "Hiểu hàm ý của 'updating their CVs' = nhân sự giỏi nhất sẽ tìm việc mới và rời đi.",
+            "vocabTags": [
+              "keystrokes",
+              "loyalty",
+              "activity-monitoring"
+            ]
+          },
+          {
+            "id": "b2-t1-q29",
+            "num": 29,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "What made Monday handovers run smoothly across different time zones?",
+            "options": [
+              "Requiring a brief written update every Thursday afternoon",
+              "Holding a three-hour video handover call across all cities",
+              "Putting the Auckland team in charge of final approvals"
+            ],
+            "answer": 0,
+            "evidence": "forcing every outgoing team on Thursday afternoon to write a five-bullet handover summary before logging off",
+            "whyWrong": {
+              "1": "Ba giờ là khoảng thời gian lãng phí trước khi có quy tắc viết tóm tắt.",
+              "2": "Callum không giao quyền phê duyệt cuối cùng cho riêng nhóm Auckland."
             },
-            {
-              id: "b2-t2-q7",
-              skill: "negation",
-              prompt: "The engineer reassures residents that widening the lane will leave existing ______ untouched.",
-              answer: "street trees",
-              accept: ["street trees", "mature street trees", "disabled bays"],
-              hint: "Cảnh quan tự nhiên trên phố được giữ nguyên khi mở rộng làn xe (hoặc chỗ đậu xe cho người khuyết tật).",
-              evidence: "widening the path will not mean felling mature street trees, nor are we removing disabled bays outside the clinic.",
-              whyWrong: "Cần chú ý động từ 'felling' (đốn hạ cây) và phủ định 'will not mean'; nếu bỏ sót từ 'not' sẽ hiểu ngược nghĩa.",
-              fixTip: "Nhớ thành ngữ 'put a rumour to bed' báo hiệu người nói sắp bác bỏ nỗi lo sai của cư dân.",
-              vocabTags: ["put a rumour to bed", "felling", "disabled bays"]
+            "fixTip": "Nối 'five-bullet handover summary' với cách diễn đạt 'brief written update'.",
+            "vocabTags": [
+              "handover summary",
+              "blocked",
+              "playing detective"
+            ]
+          },
+          {
+            "id": "b2-t1-q30",
+            "num": 30,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What does Callum imply small startups should do before cutting work hours?",
+            "options": [
+              "Hire extra staff to cover weekend emergencies first",
+              "Streamline their existing workflows and cut unnecessary meetings",
+              "Postpone remote work until they have fifty employees"
+            ],
+            "answer": 1,
+            "evidence": "Tidy up your processes first, trim pointless meetings for a month, and only then decide whether cutting hours is sustainable",
+            "whyWrong": {
+              "0": "Callum không khuyên tuyển thêm người trực cuối tuần.",
+              "2": "Anh không đưa ra mốc 50 nhân viên trong lời khuyên."
             },
-            {
-              id: "b2-t2-q8",
-              skill: "inference",
-              prompt: "Malcolm believes new cyclists value ______ at junctions even more than sheer speed.",
-              answer: "predictability",
-              accept: ["predictability"],
-              hint: "Danh từ chỉ tính nhất quán, dễ đoán của cách bố trí các giao lộ.",
-              evidence: "what matters far more to hesitant newcomers is predictability—knowing every crossing behaves the exact same way.",
-              whyWrong: "Dễ ghi sai thành 'speed' dù đề bài nói 'even more than sheer speed', hoặc sai hậu tố danh từ thành 'predictable'.",
-              fixTip: "Cấu trúc 'what matters far more is...' luôn chỉ thẳng từ khóa cần điền ở dạng danh từ.",
-              vocabTags: ["hesitant newcomers", "predictability", "standpoint"]
-            }
-          ]
-        },
-        {
-          num: 3,
-          type: "mcq",
-          title: "Part 3 — Smart Mobility Panel",
-          instructions: "You will hear part of a panel discussion between transport historian Naomi Brooks, logistics manager Owen Gallagher and host Darren Cole. For questions 9–12, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t2-q9", speaker: "Darren Cole", voice: "male_uk", text: "Naomi, every time a mid-sized city plans bike infrastructure, politicians fly off to Copenhagen and try to import the blueprint wholesale. Why does that worry you?" },
-            { qId: "b2-t2-q9", speaker: "Naomi Brooks", voice: "female_uk", text: "Don't get me wrong—there's heaps to admire there. What older industrial towns shouldn't do is lift surface designs out of context without respecting local hills, narrow terraces and freight history. Copy the principles, sure, never the exact template." },
-            { qId: "b2-t2-q9", speaker: "Darren Cole", voice: "male_uk", text: "So topography and habits have to dictate the layout." },
-            { qId: "b2-t2-q9", speaker: "Naomi Brooks", voice: "female_uk", text: "Always—otherwise councils spend millions building showcase routes that barely connect real destinations." },
-
-            { qId: "b2-t2-q10", speaker: "Darren Cole", voice: "male_uk", text: "Owen, you run last-mile deliveries downtown. Rumour has it you were fiercely sceptical when electric cargo bikes first pitched for your fleet." },
-            { qId: "b2-t2-q10", speaker: "Owen Gallagher", voice: "male_au", text: "Oh, I laughed them out of the depot! I pictured drivers crawling uphill in the drizzle with half a parcel load. What won me over wasn't actually the green PR—it was watching our vans burn forty minutes a day circling for kerb space while cargo riders rolled straight to the doorway." },
-            { qId: "b2-t2-q10", speaker: "Darren Cole", voice: "male_uk", text: "So time savings sealed the deal." },
-            { qId: "b2-t2-q10", speaker: "Owen Gallagher", voice: "male_au", text: "Completely—and parking fines dropped to near zero inside two months." },
-
-            { qId: "b2-t2-q11", speaker: "Darren Cole", voice: "male_uk", text: "Bringing 'smart city' sensors back into the frame, Naomi—do real-time traffic apps actually move the needle on safety?" },
-            { qId: "b2-t2-q11", speaker: "Naomi Brooks", voice: "female_uk", text: "They make neat press photos, Darren, yet an algorithm cannot shield a cyclist from a lorry turning left across an unguarded lane. Physical geometry—tight corner radii, continuous kerbs—does ninety percent of the heavy lifting; software is just icing on the cake." },
-
-            { qId: "b2-t2-q12", speaker: "Darren Cole", voice: "male_uk", text: "Tech vendors promise unified 'mobility dashboards' will unlock zero-congestion streets within five years. What's your honest verdict?" },
-            { qId: "b2-t2-q12", speaker: "Naomi Brooks", voice: "female_uk", text: "I admire their optimism, though I've watched three generations of wonder-software fail to conjure extra asphalt out of thin air. Dashboards help planners diagnose bottlenecks, nothing more; claiming they'll erase congestion feels wildly oversold." }
-          ],
-          questions: [
-            {
-              id: "b2-t2-q9",
-              skill: "negation",
-              prompt: "What does Naomi warn older industrial cities NOT to do?",
-              options: [
-                "Consult international engineers before drafting safety guidelines",
-                "Invest municipal taxes in routes linking residential suburbs",
-                "Copy another city's physical road design without adapting it locally",
-                "Prioritise commercial freight history over pedestrian crossings"
-              ],
-              answer: 2,
-              evidence: "What older industrial towns shouldn't do is lift surface designs out of context without respecting local hills, narrow terraces and freight history.",
-              whyWrong: {
-                0: "Sai: bà vẫn khen có nhiều điều đáng học hỏi ('heaps to admire there'), chỉ phản đối sao chép máy móc.",
-                1: "Sai: ngược lại bà mong tuyến đường kết nối đúng các điểm đến thực tế.",
-                3: "Sai: bà bảo cần tôn trọng lịch sử vận tải hàng hóa và địa hình, chứ không bảo gạt bỏ lối qua đường."
-              },
-              fixTip: "Nghe cấu trúc 'What ... shouldn't do is...' và cụm 'Copy the principles, never the exact template' để chốt đúng ý phủ định.",
-              vocabTags: ["wholesale", "out of context", "showcase routes", "topography"]
+            "fixTip": "Nghe chuỗi động từ 'Tidy up your processes... trim pointless meetings' để nắm thông điệp ngầm.",
+            "vocabTags": [
+              "blindly",
+              "urgent outages",
+              "sustainable"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2-t2",
+    "level": "B2",
+    "index": 2,
+    "free": true,
+    "durationMin": 40,
+    "title": "Urban Cycling Lanes & Smart Cities",
+    "topic": "Urban Planning",
+    "parts": [
+      {
+        "num": 1,
+        "type": "mcq",
+        "title": "Part 1 — Multiple Choice (Short Extracts)",
+        "instructions": "You will hear people talking in eight different situations. For questions 1–8, choose the best answer (A, B or C).",
+        "multiExtract": true,
+        "script": [
+          {
+            "qId": "b2-t2-q1",
+            "speaker": "Sam",
+            "voice": "male_uk",
+            "text": "Have you ridden down the new River Street cycle track yet? The council spent months resurfacing it, and the traffic lights finally prioritise bikes before the bridge."
+          },
+          {
+            "qId": "b2-t2-q1",
+            "speaker": "Leah",
+            "voice": "female_au",
+            "text": "I tried it on Tuesday, and the smooth tarmac was brilliant—plus you don't share space with taxis during the bus-lane hours anymore. Honestly, though, the bit I appreciated most is that concrete kerb separating us from turning lorries; that's what used to put me off cycling there."
+          },
+          {
+            "qId": "b2-t2-q2",
+            "speaker": "Marco",
+            "voice": "male_us",
+            "text": "Look, I'll admit I shouted loudest at the consultation meeting when the city removed three parking bays outside my bakery to bolt down bike racks. I was convinced regulars in SUVs would vanish overnight. Funny how wrong you can be: those racks fill up by seven-thirty, and half the cyclists swing in for sourdough and espresso because it takes ten seconds to lock up instead of circling for a meter."
+          },
+          {
+            "qId": "b2-t2-q3",
+            "speaker": "Fiona",
+            "voice": "female_uk",
+            "text": "Thanks for tuning in to City Pulse. Engineers installed automatic counters along the North Canal path after complaints that nobody used it in winter. Last January we logged roughly 1,800 weekday trips, and our five-year target is 3,500. This month's verified total actually hit 2,400 riders a day—encouraging proof that momentum is building despite the drizzle."
+          },
+          {
+            "qId": "b2-t2-q4",
+            "speaker": "Devon",
+            "voice": "male_us",
+            "text": "Why don't more mid-sized cities just paint bright green stripes down existing roads? It's cheaper than pouring concrete and takes a single weekend to roll out."
+          },
+          {
+            "qId": "b2-t2-q4",
+            "speaker": "Maya",
+            "voice": "female_uk",
+            "text": "Paint looks great in brochures, Devon, until a delivery van treats it as a hazard-light parking bay. Without a raised divider that physically stops cars drifting in, nervous riders simply stay off the road altogether."
+          },
+          {
+            "qId": "b2-t2-q5",
+            "speaker": "Grant",
+            "voice": "male_au",
+            "text": "Before we wrap up tonight's briefing on the smart street-lamp upgrade, let me clear up a rumour circulating online. The new LED poles dim automatically when streets are empty to cut electricity bills, and tiny mounted sensors log nitrogen levels to track air quality. However, they contain no microphones and do not capture facial video of pedestrians—privacy rules strictly forbid it."
+          },
+          {
+            "qId": "b2-t2-q6",
+            "speaker": "Evelyn",
+            "voice": "female_uk",
+            "text": "I don't begrudge young people zipping to the station on those bright orange rental scooters, truly I don't. My only plea for the council is simple: paint marked drop-off bays at the end of the block. Last Thursday I counted four of them tipped sideways right across the dropped kerb outside the library, and with a walking frame I couldn't safely get past."
+          },
+          {
+            "qId": "b2-t2-q7",
+            "speaker": "Toby",
+            "voice": "male_uk",
+            "text": "Did you see those electric cargo bikes delivering crates to the bookshop this morning? They squeezed right through the medieval archway where diesel vans always get stuck blocking everyone."
+          },
+          {
+            "qId": "b2-t2-q7",
+            "speaker": "Nora",
+            "voice": "female_us",
+            "text": "Yes, and the shopkeeper told me they're half as loud—well, practically silent—compared with morning lorries. As long as couriers get small regional hubs to reload at the edge of town, diesel vans really have no business inside the old quarter."
+          },
+          {
+            "qId": "b2-t2-q8",
+            "speaker": "Kieran",
+            "voice": "male_au",
+            "text": "When downloads of our cycling route app stalled last autumn, I wasted a month redrawing the map colours and trimming battery usage after reading two grumpy reviews. It wasn't until we sat down with twenty regular riders that the real deal-breaker surfaced: the app kept promising 'gentle slopes' down roads steep enough to make people dismount and push."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t2-q1",
+            "num": 1,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What improvement on River Street impressed Leah the most?",
+            "options": [
+              "The physical barrier protecting cyclists from turning trucks",
+              "The newly timed traffic lights approaching the bridge",
+              "The smoother road surface painted next to the bus lane"
+            ],
+            "answer": 0,
+            "evidence": "the bit I appreciated most is that concrete kerb separating us from turning lorries",
+            "whyWrong": {
+              "1": "Đèn tín hiệu ưu tiên xe đạp chỉ do Sam nhắc mở đầu, không phải điểm Leah thích nhất.",
+              "2": "Mặt đường nhựa phẳng có được khen nhưng không phải yếu tố khiến cô ấn tượng nhất."
             },
-            {
-              id: "b2-t2-q10",
-              skill: "distractor",
-              prompt: "What finally persuaded Owen to add electric cargo bikes to his delivery fleet?",
-              options: [
-                "Faster doorstep drops compared with vans stuck hunting for parking",
-                "Generous municipal subsidies awarded for low-emission branding",
-                "Positive environmental coverage from local newspapers",
-                "Ability to carry heavier parcels up steep hills in winter rain"
-              ],
-              answer: 0,
-              evidence: "What won me over wasn't actually the green PR—it was watching our vans burn forty minutes a day circling for kerb space while cargo riders rolled straight to the doorway.",
-              whyWrong: {
-                1: "Sai: không hề nhắc đến trợ cấp thành phố trong lời Owen.",
-                2: "Sai: Owen gạt thẳng lý do hình ảnh xanh ('wasn't actually the green PR').",
-                3: "Sai: chở ít hàng và leo dốc dưới mưa là hình dung tiêu cực ban đầu khiến ông cười chê xe đạp hàng."
-              },
-              fixTip: "Nhận diện cấu trúc chẻ đôi 'What won me over wasn't A—it was B' để bỏ bẫy thông tin nhiễu.",
-              vocabTags: ["won me over", "green PR", "kerb space", "sealed the deal"]
+            "fixTip": "Tìm cụm so sánh nhất 'the bit I appreciated most' để lọc ra lựa chọn hàng đầu của người nói.",
+            "vocabTags": [
+              "concrete kerb",
+              "turning lorries",
+              "resurfacing"
+            ]
+          },
+          {
+            "id": "b2-t2-q2",
+            "num": 2,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "How has Marco's attitude changed since bike racks replaced parking spaces outside his shop?",
+            "options": [
+              "He regrets attending the council's public consultation meeting",
+              "He wants the city to restore at least one parking bay for SUVs",
+              "He now welcomes the racks because cyclists stop by more easily"
+            ],
+            "answer": 2,
+            "evidence": "those racks fill up by seven-thirty, and half the cyclists swing in for sourdough and espresso",
+            "whyWrong": {
+              "0": "Marco chỉ thừa nhận ban đầu mình phản đối gay gắt chứ không hối tiếc việc dự họp.",
+              "1": "Anh nhận ra mình đã sai và không còn đòi trả lại chỗ đậu ô tô nữa."
             },
-            {
-              id: "b2-t2-q11",
-              skill: "main_idea",
-              prompt: "What is Naomi's main point about road geometry versus traffic software?",
-              options: [
-                "Real-time sensors have completely replaced the need for raised kerbs",
-                "Software dashboards now handle ninety percent of urban crash prevention",
-                "Tight corner designs slow emergency lorries dangerously at junctions",
-                "Physical street layout plays a far larger role in safety than apps do"
-              ],
-              answer: 3,
-              evidence: "Physical geometry—tight corner radii, continuous kerbs—does ninety percent of the heavy lifting; software is just icing on the cake.",
-              whyWrong: {
-                0: "Sai: ngược lại, bà khẳng định phần mềm không thể bảo vệ người đi xe đạp khỏi xe tải rẽ trái.",
-                1: "Sai: con số 90% dành cho thiết kế vật lý ('physical geometry'), không phải phần mềm.",
-                2: "Sai: bà khen góc cua hẹp giúp tăng an toàn, không nói nó cản trở xe khẩn cấp."
-              },
-              fixTip: "Học hai thành ngữ 'do the heavy lifting' (gánh phần việc chính) và 'icing on the cake' (phần thêm cho đẹp) để nắm ý chính.",
-              vocabTags: ["move the needle", "heavy lifting", "icing on the cake", "corner radii"]
+            "fixTip": "Chú ý sự đảo chiều ở câu 'Funny how wrong you can be' để thấy thái độ hiện tại.",
+            "vocabTags": [
+              "parking bays",
+              "bike racks",
+              "consultation"
+            ]
+          },
+          {
+            "id": "b2-t2-q3",
+            "num": 3,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "How many weekday cycling trips were recorded along the North Canal path this month?",
+            "options": [
+              "1,800 trips a day",
+              "2,400 trips a day",
+              "3,500 trips a day"
+            ],
+            "answer": 1,
+            "evidence": "This month's verified total actually hit 2,400 riders a day",
+            "whyWrong": {
+              "0": "1.800 là số liệu của tháng Giêng năm trước.",
+              "2": "3.500 mới chỉ là mục tiêu cho 5 năm tới."
             },
-            {
-              id: "b2-t2-q12",
-              skill: "inference",
-              prompt: "How does Naomi view vendors' claims about 'mobility dashboards'?",
-              options: [
-                "Enthusiastically confident they will wipe out traffic jams by 2030",
-                "Politely sceptical, seeing them as diagnostic tools rather than cures",
-                "Hostile toward collecting any digital traffic data on public roads",
-                "Surprised that planners still refuse to adopt basic mapping apps"
-              ],
-              answer: 1,
-              evidence: "Dashboards help planners diagnose bottlenecks, nothing more; claiming they'll erase congestion feels wildly oversold.",
-              whyWrong: {
-                0: "Sai: 'I admire their optimism' là lối nói lịch sự trước khi phản biện bằng 'though', không phải tán đồng.",
-                2: "Sai: bà công nhận dashboard hữu ích để chẩn đoán điểm nghẽn, không hề phản đối thu thập dữ liệu.",
-                3: "Sai: không đề cập việc chuyên viên quy hoạch từ chối dùng bản đồ."
-              },
-              fixTip: "Cẩn thận với câu mở đầu lịch sự ('I admire their optimism, though...'); giọng đánh giá thật nằm ở cụm 'wildly oversold'.",
-              vocabTags: ["wildly oversold", "out of thin air", "bottlenecks", "honest verdict"]
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // TEST 3 — Streaming Media & Independent Cinema
-    // =========================================================================
-    {
-      id: "b2-t3",
-      level: "B2",
-      index: 3,
-      free: false,
-      title: "Streaming Media & Independent Cinema",
-      topic: "Arts & Entertainment",
-      durationMin: 15,
-      parts: [
-        {
-          num: 1,
-          type: "mcq",
-          title: "Part 1 — Film Industry Extracts",
-          instructions: "You will hear people talking in four different cinema and media situations. For questions 1–4, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t3-q1", speaker: "Claire", voice: "female_uk", text: "Why bother insisting on an exclusive cinema run when most indie viewers end up streaming the film anyway?" },
-            { qId: "b2-t3-q1", speaker: "Martin", voice: "male_au", text: "Because quiet releases vanish into a bottomless catalogue overnight. Even a modest three-week run gives critics something to review and lets audiences discover the title before algorithms bury it ten rows deep." },
-            { qId: "b2-t3-q1", speaker: "Claire", voice: "female_uk", text: "So cinemas act more like a launchpad than a final destination." },
-            { qId: "b2-t3-q1", speaker: "Martin", voice: "male_au", text: "Exactly—without that spark of theatrical buzz, streaming views barely register." },
-
-            { qId: "b2-t3-q2", speaker: "Zoe", voice: "female_us", text: "Are we still on for the rooftop screening of that mystery thriller on Saturday?" },
-            { qId: "b2-t3-q2", speaker: "Liam", voice: "male_uk", text: "Actually, I moved our tickets to the indie basement hall on High Street. The forecast flagged heavy gusts all evening, and last summer's sound kept cutting out whenever the wind caught the banner." },
-            { qId: "b2-t3-q2", speaker: "Zoe", voice: "female_us", text: "Good call! Though I thought the basement seats were cramped." },
-            { qId: "b2-t3-q2", speaker: "Liam", voice: "male_uk", text: "They renovated row C with extra legroom, and there's zero risk of squinting through rain." },
-
-            { qId: "b2-t3-q3", speaker: "Dev", voice: "male_us", text: "The platform execs hinted you should drop a car chase into the first ninety seconds so viewers don't bounce off." },
-            { qId: "b2-t3-q3", speaker: "Elena", voice: "female_uk", text: "Yeah, I heard that note—loud and clear. I told them politely I'm not flattening a quiet character drama into an action trailer just to appease retention graphs." },
-            { qId: "b2-t3-q3", speaker: "Dev", voice: "male_us", text: "Bold move. Think they'll pull the score budget?" },
-            { qId: "b2-t3-q3", speaker: "Elena", voice: "female_uk", text: "Possibly, yet I'd rather lose half the opening clicks than release something nobody remembers by Tuesday." },
-
-            { qId: "b2-t3-q4", speaker: "Arthur", voice: "male_uk", text: "If we market the new monthly pass as 'unlimited arthouse gems for the price of two coffees', younger members will flood in overnight!" },
-            { qId: "b2-t3-q4", speaker: "Sylvia", voice: "female_au", text: "Mmm, lovely tagline, Arthur. I just keep wondering who pays the heating bill when the same six regulars fill half the passes every Thursday." },
-            { qId: "b2-t3-q4", speaker: "Arthur", voice: "male_uk", text: "Oh, the café margin makes up for discounted tickets—easy." },
-            { qId: "b2-t3-q4", speaker: "Sylvia", voice: "female_au", text: "On spreadsheets, perhaps. Give it a quiet November before we promise investors a turnaround." }
-          ],
-          questions: [
-            {
-              id: "b2-t3-q1",
-              skill: "main_idea",
-              prompt: "What is Martin's main argument for keeping exclusive theatrical runs?",
-              options: [
-                "Independent cinemas earn higher royalties per ticket than big chains",
-                "Critics refuse to review films that premiere exclusively online",
-                "Viewers universally prefer giant screens over home televisions",
-                "Cinema releases generate visibility that prevents films disappearing online"
-              ],
-              answer: 3,
-              evidence: "Even a modest three-week run gives critics something to review and lets audiences discover the title before algorithms bury it ten rows deep.",
-              whyWrong: {
-                0: "Sai: không đề cập mức tiền bản quyền giữa rạp độc lập và chuỗi rạp lớn.",
-                1: "Sai: không nói giới phê bình từ chối xem phim chiếu trực tuyến; ý chính là rạp giúp phim có cơ hội được chú ý.",
-                2: "Sai: không khẳng định mọi khán giả đều thích màn hình lớn hơn TV ở nhà."
-              },
-              fixTip: "Tổng hợp câu cuối 'without that spark of theatrical buzz...' để thấy mục tiêu cốt lõi là độ nhận diện cho phim.",
-              vocabTags: ["bottomless catalogue", "launchpad", "theatrical buzz", "algorithms"]
+            "fixTip": "Phân tách ba mốc thời gian trước khi chọn số: năm ngoái (1.800), hiện tại (2.400), mục tiêu (3.500).",
+            "vocabTags": [
+              "automatic counters",
+              "verified total",
+              "momentum"
+            ]
+          },
+          {
+            "id": "b2-t2-q4",
+            "num": 4,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "Why does Maya criticise painted cycle lanes?",
+            "options": [
+              "They fail to stop motorists from parking or drifting into them",
+              "They wear away too quickly after a single weekend of rain",
+              "They cost significantly more to maintain than concrete kerbs"
+            ],
+            "answer": 0,
+            "evidence": "a delivery van treats it as a hazard-light parking bay. Without a raised divider that physically stops cars drifting in",
+            "whyWrong": {
+              "1": "Một cuối tuần là thời gian thi công kẻ vạch sơn nhanh chứ không phải tốc độ bong tróc.",
+              "2": "Devon đã nói kẻ vạch sơn rẻ hơn nhiều so với đổ bê tông."
             },
-            {
-              id: "b2-t3-q2",
-              skill: "distractor",
-              prompt: "Where will Zoe and Liam watch the thriller on Saturday?",
-              options: [
-                "On an open-air rooftop venue overlooking the park",
-                "At a renovated independent cinema hall in a basement",
-                "On a home projector because of rain warnings",
-                "Inside a university auditorium with free legroom seats"
-              ],
-              answer: 1,
-              evidence: "Actually, I moved our tickets to the indie basement hall on High Street.",
-              whyWrong: {
-                0: "Sai: rạp sân thượng là kế hoạch ban đầu Zoe hỏi lại, nhưng đã bị hủy vì dự báo gió mạnh.",
-                2: "Sai: không nhắc đến máy chiếu tại nhà.",
-                3: "Sai: không phải hội trường đại học; địa điểm là rạp độc lập dưới tầng hầm trên phố High Street."
-              },
-              fixTip: "Cảnh giác câu hỏi xác nhận ở đầu ('Are we still on for...') — đáp án đúng luôn đi ngay sau 'Actually, I moved...'.",
-              vocabTags: ["heavy gusts", "cutting out", "good call", "legroom"]
+            "fixTip": "Ghép cụm 'hazard-light parking bay' và 'physically stops cars drifting in' với đáp án A.",
+            "vocabTags": [
+              "raised divider",
+              "drifting in",
+              "brochures"
+            ]
+          },
+          {
+            "id": "b2-t2-q5",
+            "num": 5,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "Which function do the new smart street lamps explicitly NOT have?",
+            "options": [
+              "Automatic dimming when no pedestrians are nearby",
+              "Built-in sensors that measure local air quality",
+              "Cameras that record identifiable faces on the street"
+            ],
+            "answer": 2,
+            "evidence": "they contain no microphones and do not capture facial video of pedestrians",
+            "whyWrong": {
+              "0": "Đèn có tính năng tự động giảm sáng khi đường vắng để tiết kiệm điện.",
+              "1": "Cảm biến gắn trên cột đèn có đo nồng độ nitơ để theo dõi chất lượng không khí."
             },
-            {
-              id: "b2-t3-q3",
-              skill: "negation",
-              prompt: "What does Elena refuse to do for the streaming executives?",
-              options: [
-                "Cut twenty minutes of dialogue from the final courtroom scene",
-                "Invite pop composers to re-record the film's opening theme",
-                "Rewrite her quiet opening simply to prevent viewers clicking away",
-                "Schedule the film's premiere on a Tuesday morning slot"
-              ],
-              answer: 2,
-              evidence: "I told them politely I'm not flattening a quiet character drama into an action trailer just to appease retention graphs.",
-              whyWrong: {
-                0: "Sai: không nhắc đến cảnh tòa án hay cắt 20 phút thoại.",
-                1: "Sai: không có ý định mời ca sĩ pop viết lại nhạc phim.",
-                3: "Sai: 'nobody remembers by Tuesday' là cách nói ví von phim dễ bị quên, không phải lịch chiếu sáng thứ Ba."
-              },
-              fixTip: "Chú ý phủ định 'I'm not flattening...' và cụm 'retention graphs' (biểu đồ giữ chân người xem ở những giây đầu).",
-              vocabTags: ["bounce off", "appease", "retention graphs", "loud and clear"]
+            "fixTip": "Nghe rõ liên từ 'However' và cặp phủ định 'no microphones and do not capture facial video'.",
+            "vocabTags": [
+              "mounted sensors",
+              "nitrogen levels",
+              "privacy rules"
+            ]
+          },
+          {
+            "id": "b2-t2-q6",
+            "num": 6,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What is Evelyn's underlying concern about the rental scooter trial?",
+            "options": [
+              "Scooter riders travel far too fast inside the public library",
+              "Carelessly parked scooters block pavement access for mobility aids",
+              "The bright orange scooters ruin the appearance of historic streets"
+            ],
+            "answer": 1,
+            "evidence": "four of them tipped sideways right across the dropped kerb outside the library, and with a walking frame I couldn't safely get past",
+            "whyWrong": {
+              "0": "Cô không phàn nàn việc chạy xe trong thư viện mà nói về khu vực lối lên xuống ngoài cửa.",
+              "2": "Cô không chê màu cam làm mất mỹ quan phố cổ."
             },
-            {
-              id: "b2-t3-q4",
-              skill: "inference",
-              prompt: "How does Sylvia react to Arthur's pitch for the monthly cinema pass?",
-              options: [
-                "Pragmatically doubtful that the numbers will work during slow months",
-                "Openly thrilled that cafés will instantly cover utility expenses",
-                "Furious that Arthur leaked pricing details before board approval",
-                "Confident the pass will attract thousands of first-time film buffs"
-              ],
-              answer: 0,
-              evidence: "Give it a quiet November before we promise investors a turnaround.",
-              whyWrong: {
-                1: "Sai: câu 'On spreadsheets, perhaps' cho thấy cô ấy nghi ngờ lý thuyết lợi nhuận quán cà phê của Arthur.",
-                2: "Sai: không hề có chuyện rò rỉ giá vé hay tức giận.",
-                3: "Sai: đó là sự lạc quan của Arthur, trái ngược với thái độ thực tế thận trọng của Sylvia."
-              },
-              fixTip: "Nắm cách nói mỉa nhẹ ('lovely tagline', 'On spreadsheets, perhaps') để nhận ra thái độ hoài nghi thực tế.",
-              vocabTags: ["tagline", "regulars", "spreadsheets", "turnaround"]
-            }
-          ]
-        },
-        {
-          num: 2,
-          type: "gap",
-          title: "Part 2 — Film Festival Keynote",
-          instructions: "You will hear film critic Owen Mercer speaking at an independent film forum about cinema recovery. For questions 5–8, complete the sentences with a word or short phrase.",
-          formTitle: "Independent Cinema Recovery — Key Findings",
-          script: [
-            { qId: "b2-t3-q5", speaker: "Owen Mercer", voice: "male_uk", text: "Contrary to gloomy forecasts, regional arthouse venues reported real growth in international titles last year. Across our partner network, subtitled releases now account for sixty-four percent of mid-week ticket sales, overtaking English-language comedies at forty-one percent." },
-            { qId: "b2-t3-q6", speaker: "Owen Mercer", voice: "male_uk", text: "Distributors are also renegotiating how long films stay exclusive to big screens. Most mid-budget dramas now settle on a forty-five-day theatrical window before appearing on paid home platforms." },
-            { qId: "b2-t3-q7", speaker: "Owen Mercer", voice: "male_uk", text: "What keeps subscribers renewing isn't discounted popcorn—it's community. Cinemas thriving right now build loyalty through live Q&As with editors, cast members and local historians right after the credits roll." },
-            { qId: "b2-t3-q8", speaker: "Owen Mercer", voice: "male_uk", text: "If I had a pound for every investor assuming big action sequences sell indie tickets, I'd retire early! Survey after survey shows what actually pulls sceptical viewers into seats is genuine word of mouth from friends." }
-          ],
-          questions: [
-            {
-              id: "b2-t3-q5",
-              skill: "detail_num",
-              prompt: "Subtitled films now represent ______ of mid-week ticket sales across partner venues.",
-              answer: "64%",
-              accept: ["64%", "64 percent", "sixty-four percent", "sixty four percent"],
-              hint: "Tỷ lệ phần trăm của phim có phụ đề (không phải hài tiếng Anh).",
-              evidence: "subtitled releases now account for sixty-four percent of mid-week ticket sales, overtaking English-language comedies at forty-one percent.",
-              whyWrong: "Dễ điền nhầm '41%' vốn là số liệu của dòng phim hài nói tiếng Anh bị vượt mặt.",
-              fixTip: "Nghe chính xác cặp 'subtitled releases... sixty-four percent' trước khi câu chuyển sang so sánh với 41%.",
-              vocabTags: ["gloomy forecasts", "arthouse venues", "account for"]
+            "fixTip": "Suy luận từ chi tiết 'walking frame I couldn't safely get past' sang vấn đề cản trở người dùng thiết bị hỗ trợ đi lại.",
+            "vocabTags": [
+              "dropped kerb",
+              "walking frame",
+              "drop-off bays"
+            ]
+          },
+          {
+            "id": "b2-t2-q7",
+            "num": 7,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What do Toby and Nora agree about electric cargo bikes in the old quarter?",
+            "options": [
+              "They are far better suited to narrow historic streets than diesel vans",
+              "They should be banned unless shops install underground garages",
+              "They are too fragile to carry heavy boxes for local bookshops"
+            ],
+            "answer": 0,
+            "evidence": "diesel vans really have no business inside the old quarter",
+            "whyWrong": {
+              "1": "Nora chỉ nhắc trạm trung chuyển nhỏ ở rìa thành phố chứ không đề cập bãi đỗ ngầm.",
+              "2": "Xe đạp điện chở hàng vẫn giao thùng sách bình thường qua cổng vòm cổ."
             },
-            {
-              id: "b2-t3-q6",
-              skill: "detail_num",
-              prompt: "Most mid-budget dramas remain cinema-exclusive for a ______ period before digital release.",
-              answer: "45-day",
-              accept: ["45-day", "45 day", "forty-five-day", "forty-five day", "45 days", "forty-five days"],
-              hint: "Độ dài thời gian chiếu rạp độc quyền trước khi lên nền tảng trả phí.",
-              evidence: "Most mid-budget dramas now settle on a forty-five-day theatrical window before appearing on paid home platforms.",
-              whyWrong: "Dễ bỏ sót dạng ghép có gạch nối hoặc nhầm lẫn với con số 64 hay 41 ở câu trước.",
-              fixTip: "Chú ý từ 'period' ngay sau chỗ trống và viết gọn '45-day' hoặc '45 days' đều được hệ thống chấp nhận.",
-              vocabTags: ["renegotiating", "theatrical window", "mid-budget dramas"]
+            "fixTip": "Tổng hợp ý Toby (đi lọt cổng vòm cổ) và Nora (êm ái, thay thế xe chạy dầu) để chọn phương án bao quát nhất.",
+            "vocabTags": [
+              "cargo bikes",
+              "regional hubs",
+              "medieval archway"
+            ]
+          },
+          {
+            "id": "b2-t2-q8",
+            "num": 8,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What turned out to be the real reason riders stopped using Kieran's app?",
+            "options": [
+              "It drained phone batteries too quickly during short commutes",
+              "It underestimated how steep certain suggested roads actually were",
+              "Its map colours were difficult to read in bright sunlight"
+            ],
+            "answer": 1,
+            "evidence": "the app kept promising 'gentle slopes' down roads steep enough to make people dismount and push",
+            "whyWrong": {
+              "0": "Việc tối ưu pin chỉ là thao tác lạc hướng dựa trên hai đánh giá lẻ tẻ.",
+              "2": "Sửa màu bản đồ cũng là giải pháp Kieran phí thời gian làm trước khi tìm ra lỗi thật."
             },
-            {
-              id: "b2-t3-q7",
-              skill: "paraphrase",
-              prompt: "Successful venues foster audience loyalty by hosting ______ immediately after screenings.",
-              answer: "live Q&As",
-              accept: ["live Q&As", "live Q&A", "live Q and As", "Q&As", "live Q&As with editors"],
-              hint: "Hoạt động giao lưu hỏi đáp trực tiếp ngay sau phần chạy chữ cuối phim.",
-              evidence: "Cinemas thriving right now build loyalty through live Q&As with editors, cast members and local historians right after the credits roll.",
-              whyWrong: "Dễ ghi nhầm 'discounted popcorn' vốn là yếu tố bị phủ nhận ('isn't discounted popcorn').",
-              fixTip: "Ghép 'right after the credits roll' với 'immediately after screenings' để bắt đúng 'live Q&As'.",
-              vocabTags: ["build loyalty", "live Q&As", "credits roll"]
+            "fixTip": "Chú ý cụm 'the real deal-breaker surfaced' để nhận ra lỗi dữ liệu độ dốc mới là nguyên nhân gốc.",
+            "vocabTags": [
+              "deal-breaker",
+              "gentle slopes",
+              "dismount"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 2,
+        "type": "gap",
+        "title": "Part 2 — Sentence Completion",
+        "instructions": "You will hear civic mobility planner Hannah Morales giving a presentation on designing safer smart-city streets. For questions 9–18, complete the sentences with a word or short phrase.",
+        "multiExtract": false,
+        "formTitle": "Redesigning Streets for Smart Mobility",
+        "script": [
+          {
+            "qId": "b2-t2-q9",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Good morning, everyone. When our city hall launched the connected cycle pilot, activists lobbied for forty kilometres straight away, while cautious officials wanted just twelve. We struck a practical compromise and built 22 kilometres of joined-up lanes linking hospitals, colleges, and the main rail station."
+          },
+          {
+            "qId": "b2-t2-q10",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Where bike routes meet side streets, design details matter more than flashy technology. Rather than dropping cyclists down onto the carriageway, we installed raised crossings so drivers naturally slow to pavement level and treat people on foot or two wheels as the priority."
+          },
+          {
+            "qId": "b2-t2-q11",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Before construction started, merchants packed town-hall evenings worried our pedestrianised square would starve their cafés of flour, milk, and produce. Let me be crystal clear: the scheme never banned delivery vans from the market square—it simply limited them to a calm slot before ten each morning."
+          },
+          {
+            "qId": "b2-t2-q12",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Of course, great paths only work if commuters trust their bike will still be there at six o'clock. Initially we tested 150 metal hoops near metro exits, though demand outpaced supply overnight. This spring we're finishing 350 waterproof bike lockers outside the six busiest suburban stations."
+          },
+          {
+            "qId": "b2-t2-q13",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Now, where does the 'smart' element actually earn its budget? Every major junction along the corridor now carries weather-responsive sensors. People assume they switch timing for fog or winter frost, yet the biggest win comes when they detect heavy rain and immediately give waiting cyclists a longer green phase."
+          },
+          {
+            "qId": "b2-t2-q14",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "We also ran exit polls with over three thousand new weekday riders. Saving ticket money was nice, and shaving six minutes off a journey helped, yet those were secondary bonuses. The overwhelming factor persuading weekend leisure riders to commute daily was a stronger sense of safety at junctions."
+          },
+          {
+            "qId": "b2-t2-q15",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Climate resilience is woven into street layout too. Because dark asphalt absorbs blistering July heat, our parks department planted deciduous trees along every south-facing stretch. They drop their leaves for winter sunshine while providing generous summer shade for cyclists waiting at lights."
+          },
+          {
+            "qId": "b2-t2-q16",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Keeping lanes swept and free of broken glass requires discipline. Earlier contractors annoyed riders by rolling slow sweepers down the track at eight-thirty in the morning. Under the updated contract, maintenance teams are strictly barred from obstructing the cycle corridor during rush hour."
+          },
+          {
+            "qId": "b2-t2-q17",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Safety statistics usually take time to settle, yet the first full audit exceeded even our optimists' forecasts of an eight percent improvement. Across all fourteen redesigned junctions, minor collisions fell by 19 percent compared with the three-year average prior to reconstruction."
+          },
+          {
+            "qId": "b2-t2-q18",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "So if your town is debating a similar overhaul, remember that software and capital grants can only carry you halfway. Lasting smart-city transformations rely just as heavily on public patience while drivers, riders, and planners adapt to sharing narrow streets fairly."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t2-q9",
+            "num": 9,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "The city eventually built ______ kilometres of connected cycle lanes in its pilot network.",
+            "hint": "Con số (không lặp chữ kilometres)",
+            "answer": "22",
+            "accept": [
+              "22",
+              "twenty-two"
+            ],
+            "evidence": "We struck a practical compromise and built 22 kilometres of joined-up lanes",
+            "whyWrong": "Trong bài có hai con số nhiễu là đề xuất 'forty' và 'twelve'; đáp án thỏa hiệp là '22'.",
+            "fixTip": "Tìm động từ chỉ hành động đã làm ('built') thay vì con số được đề nghị ('lobbied', 'wanted').",
+            "vocabTags": [
+              "joined-up lanes",
+              "compromise",
+              "pilot"
+            ]
+          },
+          {
+            "id": "b2-t2-q10",
+            "num": 10,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "To slow drivers naturally at side streets, planners installed ______ at pavement height.",
+            "hint": "Cụm 2 từ tiếng Anh số nhiều",
+            "answer": "raised crossings",
+            "accept": [
+              "raised crossings"
+            ],
+            "evidence": "we installed raised crossings so drivers naturally slow to pavement level",
+            "whyWrong": "Không viết 'side streets' hay 'carriageway' vì câu hỏi hỏi hạng mục được lắp đặt.",
+            "fixTip": "Cụm 'installed' dẫn thẳng tới danh từ cần điền ở dạng số nhiều đúng như bản nghe.",
+            "vocabTags": [
+              "raised crossings",
+              "carriageway",
+              "pavement level"
+            ]
+          },
+          {
+            "id": "b2-t2-q11",
+            "num": 11,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "Contrary to local rumours, the market square scheme never banned ______ completely.",
+            "hint": "Cụm 2 danh từ số nhiều",
+            "answer": "delivery vans",
+            "accept": [
+              "delivery vans"
+            ],
+            "evidence": "the scheme never banned delivery vans from the market square",
+            "whyWrong": "Đừng ghi tên hàng hóa như 'flour' hoặc 'milk' mà phải ghi phương tiện bị đồn đoán cấm.",
+            "fixTip": "Nghe chính xác động từ phủ định mạnh 'never banned' để lấy danh từ tân ngữ ngay sau nó.",
+            "vocabTags": [
+              "delivery vans",
+              "pedestrianised",
+              "merchants"
+            ]
+          },
+          {
+            "id": "b2-t2-q12",
+            "num": 12,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "This spring, the city is installing ______ waterproof bike lockers at six suburban stations.",
+            "hint": "Con số",
+            "answer": "350",
+            "accept": [
+              "350",
+              "three hundred and fifty",
+              "three hundred fifty"
+            ],
+            "evidence": "This spring we're finishing 350 waterproof bike lockers outside the six busiest suburban stations",
+            "whyWrong": "Con số '150' là thử nghiệm giá đỡ kim loại ban đầu, không phải tủ khóa chống nước mùa xuân này.",
+            "fixTip": "Đối chiếu đúng tính từ 'waterproof bike lockers' với con số đi liền ngay phía trước.",
+            "vocabTags": [
+              "waterproof",
+              "bike lockers",
+              "suburban stations"
+            ]
+          },
+          {
+            "id": "b2-t2-q13",
+            "num": 13,
+            "type": "gap",
+            "skill": "distractor",
+            "prompt": "Smart junction sensors extend green signals for cyclists whenever they detect heavy ______ .",
+            "hint": "1 danh từ chỉ thời tiết",
+            "answer": "rain",
+            "accept": [
+              "rain"
+            ],
+            "evidence": "when they detect heavy rain and immediately give waiting cyclists a longer green phase",
+            "whyWrong": "'Fog' và 'frost' chỉ là suy đoán sai của người nghe trước từ chuyển hướng 'yet'.",
+            "fixTip": "Chú ý cấu trúc 'People assume X, yet the biggest win comes when Y' để tránh bẫy thời tiết.",
+            "vocabTags": [
+              "weather-responsive",
+              "green phase",
+              "junctions"
+            ]
+          },
+          {
+            "id": "b2-t2-q14",
+            "num": 14,
+            "type": "gap",
+            "skill": "main_idea",
+            "prompt": "Surveyed riders said a better feeling of ______ convinced them to cycle on weekdays.",
+            "hint": "1 danh từ trừu tượng",
+            "answer": "safety",
+            "accept": [
+              "safety"
+            ],
+            "evidence": "a stronger sense of safety at junctions",
+            "whyWrong": "Tiết kiệm tiền vé hay 6 phút đi lại chỉ là lợi ích phụ ('secondary bonuses').",
+            "fixTip": "Tập trung vào cụm 'The overwhelming factor' để bắt ý chính của kết quả khảo sát.",
+            "vocabTags": [
+              "exit polls",
+              "overwhelming factor",
+              "junctions"
+            ]
+          },
+          {
+            "id": "b2-t2-q15",
+            "num": 15,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "Deciduous trees planted along south-facing lanes give cyclists cool summer ______ .",
+            "hint": "1 danh từ không đếm được",
+            "answer": "shade",
+            "accept": [
+              "shade"
+            ],
+            "evidence": "providing generous summer shade for cyclists waiting at lights",
+            "whyWrong": "Đề bài đã có chữ 'summer' nên tuyệt đối không điền lặp 'summer shade'.",
+            "fixTip": "Gạch chân từ đứng ngay trước chỗ trống ('summer') để chỉ điền danh từ thiếu duy nhất.",
+            "vocabTags": [
+              "deciduous trees",
+              "asphalt",
+              "climate resilience"
+            ]
+          },
+          {
+            "id": "b2-t2-q16",
+            "num": 16,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "New maintenance rules prevent sweeping teams from blocking bike lanes during ______ .",
+            "hint": "Cụm 2 danh từ chỉ giờ cao điểm",
+            "answer": "rush hour",
+            "accept": [
+              "rush hour"
+            ],
+            "evidence": "maintenance teams are strictly barred from obstructing the cycle corridor during rush hour",
+            "whyWrong": "Tránh chép mốc giờ cũ 'eight-thirty' vì đề yêu cầu cụm chỉ khung thời gian bị cấm hiện nay.",
+            "fixTip": "Nhớ từ đồng nghĩa: 'strictly barred from obstructing' = 'prevent ... from blocking'.",
+            "vocabTags": [
+              "obstructing",
+              "maintenance teams",
+              "rush hour"
+            ]
+          },
+          {
+            "id": "b2-t2-q17",
+            "num": 17,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Across fourteen redesigned junctions, minor collisions dropped by ______ percent.",
+            "hint": "Con số (không kèm %)",
+            "answer": "19",
+            "accept": [
+              "19",
+              "nineteen",
+              "19%"
+            ],
+            "evidence": "minor collisions fell by 19 percent compared with the three-year average",
+            "whyWrong": "Dễ nhầm số 'eight' (dự báo lạc quan), 'fourteen' (số nút giao) hoặc 'three' (số năm trung bình).",
+            "fixTip": "Gắn nhãn nhanh đơn vị cạnh mỗi con số để không ghi nhầm '14' hay '8' vào chỗ '%'.",
+            "vocabTags": [
+              "minor collisions",
+              "audit",
+              "three-year average"
+            ]
+          },
+          {
+            "id": "b2-t2-q18",
+            "num": 18,
+            "type": "gap",
+            "skill": "inference",
+            "prompt": "Hannah warns that lasting urban transport upgrades depend heavily on public ______ .",
+            "hint": "1 danh từ trừu tượng",
+            "answer": "patience",
+            "accept": [
+              "patience"
+            ],
+            "evidence": "Lasting smart-city transformations rely just as heavily on public patience",
+            "whyWrong": "Đừng ghi 'software' hay 'capital grants' vì chúng chỉ đưa dự án đi được nửa chặng.",
+            "fixTip": "Cụm 'rely just as heavily on' ở câu kết bài thường tóm gọn phẩm chất trừu tượng cần điền.",
+            "vocabTags": [
+              "overhaul",
+              "capital grants",
+              "public patience"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 3,
+        "type": "matching",
+        "title": "Part 3 — Multiple Matching",
+        "instructions": "You will hear five short extracts in which city residents talk about how urban transport upgrades affected their daily travel. For questions 19–23, choose from the list (A–H) what each speaker says. Use the letters only once. There are three extra letters which you do not need to use.",
+        "multiExtract": true,
+        "matchingHeading": "How transport upgrades changed daily travel (A–H)",
+        "options": [
+          {
+            "key": "A",
+            "text": "Reliable real-time bus displays finally convinced me to give up driving."
+          },
+          {
+            "key": "B",
+            "text": "Wet-weather gear matters far less than having somewhere secure to park."
+          },
+          {
+            "key": "C",
+            "text": "Slowing down traffic speeds made walking my children to school far calmer."
+          },
+          {
+            "key": "D",
+            "text": "Switching to an electric bike removed my excuse about living up a steep hill."
+          },
+          {
+            "key": "E",
+            "text": "Delivery cyclists weaving onto pavements remain my biggest frustration."
+          },
+          {
+            "key": "F",
+            "text": "Hiring a shared scooter saved me money compared with my old rail pass."
+          },
+          {
+            "key": "G",
+            "text": "Better street lighting encouraged me to travel home later in the evening."
+          },
+          {
+            "key": "H",
+            "text": "Combining a folding bike with the metro cut my commute almost in half."
+          }
+        ],
+        "script": [
+          {
+            "qId": "b2-t2-q19",
+            "extractGroup": "s1",
+            "speaker": "Speaker 1",
+            "voice": "female_uk",
+            "text": "Our primary school sits right off a narrow shortcut where commuters used to race past at forty miles an hour. I still drive on pouring rainy mornings, mind you, so I haven't ditched the car completely. Yet since the council put in speed humps and dropped the limit to twenty, the whole school run feels far less stressful—my twins can actually chat and walk alongside me without me gripping their collars every second."
+          },
+          {
+            "qId": "b2-t2-q20",
+            "extractGroup": "s2",
+            "speaker": "Speaker 2",
+            "voice": "male_us",
+            "text": "I used to hurry home straight after my shift at the theatre because the park shortcut felt pitch-black after nine o'clock, and I wasn't keen on waiting ages for a late bus either. Once the city replaced those flickering yellow lamps with bright warm LEDs along the path, I stopped feeling uneasy. Now I'm happy to grab supper with castmates and head back around eleven."
+          },
+          {
+            "qId": "b2-t2-q21",
+            "extractGroup": "s3",
+            "speaker": "Speaker 3",
+            "voice": "female_au",
+            "text": "Everyone warned me I'd give up commuting on two wheels once November rain rolled in. Oddly enough, a decent waterproof coat sorted that in ten minutes. What nearly broke me was having two bikes stolen outside my office block in six months. Now that the underground car park offers locked keycard bays, I ride rain or shine—proper security makes all the difference."
+          },
+          {
+            "qId": "b2-t2-q22",
+            "extractGroup": "s4",
+            "speaker": "Speaker 4",
+            "voice": "male_uk",
+            "text": "My friends teased me for years about driving a three-mile trip to the gym, and I always blamed the steep climb back up Highgate Terrace—I'd arrive at work drenched and miserable. I nearly tried those rental scooters instead, though the daily unlocks added up fast. Renting a pedal-assist e-bike wiped out that excuse overnight; the motor flattens the slope so gently I'm almost disappointed when I reach the top."
+          },
+          {
+            "qId": "b2-t2-q23",
+            "extractGroup": "s5",
+            "speaker": "Speaker 5",
+            "voice": "female_us",
+            "text": "Real-time bus boards are clever, I suppose, yet my route from the outer estate still got snagged in ring-road congestion. Everything clicked when I bought a compact bike that folds neatly under a metro seat. I pedal six minutes to the rail hub, zip under the traffic, and unfold at the riverfront—turning a painful fifty-five-minute slog into roughly half an hour door to door."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t2-q19",
+            "num": 19,
+            "type": "matching",
+            "skill": "main_idea",
+            "prompt": "Speaker 1 — Walking to school",
+            "answer": "C",
+            "evidence": "since the council put in speed humps and dropped the limit to twenty, the whole school run feels far less stressful",
+            "whyWrong": "Không chọn A vì người nói thừa nhận vẫn lái xe vào sáng mưa lớn chứ không từ bỏ ô tô.",
+            "fixTip": "Gắn cụm 'dropped the limit to twenty' và 'less stressful' trực tiếp với 'Slowing down traffic speeds ... far calmer'.",
+            "vocabTags": [
+              "speed humps",
+              "school run",
+              "ditched"
+            ]
+          },
+          {
+            "id": "b2-t2-q20",
+            "num": 20,
+            "type": "matching",
+            "skill": "negation",
+            "prompt": "Speaker 2 — Evening journeys",
+            "answer": "G",
+            "evidence": "Once the city replaced those flickering yellow lamps with bright warm LEDs along the path, I stopped feeling uneasy. Now I'm happy to grab supper with castmates and head back around eleven",
+            "whyWrong": "Không chọn A dù có nhắc tới xe buýt muộn; thay đổi chính đến từ đèn đường sáng hơn.",
+            "fixTip": "Chú ý cụm phủ định cảm xúc 'stopped feeling uneasy' đi cùng hệ quả về nhà lúc 11 giờ tối.",
+            "vocabTags": [
+              "pitch-black",
+              "flickering",
+              "uneasy"
+            ]
+          },
+          {
+            "id": "b2-t2-q21",
+            "num": 21,
+            "type": "matching",
+            "skill": "paraphrase",
+            "prompt": "Speaker 3 — Commuting security",
+            "answer": "B",
+            "evidence": "a decent waterproof coat sorted that in ten minutes. What nearly broke me was having two bikes stolen outside my office block",
+            "whyWrong": "Dễ bị hút bởi ý mưa tháng 11 nhưng người nói khẳng định áo mưa giải quyết rất dễ, khóa xe mới là điều cốt lõi.",
+            "fixTip": "Ghép cụm 'locked keycard bays' và 'proper security makes all the difference' với đáp án B.",
+            "vocabTags": [
+              "keycard bays",
+              "rain or shine",
+              "waterproof coat"
+            ]
+          },
+          {
+            "id": "b2-t2-q22",
+            "num": 22,
+            "type": "matching",
+            "skill": "distractor",
+            "prompt": "Speaker 4 — Tackling a steep climb",
+            "answer": "D",
+            "evidence": "Renting a pedal-assist e-bike wiped out that excuse overnight; the motor flattens the slope",
+            "whyWrong": "Phương án F là bẫy vì người nói nhắc xe scooter thuê nhưng chê phí mở khóa hàng ngày tốn kém.",
+            "fixTip": "Chú ý thành ngữ 'wiped out that excuse overnight' tương ứng với 'removed my excuse' trong D.",
+            "vocabTags": [
+              "pedal-assist",
+              "flattens the slope",
+              "steep climb"
+            ]
+          },
+          {
+            "id": "b2-t2-q23",
+            "num": 23,
+            "type": "matching",
+            "skill": "inference",
+            "prompt": "Speaker 5 — Multi-modal commuting",
+            "answer": "H",
+            "evidence": "unfold at the riverfront—turning a painful fifty-five-minute slog into roughly half an hour door to door",
+            "whyWrong": "Phương án A là bẫy mở đầu khi người nói chê tuyến xe buýt vẫn kẹt trên đường vành đai.",
+            "fixTip": "Quy đổi nhanh 'fifty-five-minute' xuống 'roughly half an hour' = cắt giảm gần một nửa thời gian (H).",
+            "vocabTags": [
+              "folds neatly",
+              "door to door",
+              "congestion"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 4,
+        "type": "mcq",
+        "title": "Part 4 — Interview",
+        "instructions": "You will hear an interview with data architect Dr. Mei Chen, who advises municipal councils on traffic sensors and urban design. For questions 24–30, choose the best answer (A, B or C).",
+        "multiExtract": false,
+        "script": [
+          {
+            "qId": "b2-t2-q24",
+            "speaker": "Host",
+            "voice": "male_uk",
+            "text": "Joining us in the studio is Dr. Mei Chen, whose team analyses urban mobility data for cities across Asia and Europe. Mei, you spent nearly a decade in digital advertising software before switching to town planning. Was it purely about wanting to fight climate change?"
+          },
+          {
+            "qId": "b2-t2-q24",
+            "speaker": "Mei",
+            "voice": "female_au",
+            "text": "Environmental goals certainly help me sleep better, of course, yet that wasn't the spark. After eight years helping brands shave milliseconds off pop-up adverts, I walked past a school crossing near my flat where ambulances repeatedly jammed behind double-parked cars. I realised my data skills could solve messy, visible problems that affect real neighbours every morning."
+          },
+          {
+            "qId": "b2-t2-q25",
+            "speaker": "Host",
+            "voice": "male_uk",
+            "text": "You recently published an interactive traffic map before redesigning a dense suburb. Did anything surprise you when local residents opened it for the first time?"
+          },
+          {
+            "qId": "b2-t2-q25",
+            "speaker": "Mei",
+            "voice": "female_au",
+            "text": "We expected loud arguments over parking quotas and delivery bays—those always crop up. What truly threw us was how shocked commuters were to discover where the jams originated. Nearly everyone blamed passing motorway drivers, yet the sensors revealed most peak-hour bottlenecks came from parents driving under one kilometre to drop children at local schools."
+          },
+          {
+            "qId": "b2-t2-q26",
+            "speaker": "Host",
+            "voice": "male_uk",
+            "text": "That led to those 'school street' zones closing side roads to cars during drop-off hours. How quickly did overall neighbourhood car trips actually drop?"
+          },
+          {
+            "qId": "b2-t2-q26",
+            "speaker": "Mei",
+            "voice": "female_au",
+            "text": "Journalists love claiming transformation happens in three weeks, though in reality habits are stubborn. In the first month traffic merely shifted onto neighbouring avenues. We kept tweaking kerb markings and safe crossings, and it took a full six months before total weekday car journeys dropped noticeably across the whole district—well ahead of our fourteen-month council review."
+          },
+          {
+            "qId": "b2-t2-q27",
+            "speaker": "Host",
+            "voice": "male_uk",
+            "text": "Some critics argue that packing lampposts with sensors lets city planners sit in air-conditioned offices instead of talking to locals. How do you answer that?"
+          },
+          {
+            "qId": "b2-t2-q27",
+            "speaker": "Mei",
+            "voice": "female_au",
+            "text": "Honestly, I partly agree with them! A heat-map can tell you fifty people sprint across a dual carriageway every dusk; it cannot tell you why. Only standing on that corner and talking to shift workers or grandparents with pushchairs reveals a broken gate or a missing bench. Sensors should never replace old-fashioned neighbourhood walks and face-to-face listening."
+          },
+          {
+            "qId": "b2-t2-q28",
+            "speaker": "Host",
+            "voice": "male_uk",
+            "text": "At international smart-city expos, tech vendors frequently showcase autonomous shuttles and flying-taxi hubs. Do you share their excitement?"
+          },
+          {
+            "qId": "b2-t2-q28",
+            "speaker": "Mei",
+            "voice": "female_au",
+            "text": "Oh, the glossy animations make splendid conference coffee-break chatter! Still, when a mid-sized city can't even keep tactile paving intact or fix a flooded underpass after heavy rain, pouring taxpayer millions into speculative sci-fi prototypes strikes me as wildly misplaced. Give me reliable buses, shady pavements, and well-drained bike tracks before you pitch a sky-port."
+          },
+          {
+            "qId": "b2-t2-q29",
+            "speaker": "Host",
+            "voice": "male_uk",
+            "text": "One practical tool you championed was opening raw footfall and cycle-lane numbers to independent shopkeepers. Why did that help calm objections?"
+          },
+          {
+            "qId": "b2-t2-q29",
+            "speaker": "Mei",
+            "voice": "female_au",
+            "text": "Secrecy breeds suspicion faster than almost anything. Once traders could open the public dashboard themselves—even checking rain-adjusted weekend footfall—they stopped assuming we were hiding bad results inside a city-hall vault. Being transparent turned two vocal critics into our sharpest co-designers."
+          },
+          {
+            "qId": "b2-t2-q30",
+            "speaker": "Host",
+            "voice": "male_uk",
+            "text": "Finally, Mei, looking at mayors eager to build greener city centres over the next decade, what hurdle do you think is toughest to clear?"
+          },
+          {
+            "qId": "b2-t2-q30",
+            "speaker": "Mei",
+            "voice": "female_au",
+            "text": "Engineers already know how to widen a footpath or programme responsive signals—the technical playbook isn't the mystery. What truly tests leaders is holding their nerve during the messy first quarter when motorists complain online, because electoral cycles punish temporary inconvenience far faster than they reward cleaner air five years later."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t2-q24",
+            "num": 24,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What motivated Dr. Mei Chen to move from advertising software to urban planning?",
+            "options": [
+              "A wish to apply her technical skills to visible everyday community problems",
+              "A longstanding ambition to lead international climate-change summits",
+              "Dissatisfaction with the low salaries offered in digital advertising"
+            ],
+            "answer": 0,
+            "evidence": "I realised my data skills could solve messy, visible problems that affect real neighbours every morning",
+            "whyWrong": {
+              "1": "Mục tiêu môi trường chỉ hỗ trợ tinh thần chứ không phải tia lửa khởi đầu chuyển nghề.",
+              "2": "Mei không hề phàn nàn mức lương ngành quảng cáo số."
             },
-            {
-              id: "b2-t3-q8",
-              skill: "distractor",
-              prompt: "Rather than flashy action scenes, Owen says ______ is what truly persuades hesitant viewers to buy tickets.",
-              answer: "word of mouth",
-              accept: ["word of mouth", "word-of-mouth", "genuine word of mouth"],
-              hint: "Sự giới thiệu truyền miệng từ bạn bè.",
-              evidence: "what actually pulls sceptical viewers into seats is genuine word of mouth from friends.",
-              whyWrong: "Dễ ghi nhầm 'action sequences' — đó là định kiến sai của các nhà đầu tư bị Owen đùa lại.",
-              fixTip: "Cấu trúc 'what actually pulls... is...' luôn dẫn thẳng tới đáp án đúng sau khi bác bỏ giả định sai.",
-              vocabTags: ["action sequences", "sceptical viewers", "word of mouth"]
-            }
-          ]
-        },
-        {
-          num: 3,
-          type: "mcq",
-          title: "Part 3 — Producer Interview",
-          instructions: "You will hear an interview with independent film producer Sofia Alvarez hosted by Benji Carter. For questions 9–12, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t3-q9", speaker: "Benji Carter", voice: "male_uk", text: "Sofia, you recently described financing a mid-budget European film as 'walking a tightrope'. What makes that bracket so precarious?" },
-            { qId: "b2-t3-q9", speaker: "Sofia Alvarez", voice: "female_us", text: "Well, micro-budget shoots can scrape by on grants and pure goodwill, while tentpole blockbusters effortlessly lure global advertisers. In the middle, though, you're too pricey to survive a quiet weekend yet too modest to buy wall-to-wall billboards—one cautious distributor pulling out sends the entire package tumbling." },
-
-            { qId: "b2-t3-q10", speaker: "Benji Carter", voice: "male_uk", text: "Lots of producers assume international co-productions solve that headache automatically." },
-            { qId: "b2-t3-q10", speaker: "Sofia Alvarez", voice: "female_us", text: "They certainly spread risk on paper, Benji, and I've enjoyed wonderful partnerships. Still, splitting funding across three countries does not automatically guarantee creative freedom—every regional board wants a local setting or cameo, and suddenly the story feels stitched together by committee." },
-
-            { qId: "b2-t3-q11", speaker: "Benji Carter", voice: "male_uk", text: "On a brighter note, subtitle aversion among younger audiences seems to be evaporating." },
-            { qId: "b2-t3-q11", speaker: "Sofia Alvarez", voice: "female_us", text: "Dramatically! Under-thirties grew up scrolling muted clips with captions on their phones, so reading foreign dialogue feels completely second nature to them. It's actually leveled the playing field for smaller regional filmmakers who previously couldn't afford English remakes." },
-            { qId: "b2-t3-q11", speaker: "Benji Carter", voice: "male_uk", text: "A neat silver lining of smartphone habits." },
-            { qId: "b2-t3-q11", speaker: "Sofia Alvarez", voice: "female_us", text: "Absolutely—arguably the healthiest shift indie cinema has seen in a decade." },
-
-            { qId: "b2-t3-q12", speaker: "Benji Carter", voice: "male_uk", text: "Before we wrap up, several studios now feed rough cuts into AI tools to test trailer pacing. Are you worried or tempted?" },
-            { qId: "b2-t3-q12", speaker: "Sofia Alvarez", voice: "female_us", text: "Mildly amused, if I'm honest—and cautiously intrigued for tedious rough-assembly chores. I wouldn't hand over the final edit in a million years, though; algorithms chase predictability, whereas great trailers hold back just enough surprise to make you curious." }
-          ],
-          questions: [
-            {
-              id: "b2-t3-q9",
-              skill: "paraphrase",
-              prompt: "Why does Sofia compare financing mid-budget films to 'walking a tightrope'?",
-              options: [
-                "Directors must physically stunt-coordinate dangerous scenes themselves",
-                "Local grants completely prohibit working with commercial studios",
-                "The funding balance is fragile, leaving projects vulnerable to minor setbacks",
-                "Ticket prices have risen beyond what European audiences can afford"
-              ],
-              answer: 2,
-              evidence: "one cautious distributor pulling out sends the entire package tumbling.",
-              whyWrong: {
-                0: "Sai: nghĩa bóng của 'walking a tightrope' không liên quan đến diễn viên đóng thế hay quay cảnh nguy hiểm.",
-                1: "Sai: cô ấy không nói quỹ tài trợ cấm hợp tác với hãng thương mại.",
-                3: "Sai: không đề cập giá vé quá cao đối với khán giả châu Âu."
-              },
-              fixTip: "Liên hệ thành ngữ 'walking a tightrope' (đi trên dây, cực kỳ mong manh) với câu 'sends the entire package tumbling'.",
-              vocabTags: ["walking a tightrope", "precarious", "tentpole", "pulling out"]
+            "fixTip": "Tìm câu chứa 'that wasn't the spark' để bác lý do môi trường và bắt động lực thực tế.",
+            "vocabTags": [
+              "spark",
+              "double-parked",
+              "data skills"
+            ]
+          },
+          {
+            "id": "b2-t2-q25",
+            "num": 25,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What surprised Mei's team when residents viewed the interactive traffic map?",
+            "options": [
+              "Strong opposition regarding limited parking quotas for shops",
+              "Confirmation that passing motorway traffic caused peak jams",
+              "Residents' disbelief over how many jams were caused by short local school runs"
+            ],
+            "answer": 2,
+            "evidence": "most peak-hour bottlenecks came from parents driving under one kilometre to drop children at local schools",
+            "whyWrong": {
+              "0": "Tranh cãi chỗ đậu xe là điều nhóm Mei đã dự đoán trước ('expected loud arguments').",
+              "1": "Đường cao tốc chỉ là nguồn đổ lỗi ban đầu, cảm biến chứng minh nguyên nhân thật là chuyến chở con gần."
             },
-            {
-              id: "b2-t3-q10",
-              skill: "negation",
-              prompt: "What does Sofia insist international co-productions fail to guarantee?",
-              options: [
-                "Access to regional government funding schemes",
-                "Faster post-production schedules across time zones",
-                "Distribution agreements inside North American multiplexes",
-                "Full artistic independence from competing funding boards"
-              ],
-              answer: 3,
-              evidence: "splitting funding across three countries does not automatically guarantee creative freedom",
-              whyWrong: {
-                0: "Sai: trái lại hợp tác quốc tế chính là cách tiếp cận các quỹ tài trợ vùng.",
-                1: "Sai: Sofia không bàn đến tốc độ hậu kỳ qua các múi giờ.",
-                2: "Sai: không đề cập rạp chiếu cụm tại Bắc Mỹ."
-              },
-              fixTip: "Nối cụm phủ định 'does not automatically guarantee creative freedom' với từ đồng nghĩa 'artistic independence'.",
-              vocabTags: ["co-productions", "spread risk", "stitched together", "by committee"]
+            "fixTip": "Phân biệt 'expected' (chỗ đỗ xe) với 'truly threw us' (sự ngạc nhiên về nguồn gốc ùn tắc).",
+            "vocabTags": [
+              "bottlenecks",
+              "parking quotas",
+              "originated"
+            ]
+          },
+          {
+            "id": "b2-t2-q26",
+            "num": 26,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "How long did it take for total weekday car trips across the district to fall?",
+            "options": [
+              "Three weeks",
+              "Six months",
+              "Fourteen months"
+            ],
+            "answer": 1,
+            "evidence": "it took a full six months before total weekday car journeys dropped noticeably across the whole district",
+            "whyWrong": {
+              "0": "Ba tuần chỉ là con số giật tít của báo chí ('Journalists love claiming').",
+              "2": "14 tháng là mốc đánh giá chính thức của hội đồng, kết quả giảm đã đến sớm hơn mốc đó."
             },
-            {
-              id: "b2-t3-q11",
-              skill: "main_idea",
-              prompt: "What is the main point of the exchange about younger viewers and subtitles?",
-              options: [
-                "Younger people now prefer silent indie films without spoken dialogue",
-                "Mobile caption habits have helped non-English filmmakers compete more fairly",
-                "English remakes have doubled in popularity among university students",
-                "Streaming platforms now ban dubbed versions for under-thirty viewers"
-              ],
-              answer: 1,
-              evidence: "It's actually leveled the playing field for smaller regional filmmakers who previously couldn't afford English remakes.",
-              whyWrong: {
-                0: "Sai: họ chỉ quen đọc phụ đề khi lướt clip không bật tiếng, không phải thích phim câm.",
-                2: "Sai: ngược lại, phim địa phương nay đỡ cần bản làm lại tiếng Anh hơn trước.",
-                3: "Sai: không hề có lệnh cấm bản lồng tiếng nào được nhắc đến."
-              },
-              fixTip: "Học thành ngữ 'level the playing field' (tạo sân chơi bình đẳng hơn) để chọn đúng ý chính.",
-              vocabTags: ["second nature", "leveled the playing field", "silver lining", "aversion"]
+            "fixTip": "Nghe chính xác mệnh đề 'it took a full...' để chốt đúng mốc thời gian thực tế.",
+            "vocabTags": [
+              "stubborn",
+              "neighbouring avenues",
+              "review"
+            ]
+          },
+          {
+            "id": "b2-t2-q27",
+            "num": 27,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "What does Mei insist traffic sensors must NOT replace?",
+            "options": [
+              "Direct conversations and on-site observation with local residents",
+              "Digital heat-maps measuring pedestrian crossing times",
+              "Automated monitoring of peak-hour dual carriageways"
+            ],
+            "answer": 0,
+            "evidence": "Sensors should never replace old-fashioned neighbourhood walks and face-to-face listening",
+            "whyWrong": {
+              "1": "Bản đồ nhiệt là công cụ bổ trợ đếm số lượng người qua đường, không phải thứ bị cấm thay thế.",
+              "2": "Giám sát tự động vẫn hữu ích để chỉ ra điểm nóng cần đi khảo sát thực địa."
             },
-            {
-              id: "b2-t3-q12",
-              skill: "inference",
-              prompt: "What is Sofia's attitude toward AI trailer-editing tools?",
-              options: [
-                "Open to using them for routine drafts while keeping creative control herself",
-                "Convinced they already outperform experienced human editors creatively",
-                "Deeply alarmed that they will bankrupt independent cinemas next year",
-                "Completely uninterested in experimenting with any digital post-production tech"
-              ],
-              answer: 0,
-              evidence: "cautiously intrigued for tedious rough-assembly chores. I wouldn't hand over the final edit in a million years, though",
-              whyWrong: {
-                1: "Sai: cô ấy phê bình thuật toán 'chase predictability' (chỉ chạy theo công thức dễ đoán).",
-                2: "Sai: không hề bày tỏ lo sợ rạp độc lập phá sản vì công cụ dựng trailer AI.",
-                3: "Sai: cô ấy vẫn tò mò thận trọng ('cautiously intrigued') đối với khâu dựng nháp nhàm chán."
-              },
-              fixTip: "Nghe cả hai vế cân bằng: 'cautiously intrigued for tedious... chores' + 'wouldn't hand over the final edit'.",
-              vocabTags: ["cautiously intrigued", "rough-assembly", "hand over", "hold back"]
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // TEST 4 — Sustainable Tourism & Island Conservation
-    // =========================================================================
-    {
-      id: "b2-t4",
-      level: "B2",
-      index: 4,
-      free: false,
-      title: "Sustainable Tourism & Island Conservation",
-      topic: "Environment & Travel",
-      durationMin: 15,
-      parts: [
-        {
-          num: 1,
-          type: "mcq",
-          title: "Part 1 — Island Conservation Extracts",
-          instructions: "You will hear people talking in four different island-tourism situations. For questions 1–4, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t4-q1", speaker: "Dr. Mei Chen", voice: "female_us", text: "People keep phoning to cancel because a blog claimed the eastern reef is completely closed to divers this season." },
-            { qId: "b2-t4-q1", speaker: "Carlos", voice: "male_au", text: "That's wildly inaccurate. Divers aren't barred from the water at all—we simply switched to floating mooring buoys so anchors don't scrape the coral, and asked guests to wear reef-safe mineral lotion." },
-            { qId: "b2-t4-q1", speaker: "Dr. Mei Chen", voice: "female_us", text: "A much fairer compromise than shutting down everyone's livelihoods." },
-            { qId: "b2-t4-q1", speaker: "Carlos", voice: "male_au", text: "Totally—educated divers actually spot and report damage faster than empty seas." },
-
-            { qId: "b2-t4-q2", speaker: "Harriet", voice: "female_uk", text: "Half the boutique resorts along the bay slapped a green leaf logo on their booking page last month." },
-            { qId: "b2-t4-q2", speaker: "Samuel", voice: "male_uk", text: "I know, and it drives me up the wall. Most of them are just paying lip service to sustainability—putting up towel-reuse cards while still flying in bottled water from the mainland every Tuesday." },
-            { qId: "b2-t4-q2", speaker: "Harriet", voice: "female_uk", text: "So you'd rather they ditched the stickers until an independent audit clears them?" },
-            { qId: "b2-t4-q2", speaker: "Samuel", voice: "male_uk", text: "Definitely—labels lose all credibility the moment anyone can print their own." },
-
-            { qId: "b2-t4-q3", speaker: "Grace", voice: "female_au", text: "Should we book the express catamaran to the outer reserve? It shaves forty minutes off the crossing." },
-            { qId: "b2-t4-q3", speaker: "Noah", voice: "male_us", text: "I almost clicked 'confirm' earlier, then realised the local community mail boat leaves half an hour later and runs at low wake near the dolphin channel." },
-            { qId: "b2-t4-q3", speaker: "Grace", voice: "female_au", text: "Oh, much nicer! Plus isn't part of the ticket pooled into harbour clean-ups?" },
-            { qId: "b2-t4-q3", speaker: "Noah", voice: "male_us", text: "Yep, straight into the village trust. I've swapped our booking onto the mail boat." },
-
-            { qId: "b2-t4-q4", speaker: "Philip", voice: "male_uk", text: "Wait—did the sanctuary cap drop to two hundred and forty visitors a day all year round?" },
-            { qId: "b2-t4-q4", speaker: "Ingrid", voice: "female_uk", text: "Not all year, no. During the quiet shoulder months we still allow three hundred and fifty. It's only the peak nesting quarter when daily permits tighten to two hundred and forty, paired with an eighteen-euro conservation levy." },
-            { qId: "b2-t4-q4", speaker: "Philip", voice: "male_uk", text: "Thought it was twenty-five euros!" },
-            { qId: "b2-t4-q4", speaker: "Ingrid", voice: "female_uk", text: "That's solely for overnight camping passes; day-trippers pay eighteen." }
-          ],
-          questions: [
-            {
-              id: "b2-t4-q1",
-              skill: "negation",
-              prompt: "What does Carlos clarify about diving at the eastern reef this season?",
-              options: [
-                "Divers are still permitted as long as they follow mooring and sunscreen rules",
-                "Local boat operators voted to close the eastern reef until coral recovers",
-                "Only licensed marine biologists may photograph the reef during summer",
-                "Tourists must pay a surcharge to rent government-issued dive suits"
-              ],
-              answer: 0,
-              evidence: "Divers aren't barred from the water at all—we simply switched to floating mooring buoys so anchors don't scrape the coral, and asked guests to wear reef-safe mineral lotion.",
-              whyWrong: {
-                1: "Sai: thông tin đóng cửa hoàn toàn là tin đồn sai trên một trang blog ('wildly inaccurate').",
-                2: "Sai: không có quy định chỉ cho nhà sinh học biển chụp ảnh rạn san hô.",
-                3: "Sai: không đề cập phụ phí thuê đồ lặn của chính quyền."
-              },
-              fixTip: "Nghe kỹ phủ định 'aren't barred from the water at all' để bác bỏ tin giả ở câu trước.",
-              vocabTags: ["barred from", "mooring buoys", "reef-safe", "livelihoods"]
+            "fixTip": "Nghe thẳng câu chốt mang trạng từ 'never replace' ở cuối lượt nói của Mei.",
+            "vocabTags": [
+              "heat-map",
+              "pushchairs",
+              "face-to-face listening"
+            ]
+          },
+          {
+            "id": "b2-t2-q28",
+            "num": 28,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "How does Mei feel about futuristic smart-city proposals like flying-taxi hubs?",
+            "options": [
+              "She welcomes them as vital inspiration for engineering graduates",
+              "She believes small towns should build them before upgrading buses",
+              "She considers them wasteful distractions from basic street maintenance"
+            ],
+            "answer": 2,
+            "evidence": "pouring taxpayer millions into speculative sci-fi prototypes strikes me as wildly misplaced",
+            "whyWrong": {
+              "0": "Câu khen hoạt hình bóng bẩy mang giọng mỉa mai nhẹ, không phải lời ủng hộ.",
+              "1": "Mei khẳng định ngược lại: nên làm xe buýt, vỉa hè râm mát và đường xe đạp thoát nước trước."
             },
-            {
-              id: "b2-t4-q2",
-              skill: "paraphrase",
-              prompt: "What does Samuel mean by accusing resorts of 'paying lip service to sustainability'?",
-              options: [
-                "Charging inflated nightly fees to pay for coastal clean-ups",
-                "Lobbying local councils to drop mandatory water-saving targets",
-                "Making superficial eco-friendly claims without changing wasteful habits",
-                "Refusing to publish audit results in languages visitors understand"
-              ],
-              answer: 2,
-              evidence: "Most of them are just paying lip service to sustainability—putting up towel-reuse cards while still flying in bottled water from the mainland every Tuesday.",
-              whyWrong: {
-                0: "Sai: vấn đề không phải thu giá phòng cao cho hoạt động dọn bờ biển.",
-                1: "Sai: không nhắc đến vận động hành lang bỏ chỉ tiêu tiết kiệm nước.",
-                3: "Sai: không có chi tiết nào về ngôn ngữ dịch báo cáo kiểm toán."
-              },
-              fixTip: "Thành ngữ 'pay lip service to' luôn mang nghĩa nói suông, ủng hộ ngoài miệng nhưng không hành động thực chất.",
-              vocabTags: ["drives me up the wall", "paying lip service", "independent audit", "credibility"]
+            "fixTip": "Nhận diện giọng châm biếm ('splendid conference coffee-break chatter') và cụm 'wildly misplaced'.",
+            "vocabTags": [
+              "tactile paving",
+              "speculative",
+              "misplaced"
+            ]
+          },
+          {
+            "id": "b2-t2-q29",
+            "num": 29,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "Why did sharing raw footfall data ease tension with shopkeepers?",
+            "options": [
+              "It guaranteed higher weekend sales regardless of rainfall",
+              "It proved officials were not concealing unfavourable results",
+              "It removed the need for city-hall planners to adjust street layouts"
+            ],
+            "answer": 1,
+            "evidence": "they stopped assuming we were hiding bad results inside a city-hall vault. Being transparent turned two vocal critics into our sharpest co-designers",
+            "whyWrong": {
+              "0": "Dữ liệu chỉ có điều chỉnh theo lượng mưa chứ không cam kết doanh số tăng.",
+              "2": "Các chủ cửa hàng thậm chí tham gia đồng thiết kế chứ không hủy bỏ việc điều chỉnh phố."
             },
-            {
-              id: "b2-t4-q3",
-              skill: "distractor",
-              prompt: "Which vessel will Grace and Noah take to the outer reserve?",
-              options: [
-                "The high-speed catamaran that saves forty minutes",
-                "The community mail boat that passes quietly near wildlife",
-                "A private kayak guided by a local fisherman",
-                "The morning harbour shuttle reserved for overnight campers"
-              ],
-              answer: 1,
-              evidence: "I've swapped our booking onto the mail boat.",
-              whyWrong: {
-                0: "Sai: tàu cao tốc (catamaran) là lựa chọn Noah suýt đặt ('almost clicked confirm') rồi đổi ý.",
-                2: "Sai: không nhắc đến xuồng kayak riêng.",
-                3: "Sai: không đề cập tàu trung chuyển buổi sáng cho người cắm trại."
-              },
-              fixTip: "Đừng dừng ở câu 'almost clicked confirm'; bám đến cuối đoạn để bắt hành động 'swapped our booking onto...'.",
-              vocabTags: ["shaves off", "low wake", "pooled into", "swapped"]
+            "fixTip": "Đối chiếu cụm 'stopped assuming we were hiding bad results' với 'proved officials were not concealing unfavourable results'.",
+            "vocabTags": [
+              "footfall",
+              "transparent",
+              "co-designers"
+            ]
+          },
+          {
+            "id": "b2-t2-q30",
+            "num": 30,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What does Mei imply is the biggest challenge for mayors introducing green policies?",
+            "options": [
+              "Facing early public backlash before long-term benefits become visible",
+              "Finding engineers who understand how responsive traffic lights work",
+              "Convincing local media to stop praising clean-air targets"
+            ],
+            "answer": 0,
+            "evidence": "holding their nerve during the messy first quarter when motorists complain online, because electoral cycles punish temporary inconvenience far faster than they reward cleaner air",
+            "whyWrong": {
+              "1": "Mei nói rõ giới kỹ sư đã nắm vững giải pháp kỹ thuật ('isn't the mystery').",
+              "2": "Không có ý nào nói truyền thông gây hại vì khen ngợi không khí sạch."
             },
-            {
-              id: "b2-t4-q4",
-              skill: "detail_num",
-              prompt: "What is the daily visitor limit during peak nesting season?",
-              options: [
-                "Three hundred and fifty day-trippers",
-                "Eighteen overnight campers per bay",
-                "Two hundred and fifty guided hikers",
-                "Two hundred and forty visitors"
-              ],
-              answer: 3,
-              evidence: "It's only the peak nesting quarter when daily permits tighten to two hundred and forty",
-              whyWrong: {
-                0: "Sai: 350 người là giới hạn vào các tháng thấp/giao mùa ('quiet shoulder months').",
-                1: "Sai: 18 là lệ phí euro cho khách đi trong ngày, không phải số người cắm trại.",
-                2: "Sai: 250 dễ nhầm từ phí cắm trại qua đêm 25 euro (twenty-five)."
-              },
-              fixTip: "Tách bạch 4 con số: 350 (mùa vắng), 240 (mùa sinh sản cao điểm), 18€ (vé ngày), 25€ (qua đêm).",
-              vocabTags: ["shoulder months", "nesting quarter", "conservation levy", "day-trippers"]
-            }
-          ]
-        },
-        {
-          num: 2,
-          type: "gap",
-          title: "Part 2 — Aldwick Island Field Report",
-          instructions: "You will hear environmental correspondent Fiona Bell reporting on Aldwick Island's community tourism charter. For questions 5–8, complete the sentences with a word or short phrase.",
-          formTitle: "Aldwick Island Tourism Charter — Report Notes",
-          script: [
-            { qId: "b2-t4-q5", speaker: "Fiona Bell", voice: "female_uk", text: "Under the revised charter signed by every guesthouse, fifteen percent of annual lodging revenue goes straight into habitat restoration—up noticeably from the modest five percent pledged a decade ago." },
-            { qId: "b2-t4-q6", speaker: "Fiona Bell", voice: "female_uk", text: "Plastic waste dropped faster than anyone predicted once lodges phased out disposable bottles and installed filtered refill stations near every jetty and courtyard." },
-            { qId: "b2-t4-q7", speaker: "Fiona Bell", voice: "female_uk", text: "On twilight coastal walks, volunteer guides remind groups to switch torches to red light and never step off the boardwalk, lest they crush fragile seabird burrows hidden in the turf." },
-            { qId: "b2-t4-q8", speaker: "Fiona Bell", voice: "female_uk", text: "Yet when I chatted over tea with island elders, litter wasn't what kept them awake. What quietly alarms them most about sudden international fame is housing shortages pricing young island families off the coast altogether." }
-          ],
-          questions: [
-            {
-              id: "b2-t4-q5",
-              skill: "detail_num",
-              prompt: "Local guesthouses now commit ______ of yearly accommodation income to restoring habitats.",
-              answer: "15%",
-              accept: ["15%", "15 percent", "fifteen percent"],
-              hint: "Tỷ lệ phần trăm hiện tại theo hiến chương mới (không phải mức cũ 10 năm trước).",
-              evidence: "fifteen percent of annual lodging revenue goes straight into habitat restoration",
-              whyWrong: "Dễ điền nhầm '5%' vốn là mức cam kết khiêm tốn từ một thập kỷ trước ('modest five percent pledged a decade ago').",
-              fixTip: "Nghe chữ 'now' trong đề bài đối chiếu 'up noticeably from...' trong băng để chọn đúng số mới 15%.",
-              vocabTags: ["lodging revenue", "habitat restoration", "pledged"]
+            "fixTip": "Hiểu hàm ý chính trị trong 'electoral cycles punish temporary inconvenience' = áp lực dư luận ngắn hạn.",
+            "vocabTags": [
+              "holding their nerve",
+              "electoral cycles",
+              "temporary inconvenience"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2-t3",
+    "level": "B2",
+    "index": 3,
+    "free": false,
+    "durationMin": 40,
+    "title": "Streaming Media & Independent Cinema",
+    "topic": "Arts & Entertainment",
+    "parts": [
+      {
+        "num": 1,
+        "type": "mcq",
+        "title": "Part 1 — Multiple Choice (Short Extracts)",
+        "instructions": "You will hear people talking in eight different situations. For questions 1–8, choose the best answer (A, B or C).",
+        "multiExtract": true,
+        "script": [
+          {
+            "qId": "b2-t3-q1",
+            "speaker": "Liam",
+            "voice": "male_uk",
+            "text": "I know that wildlife documentary drops on our streaming app on Friday, Zoe, and tickets at the Lyric aren't discounted anymore. Still, I've booked us two seats for the Saturday matinee—the sound editor who recorded those Arctic whale calls is doing a twenty-minute Q&A straight afterwards."
+          },
+          {
+            "qId": "b2-t3-q1",
+            "speaker": "Zoe",
+            "voice": "female_us",
+            "text": "Oh, fair enough! I was ready to moan about paying extra when we could stay in sweatpants on the sofa, but hearing how they actually captured underwater audio makes it well worth the trip."
+          },
+          {
+            "qId": "b2-t3-q2",
+            "speaker": "Clara",
+            "voice": "female_au",
+            "text": "Last month I did a slightly embarrassing audit of my bank statement and realised I was paying for five separate video subscriptions. I thought cancelling any of them would leave me bored every evening. Yet when I jotted down what I'd actually watched since January, three of the apps hadn't even been opened once—they were simply surviving on autopilot."
+          },
+          {
+            "qId": "b2-t3-q3",
+            "speaker": "Arthur",
+            "voice": "male_uk",
+            "text": "Good evening, everyone, and welcome to our winter film notes. When we began screening vintage thirty-five-millimetre prints last year, we were lucky to draw 110 guests on a Friday. Our ambitious board hoped we might eventually hit 300. This season's verified average has climbed to 240 ticket holders per screening, showing real appetite for classic celluloid."
+          },
+          {
+            "qId": "b2-t3-q4",
+            "speaker": "Priya",
+            "voice": "female_uk",
+            "text": "Have you noticed how nearly everyone under thirty leaves subtitles switched on even when the actors are speaking English? My dad thinks we've all lost our hearing."
+          },
+          {
+            "qId": "b2-t3-q4",
+            "speaker": "Noah",
+            "voice": "male_us",
+            "text": "Ha, mine says the same! Truthfully, half the new dramas mix whispered dialogue right under booming explosions, so captions are the only way to catch every plot clue without constantly jabbing the remote."
+          },
+          {
+            "qId": "b2-t3-q5",
+            "speaker": "Elena",
+            "voice": "female_au",
+            "text": "Quick housekeeping reminder before tonight's festival premiere inside the heritage hall. Silent water bottles are welcome, and critics are free to jot notes in the dark on paper pads. Please remember, however, that recording even ten seconds of the preview trailers on a phone is strictly prohibited by the distributor's licence."
+          },
+          {
+            "qId": "b2-t3-q6",
+            "speaker": "Gareth",
+            "voice": "male_uk",
+            "text": "When our distributor sold my latest film to a global streaming platform, I checked the homepage on launch night feeling rather proud. Next minute I burst out laughing—their automated tagger had slotted my quiet, slow-paced family drama right inside 'Adrenaline Weekend Thrillers' purely because one character drives a fast van in scene three."
+          },
+          {
+            "qId": "b2-t3-q7",
+            "speaker": "Jade",
+            "voice": "female_us",
+            "text": "I used to love staying up till three a.m. swallowing a whole drama series in one weekend, yet lately it feels weirdly forgettable. Everything blurs together before Tuesday."
+          },
+          {
+            "qId": "b2-t3-q7",
+            "speaker": "Owen",
+            "voice": "male_au",
+            "text": "Same here. When episodes arrive weekly, you actually have time to dissect cliffhangers with friends at lunch and let characters linger in your head—dropping all eight at once steals half the anticipation."
+          },
+          {
+            "qId": "b2-t3-q8",
+            "speaker": "Sonia",
+            "voice": "female_uk",
+            "text": "People constantly write into our studio blaming modern actors for mumbling or accusing composers of drowning out lines. While dialogue mixes do get tricky, the far bigger culprit in living rooms is hardware design: ultra-thin televisions fire tiny speakers backward straight into the wall, turning crisp speech into muddy echo."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t3-q1",
+            "num": 1,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "Why did Liam book cinema tickets for the documentary instead of streaming it?",
+            "options": [
+              "Ticket prices were heavily discounted for Saturday matinees",
+              "The film would not appear on streaming platforms until next year",
+              "A member of the production crew was speaking live after the show"
+            ],
+            "answer": 2,
+            "evidence": "the sound editor who recorded those Arctic whale calls is doing a twenty-minute Q&A straight afterwards",
+            "whyWrong": {
+              "0": "Liam nói rõ vé không còn được giảm giá ('aren't discounted anymore').",
+              "1": "Phim sẽ lên ứng dụng phát trực tuyến ngay thứ Sáu chứ không chờ sang năm."
             },
-            {
-              id: "b2-t4-q6",
-              skill: "paraphrase",
-              prompt: "To cut disposable plastic, guesthouses introduced filtered ______ around jetties and courtyards.",
-              answer: "refill stations",
-              accept: ["refill stations", "refill station", "water refill stations"],
-              hint: "Trạm lấy nước tái sử dụng thay cho chai nhựa dùng một lần.",
-              evidence: "lodges phased out disposable bottles and installed filtered refill stations near every jetty and courtyard.",
-              whyWrong: "Dễ viết 'disposable bottles' nhưng đó là thứ bị loại bỏ ('phased out'), không phải thứ được lắp đặt mới.",
-              fixTip: "Bắt động từ 'installed' (bài nghe) tương đương 'introduced' (đề bài) kèm tính từ 'filtered'.",
-              vocabTags: ["phased out", "disposable bottles", "refill stations"]
+            "fixTip": "Bám thông tin sau liên từ 'Still' để tách lý do chính khỏi các điểm bất lợi.",
+            "vocabTags": [
+              "matinee",
+              "sound editor",
+              "Q&A"
+            ]
+          },
+          {
+            "id": "b2-t3-q2",
+            "num": 2,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What did Clara discover when she reviewed her streaming subscriptions?",
+            "options": [
+              "She needed to upgrade her cheapest plan to avoid adverts",
+              "She was paying every month for services she barely touched",
+              "Cancelling two apps immediately made her evenings dull"
+            ],
+            "answer": 1,
+            "evidence": "three of the apps hadn't even been opened once—they were simply surviving on autopilot",
+            "whyWrong": {
+              "0": "Clara không hề nhắc đến việc nâng cấp gói không quảng cáo.",
+              "2": "Cô chỉ lo sợ sẽ buồn chán trước khi tự kiểm tra sao kê thực tế."
             },
-            {
-              id: "b2-t4-q7",
-              skill: "negation",
-              prompt: "Guides tell evening walkers to stay on the boardwalk so they do not crush ______.",
-              answer: "seabird burrows",
-              accept: ["seabird burrows", "fragile seabird burrows"],
-              hint: "Tổ hang dưới mặt cỏ của chim biển.",
-              evidence: "never step off the boardwalk, lest they crush fragile seabird burrows hidden in the turf.",
-              whyWrong: "Cần chú ý liên từ trang trọng 'lest they crush' (= để tránh làm vỡ/dẫm nát) và nhớ số nhiều 'burrows'.",
-              fixTip: "Học cấu trúc 'lest + S + V' (e rằng/kẻo mà) thường gặp ở trình độ B2–C1 trong bài nghe cảnh báo.",
-              vocabTags: ["boardwalk", "lest", "seabird burrows", "turf"]
+            "fixTip": "Hiểu thành ngữ 'surviving on autopilot' = tiếp tục gia hạn tự động dù không dùng tới.",
+            "vocabTags": [
+              "audit",
+              "subscriptions",
+              "autopilot"
+            ]
+          },
+          {
+            "id": "b2-t3-q3",
+            "num": 3,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "What is the current average attendance for the vintage 35mm screenings?",
+            "options": [
+              "240 people per screening",
+              "110 people per screening",
+              "300 people per screening"
+            ],
+            "answer": 0,
+            "evidence": "This season's verified average has climbed to 240 ticket holders per screening",
+            "whyWrong": {
+              "1": "110 là lượng khách thưa thớt của năm ngoái.",
+              "2": "300 mới là mục tiêu kỳ vọng của hội đồng quản trị."
             },
-            {
-              id: "b2-t4-q8",
-              skill: "inference",
-              prompt: "Island elders worry that rapid global popularity could worsen local ______.",
-              answer: "housing shortages",
-              accept: ["housing shortages", "housing shortage"],
-              hint: "Vấn đề nhà ở khiến các gia đình trẻ phải rời đảo.",
-              evidence: "What quietly alarms them most about sudden international fame is housing shortages pricing young island families off the coast altogether.",
-              whyWrong: "Dễ ghi sai thành 'litter' (rác thải), nhưng câu trước đã nói rõ 'litter wasn't what kept them awake'.",
-              fixTip: "Cấu trúc 'wasn't X... What quietly alarms them most is Y' chỉ thẳng nỗi lo sâu xa nhất cần điền.",
-              vocabTags: ["kept them awake", "housing shortages", "pricing off"]
-            }
-          ]
-        },
-        {
-          num: 3,
-          type: "mcq",
-          title: "Part 3 — Conservation & Economics Panel",
-          instructions: "You will hear a panel discussion featuring island ranger Tessa Holloway, economist Raj Patel and host Claire Sutton. For questions 9–12, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t4-q9", speaker: "Claire Sutton", voice: "female_uk", text: "Welcome both. Tessa, Raj—islands often find themselves torn between welcoming vital tourist cash and preserving the exact peace visitors came seeking. Is there genuinely a middle ground?" },
-            { qId: "b2-t4-q9", speaker: "Tessa Holloway", voice: "female_au", text: "There is, provided communities refuse to chase volume for volume's sake. When you let visitor numbers triple in five years, everybody ends up poorer once ecosystems buckle." },
-            { qId: "b2-t4-q9", speaker: "Raj Patel", voice: "male_us", text: "Agreed—growth without limits cannibalises its own product." },
-
-            { qId: "b2-t4-q10", speaker: "Claire Sutton", voice: "female_uk", text: "Raj, early reports blamed winter storms for the sharp drop in inshore fish stocks near the harbour. Did the field data back that up?" },
-            { qId: "b2-t4-q10", speaker: "Raj Patel", voice: "male_us", text: "Honestly, I bought that theory myself before the baseline survey landed. Once marine chemists traced water quality month by month, storms explained barely a fraction; untreated hotel runoff and constant propeller churn turned out to be the real culprits." },
-
-            { qId: "b2-t4-q11", speaker: "Claire Sutton", voice: "female_uk", text: "Tessa, your 'stewardship pass' trial drew fierce backlash at launch. What changed critics' minds?" },
-            { qId: "b2-t4-q11", speaker: "Tessa Holloway", voice: "female_au", text: "Transparency, plain and simple. Every ferry rider scans a code showing exactly how much went to dune fencing, ranger wages and school workshops. Once residents saw hard proof that every euro stayed on the island—not buried in a national ministry pot—opposition melted away inside a single season." },
-
-            { qId: "b2-t4-q12", speaker: "Claire Sutton", voice: "female_uk", text: "Finally, Raj—do you back charging cruise liners a steep docking levy?" },
-            { qId: "b2-t4-q12", speaker: "Raj Patel", voice: "male_us", text: "On balance, yes, though not as a punitive stunt to scare ships away blindly. If a port ring-fences the fee solely for infrastructure that handles day-trip crowds, operators usually accept predictable costs—and local shops keep steady custom without drowning in unpaid wear and tear." }
-          ],
-          questions: [
-            {
-              id: "b2-t4-q9",
-              skill: "main_idea",
-              prompt: "What core dilemma do the speakers address at the start of the discussion?",
-              options: [
-                "Choosing between fishing subsidies and offshore wind farms",
-                "Replacing ageing ferry fleets with private air taxis",
-                "Persuading local youths to study marine biology abroad",
-                "Balancing essential tourism income against protecting fragile island environments"
-              ],
-              answer: 3,
-              evidence: "islands often find themselves torn between welcoming vital tourist cash and preserving the exact peace visitors came seeking.",
-              whyWrong: {
-                0: "Sai: không hề nhắc đến trợ cấp đánh bắt hay điện gió ngoài khơi.",
-                1: "Sai: không bàn đến việc thay thế phà bằng taxi hàng không.",
-                2: "Sai: không nhắc đến chuyện thanh niên địa phương đi du học sinh học biển."
-              },
-              fixTip: "Nghe câu đặt vấn đề của host ('torn between X and Y') để nắm ngay trục chính của buổi tọa đàm.",
-              vocabTags: ["torn between", "middle ground", "buckle", "cannibalises"]
+            "fixTip": "So khớp chính xác thì hiện tại hoàn thành 'has climbed to 240' với câu hỏi.",
+            "vocabTags": [
+              "vintage",
+              "ticket holders",
+              "celluloid"
+            ]
+          },
+          {
+            "id": "b2-t3-q4",
+            "num": 4,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "Why does Noah say young viewers regularly turn on English subtitles?",
+            "options": [
+              "Their parents encourage them to practise reading quickly",
+              "Background sound effects are removed when captions appear",
+              "Soft speech is hard to distinguish over loud action audio"
+            ],
+            "answer": 2,
+            "evidence": "half the new dramas mix whispered dialogue right under booming explosions, so captions are the only way to catch every plot clue",
+            "whyWrong": {
+              "0": "Bố mẹ hai nhân vật chỉ nghĩ con cái nghe kém chứ không khuyến khích đọc nhanh.",
+              "1": "Phụ đề không xóa tiếng động nền mà chỉ giúp đọc rõ lời thoại."
             },
-            {
-              id: "b2-t4-q10",
-              skill: "distractor",
-              prompt: "What did the baseline survey identify as the primary cause of declining fish stocks?",
-              options: [
-                "Unusually violent winter storms shifting harbour sandbanks",
-                "Illegal industrial trawlers operating outside territorial waters",
-                "Untreated wastewater runoff combined with frequent boat traffic",
-                "Higher sea temperatures triggered by regional heatwaves"
-              ],
-              answer: 2,
-              evidence: "untreated hotel runoff and constant propeller churn turned out to be the real culprits.",
-              whyWrong: {
-                0: "Sai: bão mùa đông là giả thuyết cũ mà Raj thừa nhận lúc đầu ông từng tin ('I bought that theory myself').",
-                1: "Sai: không đề cập tàu đánh cá công nghiệp trái phép.",
-                3: "Sai: không nhắc đến đợt nắng nóng hay nhiệt độ nước biển tăng."
-              },
-              fixTip: "Chú ý cụm lật ý 'storms explained barely a fraction; ... turned out to be the real culprits'.",
-              vocabTags: ["bought that theory", "runoff", "propeller churn", "culprits"]
+            "fixTip": "Liên kết 'whispered dialogue right under booming explosions' với 'Soft speech ... loud action audio'.",
+            "vocabTags": [
+              "captions",
+              "whispered dialogue",
+              "plot clue"
+            ]
+          },
+          {
+            "id": "b2-t3-q5",
+            "num": 5,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "What are audience members forbidden from doing inside the heritage hall?",
+            "options": [
+              "Filming short clips of preview trailers on their phones",
+              "Bringing quiet reusable bottles of drinking water",
+              "Writing review notes on paper during the premiere"
+            ],
+            "answer": 0,
+            "evidence": "recording even ten seconds of the preview trailers on a phone is strictly prohibited",
+            "whyWrong": {
+              "1": "Nước uống đóng chai êm không gây tiếng động được phép mang vào.",
+              "2": "Nhà phê bình vẫn được ghi chép trên giấy bình thường."
             },
-            {
-              id: "b2-t4-q11",
-              skill: "main_idea",
-              prompt: "Why did local opposition to the 'stewardship pass' disappear so quickly?",
-              options: [
-                "Public proof showed all collected fees funded visible island projects directly",
-                "National ministries doubled their annual matching grants for coastal parks",
-                "Ferry tickets were discounted by thirty percent for returning families",
-                "Critics lost the council vote and dropped their campaign altogether"
-              ],
-              answer: 0,
-              evidence: "Once residents saw hard proof that every euro stayed on the island—not buried in a national ministry pot—opposition melted away inside a single season.",
-              whyWrong: {
-                1: "Sai: không nói bộ ngành trung ương tăng gấp đôi khoản tài trợ đối ứng.",
-                2: "Sai: không có chính sách giảm 30% giá vé phà cho gia đình quay lại.",
-                3: "Sai: không có chi tiết thua phiếu ở hội đồng; người dân đổi ý vì thấy minh bạch tài chính."
-              },
-              fixTip: "Bám từ khóa đầu câu 'Transparency, plain and simple' rồi đối chiếu chi tiết quét mã theo dõi chi tiêu.",
-              vocabTags: ["stewardship pass", "backlash", "hard proof", "melted away"]
+            "fixTip": "Nghe cụm cấm đoán mạnh 'strictly prohibited' để loại nhanh hai hành động được cho phép.",
+            "vocabTags": [
+              "strictly prohibited",
+              "preview trailers",
+              "premiere"
+            ]
+          },
+          {
+            "id": "b2-t3-q6",
+            "num": 6,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "How did Gareth feel when he saw how the streaming platform categorised his drama?",
+            "options": [
+              "Furious that viewers refused to watch scene three",
+              "Amused by the algorithm's absurd misjudgement",
+              "Relieved that his film looked like an action blockbuster"
+            ],
+            "answer": 1,
+            "evidence": "Next minute I burst out laughing—their automated tagger had slotted my quiet, slow-paced family drama right inside 'Adrenaline Weekend Thrillers'",
+            "whyWrong": {
+              "0": "Ông không giận dữ về khán giả mà bật cười trước sự máy móc của thuật toán.",
+              "2": "Thể loại hành động hoàn toàn lạc quẻ với bộ phim gia đình chậm rãi của ông."
             },
-            {
-              id: "b2-t4-q12",
-              skill: "inference",
-              prompt: "How does Raj feel about imposing a docking levy on cruise ships?",
-              options: [
-                "Strongly opposed because fees always drive shops into bankruptcy",
-                "Conditionally supportive if the revenue strictly offsets local crowding costs",
-                "Enthusiastic about banning large liners permanently from island harbours",
-                "Indifferent since cruise passengers rarely step ashore to spend money"
-              ],
-              answer: 1,
-              evidence: "On balance, yes, though not as a punitive stunt to scare ships away blindly. If a port ring-fences the fee solely for infrastructure that handles day-trip crowds",
-              whyWrong: {
-                0: "Sai: ông ủng hộ có điều kiện ('On balance, yes'), không hề phản đối vì sợ phá sản.",
-                2: "Sai: ông nói rõ không muốn hù dọa tàu rời đi mù quáng ('not as a punitive stunt').",
-                3: "Sai: ngược lại ông nhắc đến việc cửa hàng vẫn giữ được lượng khách ổn định ('steady custom')."
-              },
-              fixTip: "Phân biệt rõ 'supportive on balance / if ring-fenced' với quan điểm cực đoan 'ban permanently' hoặc 'strongly opposed'.",
-              vocabTags: ["on balance", "punitive stunt", "ring-fences", "wear and tear"]
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // TEST 5 — Consumer Psychology & Digital Ads
-    // =========================================================================
-    {
-      id: "b2-t5",
-      level: "B2",
-      index: 5,
-      free: false,
-      title: "Consumer Psychology & Digital Ads",
-      topic: "Society & Media",
-      durationMin: 16,
-      parts: [
-        {
-          num: 1,
-          type: "mcq",
-          title: "Part 1 — Marketing & Consumer Extracts",
-          instructions: "You will hear people talking in four different media and shopping situations. For questions 1–4, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t5-q1", speaker: "Toby", voice: "male_us", text: "We added a flashing 'Only two left — offer expires in nine minutes!' banner right above checkout and basket clicks shot up overnight." },
-            { qId: "b2-t5-q1", speaker: "Meghan", voice: "female_uk", text: "Oh, bravo—nothing says trustworthy brand like panicking shoppers into clicking before they double-check their size. Remind me how returns looked the week after?" },
-            { qId: "b2-t5-q1", speaker: "Toby", voice: "male_us", text: "Fair point, return tickets did creep up a bit." },
-            { qId: "b2-t5-q1", speaker: "Meghan", voice: "female_uk", text: "I'm shocked. Honestly, if we have to trick people into buying, the product copy isn't doing its job." },
-
-            { qId: "b2-t5-q2", speaker: "Callum", voice: "male_au", text: "So you caved and bought those trail shoes after all! Was it that athlete's glossy reel that finally hooked you?" },
-            { qId: "b2-t5-q2", speaker: "Aisha", voice: "female_uk", text: "Honestly, I watched it twice and still hesitated—those sponsored clips all blur together. What tipped the scales was spotting a ninety-day wear-test return policy buried on the product page." },
-            { qId: "b2-t5-q2", speaker: "Callum", voice: "male_au", text: "Wait, even if you've jogged in mud?" },
-            { qId: "b2-t5-q2", speaker: "Aisha", voice: "female_uk", text: "Apparently so! Taking the risk off my shoulders sealed it far faster than fancy editing." },
-
-            { qId: "b2-t5-q3", speaker: "Nora", voice: "female_us", text: "Brands keep paying top dollar for pop-up video banners on news sites, yet our survey shows readers barely recall seeing them." },
-            { qId: "b2-t5-q3", speaker: "Julian", voice: "male_uk", text: "Unsurprising, really. Once you've dodged ten flashing boxes before paragraph two, your brain learns to tune them out completely—it's defensive habit, not carelessness." },
-            { qId: "b2-t5-q3", speaker: "Nora", voice: "female_us", text: "So piling on louder animations just deepens the blind spot." },
-            { qId: "b2-t5-q3", speaker: "Julian", voice: "male_uk", text: "Precisely—the harder an ad shouts, the faster thumbs scroll straight past." },
-
-            { qId: "b2-t5-q4", speaker: "Victor", voice: "male_au", text: "At least that editing app warned me clearly about the annual charge after the seven-day free trial." },
-            { qId: "b2-t5-q4", speaker: "Denise", voice: "female_us", text: "Did it? Most apps we audited bury auto-renewal inside clause twelve and send zero reminder email before billing your card." },
-            { qId: "b2-t5-q4", speaker: "Victor", voice: "male_au", text: "Actually, now you mention it, I only found out because my bank flagged a ninety-pound payment on Sunday." },
-            { qId: "b2-t5-q4", speaker: "Denise", voice: "female_us", text: "Classic trap—they bank on inertia keeping people quiet." }
-          ],
-          questions: [
-            {
-              id: "b2-t5-q1",
-              skill: "inference",
-              prompt: "What is Meghan's tone toward the flashing countdown banner?",
-              options: [
-                "Relieved that checkout rates improved ahead of quarterly reviews",
-                "Curious to test similar urgency timers on email newsletters",
-                "Sarcastically critical of pressuring shoppers with deceptive cues",
-                "Unsure whether returns rose because of sizing charts or postage fees"
-              ],
-              answer: 2,
-              evidence: "Oh, bravo—nothing says trustworthy brand like panicking shoppers into clicking before they double-check their size.",
-              whyWrong: {
-                0: "Sai: câu 'Oh, bravo' là lời mỉa mai ngược nghĩa hoàn toàn, không phải thở phào vui mừng.",
-                1: "Sai: cô ấy không hề muốn nhân rộng kiểu đồng hồ đếm ngược đó.",
-                3: "Sai: cô ấy biết rõ việc giục khách bấm vội khiến lượng hoàn trả tăng lên ('I'm shocked' cũng là châm biếm)."
-              },
-              fixTip: "Nhận diện câu mỉa mai ('Oh, bravo—nothing says trustworthy like panicking...') để không đọc hiểu theo nghĩa đen.",
-              vocabTags: ["countdown banner", "double-check", "creep up", "product copy"]
+            "fixTip": "Chú ý phản ứng trực tiếp 'burst out laughing' để suy ra thái độ buồn cười trước lỗi tự động.",
+            "vocabTags": [
+              "automated tagger",
+              "slow-paced",
+              "slotted"
+            ]
+          },
+          {
+            "id": "b2-t3-q7",
+            "num": 7,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What do Jade and Owen agree is better about weekly episode releases?",
+            "options": [
+              "They make it cheaper to subscribe to multiple platforms",
+              "They encourage viewers to finish dramas before Tuesday",
+              "They keep stories memorable and build shared excitement"
+            ],
+            "answer": 2,
+            "evidence": "you actually have time to dissect cliffhangers with friends at lunch and let characters linger in your head—dropping all eight at once steals half the anticipation",
+            "whyWrong": {
+              "0": "Cả hai không hề bàn đến giá gói thuê bao.",
+              "1": "Thứ Ba là thời điểm Jade thấy cốt truyện xem dồn bị nhòa đi trong đầu."
             },
-            {
-              id: "b2-t5-q2",
-              skill: "distractor",
-              prompt: "What actually convinced Aisha to buy the trail shoes?",
-              options: [
-                "A generous ninety-day trial policy allowing used returns",
-                "An athlete's cinematic video clip shared on social media",
-                "A twenty-percent discount code sent by Callum last week",
-                "Strong mud-grip ratings posted by fellow runners"
-              ],
-              answer: 0,
-              evidence: "What tipped the scales was spotting a ninety-day wear-test return policy buried on the product page.",
-              whyWrong: {
-                1: "Sai: video của vận động viên là thứ Callum đoán và Aisha nói nó không đủ thuyết phục cô ('still hesitated').",
-                2: "Sai: không đề cập mã giảm giá 20% từ Callum.",
-                3: "Sai: không nhắc đến bài đánh giá độ bám bùn của những người chạy khác."
-              },
-              fixTip: "Học thành ngữ 'tip the scales' (làm nghiêng cán cân, yếu tố quyết định cuối cùng) để chốt đúng nguyên nhân.",
-              vocabTags: ["caved", "blur together", "tipped the scales", "sealed it"]
+            "fixTip": "Gộp ý hai bên: xem dồn dễ quên, còn phát từng tuần giúp bàn luận và tăng sự hào hứng chờ đợi.",
+            "vocabTags": [
+              "dissect",
+              "cliffhangers",
+              "anticipation"
+            ]
+          },
+          {
+            "id": "b2-t3-q8",
+            "num": 8,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What does Sonia blame most for unclear dialogue on home television sets?",
+            "options": [
+              "Rear-facing speakers built inside ultra-thin screens",
+              "Modern film actors speaking far too quickly",
+              "Composers using violins during quiet scenes"
+            ],
+            "answer": 0,
+            "evidence": "the far bigger culprit in living rooms is hardware design: ultra-thin televisions fire tiny speakers backward straight into the wall",
+            "whyWrong": {
+              "1": "Việc diễn viên nói lí nhí chỉ là lý do khán giả thường đổ lỗi trên thư gửi về đài.",
+              "2": "Nhạc sĩ phối nhạc không bị đổ lỗi dùng đàn vĩ cầm trong đoạn nghe."
             },
-            {
-              id: "b2-t5-q3",
-              skill: "paraphrase",
-              prompt: "What does Julian say happens when readers 'learn to tune [pop-up ads] out completely'?",
-              options: [
-                "They install paid software that deletes advertising servers",
-                "They file complaints demanding cleaner journalism sites",
-                "They click ads accidentally while trying to close news tabs",
-                "They mentally stop noticing them altogether as a defence habit"
-              ],
-              answer: 3,
-              evidence: "your brain learns to tune them out completely—it's defensive habit, not carelessness.",
-              whyWrong: {
-                0: "Sai: không nhắc đến phần mềm chặn quảng cáo trả phí.",
-                1: "Sai: không nói độc giả gửi đơn phàn nàn tòa soạn.",
-                2: "Sai: hoàn toàn trái nghĩa với việc ngó lơ tự động trong tâm trí."
-              },
-              fixTip: "Cụm động từ 'tune out' nghĩa là lờ đi, ngừng chú ý đến (hình ảnh/âm thanh gây nhiễu xung quanh).",
-              vocabTags: ["top dollar", "tune out", "blind spot", "scroll straight past"]
+            "fixTip": "Đón bắt cụm 'the far bigger culprit' để vượt qua hai lời than phiền gây nhiễu ban đầu.",
+            "vocabTags": [
+              "culprit",
+              "ultra-thin",
+              "muddy echo"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 2,
+        "type": "gap",
+        "title": "Part 2 — Sentence Completion",
+        "instructions": "You will hear Ben Caldwell, co-founder of an independent neighbourhood cinema, speaking about reopening a historic venue. For questions 9–18, complete the sentences with a word or short phrase.",
+        "multiExtract": false,
+        "formTitle": "Reviving an Independent Picturehouse",
+        "script": [
+          {
+            "qId": "b2-t3-q9",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "Good evening, folks, and thank you for squeezing into our foyer! Local blogs keep insisting this picturehouse started in 1952, though the municipal archives tell an older tale: the original single-screen hall threw open its velvet curtains back in 1938 as a family newsreel theatre."
+          },
+          {
+            "qId": "b2-t3-q10",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "When we took over the dusty lease, everyone predicted only retirees would buy tickets. Our smartest early gamble turned out to be Friday-night double bills we called midnight classics, which packed the balcony with university film students week after week."
+          },
+          {
+            "qId": "b2-t3-q11",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "We also drew a firm line on what plays before the main feature. Naturally, fellow indie directors can run trailers for upcoming festivals. What we firmly refuse to screen—even when sponsors wave tempting cheques—is paid commercials for banks, cars, or fast food."
+          },
+          {
+            "qId": "b2-t3-q12",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "Comfort mattered just as much as programming. The old theatre crammed 210 narrow seats into the stalls, leaving tall guests bruised by the armrest in front. We ripped out four cramped rows and settled on 145 plush armchairs with generous legroom."
+          },
+          {
+            "qId": "b2-t3-q13",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "You might assume giant buckets of salted popcorn keep the lights on, right? Surprisingly, popcorn barely breaks even once we pay for organic kernels. Our single most profitable item at the lobby counter is actually freshly ground coffee roasted two streets away."
+          },
+          {
+            "qId": "b2-t3-q14",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "People often ask how we compete with ninety-inch home projectors. The honest truth is we aren't selling screen pixels at all. Audiences gladly pay for a night out because they crave a genuine feeling of community—laughing or gasping alongside two hundred neighbours in the dark."
+          },
+          {
+            "qId": "b2-t3-q15",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "Accessibility sits right at the heart of our weekly timetable too. Every single Tuesday matinee now plays with open subtitles across the screen, ensuring deaf visitors, older regulars, and language learners can enjoy new releases on equal footing."
+          },
+          {
+            "qId": "b2-t3-q16",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "We keep house rules warm rather than bossy. Latecomers are escorted discreetly down the side aisle during trailers, and guests are gently reminded not to switch on glowing phones once the velvet curtain rises—nothing breaks a tense silence faster than a bright blue notification."
+          },
+          {
+            "qId": "b2-t3-q17",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "Looking at our annual report, our biggest surprise was the younger crowd. We budgeted for an eighteen percent uptick after launching under-twenty-five ticket bundles. Instead, youth memberships jumped by 42 percent in less than ten months."
+          },
+          {
+            "qId": "b2-t3-q18",
+            "speaker": "Ben",
+            "voice": "male_us",
+            "text": "Streaming platforms aren't vanishing, nor should they—they're wonderful libraries. Still, independent cinemas endure because no recommendation engine can replicate real human curiosity when a passionate projectionist introduces a daring debut film you'd never have clicked on alone."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t3-q9",
+            "num": 9,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Municipal records confirm the historic picturehouse originally opened in ______ .",
+            "hint": "Năm gồm 4 chữ số",
+            "answer": "1938",
+            "accept": [
+              "1938",
+              "nineteen thirty-eight"
+            ],
+            "evidence": "the original single-screen hall threw open its velvet curtains back in 1938",
+            "whyWrong": "Năm '1952' là thông tin sai trên các blog địa phương, không phải hồ sơ lưu trữ chính thức.",
+            "fixTip": "Nghe liên từ phản bác 'though the municipal archives tell an older tale' để chốt đúng năm.",
+            "vocabTags": [
+              "municipal archives",
+              "picturehouse",
+              "newsreel"
+            ]
+          },
+          {
+            "id": "b2-t3-q10",
+            "num": 10,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "Friday-night programmes called ______ attracted large crowds of university students.",
+            "hint": "Cụm 2 từ tiếng Anh số nhiều",
+            "answer": "midnight classics",
+            "accept": [
+              "midnight classics"
+            ],
+            "evidence": "Friday-night double bills we called midnight classics, which packed the balcony with university film students",
+            "whyWrong": "Cần chép chính xác tên chương trình 'midnight classics', không điền 'double bills'.",
+            "fixTip": "Cụm 'we called' báo hiệu tên riêng của chuỗi suất chiếu cần điền ngay phía sau.",
+            "vocabTags": [
+              "double bills",
+              "packed the balcony",
+              "midnight classics"
+            ]
+          },
+          {
+            "id": "b2-t3-q11",
+            "num": 11,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "Unlike large chains, Ben's cinema refuses to screen paid ______ before feature films.",
+            "hint": "1 danh từ số nhiều",
+            "answer": "commercials",
+            "accept": [
+              "commercials"
+            ],
+            "evidence": "we firmly refuse to screen—even when sponsors wave tempting cheques—is paid commercials",
+            "whyWrong": "Đừng ghi 'trailers' vì phim giới thiệu liên hoan phim độc lập vẫn được phép chiếu.",
+            "fixTip": "Tách ý 'can run trailers' (được phép) khỏi mệnh đề phủ định 'firmly refuse to screen ... commercials'.",
+            "vocabTags": [
+              "paid commercials",
+              "trailers",
+              "sponsors"
+            ]
+          },
+          {
+            "id": "b2-t3-q12",
+            "num": 12,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "After removing narrow rows for extra legroom, the theatre now seats ______ guests.",
+            "hint": "Con số",
+            "answer": "145",
+            "accept": [
+              "145",
+              "one hundred and forty-five",
+              "one hundred forty-five"
+            ],
+            "evidence": "We ripped out four cramped rows and settled on 145 plush armchairs with generous legroom",
+            "whyWrong": "'210' là số ghế cũ chật chội trước khi cải tạo, còn 'four' là số hàng ghế đã tháo bỏ.",
+            "fixTip": "Chú ý động từ 'settled on' chỉ số lượng ghế thực tế hiện nay.",
+            "vocabTags": [
+              "legroom",
+              "plush armchairs",
+              "cramped rows"
+            ]
+          },
+          {
+            "id": "b2-t3-q13",
+            "num": 13,
+            "type": "gap",
+            "skill": "distractor",
+            "prompt": "At the lobby counter, locally roasted ______ generates the highest profit.",
+            "hint": "1 danh từ đồ uống",
+            "answer": "coffee",
+            "accept": [
+              "coffee"
+            ],
+            "evidence": "Our single most profitable item at the lobby counter is actually freshly ground coffee",
+            "whyWrong": "Bỏng ngô ('popcorn') chỉ là mồi bẫy quen thuộc vì người nói khẳng định nó gần như hòa vốn.",
+            "fixTip": "Bắt cụm đảo ý 'Surprisingly... actually' để điền đúng món sinh lời nhất.",
+            "vocabTags": [
+              "breaks even",
+              "freshly ground",
+              "profitable"
+            ]
+          },
+          {
+            "id": "b2-t3-q14",
+            "num": 14,
+            "type": "gap",
+            "skill": "main_idea",
+            "prompt": "Ben believes audiences buy tickets mainly to experience a shared sense of ______ .",
+            "hint": "1 danh từ trừu tượng",
+            "answer": "community",
+            "accept": [
+              "community"
+            ],
+            "evidence": "they crave a genuine feeling of community—laughing or gasping alongside two hundred neighbours",
+            "whyWrong": "Đừng ghi 'screen pixels' hay 'projectors' vì rạp không cạnh tranh bằng kích thước màn hình.",
+            "fixTip": "Cấu trúc 'crave a genuine feeling of' khớp trực tiếp với 'experience a shared sense of'.",
+            "vocabTags": [
+              "crave",
+              "community",
+              "gasping"
+            ]
+          },
+          {
+            "id": "b2-t3-q15",
+            "num": 15,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "All Tuesday matinees feature open ______ to help deaf and older visitors follow films.",
+            "hint": "1 danh từ số nhiều",
+            "answer": "subtitles",
+            "accept": [
+              "subtitles"
+            ],
+            "evidence": "Every single Tuesday matinee now plays with open subtitles across the screen",
+            "whyWrong": "Đề bài đã có sẵn tính từ 'open' trước chỗ trống nên không lặp lại 'open subtitles'.",
+            "fixTip": "Đọc kỹ từ đứng liền kề chỗ trống để giữ đúng dạng số nhiều 'subtitles'.",
+            "vocabTags": [
+              "open subtitles",
+              "accessibility",
+              "on equal footing"
+            ]
+          },
+          {
+            "id": "b2-t3-q16",
+            "num": 16,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "Once the curtain rises, audience members are asked not to light up their ______ .",
+            "hint": "1 danh từ số nhiều",
+            "answer": "phones",
+            "accept": [
+              "phones",
+              "mobile phones"
+            ],
+            "evidence": "guests are gently reminded not to switch on glowing phones once the velvet curtain rises",
+            "whyWrong": "Ghi 'phones' số nhiều theo ngữ pháp 'their ______', tránh ghi cụm 'bright blue notification' sai nghĩa.",
+            "fixTip": "Động từ 'light up' trong đề tương ứng với 'switch on glowing' trong bài nghe.",
+            "vocabTags": [
+              "latecomers",
+              "side aisle",
+              "glowing phones"
+            ]
+          },
+          {
+            "id": "b2-t3-q17",
+            "num": 17,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Youth memberships increased by ______ percent after discounted ticket bundles launched.",
+            "hint": "Con số (không lặp %)",
+            "answer": "42",
+            "accept": [
+              "42",
+              "forty-two",
+              "42%"
+            ],
+            "evidence": "youth memberships jumped by 42 percent in less than ten months",
+            "whyWrong": "Dễ ghi nhầm dự toán ngân sách 'eighteen' hoặc độ tuổi 'twenty-five' hay 'ten months'.",
+            "fixTip": "Đợi cụm 'Instead, youth memberships jumped by' để lấy số tăng trưởng thực tế.",
+            "vocabTags": [
+              "youth memberships",
+              "ticket bundles",
+              "uptick"
+            ]
+          },
+          {
+            "id": "b2-t3-q18",
+            "num": 18,
+            "type": "gap",
+            "skill": "inference",
+            "prompt": "Ben insists streaming algorithms cannot imitate authentic human ______ for daring films.",
+            "hint": "1 danh từ trừu tượng",
+            "answer": "curiosity",
+            "accept": [
+              "curiosity"
+            ],
+            "evidence": "no recommendation engine can replicate real human curiosity",
+            "whyWrong": "Tránh chép nhầm 'recommendation engine' (từ đồng nghĩa với thuật toán) hay 'libraries'.",
+            "fixTip": "Cặp từ đồng nghĩa: 'cannot imitate authentic' = 'no ... can replicate real'.",
+            "vocabTags": [
+              "recommendation engine",
+              "replicate",
+              "curiosity"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 3,
+        "type": "matching",
+        "title": "Part 3 — Multiple Matching",
+        "instructions": "You will hear five short extracts in which people talk about how streaming services changed their film-watching habits. For questions 19–23, choose from the list (A–H) what each speaker says. Use the letters only once. There are three extra letters which you do not need to use.",
+        "multiExtract": true,
+        "matchingHeading": "How streaming changed film-watching habits (A–H)",
+        "options": [
+          {
+            "key": "A",
+            "text": "Spending half an hour scrolling menus often puts me off watching anything."
+          },
+          {
+            "key": "B",
+            "text": "Classic foreign directors are far easier to discover than they used to be."
+          },
+          {
+            "key": "C",
+            "text": "Lower monthly fees convinced me to cancel my local theatre membership."
+          },
+          {
+            "key": "D",
+            "text": "Rewatching old favourites on a tablet helps me unwind during long flights."
+          },
+          {
+            "key": "E",
+            "text": "Spoilers shared online ruined several series before I reached the finale."
+          },
+          {
+            "key": "F",
+            "text": "Watching a full season in one sitting left me forgetting the plot by Monday."
+          },
+          {
+            "key": "G",
+            "text": "Going back to a small independent cinema revived my joy in film as an event."
+          },
+          {
+            "key": "H",
+            "text": "Automatic next-episode countdowns helped me stick to a strict bedtime."
+          }
+        ],
+        "script": [
+          {
+            "qId": "b2-t3-q19",
+            "extractGroup": "s1",
+            "speaker": "Speaker 1",
+            "voice": "female_uk",
+            "text": "People grumble about losing DVD rental shops, and I do miss chatting to the clerk sometimes. Still, when I was at college, hunting down restored Japanese or Polish masterpieces from the sixties meant ordering pricey imports and waiting three weeks. Nowadays a single curated streaming channel hands me half a dozen landmark directors at the tap of a button, complete with crisp transfers and director essays."
+          },
+          {
+            "qId": "b2-t3-q20",
+            "extractGroup": "s2",
+            "speaker": "Speaker 2",
+            "voice": "male_au",
+            "text": "On paper, having ten thousand titles at your fingertips sounds like paradise. In reality, Friday nights at our house have turned into an endurance test. We click sideways past endless thumbnails, watch four mismatched trailers, debate until ten past nine, and finally feel so worn out by decision fatigue that we switch the television off and read a chapter of a novel instead."
+          },
+          {
+            "qId": "b2-t3-q21",
+            "extractGroup": "s3",
+            "speaker": "Speaker 3",
+            "voice": "female_us",
+            "text": "I'm terrible around those tiny five-second autoplay countdowns—they definitely don't help me turn in early! Last month I devoured an entire eight-hour crime drama on a rainy Sunday instead of spacing it out. Oddly enough, I didn't enjoy it half as much as I expected: when my sister asked who the suspect was over coffee on Monday morning, half the subplots had already evaporated from my memory."
+          },
+          {
+            "qId": "b2-t3-q22",
+            "extractGroup": "s4",
+            "speaker": "Speaker 4",
+            "voice": "male_uk",
+            "text": "I fly to Zurich and Singapore every couple of months for audits, and spoilers on social media don't really bother me because I rarely chase trending thrillers anyway. What I genuinely appreciate about downloads on my tablet is familiarity. I queue up three comforting comedies I've seen ten times before; the tiny screen disappears, cabin noise fades out, and I arrive rested instead of wired."
+          },
+          {
+            "qId": "b2-t3-q23",
+            "extractGroup": "s5",
+            "speaker": "Speaker 5",
+            "voice": "female_au",
+            "text": "For years I kept my streaming logins running out of habit while rarely bothering to leave the flat on chilly evenings—even though I still kept my annual cinema card active. Then last autumn a friend dragged me down to a tiny one-screen picturehouse for a rainy matinee. Putting my phone inside my coat, smelling real butter, and sharing complete silence with strangers reminded me why movies used to feel genuinely special."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t3-q19",
+            "num": 19,
+            "type": "matching",
+            "skill": "main_idea",
+            "prompt": "Speaker 1 — Discovering world cinema",
+            "answer": "B",
+            "evidence": "a single curated streaming channel hands me half a dozen landmark directors at the tap of a button",
+            "whyWrong": "Không chọn D hay G vì người nói không bàn đến chuyến bay dài hay quay lại rạp nhỏ.",
+            "fixTip": "Kết nối 'restored Japanese or Polish masterpieces ... landmark directors' với 'Classic foreign directors' (B).",
+            "vocabTags": [
+              "curated",
+              "landmark directors",
+              "imports"
+            ]
+          },
+          {
+            "id": "b2-t3-q20",
+            "num": 20,
+            "type": "matching",
+            "skill": "paraphrase",
+            "prompt": "Speaker 2 — Choosing what to watch",
+            "answer": "A",
+            "evidence": "feel so worn out by decision fatigue that we switch the television off and read a chapter of a novel instead",
+            "whyWrong": "Không có chi tiết nào về tiết kiệm phí hàng tháng (C) hay quên tình tiết (F).",
+            "fixTip": "Cụm 'endurance test ... decision fatigue ... switch the television off' diễn đạt lại chính xác phương án A.",
+            "vocabTags": [
+              "thumbnails",
+              "decision fatigue",
+              "endurance test"
+            ]
+          },
+          {
+            "id": "b2-t3-q21",
+            "num": 21,
+            "type": "matching",
+            "skill": "negation",
+            "prompt": "Speaker 3 — Binge-watching a series",
+            "answer": "F",
+            "evidence": "when my sister asked who the suspect was over coffee on Monday morning, half the subplots had already evaporated from my memory",
+            "whyWrong": "H là bẫy đảo nghĩa trực tiếp vì cô nói rõ đếm ngược tự động 'definitely don't help me turn in early'.",
+            "fixTip": "Bắt nhanh từ 'subplots had already evaporated' = quên mất cốt truyện vào thứ Hai (F).",
+            "vocabTags": [
+              "autoplay countdowns",
+              "subplots",
+              "evaporated"
+            ]
+          },
+          {
+            "id": "b2-t3-q22",
+            "num": 22,
+            "type": "matching",
+            "skill": "distractor",
+            "prompt": "Speaker 4 — Watching while travelling",
+            "answer": "D",
+            "evidence": "queue up three comforting comedies I've seen ten times before; the tiny screen disappears, cabin noise fades out, and I arrive rested instead of wired",
+            "whyWrong": "E là bẫy trực tiếp vì người nói khẳng định 'spoilers on social media don't really bother me'.",
+            "fixTip": "Nối 'comforting comedies I've seen ten times' + 'rested' trên chuyến bay với 'old favourites ... unwind' (D).",
+            "vocabTags": [
+              "queue up",
+              "familiarity",
+              "wired"
+            ]
+          },
+          {
+            "id": "b2-t3-q23",
+            "num": 23,
+            "type": "matching",
+            "skill": "inference",
+            "prompt": "Speaker 5 — Returning to the cinema",
+            "answer": "G",
+            "evidence": "Putting my phone inside my coat, smelling real butter, and sharing complete silence with strangers reminded me why movies used to feel genuinely special",
+            "whyWrong": "C là bẫy phủ định vì cô vẫn giữ thẻ hội viên rạp chiếu phim hàng năm chứ không hủy.",
+            "fixTip": "Suy luận từ cụm 'reminded me why movies used to feel genuinely special' sang ý G (hồi sinh niềm vui điện ảnh).",
+            "vocabTags": [
+              "dragged me down",
+              "annual card",
+              "picturehouse"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 4,
+        "type": "mcq",
+        "title": "Part 4 — Interview",
+        "instructions": "You will hear an interview with film distributor Tomas Grant about the changing relationship between streaming services and independent cinemas. For questions 24–30, choose the best answer (A, B or C).",
+        "multiExtract": false,
+        "script": [
+          {
+            "qId": "b2-t3-q24",
+            "speaker": "Host",
+            "voice": "female_us",
+            "text": "Today I'm joined by Tomas Grant, head of Harbour Films, an independent distributor. Tomas, you spent twelve years buying scripts for a huge Hollywood studio before quitting to champion tiny festival releases. Were you just tired of working in Los Angeles?"
+          },
+          {
+            "qId": "b2-t3-q24",
+            "speaker": "Tomas",
+            "voice": "male_uk",
+            "text": "Oh, I adored LA—great tacos and lovely colleagues! What wore me down was watching risk evaporate inside boardrooms. Every pitch had to resemble three films that had already earned hundreds of millions overseas. When a quietly brilliant debut script got shelved solely because it lacked a sequel franchise, I knew I needed to back originals before they disappeared."
+          },
+          {
+            "qId": "b2-t3-q25",
+            "speaker": "Host",
+            "voice": "female_us",
+            "text": "Last year you experimented with shrinking the theatrical cinema window down to just thirty days before putting a film on streaming. What gave you the biggest headache?"
+          },
+          {
+            "qId": "b2-t3-q25",
+            "speaker": "Tomas",
+            "voice": "male_uk",
+            "text": "Surprisingly, audiences adapted without blinking, and our digital partners paid promptly. The real friction came from regional cinema programmers. Independent owners rely on slow word-of-mouth to fill seats in weeks four and five; pulling a movie right when local buzz starts building felt like yanking the rug from beneath their ticket desks."
+          },
+          {
+            "qId": "b2-t3-q26",
+            "speaker": "Host",
+            "voice": "female_us",
+            "text": "By contrast, your coastal drama Saltwater Letters kept playing exclusively in theatres all autumn. How wide did that release eventually grow?"
+          },
+          {
+            "qId": "b2-t3-q26",
+            "speaker": "Tomas",
+            "voice": "male_uk",
+            "text": "We opened cautiously on just twelve screens in September, quietly praying we might earn thirty-five by November. Instead, teachers and local book clubs kept talking it up until fifty-eight regional cinemas booked it—a figure that completely rescued the director's production budget."
+          },
+          {
+            "qId": "b2-t3-q27",
+            "speaker": "Host",
+            "voice": "female_us",
+            "text": "Still, plenty of debut filmmakers sign happily with major streamers. Is there something you feel those platforms genuinely still fail to offer newcomers?"
+          },
+          {
+            "qId": "b2-t3-q27",
+            "speaker": "Tomas",
+            "voice": "male_uk",
+            "text": "Money upfront is undeniable—streamers pay bills swiftly and reach dozens of countries overnight. What they rarely provide, though, is patient cultural publicity. A film slips silently onto row four of a carousel grid on Friday, and unless it explodes inside seventy-two hours, it vanishes into the catalogue with zero reviews or press interviews to build a director's name."
+          },
+          {
+            "qId": "b2-t3-q28",
+            "speaker": "Host",
+            "voice": "female_us",
+            "text": "Streamers counter that viewer-completion data tells them honestly what audiences want, free of critics' snobbery. Do you buy that argument?"
+          },
+          {
+            "qId": "b2-t3-q28",
+            "speaker": "Tomas",
+            "voice": "male_uk",
+            "text": "Completion metrics measure whether people kept watching while folding laundry, Diana—not whether a story stayed with them five years later. If cinema had only ever green-lit safe scripts that hook distracted viewers in the first ninety seconds, half the classics taught in film schools today would never have been funded."
+          },
+          {
+            "qId": "b2-t3-q29",
+            "speaker": "Host",
+            "voice": "female_us",
+            "text": "You've urged small picturehouses to team up with independent bookshops and secondary schools. Why does that partnership work so well?"
+          },
+          {
+            "qId": "b2-t3-q29",
+            "speaker": "Tomas",
+            "voice": "male_uk",
+            "text": "Because tiny distributors can't afford bus-stop billboards across every town. Hosting a post-screening chat with an author or lending a study pack to a media teacher turns a solitary night at the movies into a neighbourhood conversation—and brings in curious families who had stopped checking cinema listings altogether."
+          },
+          {
+            "qId": "b2-t3-q30",
+            "speaker": "Host",
+            "voice": "female_us",
+            "text": "Wrapping up, Tomas—how optimistic are you about mid-budget independent films surviving the next five years?"
+          },
+          {
+            "qId": "b2-t3-q30",
+            "speaker": "Tomas",
+            "voice": "male_uk",
+            "text": "Cautiously hopeful, honestly. Giant superhero slates are starting to look exhausted, and audiences are visibly hungry for grounded human stories under two hours long. Financing will stay brutally tight, make no mistake, yet smart pairings—six weeks in welcoming theatres followed by thoughtful streaming—can keep original cinema alive."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t3-q24",
+            "num": 24,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "Why did Tomas resign from his acquisitions job at a major Hollywood studio?",
+            "options": [
+              "He grew tired of commuting around Los Angeles",
+              "He disagreed with his studio colleagues on marketing budgets",
+              "He felt executives refused to take creative risks on original stories"
+            ],
+            "answer": 2,
+            "evidence": "Every pitch had to resemble three films that had already earned hundreds of millions overseas. When a quietly brilliant debut script got shelved solely because it lacked a sequel franchise",
+            "whyWrong": {
+              "0": "Tomas khẳng định ông rất thích sống ở Los Angeles ('I adored LA').",
+              "1": "Ông khen đồng nghiệp dễ mến chứ không bất đồng về ngân sách quảng bá."
             },
-            {
-              id: "b2-t5-q4",
-              skill: "negation",
-              prompt: "What problem does Denise highlight about most free-trial apps?",
-              options: [
-                "They delete saved user projects if subscriptions lapse overnight",
-                "They fail to send advance reminders before charging annual auto-renewals",
-                "They charge a double fee for cancelling inside seven days",
-                "They block banks from flagging unexpected weekend transactions"
-              ],
-              answer: 1,
-              evidence: "Most apps we audited bury auto-renewal inside clause twelve and send zero reminder email before billing your card.",
-              whyWrong: {
-                0: "Sai: không đề cập việc xóa dự án đã lưu.",
-                2: "Sai: không có phí phạt gấp đôi khi hủy trong 7 ngày.",
-                3: "Sai: thực tế ngân hàng của Victor vẫn gửi cảnh báo giao dịch 90 bảng vào Chủ nhật."
-              },
-              fixTip: "Lắng nghe cụm phủ định 'zero reminder email' để đối chiếu với 'fail to send advance reminders'.",
-              vocabTags: ["auto-renewal", "flagged", "bank on", "inertia"]
-            }
-          ]
-        },
-        {
-          num: 2,
-          type: "gap",
-          title: "Part 2 — Consumer Psychology Lecture",
-          instructions: "You will hear behavioural psychologist Dr. Nolan Pierce lecturing students on how digital ads influence purchasing habits. For questions 5–8, complete the sentences with a word or short phrase.",
-          formTitle: "Digital Persuasion & Memory — Lecture Notes",
-          script: [
-            { qId: "b2-t5-q5", speaker: "Dr. Nolan Pierce", voice: "male_uk", text: "Marketers often repeat the old myth that people notice every banner for five seconds. Eye-tracking trials in our lab show shoppers actually drop focus away from sidebar ads after barely zero point seven seconds—barely a blink." },
-            { qId: "b2-t5-q6", speaker: "Dr. Nolan Pierce", voice: "male_uk", text: "To measure whether repeated prompts truly change habits, we followed nine hundred participants across a full month—far larger than the sixty-person student polls usually cited in agency decks." },
-            { qId: "b2-t5-q7", speaker: "Dr. Nolan Pierce", voice: "male_uk", text: "When a button warns that stock is dwindling, buyers stop weighing actual utility. Psychologists label this shortcut scarcity bias: items suddenly feel twice as valuable simply because access looks limited." },
-            { qId: "b2-t5-q8", speaker: "Dr. Nolan Pierce", voice: "male_uk", text: "Even informed adults rush past consent pop-ups. In post-session interviews, fewer than one in ten respondents could recall altering their privacy settings before tapping 'Accept All'." }
-          ],
-          questions: [
-            {
-              id: "b2-t5-q5",
-              skill: "detail_num",
-              prompt: "Lab eye-tracking shows shoppers shift attention off sidebar ads after only ______.",
-              answer: "0.7 seconds",
-              accept: ["0.7 seconds", "0.7 sec", "zero point seven seconds", "0.7 s"],
-              hint: "Khoảng thời gian ngắn dưới 1 giây trong kết quả đo mắt (không phải lầm tưởng 5 giây).",
-              evidence: "shoppers actually drop focus away from sidebar ads after barely zero point seven seconds",
-              whyWrong: "Dễ ghi nhầm '5 seconds' là câu chuyện truyền miệng cũ ('old myth') bị bác bỏ ở ngay câu trước.",
-              fixTip: "Nghe chuẩn số thập phân 'zero point seven' ngay sau từ 'actually' để tránh bẫy 'five seconds'.",
-              vocabTags: ["eye-tracking", "sidebar ads", "barely a blink"]
+            "fixTip": "Tìm mệnh đề 'What wore me down was...' để bắt lý do cốt lõi khiến nhân vật nghỉ việc.",
+            "vocabTags": [
+              "got shelved",
+              "sequel franchise",
+              "originals"
+            ]
+          },
+          {
+            "id": "b2-t3-q25",
+            "num": 25,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What caused the main problem during Tomas's thirty-day theatrical window trial?",
+            "options": [
+              "Small cinema owners lost potential late-run ticket sales from word-of-mouth",
+              "Audiences complained loudly about having to wait a month to stream",
+              "Streaming partners delayed paying the agreed licensing fees"
+            ],
+            "answer": 0,
+            "evidence": "Independent owners rely on slow word-of-mouth to fill seats in weeks four and five; pulling a movie right when local buzz starts building felt like yanking the rug",
+            "whyWrong": {
+              "1": "Khán giả thích nghi rất nhanh mà không phản đối.",
+              "2": "Đối tác phát trực tuyến thanh toán đúng hạn ('paid promptly')."
             },
-            {
-              id: "b2-t5-q6",
-              skill: "detail_num",
-              prompt: "Dr. Pierce's habit study tracked ______ over an entire month.",
-              answer: "900 participants",
-              accept: ["900 participants", "nine hundred participants", "900 people", "900"],
-              hint: "Cỡ mẫu lớn thực tế của nghiên cứu (không phải khảo sát nhỏ 60 sinh viên).",
-              evidence: "we followed nine hundred participants across a full month",
-              whyWrong: "Dễ ghi nhầm 'sixty' hoặc '60' — đó chỉ là các thăm dò nhỏ ở slide của công ty quảng cáo.",
-              fixTip: "Khớp động từ 'followed' với 'tracked' và điền cả số lượng lẫn danh từ '900 participants'.",
-              vocabTags: ["repeated prompts", "agency decks", "cited"]
+            "fixTip": "Bỏ qua hai chi tiết trôi chảy ban đầu để bám cụm 'The real friction came from...'.",
+            "vocabTags": [
+              "theatrical window",
+              "word-of-mouth",
+              "yanking the rug"
+            ]
+          },
+          {
+            "id": "b2-t3-q26",
+            "num": 26,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "How many regional cinemas eventually showed Saltwater Letters?",
+            "options": [
+              "Twelve screens",
+              "Fifty-eight screens",
+              "Thirty-five screens"
+            ],
+            "answer": 1,
+            "evidence": "fifty-eight regional cinemas booked it—a figure that completely rescued the director's production budget",
+            "whyWrong": {
+              "0": "12 là số phòng chiếu mở màn hồi tháng Chín.",
+              "2": "35 chỉ là mức kỳ vọng ban đầu cho tháng Mười Một."
             },
-            {
-              id: "b2-t5-q7",
-              skill: "paraphrase",
-              prompt: "The mental shortcut that makes limited products seem more desirable is called ______.",
-              answer: "scarcity bias",
-              accept: ["scarcity bias"],
-              hint: "Thuật ngữ tâm lý học mô tả hiệu ứng thấy hàng khan hiếm là muốn mua ngay.",
-              evidence: "Psychologists label this shortcut scarcity bias: items suddenly feel twice as valuable simply because access looks limited.",
-              whyWrong: "Dễ viết thừa 'dwindling stock' hoặc sai chính tả từ khó 'scarcity'.",
-              fixTip: "Bắt cụm định nghĩa 'Psychologists label this shortcut...' và luyện chính tả từ 'scarcity' (s-c-a-r-c-i-t-y).",
-              vocabTags: ["dwindling", "utility", "scarcity bias"]
+            "fixTip": "Theo dõi đường tăng trưởng ba con số: mở màn (12) -> hy vọng (35) -> thực tế đạt được (58).",
+            "vocabTags": [
+              "production budget",
+              "cautiously",
+              "regional cinemas"
+            ]
+          },
+          {
+            "id": "b2-t3-q27",
+            "num": 27,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "What does Tomas say major streaming platforms still fail to give debut directors?",
+            "options": [
+              "Immediate international access across dozens of territories",
+              "Reliable upfront financing to settle production bills",
+              "Sustained press publicity and reviews to build a lasting reputation"
+            ],
+            "answer": 2,
+            "evidence": "vanishes into the catalogue with zero reviews or press interviews to build a director's name",
+            "whyWrong": {
+              "0": "Khả năng tiếp cận hàng chục quốc gia qua đêm là ưu điểm Tomas công nhận.",
+              "1": "Trả tiền trước nhanh chóng cũng là điểm mạnh rõ rệt của các nền tảng lớn."
             },
-            {
-              id: "b2-t5-q8",
-              skill: "negation",
-              prompt: "Most respondents admitted they rarely adjusted their ______ before clicking 'Accept All'.",
-              answer: "privacy settings",
-              accept: ["privacy settings", "privacy setting"],
-              hint: "Mục tùy chỉnh bảo mật cá nhân thường bị bỏ qua trên cửa sổ đồng ý.",
-              evidence: "fewer than one in ten respondents could recall altering their privacy settings before tapping 'Accept All'.",
-              whyWrong: "Dễ nhầm sang 'consent pop-ups' ở câu trước, trong khi danh từ theo sau động từ 'altering' là 'privacy settings'.",
-              fixTip: "Phủ định ẩn 'fewer than one in ten' khớp nghĩa với 'most... rarely adjusted' để bắt đúng danh từ cần điền.",
-              vocabTags: ["consent pop-ups", "recall altering", "privacy settings"]
-            }
-          ]
-        },
-        {
-          num: 3,
-          type: "mcq",
-          title: "Part 3 — Retail Psychologist Interview",
-          instructions: "You will hear an interview with retail psychologist Dr. Mei-Ling Zhou hosted by Gareth Bell. For questions 9–12, choose the best answer (A, B, C or D).",
-          script: [
-            { qId: "b2-t5-q9", speaker: "Gareth Bell", voice: "male_uk", text: "Mei-Ling, shoppers constantly insist they want endless choice—yet your data keeps showing the opposite. What's really going on?" },
-            { qId: "b2-t5-q9", speaker: "Dr. Mei-Ling Zhou", voice: "female_au", text: "It's the classic paradox of choice overload. In theory, forty flavours of jam or thirty headphones sound empowering. In practice, comparing dozens of tiny specs drains mental energy and breeds fear of picking a dud, so far more browsers close the tab empty-handed." },
-
-            { qId: "b2-t5-q10", speaker: "Gareth Bell", voice: "male_uk", text: "When your team tested tweaks on a skincare checkout page, did bigger flash discounts finally boost sales?" },
-            { qId: "b2-t5-q10", speaker: "Dr. Mei-Ling Zhou", voice: "female_au", text: "Not really—extra markdowns actually triggered suspicion about quality, and pulsing banners irritated returning customers. What lifted completed orders almost straight away was stripping the shelf back to three clearly contrasted bundles: starter, everyday and refill." },
-
-            { qId: "b2-t5-q11", speaker: "Gareth Bell", voice: "male_uk", text: "Meanwhile, marketing budgets are shifting rapidly from household celebrities toward tiny niche creators. Why are micro-influencers punching above their weight?" },
-            { qId: "b2-t5-q11", speaker: "Dr. Mei-Ling Zhou", voice: "female_au", text: "Relatability beats reach every single time these days. People immediately brace for a sales pitch when a mega-star holds up a blender they'd never use, whereas a keen baker with eight thousand followers replying personally to oven questions feels far more like a trusted neighbour." },
-
-            { qId: "b2-t5-q12", speaker: "Gareth Bell", voice: "male_uk", text: "Lawmakers are drafting tougher rules on hidden sponsorships and fake urgency timers. Do you expect those laws to overhaul online shopping habits quickly?" },
-            { qId: "b2-t5-q12", speaker: "Dr. Mei-Ling Zhou", voice: "female_au", text: "I wouldn't hold my breath for an overnight transformation. Legislation trims the worst tricks around the edges, which is welcome, yet marketers evolve twice as fast as statutes—lasting protection still hinges on shoppers recognising nudges the moment they crop up." }
-          ],
-          questions: [
-            {
-              id: "b2-t5-q9",
-              skill: "main_idea",
-              prompt: "What is Dr. Zhou's central explanation of 'choice overload'?",
-              options: [
-                "Shoppers intentionally boycott sites that display fewer than thirty items",
-                "Too many options exhaust buyers and increase the chance they abandon purchases",
-                "Comparing specs carefully guarantees consumers never buy defective goods",
-                "Online stores invented choice overload solely to justify premium shipping"
-              ],
-              answer: 1,
-              evidence: "comparing dozens of tiny specs drains mental energy and breeds fear of picking a dud, so far more browsers close the tab empty-handed.",
-              whyWrong: {
-                0: "Sai: ngược lại, quá nhiều lựa chọn mới làm khách rời đi, chứ không phải ít lựa chọn.",
-                2: "Sai: so sánh quá nhiều chi tiết gây mệt mỏi và sợ chọn sai ('picking a dud'), không bảo đảm mua đúng hàng tốt.",
-                3: "Sai: không liên quan đến lý do biện minh phí giao hàng cao."
-              },
-              fixTip: "Chú ý chuỗi nhân–quả 'drains mental energy... breeds fear... close the tab empty-handed' để nắm ý chính.",
-              vocabTags: ["choice overload", "picking a dud", "empty-handed", "empowering"]
+            "fixTip": "Chú ý cấu trúc đảo 'What they rarely provide, though' để tách điểm thiếu sót khỏi ưu điểm.",
+            "vocabTags": [
+              "upfront",
+              "cultural publicity",
+              "catalogue"
+            ]
+          },
+          {
+            "id": "b2-t3-q28",
+            "num": 28,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What is Tomas's view of relying on viewer-completion metrics to choose scripts?",
+            "options": [
+              "They favour instantly catchy formulas over films with lasting artistic impact",
+              "They prove critics have become unnecessary to modern filmmaking",
+              "They guarantee safer profits for every debut director in film school"
+            ],
+            "answer": 0,
+            "evidence": "Completion metrics measure whether people kept watching while folding laundry, Diana—not whether a story stayed with them five years later",
+            "whyWrong": {
+              "1": "Tomas không hề ủng hộ quan điểm bỏ qua giới phê bình.",
+              "2": "Ông nói ngược lại rằng nhiều kiệt tác điện ảnh sẽ không được cấp vốn nếu chạy theo chỉ số đó."
             },
-            {
-              id: "b2-t5-q10",
-              skill: "distractor",
-              prompt: "Which change actually increased completed orders in the skincare checkout test?",
-              options: [
-                "Simplifying choices down to three clearly distinct product bundles",
-                "Launching deeper flash discounts across every product line",
-                "Adding animated urgency banners above returning customers' carts",
-                "Hiding ingredient lists behind expandable summary tabs"
-              ],
-              answer: 0,
-              evidence: "What lifted completed orders almost straight away was stripping the shelf back to three clearly contrasted bundles: starter, everyday and refill.",
-              whyWrong: {
-                1: "Sai: giảm giá mạnh hơn thậm chí gây nghi ngờ về chất lượng ('triggered suspicion about quality').",
-                2: "Sai: banner nhấp nháy gây khó chịu cho khách cũ ('irritated returning customers').",
-                3: "Sai: không nhắc đến việc ẩn bảng thành phần trong thẻ mở rộng."
-              },
-              fixTip: "Dùng cấu trúc 'What lifted completed orders... was...' để chốt đúng biện pháp thực sự hiệu quả.",
-              vocabTags: ["markdowns", "triggered suspicion", "stripping back", "bundles"]
+            "fixTip": "Nắm ý mỉa mai 'folding laundry' đối lập với 'stayed with them five years later'.",
+            "vocabTags": [
+              "completion metrics",
+              "green-lit",
+              "distracted viewers"
+            ]
+          },
+          {
+            "id": "b2-t3-q29",
+            "num": 29,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "Why does Tomas recommend partnering with local bookshops and schools?",
+            "options": [
+              "To fund expensive outdoor billboard campaigns in city centres",
+              "To generate grassroots word-of-mouth among audiences who rarely check listings",
+              "To replace independent film distributors with media teachers"
+            ],
+            "answer": 1,
+            "evidence": "turns a solitary night at the movies into a neighbourhood conversation—and brings in curious families who had stopped checking cinema listings",
+            "whyWrong": {
+              "0": "Các nhà phát hành nhỏ không đủ tiền thuê biển quảng cáo trạm xe buýt.",
+              "2": "Giáo viên chỉ nhận tài liệu học tập chứ không thay thế nhà phát hành."
             },
-            {
-              id: "b2-t5-q11",
-              skill: "main_idea",
-              prompt: "According to Dr. Zhou, why do micro-influencers often outperform mega-celebrities?",
-              options: [
-                "They charge lower legal fees for international television broadcasts",
-                "They publish scripted reviews verified by consumer-protection boards",
-                "Their genuine, niche interactions feel more trustworthy to audiences",
-                "Their followers rarely read comment threads before ordering products"
-              ],
-              answer: 2,
-              evidence: "a keen baker with eight thousand followers replying personally to oven questions feels far more like a trusted neighbour.",
-              whyWrong: {
-                0: "Sai: không nhắc đến chi phí pháp lý hay phát sóng truyền hình quốc tế.",
-                1: "Sai: trái ngược với việc đáng tin nhờ tự nhiên, không hề nói kịch bản được cơ quan bảo vệ người tiêu dùng duyệt.",
-                3: "Sai: chính việc tương tác và trả lời bình luận trực tiếp mới tạo nên độ tin cậy."
-              },
-              fixTip: "Bắt câu mở đầu ngắn gọn 'Relatability beats reach every single time' để gom trọn ý chính của cả lượt lời.",
-              vocabTags: ["punching above their weight", "relatability", "brace for", "sales pitch"]
+            "fixTip": "Đối chiếu 'neighbourhood conversation' với 'grassroots word-of-mouth'.",
+            "vocabTags": [
+              "billboards",
+              "solitary",
+              "study pack"
+            ]
+          },
+          {
+            "id": "b2-t3-q30",
+            "num": 30,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What does Tomas imply about the outlook for mid-budget independent films?",
+            "options": [
+              "They will soon out-earn superhero blockbusters without financial pressure",
+              "They can only survive if cinemas ban all streaming releases permanently",
+              "Funding will remain tough, yet combining cinema runs with streaming offers a viable future"
+            ],
+            "answer": 2,
+            "evidence": "Financing will stay brutally tight, make no mistake, yet smart pairings—six weeks in welcoming theatres followed by thoughtful streaming—can keep original cinema alive",
+            "whyWrong": {
+              "0": "Ông nhấn mạnh nguồn vốn vẫn cực kỳ eo hẹp chứ không vượt doanh thu bom tấn siêu anh hùng.",
+              "1": "Ông đề xuất kết hợp thông minh hai kênh chứ không cấm phát trực tuyến."
             },
-            {
-              id: "b2-t5-q12",
-              skill: "inference",
-              prompt: "What is Dr. Zhou's view on the proposed advertising regulations?",
-              options: [
-                "Dismissive, insisting laws will actually make deceptive ads worse",
-                "Confident that fake urgency timers will vanish within six months",
-                "Critical of lawmakers for neglecting offline newspaper flyers",
-                "Realistically cautious, expecting modest gains unless consumers stay alert"
-              ],
-              answer: 3,
-              evidence: "Legislation trims the worst tricks around the edges, which is welcome, yet marketers evolve twice as fast as statutes—lasting protection still hinges on shoppers recognising nudges",
-              whyWrong: {
-                0: "Sai: bà vẫn đánh giá luật là đáng hoan nghênh ('which is welcome'), không hề gạt bỏ.",
-                1: "Sai: cụm 'wouldn't hold my breath' cho thấy bà không tin thay đổi sẽ diễn ra tức thời.",
-                2: "Sai: không đề cập tờ rơi báo giấy ngoại tuyến."
-              },
-              fixTip: "Học thành ngữ 'wouldn't hold my breath' (đừng quá mong chờ nhanh) và 'around the edges' (một phần nhỏ bên rìa) để suy thái độ chuẩn.",
-              vocabTags: ["hold my breath", "around the edges", "hinges on", "crop up"]
-            }
-          ]
-        }
-      ]
-    }
-  ];
+            "fixTip": "Cân bằng cả hai vế thực tế ('brutally tight') và hy vọng ('smart pairings ... alive') để bắt đúng hàm ý.",
+            "vocabTags": [
+              "brutally tight",
+              "grounded",
+              "viable"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2-t4",
+    "level": "B2",
+    "index": 4,
+    "free": false,
+    "durationMin": 40,
+    "title": "Sustainable Tourism & Island Conservation",
+    "topic": "Environment & Travel",
+    "parts": [
+      {
+        "num": 1,
+        "type": "mcq",
+        "title": "Part 1 — Multiple Choice Extracts",
+        "instructions": "You will hear people talking in eight different situations connected with island travel and conservation. For questions 1–8, choose the best answer (A, B or C).",
+        "multiExtract": true,
+        "script": [
+          {
+            "qId": "b2-t4-q1",
+            "speaker": "Claire",
+            "voice": "female_uk",
+            "text": "Did the resort council finally invest in that offshore desalination unit you priced up in spring?"
+          },
+          {
+            "qId": "b2-t4-q1",
+            "speaker": "Devon",
+            "voice": "male_au",
+            "text": "We came close, honestly, right until the energy audit showed how heavily the pumps would spike our generator bill. Putting linen-reuse cards in the rooms trimmed laundry demand a little, sure."
+          },
+          {
+            "qId": "b2-t4-q1",
+            "speaker": "Claire",
+            "voice": "female_uk",
+            "text": "So how did you actually get summer water usage down before peak season?"
+          },
+          {
+            "qId": "b2-t4-q1",
+            "speaker": "Devon",
+            "voice": "male_au",
+            "text": "What made the decisive dent was piping treated greywater from guest showers straight out to irrigate the courtyard palms and vegetable beds, paired with simple rooftop cisterns for winter rain."
+          },
+          {
+            "qId": "b2-t4-q2",
+            "speaker": "Samira",
+            "voice": "female_us",
+            "text": "I can't believe you booked that mangrove kayak trip on your very last morning. Was it worth dragging yourself out of bed?"
+          },
+          {
+            "qId": "b2-t4-q2",
+            "speaker": "Jake",
+            "voice": "male_uk",
+            "text": "Totally, even though paddling back against the afternoon tide left my shoulders aching for hours. The water stays barely waist-deep inside the roots, so you spot darting reef fish straight through the hull."
+          },
+          {
+            "qId": "b2-t4-q2",
+            "speaker": "Samira",
+            "voice": "female_us",
+            "text": "Didn't the group feel rushed if you had to make the ferry?"
+          },
+          {
+            "qId": "b2-t4-q2",
+            "speaker": "Jake",
+            "voice": "male_uk",
+            "text": "Not at all. Our guide kept the pace remarkably unhurried, letting us drift quietly near a pair of dwarf seahorses instead of ticking off photo stops like most harbour tours."
+          },
+          {
+            "qId": "b2-t4-q3",
+            "speaker": "Harbour Announcer",
+            "voice": "female_au",
+            "text": "Good morning, passengers waiting for the eco-ferry to Heron Cay. Please note that a standard return fare remains eighteen pounds, and the peak morning crossing departs promptly at nine fifteen from Pier Three."
+          },
+          {
+            "qId": "b2-t4-q3",
+            "speaker": "Harbour Announcer",
+            "voice": "female_au",
+            "text": "To protect fragile dune nests, the island council has replaced last year's ceiling of four hundred daily visitors with a strict cap of two hundred and fifty day-trippers. Please keep your landing pass ready for inspection before boarding."
+          },
+          {
+            "qId": "b2-t4-q4",
+            "speaker": "Rohan",
+            "voice": "male_us",
+            "text": "Six months into the reef-safe sunscreen bylaw, how are the beach operators coping? I assumed half the tour groups would steer clear once their favourite brands were pulled."
+          },
+          {
+            "qId": "b2-t4-q4",
+            "speaker": "Talia",
+            "voice": "female_uk",
+            "text": "Actually, arrivals barely dipped, and the dive shops shifted to zinc-based tubes within a fortnight. Most hotel guests seem surprisingly glad to swap once they hear why chemical filters bleach young coral."
+          },
+          {
+            "qId": "b2-t4-q4",
+            "speaker": "Rohan",
+            "voice": "male_us",
+            "text": "So compliance across the whole shoreline is sorted then?"
+          },
+          {
+            "qId": "b2-t4-q4",
+            "speaker": "Talia",
+            "voice": "female_uk",
+            "text": "Not quite. The council still hasn't put any on-the-spot fines into effect around the quieter unstaffed coves, so people turning up by private yacht often slip straight past the rule."
+          },
+          {
+            "qId": "b2-t4-q5",
+            "speaker": "Podcaster",
+            "voice": "female_us",
+            "text": "If you're tempted by Solis House on the north headland, forget marble bathrooms and twenty-four-hour room service. Your solar fan hums softly at dusk, hot showers last four minutes, and dinner arrives whenever the fishing boat ties up."
+          },
+          {
+            "qId": "b2-t4-q5",
+            "speaker": "Podcaster",
+            "voice": "female_us",
+            "text": "Yet after three evenings sharing lantern-lit porches with the owners and waking solely to gull calls instead of traffic, I felt far more restored than in any five-star resort. Stripping back modern luxuries is precisely what draws you into genuine island life."
+          },
+          {
+            "qId": "b2-t4-q6",
+            "speaker": "Alicia",
+            "voice": "female_au",
+            "text": "Extending the airstrip would bring larger twin-engine charter planes straight from the mainland, which means sharper fuel emissions and louder evenings across the salt marsh."
+          },
+          {
+            "qId": "b2-t4-q6",
+            "speaker": "Mayor Brooks",
+            "voice": "male_uk",
+            "text": "I've read every line of your wildlife assessment, Alicia, and nobody cherishes the marsh more than I do. Still, try telling the family-run bakeries and boatmen in town that summer beds might sit half-empty because we capped runway length."
+          },
+          {
+            "qId": "b2-t4-q6",
+            "speaker": "Alicia",
+            "voice": "female_au",
+            "text": "Surely steady ferry links could carry overnight guests without tearing up the coastline?"
+          },
+          {
+            "qId": "b2-t4-q6",
+            "speaker": "Mayor Brooks",
+            "voice": "male_uk",
+            "text": "Easy to say in a planning meeting; much harder to defend when winter ferry bills arrive and voters start asking who turned away their August income."
+          },
+          {
+            "qId": "b2-t4-q7",
+            "speaker": "Keira",
+            "voice": "female_uk",
+            "text": "I brought heavy shears today expecting tangled fishing nets to eat up most of our morning along Pebble Bay."
+          },
+          {
+            "qId": "b2-t4-q7",
+            "speaker": "Tomas",
+            "voice": "male_us",
+            "text": "Normally you'd be spot on, and there were a few lengths of frayed nylon rope tucked beneath the pier. Oddly, Tuesday's gale completely changed the haul."
+          },
+          {
+            "qId": "b2-t4-q7",
+            "speaker": "Keira",
+            "voice": "female_uk",
+            "text": "Right, I saw the white drift stretching almost to the headland—it looks like snow from the path."
+          },
+          {
+            "qId": "b2-t4-q7",
+            "speaker": "Tomas",
+            "voice": "male_us",
+            "text": "Yeah, shattered polystyrene freight crates smashed open off a cargo barge. Picking those tiny white beads out of the kelp took three times longer than dragging up every net combined."
+          },
+          {
+            "qId": "b2-t4-q8",
+            "speaker": "Curator",
+            "voice": "male_au",
+            "text": "Our newly printed coastal heritage map links six historic lime kilns, two terraced orchards, and a cluster of inland village bakeries along shaded stone lanes."
+          },
+          {
+            "qId": "b2-t4-q8",
+            "speaker": "Curator",
+            "voice": "male_au",
+            "text": "By gently guiding walkers away from crumbling cliff-top shortcuts, the route slows soil loss while steering steady custom into family cafés even during the quieter shoulder months."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t4-q1",
+            "num": 1,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "Which measure had the biggest effect on reducing water consumption at Devon's island resort?",
+            "options": [
+              "Installing an offshore desalination plant powered by solar panels",
+              "Reusing treated shower water on the resort's gardens alongside rainwater tanks",
+              "Replacing all bath towels with printed cards urging guests to wash clothes less"
+            ],
+            "answer": 1,
+            "evidence": "What made the decisive dent was piping treated greywater from guest showers straight out to irrigate the courtyard palms and vegetable beds, paired with simple rooftop cisterns for winter rain.",
+            "whyWrong": {
+              "0": "Sai: phương án nhà máy khử mặn chỉ suýt được duyệt ('We came close') rồi bị hủy do chi phí điện máy phát quá cao.",
+              "2": "Sai: thẻ tái sử dụng khăn chỉ giảm một chút nhu cầu giặt giũ ('trimmed laundry demand a little'), không phải biện pháp tạo tác động lớn nhất."
+            },
+            "fixTip": "Chú ý cụm 'What made the decisive dent was...' để phân biệt giải pháp cốt lõi với giải pháp suýt chọn hoặc chỉ hỗ trợ phụ.",
+            "vocabTags": [
+              "desalination",
+              "greywater",
+              "cisterns",
+              "decisive dent"
+            ]
+          },
+          {
+            "id": "b2-t4-q2",
+            "num": 2,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "What did Jake appreciate most about the guide on his mangrove kayak tour?",
+            "options": [
+              "The relaxed speed of the outing allowed plenty of quiet wildlife viewing",
+              "The guide arranged a fast shortcut back so guests could avoid strong tides",
+              "The tour stopped at every popular photo spot near the main harbour"
+            ],
+            "answer": 0,
+            "evidence": "Our guide kept the pace remarkably unhurried, letting us drift quietly near a pair of dwarf seahorses instead of ticking off photo stops like most harbour tours.",
+            "whyWrong": {
+              "1": "Sai: Jake thực tế phải chèo ngược thủy triều buổi chiều đến mức mỏi vai, không có đường tắt nào né thủy triều.",
+              "2": "Sai: người dẫn tour cố tình KHÔNG dừng liên tục chụp ảnh như các tour bến cảng thông thường."
+            },
+            "fixTip": "Bắt cụm đồng nghĩa: 'kept the pace remarkably unhurried' tương ứng với 'relaxed speed' và 'quiet wildlife viewing'.",
+            "vocabTags": [
+              "mangrove",
+              "unhurried",
+              "dwarf seahorses",
+              "photo stops"
+            ]
+          },
+          {
+            "id": "b2-t4-q3",
+            "num": 3,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "What is the new daily limit on day-trippers allowed onto Heron Cay?",
+            "options": [
+              "Four hundred visitors",
+              "Nine hundred and fifteen visitors",
+              "Two hundred and fifty visitors"
+            ],
+            "answer": 2,
+            "evidence": "the island council has replaced last year's ceiling of four hundred daily visitors with a strict cap of two hundred and fifty day-trippers.",
+            "whyWrong": {
+              "0": "Sai: 400 là mức trần cũ của năm ngoái đã bị thay thế ('last year's ceiling').",
+              "1": "Sai: 'nine fifteen' là giờ khởi hành của chuyến phà buổi sáng (9:15), không phải số khách."
+            },
+            "fixTip": "Tách bạch con số cũ ('replaced last year's ceiling') và con số mới ('strict cap of...') để tránh bẫy nghe số.",
+            "vocabTags": [
+              "ceiling",
+              "strict cap",
+              "day-trippers",
+              "landing pass"
+            ]
+          },
+          {
+            "id": "b2-t4-q4",
+            "num": 4,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "What aspect of the reef-safe sunscreen bylaw is still missing according to Talia?",
+            "options": [
+              "Dive shops refuse to stock mineral sunscreen alternatives",
+              "Financial penalties are not yet being applied at remote beaches without staff",
+              "Tourists stopped booking reef excursions once older brands were banned"
+            ],
+            "answer": 1,
+            "evidence": "The council still hasn't put any on-the-spot fines into effect around the quieter unstaffed coves, so people turning up by private yacht often slip straight past the rule.",
+            "whyWrong": {
+              "0": "Sai: các cửa hàng lặn đã chuyển sang bán kem chống nắng gốc kẽm trong vòng hai tuần.",
+              "2": "Sai: lượng khách hầu như không giảm ('arrivals barely dipped')."
+            },
+            "fixTip": "Nghe kỹ cấu trúc phủ định 'still hasn't put ... into effect' để xác định khâu chưa được thực thi.",
+            "vocabTags": [
+              "bylaw",
+              "on-the-spot fines",
+              "unstaffed coves",
+              "compliance"
+            ]
+          },
+          {
+            "id": "b2-t4-q5",
+            "num": 5,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What overall message does the travel podcaster convey about Solis House?",
+            "options": [
+              "Its lack of luxury comforts helps visitors feel closer to authentic island life",
+              "Its high nightly price is difficult to justify because showers are rationed",
+              "It only suits adventurous campers who dislike eating fresh local seafood"
+            ],
+            "answer": 0,
+            "evidence": "Stripping back modern luxuries is precisely what draws you into genuine island life.",
+            "whyWrong": {
+              "1": "Sai: người nói không chê đắt mà nhấn mạnh họ thấy được hồi phục tinh thần hơn cả resort năm sao.",
+              "2": "Sai: khách vẫn ăn tối từ thuyền cá địa phương và ngủ phòng có quạt năng lượng mặt trời, không phải cắm trại."
+            },
+            "fixTip": "Tìm câu chốt ở cuối đoạn ('Stripping back modern luxuries is precisely what...') để nắm thái độ tổng thể.",
+            "vocabTags": [
+              "stripping back",
+              "solar fan",
+              "restored",
+              "genuine island life"
+            ]
+          },
+          {
+            "id": "b2-t4-q6",
+            "num": 6,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What does Mayor Brooks's reply suggest about his position on extending the island airstrip?",
+            "options": [
+              "He doubts the wildlife assessment contains any reliable scientific data",
+              "He already plans to replace the summer ferry service entirely with flights",
+              "He worries blocking bigger planes could harm local livelihoods and cost him political support"
+            ],
+            "answer": 2,
+            "evidence": "much harder to defend when winter ferry bills arrive and voters start asking who turned away their August income.",
+            "whyWrong": {
+              "0": "Sai: ông khẳng định đã đọc kỹ báo cáo sinh thái và không phủ nhận độ tin cậy của tài liệu.",
+              "1": "Sai: ông không hề tuyên bố bỏ phà; ông chỉ lo lắng về chi phí phà mùa đông và doanh thu mùa hè."
+            },
+            "fixTip": "Suy luận từ chi tiết 'voters start asking who turned away their August income' để thấy áp lực kinh tế và chính trị của thị trưởng.",
+            "vocabTags": [
+              "airstrip",
+              "charter planes",
+              "salt marsh",
+              "August income"
+            ]
+          },
+          {
+            "id": "b2-t4-q7",
+            "num": 7,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What created the most time-consuming clean-up problem along Pebble Bay after the storm?",
+            "options": [
+              "Heavy bundles of discarded fishing nets tied under the pier",
+              "Broken pieces of polystyrene packaging washed ashore from a cargo vessel",
+              "Wooden planks pulled loose during maintenance on the headland path"
+            ],
+            "answer": 1,
+            "evidence": "shattered polystyrene freight crates smashed open off a cargo barge. Picking those tiny white beads out of the kelp took three times longer than dragging up every net combined.",
+            "whyWrong": {
+              "0": "Sai: lưới cá và dây nylon chỉ có một ít ('a few lengths') và mất ít công hơn gấp ba lần so với xốp vỡ.",
+              "2": "Sai: đoạn thoại không nhắc đến ván gỗ sửa đường ven mũi đá."
+            },
+            "fixTip": "Khi nghe 'Normally you'd be spot on... Oddly, Tuesday's gale changed the haul', hãy sẵn sàng bỏ dự đoán ban đầu.",
+            "vocabTags": [
+              "frayed nylon",
+              "polystyrene",
+              "freight crates",
+              "kelp"
+            ]
+          },
+          {
+            "id": "b2-t4-q8",
+            "num": 8,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "What dual benefit does the curator claim the new heritage trail provides?",
+            "options": [
+              "It reduces wear on coastal paths while bringing off-peak customers to village businesses",
+              "It funds free ferry tickets for hikers who visit all six historic lime kilns",
+              "It replaces inland farming routes with faster cycle tracks beside the sea"
+            ],
+            "answer": 0,
+            "evidence": "the route slows soil loss while steering steady custom into family cafés even during the quieter shoulder months.",
+            "whyWrong": {
+              "1": "Sai: bản đồ không tài trợ vé phà miễn phí cho người đi bộ.",
+              "2": "Sai: lộ trình dẫn người đi bộ vào các con ngõ đá nội địa chứ không xây đường xe đạp sát biển."
+            },
+            "fixTip": "Đối chiếu cách diễn đạt: 'slows soil loss' = giảm hao mòn lối đi ven biển, 'shoulder months' = mùa thấp điểm.",
+            "vocabTags": [
+              "lime kilns",
+              "soil loss",
+              "steady custom",
+              "shoulder months"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 2,
+        "type": "gap",
+        "title": "Part 2 — Sentence Completion",
+        "instructions": "You will hear a marine conservationist called Owen Gallagher giving a talk about a seabird restoration project on Bramble Island. For questions 9–18, complete the sentences with a word, number or short phrase.",
+        "multiExtract": false,
+        "formTitle": "Bramble Island Seabird & Coastal Restoration Project",
+        "script": [
+          {
+            "qId": "b2-t4-q9",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "Good evening, everyone, and thanks for turning out to hear the latest update from Bramble Island. People often assume our volunteer project kicked off back in 2016, when the university completed its initial feasibility study, but we didn't actually start practical fieldwork until 2018 once landing permits cleared."
+          },
+          {
+            "qId": "b2-t4-q10",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "One immediate priority was cutting underwater noise and deck lights after dark. Although summer sunset rolls in around nine o'clock, our strict nightly boat curfew begins at 10:30, when all anchored craft must switch off floodlights and stay outside the buoy line."
+          },
+          {
+            "qId": "b2-t4-q11",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "Before restoration, the grassy cliff slopes where shearwaters dig their underground homes were badly trampled. Surprisingly, visitors weren't the prime culprit—nearly three-quarters of those collapsed burrows had been crushed by feral goats left behind from an abandoned nineteenth-century farm."
+          },
+          {
+            "qId": "b2-t4-q12",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "We keep most coastal walking loops accessible almost all year round so islanders aren't locked out of their favourite views. The only stretch closed to foot traffic is the north headland, which stays off-limits throughout the breeding season to spare nervous fledglings from sudden footsteps."
+          },
+          {
+            "qId": "b2-t4-q13",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "Evening wildlife walks remain hugely popular with staying guests, and we've learned to manage light cleanly. Ordinary bright headlamps spook incoming adult birds and throw them off course, so rangers hand out red torches at the jetty before each dusk departure."
+          },
+          {
+            "qId": "b2-t4-q14",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "On the east side, sandy tracks were widening every windy weekend as walkers dodged puddles. Our original engineering sketch showed a three-point-five-kilometre timber path, yet we eventually extended the raised wooden boardwalk to 4.2 kilometres so it could curve cleanly around young dune grasses."
+          },
+          {
+            "qId": "b2-t4-q15",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "Conservation never succeeds without the fishing fleet on board, so we negotiated a fair seasonal grant. Fishers don't receive any compensation for avoiding deep-water channels; the scheme pays out exclusively when skippers skip shallow reefs during peak fish-spawning weeks."
+          },
+          {
+            "qId": "b2-t4-q16",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "Building our solar-powered drinking-water refill station tested everyone's patience. A regional government grant fell through in April, and local crowdfunding only covered new mooring buoys, so the water station was finally funded through a ferry levy added to return tickets."
+          },
+          {
+            "qId": "b2-t4-q17",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "I'm especially proud of our junior ranger club for island teenagers. Rather than memorising Latin names out of textbooks, participants wade out at low tide to examine healthy seagrass beds and check whether each plant's root system is anchoring the seabed silt tightly."
+          },
+          {
+            "qId": "b2-t4-q18",
+            "speaker": "Owen Gallagher",
+            "voice": "male_uk",
+            "text": "If you ask me what visitors should take home from Bramble Island's comeback, it isn't a flashy slogan or a miraculous quick fix. After seven steady years listening to residents, skippers and biologists alike, the island really stands as a model of shared stewardship."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t4-q9",
+            "num": 9,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Hands-on volunteer fieldwork on Bramble Island officially began in ______.",
+            "hint": "Năm (4 chữ số)",
+            "answer": "2018",
+            "accept": [
+              "2018",
+              "twenty eighteen"
+            ],
+            "evidence": "we didn't actually start practical fieldwork until 2018 once landing permits cleared.",
+            "whyWrong": "Không chọn 2016 vì đó chỉ là năm trường đại học hoàn tất khảo sát tính khả thi, chưa triển khai thực địa.",
+            "fixTip": "Chú ý cụm tương phản 'People often assume... but we didn't actually start... until...' để chọn đúng mốc năm.",
+            "vocabTags": [
+              "feasibility study",
+              "fieldwork",
+              "landing permits"
+            ]
+          },
+          {
+            "id": "b2-t4-q10",
+            "num": 10,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "A strict nightly curfew requiring boats to turn off floodlights starts at ______.",
+            "hint": "Giờ (vd: 10:30)",
+            "answer": "10:30",
+            "accept": [
+              "10:30",
+              "10.30",
+              "10:30 pm",
+              "10:30 p.m.",
+              "half past ten",
+              "ten thirty"
+            ],
+            "evidence": "our strict nightly boat curfew begins at 10:30, when all anchored craft must switch off floodlights",
+            "whyWrong": "Không ghi 9:00 vì đó là thời điểm hoàng hôn mùa hè, không phải giờ giới nghiêm tàu thuyền.",
+            "fixTip": "Nghe kỹ từ khóa mục tiêu 'curfew' và tách nó khỏi mốc thời gian bối cảnh 'sunset' đi trước.",
+            "vocabTags": [
+              "curfew",
+              "anchored craft",
+              "floodlights",
+              "buoy line"
+            ]
+          },
+          {
+            "id": "b2-t4-q11",
+            "num": 11,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "Most collapsed seabird burrows on the cliffs had been damaged by ______ left on the island long ago.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "feral goats",
+            "accept": [
+              "feral goats",
+              "wild goats"
+            ],
+            "evidence": "nearly three-quarters of those collapsed burrows had been crushed by feral goats left behind from an abandoned nineteenth-century farm.",
+            "whyWrong": "Không điền 'visitors' vì Owen bác bỏ du khách là thủ phạm chính ('visitors weren't the prime culprit').",
+            "fixTip": "Tìm cụm danh từ chỉ loài vật đứng sau 'crushed by' và giữ nguyên dạng số nhiều trong bài nghe.",
+            "vocabTags": [
+              "shearwaters",
+              "burrows",
+              "prime culprit",
+              "feral goats"
+            ]
+          },
+          {
+            "id": "b2-t4-q12",
+            "num": 12,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "The north headland path is closed to walkers only during the ______ to protect young chicks.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "breeding season",
+            "accept": [
+              "breeding season",
+              "the breeding season",
+              "nesting season"
+            ],
+            "evidence": "the north headland, which stays off-limits throughout the breeding season to spare nervous fledglings",
+            "whyWrong": "Tránh hiểu nhầm cả hòn đảo bị đóng quanh năm; chỉ riêng mũi phía bắc bị hạn chế trong mùa sinh sản.",
+            "fixTip": "Chú ý từ khóa phủ định 'off-limits' để xác định đúng khoảng thời gian lối đi bị cấm.",
+            "vocabTags": [
+              "off-limits",
+              "breeding season",
+              "fledglings"
+            ]
+          },
+          {
+            "id": "b2-t4-q13",
+            "num": 13,
+            "type": "gap",
+            "skill": "distractor",
+            "prompt": "Rangers lend visitors ______ before evening walks instead of letting them use bright white headlamps.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "red torches",
+            "accept": [
+              "red torches",
+              "red flashlights"
+            ],
+            "evidence": "so rangers hand out red torches at the jetty before each dusk departure.",
+            "whyWrong": "Không ghi 'headlamps' hay 'bright headlamps' vì đèn đeo trán trắng làm chim trưởng thành hoảng sợ và bay lệch hướng.",
+            "fixTip": "Từ 'hand out' đồng nghĩa với 'lend visitors' trong câu hỏi; điền đúng món đồ thay thế được phát ở bến tàu.",
+            "vocabTags": [
+              "headlamps",
+              "spook",
+              "red torches",
+              "jetty"
+            ]
+          },
+          {
+            "id": "b2-t4-q14",
+            "num": 14,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "To avoid damaging dune plants, the raised wooden boardwalk was built to a final length of ______.",
+            "hint": "Số đo khoảng cách (vd: 4.2 kilometres)",
+            "answer": "4.2 kilometres",
+            "accept": [
+              "4.2 kilometres",
+              "4.2 kilometers",
+              "4.2 km",
+              "4.2km",
+              "four point two kilometres",
+              "four point two kilometers"
+            ],
+            "evidence": "yet we eventually extended the raised wooden boardwalk to 4.2 kilometres so it could curve cleanly around young dune grasses.",
+            "whyWrong": "Không điền 3.5 kilometres vì đó chỉ là bản phác thảo ban đầu ('original engineering sketch').",
+            "fixTip": "Lắng nghe từ chuyển ý 'yet we eventually extended...' để chốt con số thi công cuối cùng kèm đơn vị.",
+            "vocabTags": [
+              "boardwalk",
+              "engineering sketch",
+              "dune grasses"
+            ]
+          },
+          {
+            "id": "b2-t4-q15",
+            "num": 15,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "Under the seasonal grant, fishers are paid specifically when they stay out of ______ during spawning weeks.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "shallow reefs",
+            "accept": [
+              "shallow reefs",
+              "the shallow reefs"
+            ],
+            "evidence": "Fishers don't receive any compensation for avoiding deep-water channels; the scheme pays out exclusively when skippers skip shallow reefs",
+            "whyWrong": "Không chọn 'deep-water channels' vì Owen phủ định rõ ngư dân không được trả tiền khi tránh luồng nước sâu.",
+            "fixTip": "Cặp đối lập 'don't receive ... for X; ... exclusively when ... Y' chỉ thẳng đáp án đúng là Y.",
+            "vocabTags": [
+              "compensation",
+              "deep-water channels",
+              "shallow reefs",
+              "spawning"
+            ]
+          },
+          {
+            "id": "b2-t4-q16",
+            "num": 16,
+            "type": "gap",
+            "skill": "distractor",
+            "prompt": "Money for the island's solar drinking-water station ultimately came from a ______ on return boat fares.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "ferry levy",
+            "accept": [
+              "ferry levy",
+              "a ferry levy",
+              "boat levy"
+            ],
+            "evidence": "so the water station was finally funded through a ferry levy added to return tickets.",
+            "whyWrong": "Tránh nhầm với 'government grant' (bị hủy vào tháng Tư) hoặc 'crowdfunding' (chỉ đủ mua phao neo mới).",
+            "fixTip": "Đi theo chuỗi loại trừ 3 nguồn tiền và chốt lại nguồn gắn liền với 'finally funded through'.",
+            "vocabTags": [
+              "fell through",
+              "crowdfunding",
+              "mooring buoys",
+              "ferry levy"
+            ]
+          },
+          {
+            "id": "b2-t4-q17",
+            "num": 17,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "Teenage rangers inspect each seagrass plant's ______ to confirm it is keeping the seabed stable.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "root system",
+            "accept": [
+              "root system",
+              "roots"
+            ],
+            "evidence": "check whether each plant's root system is anchoring the seabed silt tightly.",
+            "whyWrong": "Không điền 'Latin names' vì Owen nói rõ các em không học thuộc tên tiếng Latin từ sách giáo khoa.",
+            "fixTip": "Chú ý diễn đạt lại: 'keeping the seabed stable' tương đương với 'anchoring the seabed silt tightly'.",
+            "vocabTags": [
+              "seagrass beds",
+              "root system",
+              "anchoring",
+              "seabed silt"
+            ]
+          },
+          {
+            "id": "b2-t4-q18",
+            "num": 18,
+            "type": "gap",
+            "skill": "main_idea",
+            "prompt": "Owen sums up the island's recovery as an inspiring example of ______.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "shared stewardship",
+            "accept": [
+              "shared stewardship"
+            ],
+            "evidence": "the island really stands as a model of shared stewardship.",
+            "whyWrong": "Không ghi 'flashy slogan' hay 'quick fix' vì diễn giả phủ định đó không phải điều ông muốn khách mang về.",
+            "fixTip": "Trong bài độc thoại, câu kết thúc thường gói gọn thông điệp chính; nghe kỹ cụm danh từ sau 'a model of'.",
+            "vocabTags": [
+              "quick fix",
+              "skippers",
+              "shared stewardship"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 3,
+        "type": "matching",
+        "title": "Part 3 — Multiple Matching",
+        "instructions": "You will hear five short extracts in which people talk about working on eco-tourism projects on small islands. For questions 19–23, choose from the list (A–H) what each speaker says was their biggest challenge. Use each letter only once. There are three extra letters which you do not need to use.",
+        "multiExtract": true,
+        "matchingHeading": "Biggest challenge of working on an island eco-tourism project",
+        "options": [
+          {
+            "key": "A",
+            "text": "Dealing with unreliable ferry deliveries during rough winter weather"
+          },
+          {
+            "key": "B",
+            "text": "Earning the confidence of older residents who distrusted outside advisers"
+          },
+          {
+            "key": "C",
+            "text": "Stopping day-trippers from leaving single-use packaging on quiet beaches"
+          },
+          {
+            "key": "D",
+            "text": "Keeping qualified local staff once the peak summer booking rush ended"
+          },
+          {
+            "key": "E",
+            "text": "Reconciling wildlife protection rules with guests' expectations of comfort"
+          },
+          {
+            "key": "F",
+            "text": "Keeping solar power supply steady whenever visitor numbers peaked"
+          },
+          {
+            "key": "G",
+            "text": "Explaining to tourists why a popular swimming beach was temporarily shut"
+          },
+          {
+            "key": "H",
+            "text": "Finding affordable eco-friendly building materials instead of imported timber"
+          }
+        ],
+        "script": [
+          {
+            "qId": "b2-t4-q19",
+            "extractGroup": "s1",
+            "speaker": "Speaker 1",
+            "voice": "female_uk",
+            "text": "People imagine coastal architecture is all about hunting down green timber or waiting for calm seas, though our freight arrived reasonably well. What genuinely nearly stalled our harbour boardwalk was the reception from older fishing families."
+          },
+          {
+            "qId": "b2-t4-q19",
+            "extractGroup": "s1",
+            "speaker": "Speaker 1",
+            "voice": "female_uk",
+            "text": "Because previous consultants had rushed designs through without asking anyone, locals assumed I'd dictate where boats could tie up. Only after spending months drinking tea at parish meetings and genuinely revising the layout did suspicion turn into cooperation."
+          },
+          {
+            "qId": "b2-t4-q20",
+            "extractGroup": "s2",
+            "speaker": "Speaker 2",
+            "voice": "male_us",
+            "text": "Our eco-lodge runs comfortably on battery walls and rainwater, so power cuts weren't actually the drama folks predict. The trickier test was managing travellers who paid premium rates yet arrived picturing chilled bedrooms and floodlit garden pathways at midnight."
+          },
+          {
+            "qId": "b2-t4-q20",
+            "extractGroup": "s2",
+            "speaker": "Speaker 2",
+            "voice": "male_us",
+            "text": "Telling honeymooners they had to keep blinds drawn and balcony lamps off while turtles crawled up the cove felt awkward every single week—even though watching the hatchlings later usually won them over."
+          },
+          {
+            "qId": "b2-t4-q21",
+            "extractGroup": "s3",
+            "speaker": "Speaker 3",
+            "voice": "female_au",
+            "text": "Setting up the reef dive hub was hectic, sure, and we still get the odd plastic wrapper washed onto the slipway. Power holds up fine too since we added extra roof panels."
+          },
+          {
+            "qId": "b2-t4-q21",
+            "extractGroup": "s3",
+            "speaker": "Speaker 3",
+            "voice": "female_au",
+            "text": "No, our real headache hits every October. The island empties out overnight, and we simply can't offer enough off-season hours to hold onto certified instructors and deckhands, so half of them drift back to mainland cities before spring."
+          },
+          {
+            "qId": "b2-t4-q22",
+            "extractGroup": "s4",
+            "speaker": "Speaker 4",
+            "voice": "male_uk",
+            "text": "Whenever I speak at conferences, colleagues ask how we battle litter on the dunes. Honestly, our day-trippers pack their own coffee cups out fairly conscientiously now."
+          },
+          {
+            "qId": "b2-t4-q22",
+            "extractGroup": "s4",
+            "speaker": "Speaker 4",
+            "voice": "male_uk",
+            "text": "What tested every ounce of patience was standing at the rope fence across Sandy Spit after a boat ride—people who'd read travel blogs showing turquoise coves felt cheated when we kept the sandbar sealed off for nesting terns."
+          },
+          {
+            "qId": "b2-t4-q23",
+            "extractGroup": "s5",
+            "speaker": "Speaker 5",
+            "voice": "female_us",
+            "text": "Opening a zero-waste café on an outer rock sounds romantic until November rolls in. Our menu leans on island growers, yet cold-storage items like oat milk, flour and spare espresso filters still cross the channel twice a week."
+          },
+          {
+            "qId": "b2-t4-q23",
+            "extractGroup": "s5",
+            "speaker": "Speaker 5",
+            "voice": "female_us",
+            "text": "Whenever three-metre swells cancel the Tuesday freight boat for days on end, half my chalkboard specials vanish overnight and I spend mornings improvising with tinned beans and stubborn cheerfulness."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t4-q19",
+            "num": 19,
+            "type": "matching",
+            "skill": "main_idea",
+            "prompt": "Speaker 1 — Coastal harbour architect",
+            "answer": "B",
+            "evidence": "What genuinely nearly stalled our harbour boardwalk was the reception from older fishing families.",
+            "whyWrong": "Không chọn H (gỗ nhập khẩu) hay A (giao hàng tàu biển) vì người nói nhắc thoáng qua rằng nguồn hàng đến khá ổn; rào cản chính là sự hoài nghi của cư dân lớn tuổi với tư vấn bên ngoài.",
+            "fixTip": "Tách phần 'People imagine...' (định kiến/bẫy) khỏi phần 'What genuinely nearly stalled...' (thách thức thật sự).",
+            "vocabTags": [
+              "parish meetings",
+              "stalled",
+              "consultants",
+              "suspicion"
+            ]
+          },
+          {
+            "id": "b2-t4-q20",
+            "num": 20,
+            "type": "matching",
+            "skill": "inference",
+            "prompt": "Speaker 2 — Eco-lodge co-founder",
+            "answer": "E",
+            "evidence": "The trickier test was managing travellers who paid premium rates yet arrived picturing chilled bedrooms and floodlit garden pathways at midnight.",
+            "whyWrong": "Không chọn F (năng lượng mặt trời) vì người nói khẳng định pin dự trữ chạy ổn và không phải nguồn rắc rối chính.",
+            "fixTip": "Suy luận xung đột giữa giá phòng cao ('chilled bedrooms and floodlit pathways') với quy định tắt đèn bảo vệ rùa biển.",
+            "vocabTags": [
+              "battery walls",
+              "premium rates",
+              "floodlit",
+              "hatchlings"
+            ]
+          },
+          {
+            "id": "b2-t4-q21",
+            "num": 21,
+            "type": "matching",
+            "skill": "negation",
+            "prompt": "Speaker 3 — Reef dive centre manager",
+            "answer": "D",
+            "evidence": "we simply can't offer enough off-season hours to hold onto certified instructors and deckhands",
+            "whyWrong": "Không chọn C (rác nhựa) hay F (điện năng) vì cả hai đều được nhắc như chuyện nhỏ, ổn định.",
+            "fixTip": "Chú ý câu chuyển 'No, our real headache hits every October' kết hợp phủ định 'can't offer enough off-season hours'.",
+            "vocabTags": [
+              "slipway",
+              "off-season hours",
+              "certified instructors",
+              "deckhands"
+            ]
+          },
+          {
+            "id": "b2-t4-q22",
+            "num": 22,
+            "type": "matching",
+            "skill": "distractor",
+            "prompt": "Speaker 4 — Island ranger coordinator",
+            "answer": "G",
+            "evidence": "people who'd read travel blogs showing turquoise coves felt cheated when we kept the sandbar sealed off for nesting terns.",
+            "whyWrong": "Đừng chọn C (rác dùng một lần) vì người nói phủ định khéo: khách du lịch đã tự mang ly cà phê về rất ý thức.",
+            "fixTip": "Cảnh giác bẫy nhắc tên vấn đề quen thuộc ('battle litter') ngay đầu đoạn để đánh lạc hướng khỏi 'sealed off for nesting terns'.",
+            "vocabTags": [
+              "conscientiously",
+              "sandbar",
+              "sealed off",
+              "nesting terns"
+            ]
+          },
+          {
+            "id": "b2-t4-q23",
+            "num": 23,
+            "type": "matching",
+            "skill": "inference",
+            "prompt": "Speaker 5 — Zero-waste café owner",
+            "answer": "A",
+            "evidence": "Whenever three-metre swells cancel the Tuesday freight boat for days on end, half my chalkboard specials vanish overnight",
+            "whyWrong": "Không chọn H (vật liệu xây dựng) hay C (rác bao bì); vấn đề của quán là chuỗi cung ứng phà bị đứt gãy do sóng lớn mùa đông.",
+            "fixTip": "Nối 'three-metre swells cancel the Tuesday freight boat' với 'unreliable ferry deliveries during rough winter weather'.",
+            "vocabTags": [
+              "cold-storage",
+              "swells",
+              "freight boat",
+              "improvising"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 4,
+        "type": "mcq",
+        "title": "Part 4 — Radio Interview",
+        "instructions": "You will hear an interview with Dr. Nadia Al-Mansoor, an island urban-ecology planner and tourism economist. For questions 24–30, choose the best answer (A, B or C).",
+        "multiExtract": false,
+        "script": [
+          {
+            "qId": "b2-t4-q24",
+            "speaker": "Tom Whitaker",
+            "voice": "male_uk",
+            "text": "Joining me in the studio is Dr. Nadia Al-Mansoor, who advises Mediterranean and Pacific islands on sustainable tourism. Nadia, councils still celebrate record arrival figures every autumn—why do you think that scoreboard is outdated?"
+          },
+          {
+            "qId": "b2-t4-q24",
+            "speaker": "Nadia Al-Mansoor",
+            "voice": "female_us",
+            "text": "Because raw headcounts hide almost everything that matters to residents. Doubling cheap day-tripper numbers can leave harbour roads jammed and water tables drained while barely adding a penny to local wages. Smarter islands track how much revenue stays in island pockets and whether habitats recover each winter."
+          },
+          {
+            "qId": "b2-t4-q25",
+            "speaker": "Tom Whitaker",
+            "voice": "male_uk",
+            "text": "You've written quite critically about large all-inclusive coastal resorts too, haven't you—even though they employ hundreds of people?"
+          },
+          {
+            "qId": "b2-t4-q25",
+            "speaker": "Nadia Al-Mansoor",
+            "voice": "female_us",
+            "text": "They certainly provide seasonal jobs, and I wouldn't dismiss wages outright. Still, when guests sleep, dine and book excursions inside a single walled compound owned abroad, most of that bill flies straight back out to overseas headquarters—leaving the municipality to shoulder sewage, road wear and freshwater costs."
+          },
+          {
+            "qId": "b2-t4-q26",
+            "speaker": "Tom Whitaker",
+            "voice": "male_uk",
+            "text": "Some islands now charge a modest visitor sustainability pass. On your pilot island, does that actually raise meaningful money?"
+          },
+          {
+            "qId": "b2-t4-q26",
+            "speaker": "Nadia Al-Mansoor",
+            "voice": "female_us",
+            "text": "More than sceptics expected. About fifteen percent of last year's conservation budget came from regional grants, and twenty-five percent came from port-violation fines, while a full sixty percent was generated directly by that eight-pound visitor pass collected on ferry and flight bookings."
+          },
+          {
+            "qId": "b2-t4-q27",
+            "speaker": "Tom Whitaker",
+            "voice": "male_uk",
+            "text": "When your pilot council cut weekly cruise-ship berths by half, local café owners braced themselves for disaster. Did takings tumble?"
+          },
+          {
+            "qId": "b2-t4-q27",
+            "speaker": "Nadia Al-Mansoor",
+            "voice": "female_us",
+            "text": "That was the big surprise for the chamber of commerce. Total café and bakery revenue didn't drop off a cliff at all; in fact, spending per visitor climbed steeply once quieter streets attracted overnight hikers and cyclists who actually ordered two-course dinners instead of grabbing one ice cream."
+          },
+          {
+            "qId": "b2-t4-q28",
+            "speaker": "Tom Whitaker",
+            "voice": "male_uk",
+            "text": "You're also a strong fan of simple tide-and-trail mobile apps. Aren't tourists already glued to their screens enough on holiday?"
+          },
+          {
+            "qId": "b2-t4-q28",
+            "speaker": "Nadia Al-Mansoor",
+            "voice": "female_us",
+            "text": "Fair point, nobody wants people ignoring cliffs while staring at phones. Yet real-time trail counters do one brilliant job: they nudge walkers toward quieter inland loops before popular coastal viewpoints jam up with midday bottlenecks."
+          },
+          {
+            "qId": "b2-t4-q29",
+            "speaker": "Tom Whitaker",
+            "voice": "male_uk",
+            "text": "What about travel agencies stamping 'carbon-offset flight' badges onto island holiday packages? Isn't that moving in the right direction?"
+          },
+          {
+            "qId": "b2-t4-q29",
+            "speaker": "Nadia Al-Mansoor",
+            "voice": "female_us",
+            "text": "I'm glad aviation emissions are entering the conversation, of course. My hesitation is that paying a tiny tree-planting fee can hand travellers a comforting sense of permission to fly even more often, without genuinely trimming the pollution released on the journey itself."
+          },
+          {
+            "qId": "b2-t4-q30",
+            "speaker": "Tom Whitaker",
+            "voice": "male_uk",
+            "text": "Before we wrap up, if an island council tuned in today wanted to start reforming its tourism model next month, what would be your first piece of advice?"
+          },
+          {
+            "qId": "b2-t4-q30",
+            "speaker": "Nadia Al-Mansoor",
+            "voice": "female_us",
+            "text": "Skip the glossy hundred-page ten-year masterplan sitting on a shelf. Pick two practical, visible wins—say, shaded refill stations or timed trail shuttles—and design them around one table with ferry skippers, café owners and residents from day one."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t4-q24",
+            "num": 24,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "Why does Nadia argue that record tourist arrival figures are a misleading measure of success?",
+            "options": [
+              "They routinely leave out visitors who arrive privately by sailing yacht",
+              "They encourage smaller islands to delay publishing winter ferry timetables",
+              "They ignore local income retention and pressure placed on natural resources"
+            ],
+            "answer": 2,
+            "evidence": "Smarter islands track how much revenue stays in island pockets and whether habitats recover each winter.",
+            "whyWrong": {
+              "0": "Sai: Nadia không chê cách thống kê thiếu du thuyền tư nhân mà chê việc chỉ đếm đầu người.",
+              "1": "Sai: đoạn thoại không nhắc đến việc trì hoãn lịch phà mùa đông."
+            },
+            "fixTip": "Nghe phần tương phản giữa 'raw headcounts' và hai tiêu chí thay thế ('revenue stays in island pockets' và 'habitats recover').",
+            "vocabTags": [
+              "raw headcounts",
+              "water tables",
+              "habitats",
+              "revenue"
+            ]
+          },
+          {
+            "id": "b2-t4-q25",
+            "num": 25,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What does Nadia imply about the financial impact of foreign-owned all-inclusive resorts?",
+            "options": [
+              "Most profits leave the island while local authorities bear infrastructure expenses",
+              "Local workers earn higher salaries there than in any family-run business",
+              "Guests routinely venture outside the resort to book dinners with local fishers"
+            ],
+            "answer": 0,
+            "evidence": "most of that bill flies straight back out to overseas headquarters—leaving the municipality to shoulder sewage, road wear and freshwater costs.",
+            "whyWrong": {
+              "1": "Sai: cô chỉ công nhận resort tạo việc làm thời vụ chứ không so sánh lương cao hơn doanh nghiệp gia đình.",
+              "2": "Sai: ngược lại, khách ăn ngủ và đặt tour khép kín bên trong khuôn viên có tường bao."
+            },
+            "fixTip": "Hình ảnh ẩn dụ 'flies straight back out to overseas headquarters' cho thấy dòng tiền bị thất thoát khỏi kinh tế địa phương.",
+            "vocabTags": [
+              "all-inclusive",
+              "walled compound",
+              "overseas headquarters",
+              "municipality"
+            ]
+          },
+          {
+            "id": "b2-t4-q26",
+            "num": 26,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "What share of the pilot island's annual conservation budget was raised by the visitor sustainability pass?",
+            "options": [
+              "Twenty-five percent",
+              "Sixty percent",
+              "Fifteen percent"
+            ],
+            "answer": 1,
+            "evidence": "a full sixty percent was generated directly by that eight-pound visitor pass collected on ferry and flight bookings.",
+            "whyWrong": {
+              "0": "Sai: 25% đến từ tiền phạt vi phạm quy định cảng biển ('port-violation fines').",
+              "2": "Sai: 15% đến từ các khoản trợ cấp vùng ('regional grants')."
+            },
+            "fixTip": "Khi người nói liệt kê liên tiếp 3 tỷ lệ phần trăm, hãy ghép ngay từng con số với tên nguồn thu đi sau.",
+            "vocabTags": [
+              "conservation budget",
+              "port-violation fines",
+              "sustainability pass"
+            ]
+          },
+          {
+            "id": "b2-t4-q27",
+            "num": 27,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "What happened to café and bakery earnings after cruise-ship berths were cut by half?",
+            "options": [
+              "Most family cafés shut permanently before the autumn cycling season",
+              "Revenue collapsed sharply as day-trippers stayed away from the harbour",
+              "Total revenue did not fall because overnight visitors spent more per person"
+            ],
+            "answer": 2,
+            "evidence": "Total café and bakery revenue didn't drop off a cliff at all; in fact, spending per visitor climbed steeply once quieter streets attracted overnight hikers and cyclists",
+            "whyWrong": {
+              "0": "Sai: không có chi tiết tiệm cà phê nào đóng cửa vĩnh viễn.",
+              "1": "Sai: cụm phủ định 'didn't drop off a cliff at all' bác bỏ hoàn toàn giả định sụt giảm doanh thu."
+            },
+            "fixTip": "Chú ý thành ngữ phủ định 'didn't drop off a cliff at all' và thông tin giải thích đi sau 'in fact'.",
+            "vocabTags": [
+              "cruise-ship berths",
+              "chamber of commerce",
+              "drop off a cliff",
+              "spending per visitor"
+            ]
+          },
+          {
+            "id": "b2-t4-q28",
+            "num": 28,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "Why does Nadia believe digital trail-counter apps are helpful despite encouraging phone use?",
+            "options": [
+              "They spread visitors across alternative paths before popular viewpoints get overcrowded",
+              "They automatically fine tourists who wander onto steep coastal cliff edges",
+              "They replace printed heritage maps in every island bakery and ferry office"
+            ],
+            "answer": 0,
+            "evidence": "they nudge walkers toward quieter inland loops before popular coastal viewpoints jam up with midday bottlenecks.",
+            "whyWrong": {
+              "1": "Sai: ứng dụng không có chức năng tự động phạt người đi sát mép vách đá.",
+              "2": "Sai: đoạn phỏng vấn không nhắc tới việc thay thế hoàn toàn bản đồ giấy."
+            },
+            "fixTip": "Nối nghĩa 'nudge walkers toward quieter inland loops' với 'spread visitors across alternative paths'.",
+            "vocabTags": [
+              "trail counters",
+              "nudge",
+              "inland loops",
+              "bottlenecks"
+            ]
+          },
+          {
+            "id": "b2-t4-q29",
+            "num": 29,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What is Nadia's underlying attitude toward 'carbon-offset flight' badges?",
+            "options": [
+              "She believes every flight badge eliminates aviation emissions completely",
+              "She refuses to discuss aviation because ferries create far more pollution",
+              "She feels they may ease travellers' guilt without meaningfully cutting real flight emissions"
+            ],
+            "answer": 2,
+            "evidence": "paying a tiny tree-planting fee can hand travellers a comforting sense of permission to fly even more often, without genuinely trimming the pollution",
+            "whyWrong": {
+              "0": "Sai: cô nói rõ khoản phí nhỏ không thực sự cắt giảm ô nhiễm của chuyến bay.",
+              "1": "Sai: cô thừa nhận vui khi khí thải hàng không được bàn tới, không hề né tránh chủ đề."
+            },
+            "fixTip": "Nghe sắc thái thận trọng qua 'My hesitation is...' và cụm 'comforting sense of permission' để đoán thái độ thật.",
+            "vocabTags": [
+              "carbon-offset",
+              "hesitation",
+              "tree-planting fee",
+              "aviation emissions"
+            ]
+          },
+          {
+            "id": "b2-t4-q30",
+            "num": 30,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What first step does Nadia recommend for island councils starting a sustainability reform?",
+            "options": [
+              "Commission an ambitious ten-year blueprint from international consultants",
+              "Ban all private boats from entering the harbour until new surveys finish",
+              "Launch a couple of visible practical improvements co-designed with local stakeholders"
+            ],
+            "answer": 2,
+            "evidence": "Pick two practical, visible wins—say, shaded refill stations or timed trail shuttles—and design them around one table with ferry skippers, café owners and residents from day one.",
+            "whyWrong": {
+              "0": "Sai: Nadia khuyên bỏ qua kế hoạch mười năm dài cả trăm trang bóng bẩy ('Skip the glossy hundred-page ten-year masterplan').",
+              "1": "Sai: cô không kêu gọi cấm tàu thuyền tư nhân vào cảng."
+            },
+            "fixTip": "Động từ mệnh lệnh 'Skip ... Pick ...' ở cuối buổi phỏng vấn giúp nhận diện ngay lời khuyên trọng tâm.",
+            "vocabTags": [
+              "masterplan",
+              "visible wins",
+              "timed trail shuttles",
+              "refill stations"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "b2-t5",
+    "level": "B2",
+    "index": 5,
+    "free": false,
+    "durationMin": 40,
+    "title": "Consumer Psychology & Digital Ads",
+    "topic": "Society & Media",
+    "parts": [
+      {
+        "num": 1,
+        "type": "mcq",
+        "title": "Part 1 — Multiple Choice Extracts",
+        "instructions": "You will hear people talking in eight different situations about advertising, online shopping and consumer habits. For questions 1–8, choose the best answer (A, B or C).",
+        "multiExtract": true,
+        "script": [
+          {
+            "qId": "b2-t5-q1",
+            "speaker": "Maya",
+            "voice": "female_uk",
+            "text": "So did you end up snapping up those white running shoes during last night's flash sale?"
+          },
+          {
+            "qId": "b2-t5-q1",
+            "speaker": "Leo",
+            "voice": "male_us",
+            "text": "Nearly. I got as far as typing in my postcode and hesitated over the express shipping fee. My laptop battery died mid-checkout, and when I reloaded the page twenty minutes later, that urgent red countdown clock had jumped straight back to fifty-nine minutes."
+          },
+          {
+            "qId": "b2-t5-q1",
+            "speaker": "Maya",
+            "voice": "female_uk",
+            "text": "No way—so the whole 'offer ends now' panic was fake?"
+          },
+          {
+            "qId": "b2-t5-q1",
+            "speaker": "Leo",
+            "voice": "male_us",
+            "text": "Pretty much. Spotting that reset killed the urge on the spot, so I emptied the basket and closed the tab."
+          },
+          {
+            "qId": "b2-t5-q2",
+            "speaker": "Nina",
+            "voice": "female_au",
+            "text": "Why do you think viewers keep ignoring our glossy television launch film for the new travel kettle?"
+          },
+          {
+            "qId": "b2-t5-q2",
+            "speaker": "Callum",
+            "voice": "male_uk",
+            "text": "Studio lighting makes everything look weirdly staged—like a fragrance commercial. Shoppers scroll right past perfection because they suspect half the scene is digitally polished."
+          },
+          {
+            "qId": "b2-t5-q2",
+            "speaker": "Nina",
+            "voice": "female_au",
+            "text": "Yet that shaky clip of an engineer boiling water on a cramped kitchen counter got triple the shares."
+          },
+          {
+            "qId": "b2-t5-q2",
+            "speaker": "Callum",
+            "voice": "male_uk",
+            "text": "Exactly. Casual unboxings and everyday backdrops reassure buyers about true size and build quality in a way slick studio ads rarely manage."
+          },
+          {
+            "qId": "b2-t5-q3",
+            "speaker": "Host",
+            "voice": "male_au",
+            "text": "New retail figures released this morning explain why so many baskets sit abandoned overnight. While nineteen percent of frustrated shoppers blame sluggish mobile loading pages, forty-two percent quit straight away over surprise delivery charges."
+          },
+          {
+            "qId": "b2-t5-q3",
+            "speaker": "Host",
+            "voice": "male_au",
+            "text": "Another twenty-eight percent drop out specifically because sites insist on creating a full member account instead of offering guest checkout—a remarkably simple hurdle that retailers still overlook."
+          },
+          {
+            "qId": "b2-t5-q4",
+            "speaker": "Dan",
+            "voice": "male_uk",
+            "text": "That's it—I'm unplugging the smart speaker tonight. Two minutes after we chatted about replacing the espresso grinder over breakfast, a grinder ad popped up across my phone feed."
+          },
+          {
+            "qId": "b2-t5-q4",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Hold on, take a breath. Neither of us even mentioned a brand name out loud in the kitchen, did we? It wasn't eavesdropping on our conversation at all."
+          },
+          {
+            "qId": "b2-t5-q4",
+            "speaker": "Dan",
+            "voice": "male_uk",
+            "text": "Well, then how on earth did the ad network guess?"
+          },
+          {
+            "qId": "b2-t5-q4",
+            "speaker": "Hannah",
+            "voice": "female_us",
+            "text": "Because I spent twenty minutes reading burr-grinder reviews on our shared home Wi-Fi tablet last night—and cookies did the rest."
+          },
+          {
+            "qId": "b2-t5-q5",
+            "speaker": "Psychologist",
+            "voice": "female_uk",
+            "text": "Shoppers love claiming they march into supermarkets purely with a neat paper list and ignore clever displays. Yet decades of eye-tracking studies paint a quieter story."
+          },
+          {
+            "qId": "b2-t5-q5",
+            "speaker": "Psychologist",
+            "voice": "female_uk",
+            "text": "You don't even need flashing red 'half-price' banners to nudge a basket fuller; simply positioning high-margin everyday goods right at eye level turns effortless convenience into spontaneous purchases."
+          },
+          {
+            "qId": "b2-t5-q6",
+            "speaker": "Zoe",
+            "voice": "female_us",
+            "text": "Did you catch Mila's latest night-cream video? She swears this serum completely cleared her skin during exams."
+          },
+          {
+            "qId": "b2-t5-q6",
+            "speaker": "Ethan",
+            "voice": "male_au",
+            "text": "Funny, though—she delivered the exact same catchphrase about 'hydrating overnight radiance' word for word as two beauty channels I watched yesterday. Even the bathroom angle looked identical."
+          },
+          {
+            "qId": "b2-t5-q6",
+            "speaker": "Zoe",
+            "voice": "female_us",
+            "text": "I suppose brands hand influencers talking points, don't they? Doesn't mean she hates the jar."
+          },
+          {
+            "qId": "b2-t5-q6",
+            "speaker": "Ethan",
+            "voice": "male_au",
+            "text": "Sure, maybe she owns it—yet reading a polished brief straight off a sponsor card hardly proves she switched her own routine out of genuine enthusiasm."
+          },
+          {
+            "qId": "b2-t5-q7",
+            "speaker": "Priya",
+            "voice": "female_uk",
+            "text": "Our newsletter growth lead swore that switching the sign-up button from navy blue to bright orange would send subscriptions soaring."
+          },
+          {
+            "qId": "b2-t5-q7",
+            "speaker": "Owen",
+            "voice": "male_us",
+            "text": "Classic colour-psychology myth—did the split test back him up?"
+          },
+          {
+            "qId": "b2-t5-q7",
+            "speaker": "Priya",
+            "voice": "female_uk",
+            "text": "Barely moved the needle by half a percent. What actually doubled completed sign-ups overnight was chopping the form down from five annoying fields to just first name and email."
+          },
+          {
+            "qId": "b2-t5-q8",
+            "speaker": "Reporter",
+            "voice": "female_au",
+            "text": "Starting next month, domestic travel and ticket platforms will no longer be permitted to use pre-ticked checkboxes for optional breakdown cover or seat insurance during payment."
+          },
+          {
+            "qId": "b2-t5-q8",
+            "speaker": "Reporter",
+            "voice": "female_au",
+            "text": "Watchdogs found thousands of hurried consumers were quietly billed for extras they had never consciously decided to purchase simply because they missed a tiny opt-out square."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t5-q1",
+            "num": 1,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "What finally made Leo abandon his purchase during the online flash sale?",
+            "options": [
+              "Noticing the supposedly urgent countdown timer reset when he reloaded the page",
+              "Discovering his favourite white size was no longer available after delivery checks",
+              "Realising express postage cost almost as much as the running shoes themselves"
+            ],
+            "answer": 0,
+            "evidence": "Spotting that reset killed the urge on the spot, so I emptied the basket and closed the tab.",
+            "whyWrong": {
+              "1": "Sai: không hề có thông tin giày hết cỡ trắng trong đoạn thoại.",
+              "2": "Sai: Leo có ngập ngừng về phí giao nhanh nhưng lý do chốt hạ khiến anh hủy giỏ hàng là thấy đồng hồ đếm ngược nhảy lại 59 phút."
+            },
+            "fixTip": "Tách nguyên nhân khiến do dự ('hesitated over...') khỏi yếu tố dập tắt ý định mua hàng ('killed the urge on the spot').",
+            "vocabTags": [
+              "flash sale",
+              "countdown clock",
+              "killed the urge",
+              "emptied the basket"
+            ]
+          },
+          {
+            "id": "b2-t5-q2",
+            "num": 2,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "According to Callum, why do informal unboxing clips outperform polished studio commercials?",
+            "options": [
+              "They imitate luxury fragrance lighting to attract younger mobile viewers",
+              "They hide minor product flaws more effectively than wide studio cameras",
+              "They help shoppers feel confident about an item's real proportions and sturdiness"
+            ],
+            "answer": 2,
+            "evidence": "Casual unboxings and everyday backdrops reassure buyers about true size and build quality in a way slick studio ads rarely manage.",
+            "whyWrong": {
+              "0": "Sai: Callum phê bình ánh sáng studio kiểu quảng cáo nước hoa làm người xem lướt qua.",
+              "1": "Sai: clip quay thật tạo cảm giác chân thực về kích cỡ và độ bền, không phải để che khuyết điểm."
+            },
+            "fixTip": "Ghép cặp diễn đạt lại: 'true size and build quality' tương đương 'real proportions and sturdiness'.",
+            "vocabTags": [
+              "unboxings",
+              "everyday backdrops",
+              "build quality",
+              "slick"
+            ]
+          },
+          {
+            "id": "b2-t5-q3",
+            "num": 3,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "What percentage of online shoppers quit checkout because they are forced to register an account?",
+            "options": [
+              "Forty-two percent",
+              "Twenty-eight percent",
+              "Nineteen percent"
+            ],
+            "answer": 1,
+            "evidence": "Another twenty-eight percent drop out specifically because sites insist on creating a full member account",
+            "whyWrong": {
+              "0": "Sai: 42% là nhóm bỏ giỏ hàng vì phí giao hàng bất ngờ ('surprise delivery charges').",
+              "2": "Sai: 19% đổ lỗi cho trang tải chậm trên điện thoại ('sluggish mobile loading pages')."
+            },
+            "fixTip": "Khi nghe thống kê gồm 3 tỷ lệ phần trăm, ghi nhanh cặp nhãn ngắn (19 slow, 42 shipping, 28 account).",
+            "vocabTags": [
+              "abandoned",
+              "sluggish",
+              "guest checkout",
+              "hurdle"
+            ]
+          },
+          {
+            "id": "b2-t5-q4",
+            "num": 4,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "Why does Hannah disagree with Dan's theory about their smart speaker?",
+            "options": [
+              "She believes the targeted ad came from her browser searches on a shared tablet rather than eavesdropping",
+              "She noticed the speaker stayed completely unplugged throughout breakfast",
+              "She insists Dan bought the same coffee grinder from that store months ago"
+            ],
+            "answer": 0,
+            "evidence": "It wasn't eavesdropping on our conversation at all.",
+            "whyWrong": {
+              "1": "Sai: loa vẫn đang cắm điện; Dan chỉ mới dọa tối nay sẽ rút phích cắm.",
+              "2": "Sai: họ chưa mua máy xay mà chỉ mới đọc đánh giá trên máy tính bảng dùng chung Wi-Fi."
+            },
+            "fixTip": "Chú ý lời phủ định 'It wasn't eavesdropping' rồi nối với nguyên nhân thật sự ở câu trả lời cuối của Hannah.",
+            "vocabTags": [
+              "smart speaker",
+              "eavesdropping",
+              "shared home Wi-Fi",
+              "cookies"
+            ]
+          },
+          {
+            "id": "b2-t5-q5",
+            "num": 5,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What central claim does the psychologist make about supermarket buying behaviour?",
+            "options": [
+              "Written shopping lists reliably prevent shoppers from noticing store displays",
+              "Loud half-price signs remain the only reliable way to boost sales volume",
+              "Putting profitable everyday items at eye level drives impulse buying even without discounts"
+            ],
+            "answer": 2,
+            "evidence": "simply positioning high-margin everyday goods right at eye level turns effortless convenience into spontaneous purchases.",
+            "whyWrong": {
+              "0": "Sai: nhà tâm lý chỉ ra người mua tự tin dùng danh sách nhưng nghiên cứu theo dõi ánh mắt cho thấy kết quả ngược lại.",
+              "1": "Sai: bà nhấn mạnh không cần biển giảm giá đỏ nhấp nháy mới bán thêm được hàng."
+            },
+            "fixTip": "Nghe cấu trúc 'You don't even need X ... simply Y turns...' để nắm kết luận chính của bài nói ngắn.",
+            "vocabTags": [
+              "eye-tracking",
+              "high-margin",
+              "eye level",
+              "spontaneous purchases"
+            ]
+          },
+          {
+            "id": "b2-t5-q6",
+            "num": 6,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What does Ethan's reaction suggest about Mila's night-cream recommendation?",
+            "options": [
+              "He trusts the review because several beauty creators agreed on the same wording",
+              "He doubts the praise reflects Mila's genuine personal experience with the product",
+              "He plans to buy the serum himself before final exams begin next week"
+            ],
+            "answer": 1,
+            "evidence": "reading a polished brief straight off a sponsor card hardly proves she switched her own routine out of genuine enthusiasm.",
+            "whyWrong": {
+              "0": "Sai: việc lặp lại y hệt khẩu hiệu ở hai kênh khác lại khiến Ethan nghi ngờ tính chân thật chứ không tin hơn.",
+              "2": "Sai: không có ý nào nói Ethan định mua sản phẩm."
+            },
+            "fixTip": "Cụm 'hardly proves' là cách nói giảm để thể hiện thái độ hoài nghi mạnh mẽ của người nói.",
+            "vocabTags": [
+              "catchphrase",
+              "talking points",
+              "sponsor card",
+              "genuine enthusiasm"
+            ]
+          },
+          {
+            "id": "b2-t5-q7",
+            "num": 7,
+            "type": "mcq",
+            "skill": "distractor",
+            "prompt": "Which change actually caused newsletter sign-ups to double in Priya's test?",
+            "options": [
+              "Reducing the number of personal details requested on the sign-up form",
+              "Repainting the main call-to-action button from navy blue to bright orange",
+              "Sending readers an immediate welcome discount after they clicked register"
+            ],
+            "answer": 0,
+            "evidence": "What actually doubled completed sign-ups overnight was chopping the form down from five annoying fields to just first name and email.",
+            "whyWrong": {
+              "1": "Sai: đổi màu nút chỉ tăng chưa tới nửa phần trăm ('Barely moved the needle by half a percent').",
+              "2": "Sai: đoạn thoại không nhắc đến mã giảm giá chào mừng."
+            },
+            "fixTip": "Đừng mắc bẫy chi tiết nổi bật đầu tiên ('navy blue to bright orange'); lắng nghe cụm nhấn 'What actually doubled...'.",
+            "vocabTags": [
+              "split test",
+              "moved the needle",
+              "chopping the form down",
+              "fields"
+            ]
+          },
+          {
+            "id": "b2-t5-q8",
+            "num": 8,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "What unfair practice will the new ban on travel and ticket sites put an end to?",
+            "options": [
+              "Charging travellers a fee to read full insurance terms before checking out",
+              "Hiding seat-selection prices until customers reach the airport departure gate",
+              "Automatically charging buyers for optional add-ons they never actively selected"
+            ],
+            "answer": 2,
+            "evidence": "Watchdogs found thousands of hurried consumers were quietly billed for extras they had never consciously decided to purchase",
+            "whyWrong": {
+              "0": "Sai: không đề cập đến việc thu phí để đọc điều khoản bảo hiểm.",
+              "1": "Sai: vấn đề nằm ở ô chọn sẵn (pre-ticked checkbox) khi thanh toán online, không phải ở sân bay."
+            },
+            "fixTip": "Ghép đồng nghĩa: 'quietly billed for extras they had never consciously decided to purchase' = 'automatically charging... never actively selected'.",
+            "vocabTags": [
+              "pre-ticked",
+              "watchdogs",
+              "quietly billed",
+              "opt-out square"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 2,
+        "type": "gap",
+        "title": "Part 2 — Sentence Completion",
+        "instructions": "You will hear a behavioural economist called Gareth Pritchard giving a public lecture on how digital shops influence our spending habits. For questions 9–18, complete the sentences with a word, number or short phrase.",
+        "multiExtract": false,
+        "formTitle": "Public Lecture: Attention, Friction & Digital Shopping",
+        "script": [
+          {
+            "qId": "b2-t5-q9",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "Welcome, everybody. Half a century ago, print analysts estimated an average city resident glanced at around five hundred commercial messages a day. With endless video feeds and app banners now in our pockets, recent attention studies suggest an adult scrolls past roughly 1,500 sponsored pitches every single day."
+          },
+          {
+            "qId": "b2-t5-q10",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "Little wording tweaks carry surprising weight online. During a split test for a bookshop newsletter, our team predicted a modest fifteen-percent lift, yet adding one plain line promising never to share email addresses pushed completed sign-ups up by 34%."
+          },
+          {
+            "qId": "b2-t5-q11",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "You've certainly met the next tactic during seasonal sales: a coat is shown with a huge crossed-out tag of two hundred pounds right beside today's price of ninety. In behavioural economics, setting that high initial reference point is known as price anchoring."
+          },
+          {
+            "qId": "b2-t5-q12",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "Not every interface tweak is harmless persuasion. Making it effortless to join a streaming plan with one thumb while burying the cancel link behind six confusing confirmation screens isn't good design—regulators rightly label that deliberate obstacle a dark pattern."
+          },
+          {
+            "qId": "b2-t5-q13",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "Retailers also test which promotional reward keeps shoppers adding items. Our marketing interns bet heavily on mystery coupons revealed at checkout, yet fixed free-shipping thresholds outperformed mystery coupons by a huge margin because buyers prefer clear, predictable goals."
+          },
+          {
+            "qId": "b2-t5-q14",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "First impressions happen faster than most designers realise. Analytics teams often measure ten-second bounce rates, yet lab eye-tracking shows shoppers decide whether a new landing page feels trustworthy within just 3 seconds of opening it."
+          },
+          {
+            "qId": "b2-t5-q15",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "Here's a nuance that surprises tech founders: privacy surveys show people rarely object simply because an advert matches their hobby. Shoppers only turn angry and uninstall an app when its targeting crosses the line and makes them feel manipulated."
+          },
+          {
+            "qId": "b2-t5-q16",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "Timing matters just as much as wording. One mid-sized clothing app kept its Thursday preview alerts and Friday lunchtime drops running, yet finally halted push notifications on Sunday mornings after noticing unsubscribe spikes whenever people wanted quiet family time."
+          },
+          {
+            "qId": "b2-t5-q17",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "Have you spotted those little pop-up tags saying 'fourteen people added this mug to their basket today'? That quiet nudge borrows credibility from the crowd, tapping directly into a classic psychological shortcut called social proof."
+          },
+          {
+            "qId": "b2-t5-q18",
+            "speaker": "Gareth Pritchard",
+            "voice": "male_us",
+            "text": "You don't have to swear off online convenience entirely to protect your bank balance. My single best habit for readers is inserting a simple cooling-off period between spotting an enticing ad and entering your card number—usually just twenty-four hours breaks the emotional spell."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t5-q9",
+            "num": 9,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Recent studies estimate adults scroll past approximately ______ sponsored messages daily.",
+            "hint": "Con số (vd: 1,500)",
+            "answer": "1,500",
+            "accept": [
+              "1,500",
+              "1500",
+              "one thousand five hundred",
+              "1 500"
+            ],
+            "evidence": "recent attention studies suggest an adult scrolls past roughly 1,500 sponsored pitches every single day.",
+            "whyWrong": "Không ghi 500 vì đó là ước tính từ báo in cách đây nửa thế kỷ ('Half a century ago').",
+            "fixTip": "Tách mốc thời gian quá khứ ('five hundred') khỏi số liệu hiện tại ('roughly 1,500').",
+            "vocabTags": [
+              "print analysts",
+              "endless video feeds",
+              "sponsored pitches"
+            ]
+          },
+          {
+            "id": "b2-t5-q10",
+            "num": 10,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Adding one reassuring privacy sentence increased bookshop newsletter sign-ups by ______.",
+            "hint": "Phần trăm (vd: 34%)",
+            "answer": "34%",
+            "accept": [
+              "34%",
+              "34 percent",
+              "34 per cent",
+              "thirty-four percent"
+            ],
+            "evidence": "pushed completed sign-ups up by 34%.",
+            "whyWrong": "Không chọn 15% vì đó chỉ là mức dự đoán khiêm tốn ban đầu của nhóm ('predicted a modest fifteen-percent lift').",
+            "fixTip": "Phân biệt 'predicted' (kỳ vọng) với kết quả thật đứng sau từ nối 'yet'.",
+            "vocabTags": [
+              "wording tweaks",
+              "split test",
+              "modest lift"
+            ]
+          },
+          {
+            "id": "b2-t5-q11",
+            "num": 11,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "Displaying a high crossed-out original price beside a discount uses a tactic called ______.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "price anchoring",
+            "accept": [
+              "price anchoring",
+              "anchoring"
+            ],
+            "evidence": "setting that high initial reference point is known as price anchoring.",
+            "whyWrong": "Không ghi 'reference point' vì câu hỏi yêu cầu tên gọi của thủ thuật tâm lý ('tactic called...').",
+            "fixTip": "Cụm 'is known as' đánh dấu trực tiếp thuật ngữ chuyên ngành cần điền.",
+            "vocabTags": [
+              "crossed-out tag",
+              "reference point",
+              "price anchoring"
+            ]
+          },
+          {
+            "id": "b2-t5-q12",
+            "num": 12,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "Regulators classify a design that hides subscription cancellation links behind tricky menus as a ______.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "dark pattern",
+            "accept": [
+              "dark pattern",
+              "a dark pattern",
+              "dark patterns"
+            ],
+            "evidence": "regulators rightly label that deliberate obstacle a dark pattern.",
+            "whyWrong": "Không chọn 'good design' vì diễn giả phủ định đó không phải thiết kế tốt ('isn't good design').",
+            "fixTip": "Nghe rõ cụm phủ định 'isn't ... — regulators rightly label ...' để bắt đúng thuật ngữ.",
+            "vocabTags": [
+              "persuasion",
+              "deliberate obstacle",
+              "dark pattern"
+            ]
+          },
+          {
+            "id": "b2-t5-q13",
+            "num": 13,
+            "type": "gap",
+            "skill": "distractor",
+            "prompt": "Fixed free-shipping thresholds performed far better than ______ during retail tests.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "mystery coupons",
+            "accept": [
+              "mystery coupons",
+              "mystery discounts"
+            ],
+            "evidence": "fixed free-shipping thresholds outperformed mystery coupons by a huge margin",
+            "whyWrong": "Đừng ghi 'free-shipping thresholds' lặp lại; chỗ trống hỏi đối thủ bị thua kém khi đứng sau 'better than'.",
+            "fixTip": "Đọc kỹ giới từ 'better than' trước chỗ trống và đối chiếu với động từ 'outperformed' trong script.",
+            "vocabTags": [
+              "thresholds",
+              "outperformed",
+              "mystery coupons",
+              "predictable"
+            ]
+          },
+          {
+            "id": "b2-t5-q14",
+            "num": 14,
+            "type": "gap",
+            "skill": "detail_num",
+            "prompt": "Eye-tracking research indicates visitors judge a landing page's trustworthiness within ______.",
+            "hint": "Thời gian (vd: 3 seconds)",
+            "answer": "3 seconds",
+            "accept": [
+              "3 seconds",
+              "three seconds",
+              "3 sec",
+              "3s"
+            ],
+            "evidence": "shoppers decide whether a new landing page feels trustworthy within just 3 seconds of opening it.",
+            "whyWrong": "Không điền 10 seconds vì đó chỉ là thước đo tỷ lệ thoát trang mà nhóm phân tích thường xem.",
+            "fixTip": "Tách số đo quen thuộc ('ten-second bounce rates') khỏi phát hiện phòng thí nghiệm ('within just 3 seconds').",
+            "vocabTags": [
+              "bounce rates",
+              "landing page",
+              "trustworthy"
+            ]
+          },
+          {
+            "id": "b2-t5-q15",
+            "num": 15,
+            "type": "gap",
+            "skill": "negation",
+            "prompt": "Users tolerate tailored ads until targeting feels so intrusive that it makes them feel ______.",
+            "hint": "Tính từ (1 từ)",
+            "answer": "manipulated",
+            "accept": [
+              "manipulated"
+            ],
+            "evidence": "makes them feel manipulated.",
+            "whyWrong": "Không chọn 'surprised' (từ chỉ phản ứng của nhà sáng lập công nghệ) hay 'angry' (hệ quả cảm xúc sau khi thấy bị thao túng).",
+            "fixTip": "Lắng nghe đúng tính từ bị động đứng sau 'makes them feel' ở cuối câu.",
+            "vocabTags": [
+              "nuance",
+              "object",
+              "manipulated",
+              "crosses the line"
+            ]
+          },
+          {
+            "id": "b2-t5-q16",
+            "num": 16,
+            "type": "gap",
+            "skill": "distractor",
+            "prompt": "To reduce unsubscribes, one clothing app stopped sending push alerts on ______.",
+            "hint": "Thời điểm (2 từ)",
+            "answer": "Sunday mornings",
+            "accept": [
+              "Sunday mornings",
+              "Sunday morning"
+            ],
+            "evidence": "yet finally halted push notifications on Sunday mornings after noticing unsubscribe spikes",
+            "whyWrong": "Không điền 'Thursday' hay 'Friday' vì hai khung giờ đó vẫn được ứng dụng giữ nguyên.",
+            "fixTip": "Chú ý cặp đối lập 'kept ... yet finally halted...' để chọn đúng thời điểm bị ngừng gửi thông báo.",
+            "vocabTags": [
+              "push notifications",
+              "halted",
+              "unsubscribe spikes"
+            ]
+          },
+          {
+            "id": "b2-t5-q17",
+            "num": 17,
+            "type": "gap",
+            "skill": "paraphrase",
+            "prompt": "Notes telling you how many shoppers recently added an item rely on ______.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "social proof",
+            "accept": [
+              "social proof"
+            ],
+            "evidence": "tapping directly into a classic psychological shortcut called social proof.",
+            "whyWrong": "Không điền 'crowd' hay 'shortcut'; tên nguyên lý tâm lý đầy đủ là 'social proof'.",
+            "fixTip": "Động từ 'called' ngay cuối câu chỉ thẳng đáp án hai từ cần điền.",
+            "vocabTags": [
+              "credibility",
+              "psychological shortcut",
+              "social proof"
+            ]
+          },
+          {
+            "id": "b2-t5-q18",
+            "num": 18,
+            "type": "gap",
+            "skill": "main_idea",
+            "prompt": "Gareth recommends building a ______ into your routine before paying for advertised goods.",
+            "hint": "Cụm danh từ (2 từ)",
+            "answer": "cooling-off period",
+            "accept": [
+              "cooling-off period",
+              "a cooling-off period",
+              "cooling off period"
+            ],
+            "evidence": "inserting a simple cooling-off period between spotting an enticing ad and entering your card number",
+            "whyWrong": "Chú ý viết đủ cụm 'cooling-off period', tránh nhầm thành thời lượng 'twenty-four hours' vì câu hỏi dùng mạo từ 'a ______'.",
+            "fixTip": "Nghe kỹ gợi ý ngữ pháp 'a ______' và cụm từ khóa 'My single best habit for readers'.",
+            "vocabTags": [
+              "cooling-off period",
+              "enticing ad",
+              "emotional spell"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 3,
+        "type": "matching",
+        "title": "Part 3 — Multiple Matching",
+        "instructions": "You will hear five short extracts in which people talk about what changed the way they react to online advertising. For questions 19–23, choose from the list (A–H) what each speaker describes. Use each letter only once. There are three extra letters which you do not need to use.",
+        "multiExtract": true,
+        "matchingHeading": "What changed each speaker's attitude toward online advertising",
+        "options": [
+          {
+            "key": "A",
+            "text": "Discovering how many unrelated apps shared their browsing activity with ad brokers"
+          },
+          {
+            "key": "B",
+            "text": "Buying a heavily promoted kitchen gadget that turned out disappointingly flimsy"
+          },
+          {
+            "key": "C",
+            "text": "Hearing from a younger relative how easily online star ratings can be faked"
+          },
+          {
+            "key": "D",
+            "text": "Totalling a full year of forgotten subscription renewals on bank statements"
+          },
+          {
+            "key": "E",
+            "text": "Receiving persistent ads linked to a personal injury straight after posting online"
+          },
+          {
+            "key": "F",
+            "text": "Muting phone notifications for a week while finishing a demanding project"
+          },
+          {
+            "key": "G",
+            "text": "Watching a behind-the-scenes clip showing tricks used to film tasty food ads"
+          },
+          {
+            "key": "H",
+            "text": "Reading an article revealing how warning labels exaggerate room shortages"
+          }
+        ],
+        "script": [
+          {
+            "qId": "b2-t5-q19",
+            "extractGroup": "s1",
+            "speaker": "Speaker 1",
+            "voice": "male_uk",
+            "text": "I'd bought the odd disappointing desk lamp off a social feed before and laughed it off. What genuinely snapped me out of careless clicking was downloading twelve months of bank statements one rainy Sunday."
+          },
+          {
+            "qId": "b2-t5-q19",
+            "extractGroup": "s1",
+            "speaker": "Speaker 1",
+            "voice": "male_uk",
+            "text": "Adding up tiny 'free trial' apps that quietly renewed at eight or nine pounds each month worked out to nearly a holiday flight. I suddenly read every tiny renewal clause like a hawk."
+          },
+          {
+            "qId": "b2-t5-q20",
+            "extractGroup": "s2",
+            "speaker": "Speaker 2",
+            "voice": "female_au",
+            "text": "Everyone warns you that glossy studio clips trick your eyes, and I always rolled my eyes at those warnings—until a viral multi-chopper wore me down last winter."
+          },
+          {
+            "qId": "b2-t5-q20",
+            "extractGroup": "s2",
+            "speaker": "Speaker 2",
+            "voice": "female_au",
+            "text": "In the twenty-second reel, onions flew apart like butter. Mine jammed hard on its third carrot, cracked a plastic clasp, and now gathers dust beside the blender. I haven't bought a gadget straight from a video since."
+          },
+          {
+            "qId": "b2-t5-q21",
+            "extractGroup": "s3",
+            "speaker": "Speaker 3",
+            "voice": "male_us",
+            "text": "Honestly, seeing trainer ads tailored to my marathon plans never bothered me much—it felt mildly useful. I stayed totally relaxed about ad tracking right up until I twisted my ankle."
+          },
+          {
+            "qId": "b2-t5-q21",
+            "extractGroup": "s3",
+            "speaker": "Speaker 3",
+            "voice": "male_us",
+            "text": "Literally hours after I updated a club chat about pulling out of the race, expensive compression boots and pain-relief gadgets flooded every app I opened. Watching a brand profit from my setback felt creepy, so I switched personalisation off."
+          },
+          {
+            "qId": "b2-t5-q22",
+            "extractGroup": "s4",
+            "speaker": "Speaker 4",
+            "voice": "male_au",
+            "text": "My niece loves pointing out suspicious five-star reviews, which is fair enough, though I usually spot those myself anyway. What actually made me rethink urgency banners was a consumer journalist's piece on booking portals."
+          },
+          {
+            "qId": "b2-t5-q22",
+            "extractGroup": "s4",
+            "speaker": "Speaker 4",
+            "voice": "male_au",
+            "text": "She proved that a flashing red 'Only one room left!' alert often just meant one room in that website's tiny allocation—while ten identical rooms sat empty on the hotel's own desk. Now scarcity badges never rush me."
+          },
+          {
+            "qId": "b2-t5-q23",
+            "extractGroup": "s5",
+            "speaker": "Speaker 5",
+            "voice": "female_uk",
+            "text": "I never clicked sketchy pop-ups or entered prize draws, so I thought my browsing footprint stayed pretty private. Then a colleague walked me through my phone's built-in privacy log one lunchtime."
+          },
+          {
+            "qId": "b2-t5-q23",
+            "extractGroup": "s5",
+            "speaker": "Speaker 5",
+            "voice": "female_uk",
+            "text": "Seeing twenty-four unrelated trackers—even a weather check and a biscuit recipe app—quietly passing my taps to third-party brokers completely reset how freely I tap 'accept all'."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t5-q19",
+            "num": 19,
+            "type": "matching",
+            "skill": "main_idea",
+            "prompt": "Speaker 1 — Graphic designer reviewing bank records",
+            "answer": "D",
+            "evidence": "Adding up tiny 'free trial' apps that quietly renewed at eight or nine pounds each month worked out to nearly a holiday flight.",
+            "whyWrong": "Không chọn B (đồ nhà bếp) vì món mua hớ chỉ là đèn bàn và người nói cười bỏ qua; bước ngoặt thật sự là cộng dồn sao kê cả năm.",
+            "fixTip": "Nghe cụm 'What genuinely snapped me out of...' để xác định đúng sự kiện thay đổi thói quen.",
+            "vocabTags": [
+              "snapped me out",
+              "bank statements",
+              "free trial",
+              "renewal clause"
+            ]
+          },
+          {
+            "id": "b2-t5-q20",
+            "num": 20,
+            "type": "matching",
+            "skill": "inference",
+            "prompt": "Speaker 2 — Keen home cook",
+            "answer": "B",
+            "evidence": "Mine jammed hard on its third carrot, cracked a plastic clasp, and now gathers dust beside the blender.",
+            "whyWrong": "Không chọn G (clip hậu trường quảng cáo đồ ăn) vì người nói tự trải nghiệm sản phẩm kém chất lượng chứ không xem hậu trường quay đồ ăn.",
+            "fixTip": "Suy ra từ chi tiết 'jammed hard on its third carrot, cracked a plastic clasp' sang ý 'disappointingly flimsy'.",
+            "vocabTags": [
+              "wore me down",
+              "multi-chopper",
+              "plastic clasp",
+              "gathers dust"
+            ]
+          },
+          {
+            "id": "b2-t5-q21",
+            "num": 21,
+            "type": "matching",
+            "skill": "negation",
+            "prompt": "Speaker 3 — Club marathon runner",
+            "answer": "E",
+            "evidence": "expensive compression boots and pain-relief gadgets flooded every app I opened. Watching a brand profit from my setback felt creepy",
+            "whyWrong": "Không chọn F (tắt thông báo làm việc); anh vốn chẳng phiền quảng cáo giày chạy cho đến khi chấn thương mắt cá bị bám đuổi.",
+            "fixTip": "Tách thái độ trước ('never bothered me') khỏi sự cố gây bức xúc ('profit from my setback').",
+            "vocabTags": [
+              "twisted my ankle",
+              "compression boots",
+              "setback",
+              "personalisation"
+            ]
+          },
+          {
+            "id": "b2-t5-q22",
+            "num": 22,
+            "type": "matching",
+            "skill": "distractor",
+            "prompt": "Speaker 4 — Frequent traveller",
+            "answer": "H",
+            "evidence": "a flashing red 'Only one room left!' alert often just meant one room in that website's tiny allocation",
+            "whyWrong": "Đừng mắc bẫy C (người cháu gái nói về đánh giá 5 sao giả) vì người nói lướt qua ý đó và chốt bằng bài báo về thông báo hết phòng.",
+            "fixTip": "Chú ý 'though I usually spot those myself anyway. What actually made me rethink...' để loại bỏ lựa chọn nhiễu C.",
+            "vocabTags": [
+              "urgency banners",
+              "booking portals",
+              "allocation",
+              "scarcity badges"
+            ]
+          },
+          {
+            "id": "b2-t5-q23",
+            "num": 23,
+            "type": "matching",
+            "skill": "inference",
+            "prompt": "Speaker 5 — Secondary schoolteacher",
+            "answer": "A",
+            "evidence": "Seeing twenty-four unrelated trackers—even a weather check and a biscuit recipe app—quietly passing my taps to third-party brokers",
+            "whyWrong": "Không chọn F hay H; vấn đề làm cô dừng bấm 'accept all' là nhật ký quyền riêng tư phơi bày việc chia sẻ dữ liệu chéo.",
+            "fixTip": "Khớp cụm 'unrelated trackers... passing my taps to third-party brokers' với ý A.",
+            "vocabTags": [
+              "browsing footprint",
+              "privacy log",
+              "third-party brokers",
+              "accept all"
+            ]
+          }
+        ]
+      },
+      {
+        "num": 4,
+        "type": "mcq",
+        "title": "Part 4 — Podcast Interview",
+        "instructions": "You will hear an interview with Professor Helena Novak, a consumer-behaviour researcher who previously worked at a major advertising agency. For questions 24–30, choose the best answer (A, B or C).",
+        "multiExtract": false,
+        "script": [
+          {
+            "qId": "b2-t5-q24",
+            "speaker": "Marcus Reid",
+            "voice": "male_us",
+            "text": "My guest today is Professor Helena Novak, whose new book unpacks the psychology behind digital persuasion. Helena, you spent nearly a decade inside a top agency—what prompted the move into university research?"
+          },
+          {
+            "qId": "b2-t5-q24",
+            "speaker": "Helena Novak",
+            "voice": "female_uk",
+            "text": "I adored the early years when campaigns revolved around witty storytelling and clever posters. Over time, though, daily meetings shifted away from creative craft toward dissecting user anxieties just to squeeze out extra clicks. I couldn't sit comfortably turning psychological blind spots into quarterly targets anymore."
+          },
+          {
+            "qId": "b2-t5-q25",
+            "speaker": "Marcus Reid",
+            "voice": "male_us",
+            "text": "Still, many listeners shrug and say social media is free, so a few tailored ads seem like a modest trade-off. Do you buy that argument?"
+          },
+          {
+            "qId": "b2-t5-q25",
+            "speaker": "Helena Novak",
+            "voice": "female_uk",
+            "text": "Only up to a point. People picture themselves enjoying a free public park with a few billboards along the fence. In reality, you're stepping inside a busy auction room where every pause on a video, every late-night search, gets packaged and sold to whoever bids highest for your focus."
+          },
+          {
+            "qId": "b2-t5-q26",
+            "speaker": "Marcus Reid",
+            "voice": "male_us",
+            "text": "Your recent lab study tested how sharply teenagers spot hidden sponsored posts online. Did they outperform older adults?"
+          },
+          {
+            "qId": "b2-t5-q26",
+            "speaker": "Helena Novak",
+            "voice": "female_uk",
+            "text": "Their confidence certainly did! Seventy percent of participants insisted before the test they could spot an ad in seconds, and forty-five percent guessed based purely on bright fonts or layout. When we checked accuracy, though, only twenty-two percent consistently flagged undisclosed paid posts correctly."
+          },
+          {
+            "qId": "b2-t5-q27",
+            "speaker": "Marcus Reid",
+            "voice": "male_us",
+            "text": "For adults struggling with impulsive late-night buying, productivity blogs often swear by turning smartphone screens black and white. Did that actually work in your six-week trial?"
+          },
+          {
+            "qId": "b2-t5-q27",
+            "speaker": "Helena Novak",
+            "voice": "female_uk",
+            "text": "Honestly, switching screens to greyscale alone didn't cut checkout clicks in any meaningful way—people got used to dull grey buttons within three evenings. What reliably braked spending was deleting saved bank cards so buyers had to walk downstairs and type sixteen digits manually."
+          },
+          {
+            "qId": "b2-t5-q28",
+            "speaker": "Marcus Reid",
+            "voice": "male_us",
+            "text": "Away from mobile apps, you argue old-fashioned nostalgic jingles still outperform sharp price-drop slogans in recall tests. Why would a simple tune outlast a bargain?"
+          },
+          {
+            "qId": "b2-t5-q28",
+            "speaker": "Helena Novak",
+            "voice": "female_uk",
+            "text": "Because pure figures vanish from memory by Tuesday afternoon, whereas a warm melody paired with childhood memories sticks around effortlessly for decades. When buyers feel relaxed and nostalgic, they attach trust to a brand long before comparing numbers."
+          },
+          {
+            "qId": "b2-t5-q29",
+            "speaker": "Marcus Reid",
+            "voice": "male_us",
+            "text": "Lawmakers in several countries are drafting stricter bans on personalised ads aimed at under-eighteens. Does that legislation make you optimistic?"
+          },
+          {
+            "qId": "b2-t5-q29",
+            "speaker": "Helena Novak",
+            "voice": "female_uk",
+            "text": "Cautiously so—it signals that public patience has worn thin, and platforms finally feel pressure. All the same, ad engineers rarely stand still; I fully expect some firms to swap individual profiles for broad 'interest clusters' that steer around the letter of the law."
+          },
+          {
+            "qId": "b2-t5-q30",
+            "speaker": "Marcus Reid",
+            "voice": "male_us",
+            "text": "Finally, Helena, what one realistic step should ordinary listeners take this week without deleting every shopping app?"
+          },
+          {
+            "qId": "b2-t5-q30",
+            "speaker": "Helena Novak",
+            "voice": "female_uk",
+            "text": "Clear out unnecessary browser extensions once, and start moving anything non-essential onto a plain forty-eight-hour wishlist instead of clicking buy straight away. Once two days pass, roughly two-thirds of those urgent cravings quietly evaporate on their own."
+          }
+        ],
+        "questions": [
+          {
+            "id": "b2-t5-q24",
+            "num": 24,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "Why did Professor Novak eventually leave her career at a major advertising agency?",
+            "options": [
+              "Agency salaries stagnated while university research offered far larger budgets",
+              "She grew uncomfortable exploiting human vulnerabilities rather than doing creative storytelling",
+              "Clients stopped paying for traditional posters after print newspapers closed down"
+            ],
+            "answer": 1,
+            "evidence": "I couldn't sit comfortably turning psychological blind spots into quarterly targets anymore.",
+            "whyWrong": {
+              "0": "Sai: Helena không hề phàn nàn về lương hay ngân sách nghiên cứu.",
+              "2": "Sai: cô nhớ giai đoạn làm poster và kể chuyện sáng tạo, nhưng không nói rời đi vì báo in đóng cửa."
+            },
+            "fixTip": "Tìm câu đối lập 'creative craft' với 'turning psychological blind spots into quarterly targets'.",
+            "vocabTags": [
+              "dissecting",
+              "anxieties",
+              "blind spots",
+              "quarterly targets"
+            ]
+          },
+          {
+            "id": "b2-t5-q25",
+            "num": 25,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What does Helena's auction-room comparison imply about 'free' social-media apps?",
+            "options": [
+              "Most platforms operate like public charities funded mainly by city councils",
+              "Users rarely notice online ads unless they read digital billboards intentionally",
+              "Users' attention and browsing habits are the real product being sold to advertisers"
+            ],
+            "answer": 2,
+            "evidence": "every pause on a video, every late-night search, gets packaged and sold to whoever bids highest for your focus.",
+            "whyWrong": {
+              "0": "Sai: cô bác bỏ phép so sánh với công viên công cộng miễn phí ('Only up to a point').",
+              "1": "Sai: trọng tâm là việc dữ liệu hành vi bị đóng gói đấu giá chứ không phải người dùng có chú ý hay không."
+            },
+            "fixTip": "Hiểu phép ẩn dụ 'busy auction room' cho thấy sự chú ý của người dùng chính là hàng hóa được mua bán.",
+            "vocabTags": [
+              "trade-off",
+              "billboards",
+              "auction room",
+              "bids highest"
+            ]
+          },
+          {
+            "id": "b2-t5-q26",
+            "num": 26,
+            "type": "mcq",
+            "skill": "detail_num",
+            "prompt": "What percentage of teenagers in Helena's lab study accurately identified undisclosed sponsored posts?",
+            "options": [
+              "Twenty-two percent",
+              "Forty-five percent",
+              "Seventy percent"
+            ],
+            "answer": 0,
+            "evidence": "only twenty-two percent consistently flagged undisclosed paid posts correctly.",
+            "whyWrong": {
+              "1": "Sai: 45% chỉ đoán mò dựa vào màu chữ sáng hoặc bố cục.",
+              "2": "Sai: 70% là số người tự tin mình phát hiện ra quảng cáo chỉ trong vài giây trước khi làm bài."
+            },
+            "fixTip": "Gắn nhãn nhanh từng con số: 70% tự tin, 45% đoán bố cục, 22% chính xác.",
+            "vocabTags": [
+              "confidence",
+              "undisclosed",
+              "flagged",
+              "layout"
+            ]
+          },
+          {
+            "id": "b2-t5-q27",
+            "num": 27,
+            "type": "mcq",
+            "skill": "negation",
+            "prompt": "What failed to reduce late-night impulse buying in Helena's six-week smartphone trial?",
+            "options": [
+              "Deleting saved bank-card details from shopping apps",
+              "Turning smartphone screens black and white by itself",
+              "Forcing buyers to walk downstairs to fetch their wallets"
+            ],
+            "answer": 1,
+            "evidence": "switching screens to greyscale alone didn't cut checkout clicks in any meaningful way",
+            "whyWrong": {
+              "0": "Sai: xóa thẻ ngân hàng lưu sẵn lại là cách hãm chi tiêu hiệu quả nhất.",
+              "2": "Sai: việc phải tự gõ 16 chữ số thẻ tạo lực cản thật sự và giúp giảm mua bốc đồng."
+            },
+            "fixTip": "Nghe kỹ từ phủ định 'didn't cut checkout clicks in any meaningful way' gắn với giải pháp 'greyscale alone'.",
+            "vocabTags": [
+              "greyscale",
+              "braked spending",
+              "saved bank cards",
+              "digits"
+            ]
+          },
+          {
+            "id": "b2-t5-q28",
+            "num": 28,
+            "type": "mcq",
+            "skill": "paraphrase",
+            "prompt": "Why do nostalgic jingles outperform bargain slogans in brand recall?",
+            "options": [
+              "Emotional warmth lingers in memory far longer than plain discount numbers",
+              "Modern laws forbid retail brands from singing exact prices in radio adverts",
+              "Shoppers distrust low-price banners whenever a melody plays in the background"
+            ],
+            "answer": 0,
+            "evidence": "pure figures vanish from memory by Tuesday afternoon, whereas a warm melody paired with childhood memories sticks around effortlessly for decades.",
+            "whyWrong": {
+              "1": "Sai: không có luật nào cấm hát mức giá trên đài phát thanh.",
+              "2": "Sai: nhạc hoài niệm giúp tạo thiện cảm và tin tưởng chứ không khiến khách nghi ngờ biển giảm giá."
+            },
+            "fixTip": "Diễn đạt tương đương: 'sticks around effortlessly for decades' = 'lingers in memory far longer'.",
+            "vocabTags": [
+              "nostalgic jingles",
+              "recall tests",
+              "vanish",
+              "sticks around"
+            ]
+          },
+          {
+            "id": "b2-t5-q29",
+            "num": 29,
+            "type": "mcq",
+            "skill": "inference",
+            "prompt": "What is Helena's expectation about stricter laws restricting targeted ads for teenagers?",
+            "options": [
+              "She believes the rules will remove commercial advertising from social apps forever",
+              "She opposes any government involvement in setting rules for young online users",
+              "She welcomes the trend yet expects platforms to adapt around the legal wording"
+            ],
+            "answer": 2,
+            "evidence": "I fully expect some firms to swap individual profiles for broad 'interest clusters' that steer around the letter of the law.",
+            "whyWrong": {
+              "0": "Sai: cô chỉ lạc quan dè dặt, không cho rằng quảng cáo sẽ biến mất hoàn toàn.",
+              "1": "Sai: cô gọi đây là tín hiệu tích cực cho thấy công chúng đã mất kiên nhẫn."
+            },
+            "fixTip": "Thành ngữ 'steer around the letter of the law' cho thấy dự đoán doanh nghiệp sẽ tìm kẽ hở lách luật.",
+            "vocabTags": [
+              "worn thin",
+              "interest clusters",
+              "letter of the law",
+              "cautiously"
+            ]
+          },
+          {
+            "id": "b2-t5-q30",
+            "num": 30,
+            "type": "mcq",
+            "skill": "main_idea",
+            "prompt": "What practical weekly habit does Helena suggest to avoid regrettable impulse buys?",
+            "options": [
+              "Uninstall every retail and social-media application on your phone immediately",
+              "Remove spare browser extensions and park non-essential items on a 48-hour wishlist",
+              "Keep a strict paper ledger documenting every supermarket advert you notice"
+            ],
+            "answer": 1,
+            "evidence": "Clear out unnecessary browser extensions once, and start moving anything non-essential onto a plain forty-eight-hour wishlist instead of clicking buy straight away.",
+            "whyWrong": {
+              "0": "Sai: câu hỏi nhấn mạnh mẹo làm được 'without deleting every shopping app'.",
+              "2": "Sai: đoạn phỏng vấn không khuyên ghi sổ tay quảng cáo siêu thị."
+            },
+            "fixTip": "Chú ý hai hành động cụ thể đi kèm nhau ('Clear out...' và 'start moving ... onto a plain forty-eight-hour wishlist').",
+            "vocabTags": [
+              "browser extensions",
+              "non-essential",
+              "wishlist",
+              "evaporate"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+];
 })();

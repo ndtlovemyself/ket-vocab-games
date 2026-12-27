@@ -100,6 +100,24 @@
     return false;
   }
 
+  function getMatchingBank(part, q) {
+    if (!part) return [];
+    if (part.type === "matching_dual") {
+      if (q && Number(q.task) === 1) return Array.isArray(part.taskOneOptions) ? part.taskOneOptions : [];
+      if (q && Number(q.task) === 2) return Array.isArray(part.taskTwoOptions) ? part.taskTwoOptions : [];
+      return [];
+    }
+    return Array.isArray(part.options) ? part.options : [];
+  }
+
+  function findBankText(bank, key) {
+    var k = String(key || "").trim().toUpperCase();
+    for (var i = 0; i < (bank || []).length; i++) {
+      if (bank[i] && String(bank[i].key || "").toUpperCase() === k) return String(bank[i].text || "");
+    }
+    return "";
+  }
+
   function getBandLabel(level, pct) {
     var meta = window.LTMeta ? window.LTMeta.getLevelMeta(level) : { targetScore: 70 };
     if (pct >= 90) return { label: "Xuất sắc (Distinction)", cls: "ok", advice: "Bạn làm chủ tốt cấp " + level + "! Có thể thử nâng lên cấp tiếp theo." };
@@ -135,12 +153,51 @@
         var userDisplay = "(Chưa trả lời)";
         var correctDisplay = "";
         var whyWrongText = "";
+        var qType = q.type || (part.type === "matching_dual" ? "matching" : part.type);
 
-        if ((q.type || part.type) === "gap") {
+        if (qType === "gap") {
           correct = isGapCorrect(q, rawAns);
           userDisplay = rawAns && String(rawAns).trim() ? String(rawAns).trim() : "(Chưa điền)";
           correctDisplay = String(q.answer || "");
           whyWrongText = typeof q.whyWrong === "string" ? q.whyWrong : "Kiểm tra lại dạng số, chính tả hoặc từ khóa liền kề trong câu nói.";
+        } else if (qType === "matching") {
+          var userKey = String(rawAns || "").trim().toUpperCase();
+          var ansKey = String(q.answer || "").trim().toUpperCase();
+          var bank = getMatchingBank(part, q);
+          correct = Boolean(userKey && userKey === ansKey);
+          if (userKey) {
+            var uTxt = findBankText(bank, userKey);
+            userDisplay = uTxt ? (userKey + ". " + uTxt) : userKey;
+          }
+          var aTxt = findBankText(bank, ansKey);
+          correctDisplay = aTxt ? (ansKey + ". " + aTxt) : ansKey;
+          if (!correct) {
+            if (!userKey) {
+              whyWrongText = "Bạn bỏ trống câu nối này. Hãy nghe lại đoạn thoại của người nói và loại trừ các phương án đã dùng.";
+            } else if (q.whyWrongMap && q.whyWrongMap[userKey]) {
+              whyWrongText = q.whyWrongMap[userKey];
+            } else if (typeof q.whyWrong === "string" && q.whyWrong.trim()) {
+              whyWrongText = q.whyWrong;
+            } else {
+              var msMatch = window.LTMeta && window.LTMeta.SKILLS[q.skill];
+              whyWrongText = msMatch ? msMatch.whyCommon : "Phương án chữ cái bạn chọn không khớp ý chính của người nói.";
+            }
+          }
+        } else if (qType === "tf") {
+          var tfIdx = rawAns === undefined || rawAns === null || rawAns === "" ? -1 : Number(rawAns);
+          var tfOpts = Array.isArray(q.options) && q.options.length === 2 ? q.options : ["True (Đúng)", "False (Sai)"];
+          correct = tfIdx === Number(q.answer);
+          if (tfIdx >= 0 && tfOpts[tfIdx] !== undefined) userDisplay = tfOpts[tfIdx];
+          if (tfOpts[q.answer] !== undefined) correctDisplay = tfOpts[q.answer];
+          if (tfIdx >= 0 && q.whyWrong && typeof q.whyWrong === "object") {
+            whyWrongText = q.whyWrong[tfIdx] || q.whyWrong[String(tfIdx)] || "";
+          }
+          if (!whyWrongText && !correct) {
+            var msTf = window.LTMeta && window.LTMeta.SKILLS[q.skill];
+            whyWrongText = tfIdx < 0
+              ? "Bạn bỏ trống câu Đúng/Sai này. Hãy nghe kỹ phủ định hoặc chi tiết trái ngược trong băng."
+              : (msTf ? msTf.whyCommon : "Phát biểu này trái với thông tin trong bài nghe.");
+          }
         } else {
           var idx = rawAns === undefined || rawAns === null || rawAns === "" ? -1 : Number(rawAns);
           var letters = ["A", "B", "C", "D"];
@@ -354,6 +411,7 @@
   window.LTDiag = {
     normalizeGap: normalizeGap,
     isGapCorrect: isGapCorrect,
+    getMatchingBank: getMatchingBank,
     gradeTest: gradeTest,
     buildStudyRoadmap: buildStudyRoadmap
   };

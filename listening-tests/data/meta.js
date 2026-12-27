@@ -1,6 +1,6 @@
 /*
  * CEFR Listening A1–C2 — Metadata, Diagnostic Skills, Catalog & Dynamic Level Loader
- * Original Cambridge-format test suite (30 tests, 360 questions).
+ * Authentic Cambridge / CEFR real-exam format (30 core tests, 800 questions + weekly batches).
  */
 (function () {
   "use strict";
@@ -8,25 +8,25 @@
   window.LTData = window.LTData || {};
   window.LTDailyTests = window.LTDailyTests || {};
 
-  var ASSET_VER = "202606lt3";
+  var ASSET_VER = "202606lt4";
 
   var LEVELS = [
     {
       id: "A1",
       name: "A1 Beginner",
-      cambridge: "Starters / Movers",
+      cambridge: "CEFR A1 / Starters–Movers",
       badge: "Cơ bản",
       color: "#22C55E",
-      desc: "Hội thoại ngắn, số đếm, ngày giờ, mua sắm & hoạt động hằng ngày.",
+      desc: "4 Part · 20 câu — Hội thoại ngắn, điền biểu mẫu, nối cặp A–G & Đúng/Sai.",
       targetScore: 70
     },
     {
       id: "A2",
       name: "A2 Elementary",
-      cambridge: "A2 Key (KET)",
+      cambridge: "A2 Key (KET 2020)",
       badge: "Nền tảng KET",
       color: "#0EA5E9",
-      desc: "Thông báo, đăng ký dịch vụ, lịch tàu xe, sở thích & việc làm thêm.",
+      desc: "5 Part · 25 câu chuẩn KET 2020 — Trắc nghiệm, điền ghi chú, hội thoại dài & nối A–H.",
       targetScore: 70
     },
     {
@@ -35,7 +35,7 @@
       cambridge: "B1 Preliminary (PET)",
       badge: "Trung cấp PET",
       color: "#F59E0B",
-      desc: "Trải nghiệm học đường, sức khỏe, truyền thông, công nghệ & định hướng.",
+      desc: "4 Part · 25 câu chuẩn PET — Hội thoại ngắn, thái độ, điền ghi chú & phỏng vấn.",
       targetScore: 68
     },
     {
@@ -44,7 +44,7 @@
       cambridge: "B2 First (FCE)",
       badge: "Khá giỏi FCE",
       color: "#F97316",
-      desc: "Thảo luận đa góc nhìn, 4 lựa chọn A–D, bắt bẫy đồng nghĩa & suy luận.",
+      desc: "4 Part · 30 câu chuẩn FCE — 8 trích đoạn, điền câu, nối 5 người nói A–H & phỏng vấn.",
       targetScore: 65
     },
     {
@@ -53,7 +53,7 @@
       cambridge: "C1 Advanced (CAE)",
       badge: "Nâng cao CAE",
       color: "#A855F7",
-      desc: "Chuyên đề học thuật, kinh tế hành vi, sinh thái, tâm lý & kiến trúc.",
+      desc: "4 Part · 30 câu chuẩn CAE — 3 trích đoạn kép, điền câu, MCQ 4 lựa chọn A–D & nối 2 nhiệm vụ A–H.",
       targetScore: 65
     },
     {
@@ -62,7 +62,7 @@
       cambridge: "C2 Proficiency (CPE)",
       badge: "Thành thạo CPE",
       color: "#EF4444",
-      desc: "Lập luận sắc thái tinh tế, ẩn ý học thuật, triết học khoa học & đạo đức.",
+      desc: "4 Part · 30 câu chuẩn CPE — Trích đoạn sắc thái, điền câu chuyên sâu, MCQ A–D & nối 2 nhiệm vụ A–H.",
       targetScore: 62
     }
   ];
@@ -157,42 +157,42 @@
   var SKILL_LIST = Object.keys(SKILLS).map(function (k) { return SKILLS[k]; });
 
   var CATALOG = [
-    // A1
-    { id: "a1-t1", level: "A1", index: 1, free: true,  title: "Daily Greetings & Family Plans", topic: "Family & Daily Life", durationMin: 8,  parts: 3, questions: 12 },
-    { id: "a1-t2", level: "A1", index: 2, free: true,  title: "Shopping at the Corner Market", topic: "Food & Shopping", durationMin: 8,  parts: 3, questions: 12 },
-    { id: "a1-t3", level: "A1", index: 3, free: false, title: "My Classroom & School Timetable", topic: "School & Study", durationMin: 9,  parts: 3, questions: 12 },
-    { id: "a1-t4", level: "A1", index: 4, free: false, title: "Weekend Weather & Park Activities", topic: "Weather & Free Time", durationMin: 9,  parts: 3, questions: 12 },
-    { id: "a1-t5", level: "A1", index: 5, free: false, title: "Bus Stop Directions & Town Places", topic: "Transport & Town", durationMin: 10, parts: 3, questions: 12 },
-    // A2
-    { id: "a2-t1", level: "A2", index: 1, free: true,  title: "City Library Membership & Study Rooms", topic: "Education & Services", durationMin: 10, parts: 3, questions: 12 },
-    { id: "a2-t2", level: "A2", index: 2, free: true,  title: "Booking a Coastal Train Weekend", topic: "Travel & Transport", durationMin: 10, parts: 3, questions: 12 },
-    { id: "a2-t3", level: "A2", index: 3, free: false, title: "New Sports Centre & Fitness Classes", topic: "Sport & Health", durationMin: 11, parts: 3, questions: 12 },
-    { id: "a2-t4", level: "A2", index: 4, free: false, title: "Cooking Club & Farmers Market Day", topic: "Food & Hobbies", durationMin: 11, parts: 3, questions: 12 },
-    { id: "a2-t5", level: "A2", index: 5, free: false, title: "Part-Time Cafe Job & Cinema Visit", topic: "Work & Entertainment", durationMin: 12, parts: 3, questions: 12 },
-    // B1
-    { id: "b1-t1", level: "B1", index: 1, free: true,  title: "Campus Volunteering & Green Projects", topic: "Environment & Community", durationMin: 12, parts: 3, questions: 12 },
-    { id: "b1-t2", level: "B1", index: 2, free: true,  title: "Smart Travel Apps & Hostel Reviews", topic: "Technology & Travel", durationMin: 12, parts: 3, questions: 12 },
-    { id: "b1-t3", level: "B1", index: 3, free: false, title: "School Radio Show & Local Music Fest", topic: "Media & Culture", durationMin: 13, parts: 3, questions: 12 },
-    { id: "b1-t4", level: "B1", index: 4, free: false, title: "Healthy Sleep Habits & Exam Stress", topic: "Health & Wellbeing", durationMin: 13, parts: 3, questions: 12 },
-    { id: "b1-t5", level: "B1", index: 5, free: false, title: "Internship Experience & Career Fairs", topic: "Work & Future Plans", durationMin: 14, parts: 3, questions: 12 },
-    // B2
-    { id: "b2-t1", level: "B2", index: 1, free: true,  title: "Remote Work Culture & Team Burnout", topic: "Business & Lifestyle", durationMin: 14, parts: 3, questions: 12 },
-    { id: "b2-t2", level: "B2", index: 2, free: true,  title: "Urban Cycling Lanes & Smart Cities", topic: "Urban Planning", durationMin: 14, parts: 3, questions: 12 },
-    { id: "b2-t3", level: "B2", index: 3, free: false, title: "Streaming Media & Independent Cinema", topic: "Arts & Entertainment", durationMin: 15, parts: 3, questions: 12 },
-    { id: "b2-t4", level: "B2", index: 4, free: false, title: "Sustainable Tourism & Island Conservation", topic: "Environment & Travel", durationMin: 15, parts: 3, questions: 12 },
-    { id: "b2-t5", level: "B2", index: 5, free: false, title: "Consumer Psychology & Digital Ads", topic: "Society & Media", durationMin: 16, parts: 3, questions: 12 },
-    // C1
-    { id: "c1-t1", level: "C1", index: 1, free: true,  title: "Algorithmic Journalism & Newsroom Ethics", topic: "Media & Technology", durationMin: 15, parts: 3, questions: 12 },
-    { id: "c1-t2", level: "C1", index: 2, free: true,  title: "Behavioral Economics & Public Nudges", topic: "Economics & Policy", durationMin: 16, parts: 3, questions: 12 },
-    { id: "c1-t3", level: "C1", index: 3, free: false, title: "Rewilding Ecosystems & Biodiversity", topic: "Science & Ecology", durationMin: 16, parts: 3, questions: 12 },
-    { id: "c1-t4", level: "C1", index: 4, free: false, title: "Cognitive Bias in Eyewitness Memory", topic: "Psychology & Law", durationMin: 17, parts: 3, questions: 12 },
-    { id: "c1-t5", level: "C1", index: 5, free: false, title: "Architectural Heritage vs High-Density Growth", topic: "Architecture & Society", durationMin: 18, parts: 3, questions: 12 },
-    // C2
-    { id: "c2-t1", level: "C2", index: 1, free: true,  title: "Epistemic Humility in Scientific Consensus", topic: "Philosophy of Science", durationMin: 16, parts: 3, questions: 12 },
-    { id: "c2-t2", level: "C2", index: 2, free: true,  title: "Linguistic Relativity & Endangered Dialects", topic: "Linguistics & Culture", durationMin: 17, parts: 3, questions: 12 },
-    { id: "c2-t3", level: "C2", index: 3, free: false, title: "Fiscal Sovereignty & Algorithmic Finance", topic: "Global Economics", durationMin: 18, parts: 3, questions: 12 },
-    { id: "c2-t4", level: "C2", index: 4, free: false, title: "Aesthetic Ambiguity in Contemporary Theatre", topic: "Literature & Performing Arts", durationMin: 18, parts: 3, questions: 12 },
-    { id: "c2-t5", level: "C2", index: 5, free: false, title: "Bioethics of Cognitive Enhancement", topic: "Ethics & Biotechnology", durationMin: 20, parts: 3, questions: 12 }
+    // A1 (4 Parts, 20q, 20 min)
+    { id: "a1-t1", level: "A1", index: 1, free: true,  title: "Daily Greetings & Family Plans", topic: "Family & Daily Life", durationMin: 20, parts: 4, questions: 20 },
+    { id: "a1-t2", level: "A1", index: 2, free: true,  title: "Shopping at the Corner Market", topic: "Food & Shopping", durationMin: 20, parts: 4, questions: 20 },
+    { id: "a1-t3", level: "A1", index: 3, free: false, title: "My Classroom & School Timetable", topic: "School & Study", durationMin: 20, parts: 4, questions: 20 },
+    { id: "a1-t4", level: "A1", index: 4, free: false, title: "Weekend Weather & Park Activities", topic: "Weather & Free Time", durationMin: 20, parts: 4, questions: 20 },
+    { id: "a1-t5", level: "A1", index: 5, free: false, title: "Bus Stop Directions & Town Places", topic: "Transport & Town", durationMin: 20, parts: 4, questions: 20 },
+    // A2 (5 Parts, 25q, 30 min — A2 Key 2020)
+    { id: "a2-t1", level: "A2", index: 1, free: true,  title: "City Library Membership & Study Rooms", topic: "Education & Services", durationMin: 30, parts: 5, questions: 25 },
+    { id: "a2-t2", level: "A2", index: 2, free: true,  title: "Booking a Coastal Train Weekend", topic: "Travel & Transport", durationMin: 30, parts: 5, questions: 25 },
+    { id: "a2-t3", level: "A2", index: 3, free: false, title: "New Sports Centre & Fitness Classes", topic: "Sport & Health", durationMin: 30, parts: 5, questions: 25 },
+    { id: "a2-t4", level: "A2", index: 4, free: false, title: "Cooking Club & Farmers Market Day", topic: "Food & Hobbies", durationMin: 30, parts: 5, questions: 25 },
+    { id: "a2-t5", level: "A2", index: 5, free: false, title: "Part-Time Cafe Job & Cinema Visit", topic: "Work & Entertainment", durationMin: 30, parts: 5, questions: 25 },
+    // B1 (4 Parts, 25q, 30 min — B1 Preliminary)
+    { id: "b1-t1", level: "B1", index: 1, free: true,  title: "Campus Volunteering & Green Projects", topic: "Environment & Community", durationMin: 30, parts: 4, questions: 25 },
+    { id: "b1-t2", level: "B1", index: 2, free: true,  title: "Smart Travel Apps & Hostel Reviews", topic: "Technology & Travel", durationMin: 30, parts: 4, questions: 25 },
+    { id: "b1-t3", level: "B1", index: 3, free: false, title: "School Radio Show & Local Music Fest", topic: "Media & Culture", durationMin: 30, parts: 4, questions: 25 },
+    { id: "b1-t4", level: "B1", index: 4, free: false, title: "Healthy Sleep Habits & Exam Stress", topic: "Health & Wellbeing", durationMin: 30, parts: 4, questions: 25 },
+    { id: "b1-t5", level: "B1", index: 5, free: false, title: "Internship Experience & Career Fairs", topic: "Work & Future Plans", durationMin: 30, parts: 4, questions: 25 },
+    // B2 (4 Parts, 30q, 40 min — B2 First)
+    { id: "b2-t1", level: "B2", index: 1, free: true,  title: "Remote Work Culture & Team Burnout", topic: "Business & Lifestyle", durationMin: 40, parts: 4, questions: 30 },
+    { id: "b2-t2", level: "B2", index: 2, free: true,  title: "Urban Cycling Lanes & Smart Cities", topic: "Urban Planning", durationMin: 40, parts: 4, questions: 30 },
+    { id: "b2-t3", level: "B2", index: 3, free: false, title: "Streaming Media & Independent Cinema", topic: "Arts & Entertainment", durationMin: 40, parts: 4, questions: 30 },
+    { id: "b2-t4", level: "B2", index: 4, free: false, title: "Sustainable Tourism & Island Conservation", topic: "Environment & Travel", durationMin: 40, parts: 4, questions: 30 },
+    { id: "b2-t5", level: "B2", index: 5, free: false, title: "Consumer Psychology & Digital Ads", topic: "Society & Media", durationMin: 40, parts: 4, questions: 30 },
+    // C1 (4 Parts, 30q, 40 min — C1 Advanced)
+    { id: "c1-t1", level: "C1", index: 1, free: true,  title: "Algorithmic Journalism & Newsroom Ethics", topic: "Media & Technology", durationMin: 40, parts: 4, questions: 30 },
+    { id: "c1-t2", level: "C1", index: 2, free: true,  title: "Behavioral Economics & Public Nudges", topic: "Economics & Policy", durationMin: 40, parts: 4, questions: 30 },
+    { id: "c1-t3", level: "C1", index: 3, free: false, title: "Rewilding Ecosystems & Biodiversity", topic: "Science & Ecology", durationMin: 40, parts: 4, questions: 30 },
+    { id: "c1-t4", level: "C1", index: 4, free: false, title: "Cognitive Bias in Eyewitness Memory", topic: "Psychology & Law", durationMin: 40, parts: 4, questions: 30 },
+    { id: "c1-t5", level: "C1", index: 5, free: false, title: "Architectural Heritage vs High-Density Growth", topic: "Architecture & Society", durationMin: 40, parts: 4, questions: 30 },
+    // C2 (4 Parts, 30q, 40 min — C2 Proficiency)
+    { id: "c2-t1", level: "C2", index: 1, free: true,  title: "Epistemic Humility in Scientific Consensus", topic: "Philosophy of Science", durationMin: 40, parts: 4, questions: 30 },
+    { id: "c2-t2", level: "C2", index: 2, free: true,  title: "Linguistic Relativity & Endangered Dialects", topic: "Linguistics & Culture", durationMin: 40, parts: 4, questions: 30 },
+    { id: "c2-t3", level: "C2", index: 3, free: false, title: "Fiscal Sovereignty & Algorithmic Finance", topic: "Global Economics", durationMin: 40, parts: 4, questions: 30 },
+    { id: "c2-t4", level: "C2", index: 4, free: false, title: "Aesthetic Ambiguity in Contemporary Theatre", topic: "Literature & Performing Arts", durationMin: 40, parts: 4, questions: 30 },
+    { id: "c2-t5", level: "C2", index: 5, free: false, title: "Bioethics of Cognitive Enhancement", topic: "Ethics & Biotechnology", durationMin: 40, parts: 4, questions: 30 }
   ];
 
   var _loadingPromises = {};

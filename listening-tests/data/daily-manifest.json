@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T03:24:09.091Z",
+  "updatedAt": "2026-12-27T04:10:14.670Z",
   "totalDailyTests": 10,
   "batches": [
     {
@@ -15,9 +15,9 @@
           "dailyDate": "2026-12-26",
           "title": "Birthday Party Cake & Pet Shop Visit",
           "topic": "Celebrations & Pets",
-          "durationMin": 8,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 20,
+          "parts": 4,
+          "questions": 20
         },
         {
           "id": "d20261226-a2-1",
@@ -28,9 +28,9 @@
           "dailyDate": "2026-12-26",
           "title": "Bike Repair Shop & Cycling Club Ride",
           "topic": "Hobbies & Transport",
-          "durationMin": 10,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 30,
+          "parts": 5,
+          "questions": 25
         },
         {
           "id": "d20261226-a2-2",
@@ -41,9 +41,9 @@
           "dailyDate": "2026-12-26",
           "title": "Dentist Appointment & Pharmacy Advice",
           "topic": "Health & Everyday Services",
-          "durationMin": 11,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 30,
+          "parts": 5,
+          "questions": 25
         },
         {
           "id": "d20261226-b1-1",
@@ -54,9 +54,9 @@
           "dailyDate": "2026-12-26",
           "title": "Community Book Swap & Night Market Stall",
           "topic": "Community & Culture",
-          "durationMin": 12,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 30,
+          "parts": 4,
+          "questions": 25
         },
         {
           "id": "d20261226-b1-2",
@@ -67,9 +67,9 @@
           "dailyDate": "2026-12-26",
           "title": "Photography Workshop & Outdoor Exhibition",
           "topic": "Arts & Learning",
-          "durationMin": 13,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 30,
+          "parts": 4,
+          "questions": 25
         },
         {
           "id": "d20261226-b2-1",
@@ -80,9 +80,9 @@
           "dailyDate": "2026-12-26",
           "title": "Vertical Farming & Urban Food Resilience",
           "topic": "Environment & Innovation",
-          "durationMin": 14,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 40,
+          "parts": 4,
+          "questions": 30
         },
         {
           "id": "d20261226-b2-2",
@@ -93,9 +93,9 @@
           "dailyDate": "2026-12-26",
           "title": "Podcast Boom & Attention Economics",
           "topic": "Media & Society",
-          "durationMin": 15,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 40,
+          "parts": 4,
+          "questions": 30
         },
         {
           "id": "d20261226-c1-1",
@@ -106,9 +106,9 @@
           "dailyDate": "2026-12-26",
           "title": "Acoustic Ecology & Quiet Urban Design",
           "topic": "Science & Cities",
-          "durationMin": 16,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 40,
+          "parts": 4,
+          "questions": 30
         },
         {
           "id": "d20261226-c1-2",
@@ -119,9 +119,9 @@
           "dailyDate": "2026-12-26",
           "title": "Restorative Justice & Mediation Programs",
           "topic": "Law & Society",
-          "durationMin": 17,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 40,
+          "parts": 4,
+          "questions": 30
         },
         {
           "id": "d20261226-c2-1",
@@ -132,9 +132,9 @@
           "dailyDate": "2026-12-26",
           "title": "Translational Loss in Literary Adaptation",
           "topic": "Literature & Aesthetics",
-          "durationMin": 18,
-          "parts": 3,
-          "questions": 12
+          "durationMin": 40,
+          "parts": 4,
+          "questions": 30
         }
       ]
     }

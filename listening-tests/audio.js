@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var AUDIO_VER = "202606v1";
+  var AUDIO_VER = "202606v2";
   var _rate = 1.0;
   var _audioEl = null;
   var _playing = false;
@@ -23,10 +23,22 @@
   var _mode = "tts"; // "tts" | "mp3" | "studio"
   var _activeTestId = "";
   var _activePartNum = 0;
+  var _activeMultiExtract = false;
   var _activeCues = null; // part cue object
   var _clipRange = null; // [startSec, endSec]
   var _lastEmittedLine = -1;
   var _cueCache = {}; // testId -> Promise<cueMap>
+
+  function lineMatchesQId(ln, qId) {
+    if (!ln || !qId) return false;
+    if (ln.qId === qId) return true;
+    return Array.isArray(ln.qIds) && ln.qIds.indexOf(qId) >= 0;
+  }
+
+  function extractKeyOf(ln) {
+    if (!ln) return "";
+    return String(ln.extractGroup || ln.qId || "");
+  }
 
   function hasTTS() {
     return typeof window !== "undefined" &&
@@ -138,13 +150,15 @@
       return;
     }
 
+    var curExt = extractKeyOf(line);
+    var prevExt = extractKeyOf(prevLine);
     var needChime = Boolean(
       window.KETVoice &&
       typeof window.KETVoice.playChime === "function" &&
       window.KETVoice.isChimeEnabled &&
       window.KETVoice.isChimeEnabled() &&
-      (_activePartNum === 1 || _activePartNum === 3) &&
-      (_lineIdx === 0 || (prevLine && prevLine.qId && line.qId && prevLine.qId !== line.qId))
+      _activeMultiExtract &&
+      (_lineIdx === 0 || (prevExt && curExt && prevExt !== curExt))
     );
 
     var finished = false;
@@ -153,7 +167,8 @@
       finished = true;
       _lineIdx += 1;
       var nextLine = _lines[_lineIdx];
-      var waitMs = (nextLine && line.qId && nextLine.qId && line.qId !== nextLine.qId) ? 580 : 280;
+      var nextExt = extractKeyOf(nextLine);
+      var waitMs = (_activeMultiExtract && curExt && nextExt && curExt !== nextExt) ? 580 : 280;
       _pauseTimer = setTimeout(function () {
         if (myToken !== _token || _paused) return;
         speakCurrentLine(myToken);
@@ -376,6 +391,7 @@
     var tid = opts.testId || _activeTestId || "";
     if (tid) _activeTestId = tid;
     if (part && part.num) _activePartNum = Number(part.num);
+    _activeMultiExtract = Boolean(part && ("multiExtract" in part ? part.multiExtract : (part.num === 1 || part.num === 3)));
 
     var customMp3 = (part && part.audioUrl) || opts.testAudioUrl || "";
     if (customMp3) {
@@ -397,8 +413,9 @@
     var tid = opts.testId || _activeTestId || "";
     if (tid) _activeTestId = tid;
     _activePartNum = Number(part.num || 0);
+    _activeMultiExtract = false;
 
-    var clip = part.script.filter(function (ln) { return ln.qId === qId; });
+    var clip = part.script.filter(function (ln) { return lineMatchesQId(ln, qId); });
     if (!clip.length) {
       playPart(part, opts);
       return;
@@ -424,6 +441,7 @@
     var tid = opts.testId || _activeTestId || "";
     var pnum = Number(opts.partNum || _activePartNum || 0);
     var lidx = typeof opts.lineIdx === "number" ? opts.lineIdx : -1;
+    _activeMultiExtract = false;
 
     if (tid && pnum > 0 && lidx >= 0 && hasStudioAudio(tid, pnum) && studioModeAllowed()) {
       var fakePart = { num: pnum, script: [line] };

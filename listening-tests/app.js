@@ -104,6 +104,26 @@
     });
   }
 
+  function partTypeLabel(type) {
+    if (type === "gap") return "Điền từ";
+    if (type === "tf") return "Đúng / Sai";
+    if (type === "matching") return "Nối đáp án";
+    if (type === "matching_dual") return "Nối 2 nhiệm vụ";
+    return "Trắc nghiệm";
+  }
+
+  function usedKeyMapForQuestions(questions) {
+    var map = {};
+    (questions || []).forEach(function (q, qi) {
+      var val = String(appState.answers[q.id] || "").trim().toUpperCase();
+      if (val) {
+        if (!map[val]) map[val] = [];
+        map[val].push(qNum(q, qi + 1));
+      }
+    });
+    return map;
+  }
+
   function syncTopbar() {
     var catalog = getMergedCatalog();
     var stats = Store.getStats(catalog);
@@ -112,7 +132,7 @@
 
     var subEl = document.querySelector(".lt-brand-sub");
     if (subEl) {
-      subEl.textContent = catalog.length + " đề gốc chuẩn Cambridge · 2 đề Free/cấp · Tự cập nhật đề mới hàng tuần";
+      subEl.textContent = catalog.length + " đề chuẩn thi thật CEFR A1–C2 · 2 đề Free/cấp · Tự cập nhật hàng tuần";
     }
 
     var doneEl = document.getElementById("st-done");
@@ -414,7 +434,7 @@
     var partTabs = t.parts.map(function (p, idx) {
       var ans = countAnsweredInPart(p);
       return '<button type="button" class="part-tab ' + (idx === appState.activePartIdx ? "active" : "") + '" data-pidx="' + idx + '">' +
-        'Part ' + p.num + ' · ' + (p.type === "gap" ? "Điền từ" : "Trắc nghiệm") + ' (' + ans + '/' + p.questions.length + ')' +
+        'Part ' + p.num + ' · ' + partTypeLabel(p.type) + ' (' + ans + '/' + p.questions.length + ')' +
       '</button>';
     }).join("");
 
@@ -422,30 +442,124 @@
       return '<button type="button" class="rate-btn ' + (Math.abs(rate - r) < 0.01 ? "active" : "") + '" data-rate="' + r + '">' + r + 'x</button>';
     }).join("");
 
-    var qsHtml = (part.questions || []).map(function (q, qi) {
-      var num = qNum(q, qi + 1);
-      var val = appState.answers[q.id];
-      var isAns = val !== undefined && val !== null && String(val).trim() !== "";
-      var body = "";
-      if ((q.type || part.type) === "gap") {
-        body = '<div class="gap-wrap">' +
-          '<input type="text" class="lt-input" data-gap="' + esc(q.id) + '" value="' + esc(val || "") + '" placeholder="Nhập từ / số bạn nghe được..." autocomplete="off" />' +
-          (q.hint ? '<span class="gap-hint">Gợi ý: ' + esc(q.hint) + '</span>' : '') +
+    function renderMatchBankBox(title, bank, usedMap, bankId) {
+      return '<div class="match-bank" data-bank-id="' + esc(bankId) + '">' +
+        '<div class="match-bank-title">' + esc(title) + '</div>' +
+        '<div class="match-bank-grid">' + (bank || []).map(function (item) {
+          var nums = usedMap[item.key] || [];
+          return '<div class="match-bank-item ' + (nums.length ? "used" : "") + '" data-bank-key="' + esc(item.key) + '">' +
+            '<span class="mb-key">' + esc(item.key) + '</span>' +
+            '<span class="mb-txt">' + esc(item.text) + '</span>' +
+            (nums.length ? '<span class="mb-used-tag">Câu ' + nums.join(",") + '</span>' : '') +
+          '</div>';
+        }).join("") + '</div>' +
+      '</div>';
+    }
+
+    function renderMatchPills(q, bank, usedMap, taskPrefix) {
+      var curVal = String(appState.answers[q.id] || "").trim().toUpperCase();
+      var pickedObj = (bank || []).find(function (b) { return b.key === curVal; });
+      var myNum = qNum(q, 1);
+      var pills = (bank || []).map(function (item) {
+        var isSel = curVal === item.key;
+        var owners = usedMap[item.key] || [];
+        var usedOther = !isSel && owners.some(function (n) { return n !== myNum; });
+        return '<button type="button" class="match-pill ' + (isSel ? "selected" : (usedOther ? "used-other" : "")) + '" ' +
+          'data-match-qid="' + esc(q.id) + '" data-match-key="' + esc(item.key) + '" data-match-bank="' + esc(taskPrefix || "single") + '" ' +
+          'aria-pressed="' + isSel + '" title="' + esc(item.text) + '">' + esc(item.key) + '</button>';
+      }).join("");
+      return '<div class="match-pills">' + pills + '</div>' +
+        '<div class="match-picked" data-picked-for="' + esc(q.id) + '">' +
+          (pickedObj ? ('Đã chọn <strong>' + esc(pickedObj.key) + '</strong>: ' + esc(pickedObj.text)) : 'Chưa chọn chữ cái nào') +
         '</div>';
-      } else {
-        body = '<div class="q-opts">' + (q.options || []).map(function (opt, oi) {
-          var sel = val !== undefined && val !== null && Number(val) === oi;
-          return '<button type="button" class="q-opt ' + (sel ? "selected" : "") + '" data-qid="' + esc(q.id) + '" data-oi="' + oi + '" aria-pressed="' + sel + '">' +
-            '<span class="q-opt-letter">' + (LETTERS[oi] || oi + 1) + '</span>' +
-            '<span>' + esc(opt) + '</span>' +
-          '</button>';
+    }
+
+    var qsHtml = "";
+    if (part.type === "matching") {
+      var sBank = part.options || [];
+      var sUsed = usedKeyMapForQuestions(part.questions || []);
+      qsHtml = renderMatchBankBox(part.matchingHeading || "Bảng phương án (chọn 1 chữ cái cho mỗi câu)", sBank, sUsed, "single") +
+        '<div class="q-list">' + (part.questions || []).map(function (q, qi) {
+          var num = qNum(q, qi + 1);
+          var isAns = Boolean(String(appState.answers[q.id] || "").trim());
+          return '<article class="q-card ' + (isAns ? "answered" : "") + '" id="card-' + esc(q.id) + '">' +
+            '<div class="q-head"><span class="q-num">Câu ' + num + '</span><div class="q-prompt">' + esc(q.prompt) + '</div></div>' +
+            renderMatchPills(q, sBank, sUsed, "single") +
+          '</article>';
         }).join("") + '</div>';
-      }
-      return '<article class="q-card ' + (isAns ? "answered" : "") + '" id="card-' + esc(q.id) + '">' +
-        '<div class="q-head"><span class="q-num">Câu ' + num + '</span><div class="q-prompt">' + esc(q.prompt) + '</div></div>' +
-        body +
-      '</article>';
-    }).join("");
+    } else if (part.type === "matching_dual") {
+      var t1Qs = (part.questions || []).filter(function (q) { return Number(q.task) === 1; });
+      var t2Qs = (part.questions || []).filter(function (q) { return Number(q.task) === 2; });
+      var t1Bank = part.taskOneOptions || [];
+      var t2Bank = part.taskTwoOptions || [];
+      var t1Used = usedKeyMapForQuestions(t1Qs);
+      var t2Used = usedKeyMapForQuestions(t2Qs);
+
+      var dualCards = [1, 2, 3, 4, 5].map(function (spkIdx) {
+        var q1 = t1Qs.find(function (q) { return Number(q.speakerIdx) === spkIdx; });
+        var q2 = t2Qs.find(function (q) { return Number(q.speakerIdx) === spkIdx; });
+        var rows = "";
+        if (q1) {
+          var a1 = Boolean(String(appState.answers[q1.id] || "").trim());
+          rows += '<div class="dual-task-row ' + (a1 ? "answered" : "") + '" id="card-' + esc(q1.id) + '">' +
+            '<div class="q-head"><span class="q-num">T1 · Câu ' + qNum(q1, 20 + spkIdx) + '</span><div class="q-prompt">' + esc(q1.prompt) + '</div></div>' +
+            renderMatchPills(q1, t1Bank, t1Used, "t1") +
+          '</div>';
+        }
+        if (q2) {
+          var a2 = Boolean(String(appState.answers[q2.id] || "").trim());
+          rows += '<div class="dual-task-row ' + (a2 ? "answered" : "") + '" id="card-' + esc(q2.id) + '">' +
+            '<div class="q-head"><span class="q-num t2">T2 · Câu ' + qNum(q2, 25 + spkIdx) + '</span><div class="q-prompt">' + esc(q2.prompt) + '</div></div>' +
+            renderMatchPills(q2, t2Bank, t2Used, "t2") +
+          '</div>';
+        }
+        return '<article class="speaker-dual-card">' +
+          '<div class="sdc-head">🎙 Speaker ' + spkIdx + '</div>' +
+          rows +
+        '</article>';
+      }).join("");
+
+      qsHtml = '<div class="dual-banks">' +
+        renderMatchBankBox(part.taskOneTitle || "Task 1 (A–H)", t1Bank, t1Used, "t1") +
+        renderMatchBankBox(part.taskTwoTitle || "Task 2 (A–H)", t2Bank, t2Used, "t2") +
+      '</div><div class="q-list">' + dualCards + '</div>';
+    } else {
+      qsHtml = '<div class="q-list">' + (part.questions || []).map(function (q, qi) {
+        var num = qNum(q, qi + 1);
+        var val = appState.answers[q.id];
+        var isAns = val !== undefined && val !== null && String(val).trim() !== "";
+        var qt = q.type || part.type;
+        var extBanner = q.extractTitle ? '<div class="extract-banner">🎧 ' + esc(q.extractTitle) + '</div>' : '';
+        var body = "";
+        if (qt === "gap") {
+          body = '<div class="gap-wrap">' +
+            '<input type="text" class="lt-input" data-gap="' + esc(q.id) + '" value="' + esc(val || "") + '" placeholder="Nhập từ / số bạn nghe được..." autocomplete="off" />' +
+            (q.hint ? '<span class="gap-hint">Gợi ý: ' + esc(q.hint) + '</span>' : '') +
+          '</div>';
+        } else if (qt === "tf") {
+          var tfOpts = Array.isArray(q.options) && q.options.length === 2 ? q.options : ["True (Đúng)", "False (Sai)"];
+          body = '<div class="q-opts tf-opts">' + tfOpts.map(function (opt, oi) {
+            var sel = val !== undefined && val !== null && String(val) !== "" && Number(val) === oi;
+            return '<button type="button" class="q-opt ' + (oi === 0 ? "tf-true" : "tf-false") + ' ' + (sel ? "selected" : "") + '" data-qid="' + esc(q.id) + '" data-oi="' + oi + '" aria-pressed="' + sel + '">' +
+              '<span class="q-opt-letter">' + (oi === 0 ? "✓" : "✕") + '</span>' +
+              '<span>' + esc(opt) + '</span>' +
+            '</button>';
+          }).join("") + '</div>';
+        } else {
+          body = '<div class="q-opts">' + (q.options || []).map(function (opt, oi) {
+            var sel = val !== undefined && val !== null && String(val) !== "" && Number(val) === oi;
+            return '<button type="button" class="q-opt ' + (sel ? "selected" : "") + '" data-qid="' + esc(q.id) + '" data-oi="' + oi + '" aria-pressed="' + sel + '">' +
+              '<span class="q-opt-letter">' + (LETTERS[oi] || oi + 1) + '</span>' +
+              '<span>' + esc(opt) + '</span>' +
+            '</button>';
+          }).join("") + '</div>';
+        }
+        return extBanner + '<article class="q-card ' + (isAns ? "answered" : "") + '" id="card-' + esc(q.id) + '">' +
+          '<div class="q-head"><span class="q-num">Câu ' + num + '</span><div class="q-prompt">' + esc(q.prompt) + '</div></div>' +
+          body +
+        '</article>';
+      }).join("") + '</div>';
+    }
 
     var practiceScriptHtml = "";
     if (!isExam) {
@@ -510,7 +624,7 @@
 
       '<div class="part-tabs">' + partTabs + '</div>' +
       '<div class="part-instr"><strong>' + esc(part.title) + ':</strong> ' + esc(part.instructions) + (part.formTitle ? ' — <em>' + esc(part.formTitle) + '</em>' : '') + '</div>' +
-      '<div class="q-list">' + qsHtml + '</div>' +
+      qsHtml +
       practiceScriptHtml +
 
       '<div class="q-nav-bar">' +
@@ -643,6 +757,70 @@
       });
     });
 
+    stage.querySelectorAll("[data-match-qid]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var qid = btn.getAttribute("data-match-qid");
+        var key = btn.getAttribute("data-match-key");
+        var bankId = btn.getAttribute("data-match-bank");
+        var cur = String(appState.answers[qid] || "").trim().toUpperCase();
+        appState.answers[qid] = (cur === key) ? "" : key;
+
+        var qsScope = part.type === "matching_dual"
+          ? (part.questions || []).filter(function (q) { return bankId === ("t" + q.task); })
+          : (part.questions || []);
+        var bankScope = part.type === "matching_dual"
+          ? (bankId === "t1" ? (part.taskOneOptions || []) : (part.taskTwoOptions || []))
+          : (part.options || []);
+        var usedNow = usedKeyMapForQuestions(qsScope);
+
+        // Refresh bank item badges
+        var bankEl = stage.querySelector('[data-bank-id="' + bankId + '"]');
+        if (bankEl) {
+          bankEl.querySelectorAll("[data-bank-key]").forEach(function (it) {
+            var k = it.getAttribute("data-bank-key");
+            var nums = usedNow[k] || [];
+            it.classList.toggle("used", nums.length > 0);
+            var tag = it.querySelector(".mb-used-tag");
+            if (nums.length) {
+              if (!tag) {
+                tag = document.createElement("span");
+                tag.className = "mb-used-tag";
+                it.appendChild(tag);
+              }
+              tag.textContent = "Câu " + nums.join(",");
+            } else if (tag) {
+              tag.remove();
+            }
+          });
+        }
+
+        // Refresh pills & picked text across questions sharing this bank
+        qsScope.forEach(function (q, qi) {
+          var qVal = String(appState.answers[q.id] || "").trim().toUpperCase();
+          var myNum = qNum(q, qi + 1);
+          var cardEl = document.getElementById("card-" + q.id);
+          if (cardEl) cardEl.classList.toggle("answered", Boolean(qVal));
+          stage.querySelectorAll('[data-match-qid="' + q.id + '"]').forEach(function (pBtn) {
+            var pk = pBtn.getAttribute("data-match-key");
+            var isSel = qVal === pk;
+            var owners = usedNow[pk] || [];
+            var usedOther = !isSel && owners.some(function (n) { return n !== myNum; });
+            pBtn.classList.toggle("selected", isSel);
+            pBtn.classList.toggle("used-other", usedOther);
+            pBtn.setAttribute("aria-pressed", String(isSel));
+          });
+          var pickedEl = stage.querySelector('[data-picked-for="' + q.id + '"]');
+          if (pickedEl) {
+            var hit = bankScope.find(function (b) { return b.key === qVal; });
+            pickedEl.innerHTML = hit
+              ? ('Đã chọn <strong>' + esc(hit.key) + '</strong>: ' + esc(hit.text))
+              : 'Chưa chọn chữ cái nào';
+          }
+        });
+        updateExamCounts();
+      });
+    });
+
     var togScript = stage.querySelector("#btn-toggle-script");
     if (togScript) {
       togScript.addEventListener("click", function () {
@@ -726,7 +904,7 @@
       if (sm) sm.textContent = t.topic + " · " + all.length + " câu · Đã trả lời " + ansCnt + "/" + all.length;
       stage.querySelectorAll(".part-tab").forEach(function (el, idx) {
         var p = t.parts[idx];
-        el.textContent = "Part " + p.num + " · " + (p.type === "gap" ? "Điền từ" : "Trắc nghiệm") + " (" + countAnsweredInPart(p) + "/" + p.questions.length + ")";
+        el.textContent = "Part " + p.num + " · " + partTypeLabel(p.type) + " (" + countAnsweredInPart(p) + "/" + p.questions.length + ")";
       });
       stage.querySelectorAll(".q-dot").forEach(function (dot) {
         var qid = dot.getAttribute("data-jump-qid");
@@ -747,7 +925,7 @@
     var lvProg = Store.getLevelProgress(t.level, catalog);
     var priceTxt = Paywall.formatVnd(Paywall.getConfig().amount);
     var softUpsell = (!Paywall.isVipActive() && lvProg.freeDone >= lvProg.freeTotal)
-      ? '<div class="lt-banner warn"><span>🎉 Bạn đã hoàn thành <strong>' + lvProg.freeDone + '/' + lvProg.freeTotal + ' đề miễn phí</strong> cấp ' + esc(t.level) + '! Mở khóa trọn bộ 30+ đề A1–C2 chỉ <strong>' + esc(priceTxt) + '</strong> để luyện tiếp.</span><button type="button" class="lt-btn sm amber" id="rep-upgrade-btn">🔓 Mở Full ' + esc(priceTxt) + '</button></div>'
+      ? '<div class="lt-banner warn"><span>🎉 Bạn đã hoàn thành <strong>' + lvProg.freeDone + '/' + lvProg.freeTotal + ' đề miễn phí</strong> cấp ' + esc(t.level) + '! Mở khóa trọn bộ ' + catalog.length + ' đề A1–C2 chỉ <strong>' + esc(priceTxt) + '</strong> để luyện tiếp.</span><button type="button" class="lt-btn sm amber" id="rep-upgrade-btn">🔓 Mở Full ' + esc(priceTxt) + '</button></div>'
       : '';
 
     var partChips = Object.keys(res.byPart).map(function (k) {
@@ -1056,11 +1234,25 @@
 
       var cur = queue[idx];
       var sk = M.SKILLS[cur.q.skill] || { shortLabel: cur.q.skill, color: "#38BDF8" };
-      var ansArea = (cur.q.type || cur.part.type) === "gap"
-        ? '<div class="gap-wrap"><input type="text" id="rd-gap" class="lt-input" placeholder="Nhập lại đáp án đúng..." /><button type="button" class="lt-btn sky sm" id="rd-check-gap">Kiểm tra</button></div>'
-        : '<div class="q-opts">' + (cur.q.options || []).map(function (opt, oi) {
-            return '<button type="button" class="q-opt" data-rd-oi="' + oi + '"><span class="q-opt-letter">' + (LETTERS[oi] || oi + 1) + '</span><span>' + esc(opt) + '</span></button>';
-          }).join("") + '</div>';
+      var qType = cur.q.type || (cur.part.type === "matching_dual" ? "matching" : cur.part.type);
+      var ansArea = "";
+      if (qType === "gap") {
+        ansArea = '<div class="gap-wrap"><input type="text" id="rd-gap" class="lt-input" placeholder="Nhập lại đáp án đúng..." /><button type="button" class="lt-btn sky sm" id="rd-check-gap">Kiểm tra</button></div>';
+      } else if (qType === "matching") {
+        var mBank = Diag.getMatchingBank(cur.part, cur.q);
+        ansArea = '<div class="q-opts">' + mBank.map(function (item) {
+          return '<button type="button" class="q-opt" data-rd-key="' + esc(item.key) + '"><span class="q-opt-letter">' + esc(item.key) + '</span><span>' + esc(item.text) + '</span></button>';
+        }).join("") + '</div>';
+      } else if (qType === "tf") {
+        var tfList = Array.isArray(cur.q.options) && cur.q.options.length === 2 ? cur.q.options : ["True (Đúng)", "False (Sai)"];
+        ansArea = '<div class="q-opts tf-opts">' + tfList.map(function (opt, oi) {
+          return '<button type="button" class="q-opt ' + (oi === 0 ? "tf-true" : "tf-false") + '" data-rd-oi="' + oi + '"><span class="q-opt-letter">' + (oi === 0 ? "✓" : "✕") + '</span><span>' + esc(opt) + '</span></button>';
+        }).join("") + '</div>';
+      } else {
+        ansArea = '<div class="q-opts">' + (cur.q.options || []).map(function (opt, oi) {
+          return '<button type="button" class="q-opt" data-rd-oi="' + oi + '"><span class="q-opt-letter">' + (LETTERS[oi] || oi + 1) + '</span><span>' + esc(opt) + '</span></button>';
+        }).join("") + '</div>';
+      }
 
       overlay.innerHTML =
         '<div class="lt-modal-card">' +
@@ -1097,10 +1289,17 @@
         }
       }
 
-      if ((cur.q.type || cur.part.type) === "gap") {
+      if (qType === "gap") {
         overlay.querySelector("#rd-check-gap").addEventListener("click", function () {
           var v = overlay.querySelector("#rd-gap").value;
           handleResult(Diag.isGapCorrect(cur.q, v));
+        });
+      } else if (qType === "matching") {
+        overlay.querySelectorAll("[data-rd-key]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var k = String(b.getAttribute("data-rd-key") || "").toUpperCase();
+            handleResult(k === String(cur.q.answer || "").toUpperCase());
+          });
         });
       } else {
         overlay.querySelectorAll("[data-rd-oi]").forEach(function (b) {
