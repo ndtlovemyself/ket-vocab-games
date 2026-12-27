@@ -477,12 +477,143 @@
         renderPayoutQr(Boolean(fillQrInputs));
       }
 
-      async function loadLiveCtv() {
+      var AUTO_REFRESH_MS = 120000;
+      var AUTO_REFRESH_KEY = "lms_ctv_auto_refresh_2m";
+      var autoRefresh = {
+        enabled: (function () {
+          try { return localStorage.getItem(AUTO_REFRESH_KEY) !== "0"; } catch (_e) { return true; }
+        })(),
+        active: false,
+        inFlight: false,
+        nextAt: 0,
+        timerId: null,
+        refreshCount: 0
+      };
+
+      function fmtCountdown(ms) {
+        var totalSec = Math.max(0, Math.ceil(ms / 1000));
+        var m = Math.floor(totalSec / 60);
+        var s = totalSec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function isCtvBusyEditing() {
+        if (document.querySelector(".kp-lightbox.open, #kp-lightbox:not(.hidden)")) return true;
+        var ae = document.activeElement;
+        if (!ae || ae === document.body) return false;
+        var tag = (ae.tagName || "").toUpperCase();
+        if ((tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") && !ae.readOnly && !ae.disabled) {
+          return true;
+        }
+        return false;
+      }
+
+      function updateAutoRefreshUi() {
+        var btn = $("btn-ctv-auto-refresh");
+        if (!btn) return;
+        btn.classList.toggle("hidden", !autoRefresh.active);
+        btn.setAttribute("aria-pressed", autoRefresh.enabled ? "true" : "false");
+        btn.classList.toggle("green", autoRefresh.enabled);
+        if (!autoRefresh.enabled) {
+          btn.textContent = "⏱ Tự làm mới: Tắt";
+          return;
+        }
+        if (autoRefresh.inFlight) {
+          btn.textContent = "↻ Đang tự làm mới...";
+          return;
+        }
+        var rem = Math.max(0, autoRefresh.nextAt - Date.now());
+        if (rem <= 0 && isCtvBusyEditing()) {
+          btn.textContent = "⏱ Chờ nhập xong...";
+          return;
+        }
+        btn.textContent = "⏱ Tự làm mới: " + fmtCountdown(rem);
+      }
+
+      function resetAutoRefreshCountdown() {
+        autoRefresh.nextAt = Date.now() + AUTO_REFRESH_MS;
+        updateAutoRefreshUi();
+      }
+
+      async function runAutoRefreshCycle(forceNow) {
+        if (!autoRefresh.active || !autoRefresh.enabled || autoRefresh.inFlight) return false;
+        if (!forceNow && document.hidden) return false;
+        if (!forceNow && isCtvBusyEditing()) {
+          updateAutoRefreshUi();
+          return false;
+        }
+        if (state.demo) {
+          autoRefresh.inFlight = true;
+          updateAutoRefreshUi();
+          try {
+            autoRefresh.refreshCount += 1;
+            var tDemo = new Date().toLocaleTimeString("vi-VN");
+            $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20) · Tự làm mới " + tDemo;
+            renderAll(false);
+          } finally {
+            autoRefresh.inFlight = false;
+            resetAutoRefreshCountdown();
+          }
+          return true;
+        }
+        await loadLiveCtv({ silent: true });
+        return true;
+      }
+
+      function startAutoRefresh() {
+        autoRefresh.active = true;
+        resetAutoRefreshCountdown();
+        if (!autoRefresh.timerId) {
+          autoRefresh.timerId = setInterval(function () {
+            if (!autoRefresh.active) return;
+            if (!autoRefresh.enabled) { updateAutoRefreshUi(); return; }
+            if (autoRefresh.inFlight) { updateAutoRefreshUi(); return; }
+            if (Date.now() >= autoRefresh.nextAt) {
+              runAutoRefreshCycle(false);
+            } else {
+              updateAutoRefreshUi();
+            }
+          }, 1000);
+        }
+      }
+
+      function stopAutoRefresh() {
+        autoRefresh.active = false;
+        if (autoRefresh.timerId) {
+          clearInterval(autoRefresh.timerId);
+          autoRefresh.timerId = null;
+        }
+        updateAutoRefreshUi();
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && autoRefresh.active && autoRefresh.enabled && !autoRefresh.inFlight && Date.now() >= autoRefresh.nextAt) {
+          runAutoRefreshCycle(false);
+        }
+      });
+
+      window.__LMS_AUTO_REFRESH = {
+        intervalMs: AUTO_REFRESH_MS,
+        isEnabled: function () { return autoRefresh.enabled; },
+        isActive: function () { return autoRefresh.active; },
+        getRemainingMs: function () { return Math.max(0, autoRefresh.nextAt - Date.now()); },
+        getRefreshCount: function () { return autoRefresh.refreshCount; },
+        triggerNow: function () { return runAutoRefreshCycle(true); }
+      };
+
+      async function loadLiveCtv(opts) {
+        var isSilent = Boolean(opts && opts.silent);
         var api = window.KETAuth;
         if (!api || !api._fb) return;
+        if (autoRefresh.inFlight) return;
+        autoRefresh.inFlight = true;
+        updateAutoRefreshUi();
+        var prevPending = (state.orders || []).filter(function (o) { return o.status === "pending"; }).length;
         var fs = api._fb.fsMod;
         var db = api._fb.db;
-        $("ctv-hdr-sub").textContent = "Đang tải đơn chờ duyệt & mã khuyến mại...";
+        if (!isSilent) {
+          $("ctv-hdr-sub").textContent = "Đang tải đơn chờ duyệt & mã khuyến mại...";
+        }
         try {
           var myEmail = getCurrentUserEmail();
           var ordersPromise;
@@ -562,12 +693,25 @@
             });
           }
 
+          autoRefresh.refreshCount += 1;
+          var timeStr = new Date().toLocaleTimeString("vi-VN");
+          var newPending = state.orders.filter(function (o) { return o.status === "pending"; }).length;
           var roleLabel = state.isAdmin ? "Super Admin xem giao diện CTV" : ("CTV: " + ((state.staff && state.staff.name) || getCurrentUserEmail()));
-          $("ctv-hdr-sub").textContent = roleLabel + " · Cập nhật " + new Date().toLocaleTimeString("vi-VN");
-          renderAll(true);
+          $("ctv-hdr-sub").textContent = roleLabel + " · " + (isSilent ? "Tự làm mới " : "Cập nhật ") + timeStr;
+          renderAll(!isSilent);
+          if (isSilent && newPending > prevPending) {
+            showMsg("ctv-pay-msg", "info", "🔔 Tự làm mới phát hiện +" + (newPending - prevPending) + " đơn chuyển khoản mới chờ duyệt lúc " + timeStr + "!");
+          }
         } catch (err) {
-          showMsg("ctv-pay-msg", "err", "Lỗi tải dữ liệu CTV: " + (err && err.message ? err.message : "kiểm tra Firestore Rules mới nhất."));
-          $("ctv-dashboard").classList.remove("hidden");
+          if (isSilent) {
+            $("ctv-hdr-sub").textContent = "Tự làm mới lỗi mạng lúc " + new Date().toLocaleTimeString("vi-VN") + " · sẽ thử lại sau 2 phút";
+          } else {
+            showMsg("ctv-pay-msg", "err", "Lỗi tải dữ liệu CTV: " + (err && err.message ? err.message : "kiểm tra Firestore Rules mới nhất."));
+            $("ctv-dashboard").classList.remove("hidden");
+          }
+        } finally {
+          autoRefresh.inFlight = false;
+          if (autoRefresh.active) resetAutoRefreshCountdown();
         }
       }
 
@@ -576,12 +720,22 @@
         Object.assign(state, buildDemoData());
         $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20)";
         renderAll(true);
+        startAutoRefresh();
       });
       $("btn-ctv-close-demo").addEventListener("click", function () {
         state.demo = false;
         $("ctv-dashboard").classList.add("hidden");
+        stopAutoRefresh();
       });
-      $("btn-ctv-refresh").addEventListener("click", loadLiveCtv);
+      $("btn-ctv-refresh").addEventListener("click", function () { loadLiveCtv({ silent: false }); });
+      if ($("btn-ctv-auto-refresh")) {
+        $("btn-ctv-auto-refresh").addEventListener("click", function () {
+          autoRefresh.enabled = !autoRefresh.enabled;
+          try { localStorage.setItem(AUTO_REFRESH_KEY, autoRefresh.enabled ? "1" : "0"); } catch (_e) {}
+          if (autoRefresh.enabled) resetAutoRefreshCountdown();
+          else updateAutoRefreshUi();
+        });
+      }
       $("btn-ctv-signout").addEventListener("click", function () { if (window.KETAuth) window.KETAuth.signOut(); });
       $("ctv-pay-search").addEventListener("input", renderPayments);
       document.querySelectorAll("[data-pay-filter]").forEach(function (btn) {
@@ -730,6 +884,7 @@
           $("ctv-hdr-sub").textContent = "Chưa đăng nhập Google CTV";
           $("ctv-dashboard").classList.add("hidden");
           $("btn-ctv-refresh").classList.add("hidden");
+          stopAutoRefresh();
           $("btn-ctv-signout").classList.add("hidden");
           $("ctv-auth-gate").classList.remove("hidden");
           $("ctv-ag-title").textContent = "Đăng nhập Google Cộng tác viên";
@@ -758,6 +913,7 @@
           $("ctv-hdr-sub").textContent = "Không có quyền CTV: " + emailLower;
           $("ctv-dashboard").classList.add("hidden");
           $("btn-ctv-refresh").classList.add("hidden");
+          stopAutoRefresh();
           $("ctv-auth-gate").classList.remove("hidden");
           $("ctv-ag-title").textContent = "⛔ Chỉ dành cho Cộng tác viên";
           $("ctv-ag-desc").textContent = "Tài khoản " + emailLower + " chưa được Admin cấp quyền hoặc đang tạm khóa trong mục Quản lý CTV.";
@@ -769,7 +925,8 @@
         state.staff = staffDoc;
         $("ctv-auth-gate").classList.add("hidden");
         $("btn-ctv-refresh").classList.remove("hidden");
-        loadLiveCtv();
+        startAutoRefresh();
+        loadLiveCtv({ silent: false });
       });
 
       document.addEventListener("DOMContentLoaded", function () {
@@ -782,6 +939,7 @@
             Object.assign(state, buildDemoData());
             $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20)";
             renderAll(true);
+            startAutoRefresh();
           }
         } else {
           $("ctv-hdr-sub").textContent = "Đang xác thực quyền Cộng tác viên...";

@@ -346,7 +346,8 @@
         };
       }
 
-      function renderDashboard() {
+      function renderDashboard(opts) {
+        var isSilent = Boolean(opts && opts.silent);
         $("dashboard-section").classList.remove("hidden");
         $("btn-export-csv").classList.remove("hidden");
         $("demo-banner").classList.toggle("hidden", !state.demo);
@@ -356,7 +357,7 @@
         $("kpi-unique-browsers").textContent = (Number(s.uniqueBrowsers) || 0).toLocaleString("vi-VN");
 
         var pages = s.pages || {};
-        var pageLabels = { hub: "Hub", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4" };
+        var pageLabels = { hub: "Hub", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4", "quiz-csvh": "Cơ sở VH" };
         $("kpi-page-chips").innerHTML = Object.keys(pageLabels).map(function (k) {
           return '<span class="pchip">' + pageLabels[k] + ": " + (Number(pages[k]) || 0) + "</span>";
         }).join("");
@@ -388,11 +389,11 @@
         renderRevenue();
         renderPayments();
         renderMonthlyVip();
-        fillQrForm();
+        if (!isSilent) fillQrForm();
         renderReferrals();
         renderCtvStaff();
         renderCtvCommission();
-        fillNotifyForm();
+        if (!isSilent) fillNotifyForm();
         renderNotifyPanel();
         renderTable();
         renderCustomTests();
@@ -1704,10 +1705,143 @@
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
       }
 
-      async function loadLiveFirestore() {
+      var AUTO_REFRESH_MS = 120000;
+      var AUTO_REFRESH_KEY = "lms_admin_auto_refresh_2m";
+      var autoRefresh = {
+        enabled: (function () {
+          try { return localStorage.getItem(AUTO_REFRESH_KEY) !== "0"; } catch (_e) { return true; }
+        })(),
+        active: false,
+        inFlight: false,
+        nextAt: 0,
+        timerId: null,
+        refreshCount: 0
+      };
+
+      function fmtCountdown(ms) {
+        var totalSec = Math.max(0, Math.ceil(ms / 1000));
+        var m = Math.floor(totalSec / 60);
+        var s = totalSec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
+
+      function isAdminBusyEditing() {
+        var modal = $("comm-settle-modal");
+        if (modal && !modal.classList.contains("hidden")) return true;
+        if (document.querySelector(".kp-lightbox.open, #kp-lightbox:not(.hidden)")) return true;
+        var ae = document.activeElement;
+        if (!ae || ae === document.body) return false;
+        var tag = (ae.tagName || "").toUpperCase();
+        if ((tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") && !ae.readOnly && !ae.disabled) {
+          return true;
+        }
+        return false;
+      }
+
+      function updateAutoRefreshUi() {
+        var btn = $("btn-auto-refresh");
+        if (!btn) return;
+        btn.classList.toggle("hidden", !autoRefresh.active);
+        btn.setAttribute("aria-pressed", autoRefresh.enabled ? "true" : "false");
+        btn.classList.toggle("green", autoRefresh.enabled);
+        if (!autoRefresh.enabled) {
+          btn.textContent = "⏱ Tự làm mới: Tắt";
+          return;
+        }
+        if (autoRefresh.inFlight) {
+          btn.textContent = "↻ Đang tự làm mới...";
+          return;
+        }
+        var rem = Math.max(0, autoRefresh.nextAt - Date.now());
+        if (rem <= 0 && isAdminBusyEditing()) {
+          btn.textContent = "⏱ Chờ nhập xong...";
+          return;
+        }
+        btn.textContent = "⏱ Tự làm mới: " + fmtCountdown(rem);
+      }
+
+      function resetAutoRefreshCountdown() {
+        autoRefresh.nextAt = Date.now() + AUTO_REFRESH_MS;
+        updateAutoRefreshUi();
+      }
+
+      async function runAutoRefreshCycle(forceNow) {
+        if (!autoRefresh.active || !autoRefresh.enabled || autoRefresh.inFlight) return false;
+        if (!forceNow && document.hidden) return false;
+        if (!forceNow && isAdminBusyEditing()) {
+          updateAutoRefreshUi();
+          return false;
+        }
+        if (state.demo) {
+          autoRefresh.inFlight = true;
+          updateAutoRefreshUi();
+          try {
+            autoRefresh.refreshCount += 1;
+            var tDemo = new Date().toLocaleTimeString("vi-VN");
+            $("hdr-sub").textContent = "Chế độ xem thử (Demo) · Tự làm mới lúc " + tDemo;
+            renderDashboard({ silent: true });
+          } finally {
+            autoRefresh.inFlight = false;
+            resetAutoRefreshCountdown();
+          }
+          return true;
+        }
+        await loadLiveFirestore({ silent: true });
+        return true;
+      }
+
+      function startAutoRefresh() {
+        autoRefresh.active = true;
+        resetAutoRefreshCountdown();
+        if (!autoRefresh.timerId) {
+          autoRefresh.timerId = setInterval(function () {
+            if (!autoRefresh.active) return;
+            if (!autoRefresh.enabled) { updateAutoRefreshUi(); return; }
+            if (autoRefresh.inFlight) { updateAutoRefreshUi(); return; }
+            if (Date.now() >= autoRefresh.nextAt) {
+              runAutoRefreshCycle(false);
+            } else {
+              updateAutoRefreshUi();
+            }
+          }, 1000);
+        }
+      }
+
+      function stopAutoRefresh() {
+        autoRefresh.active = false;
+        if (autoRefresh.timerId) {
+          clearInterval(autoRefresh.timerId);
+          autoRefresh.timerId = null;
+        }
+        updateAutoRefreshUi();
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && autoRefresh.active && autoRefresh.enabled && !autoRefresh.inFlight && Date.now() >= autoRefresh.nextAt) {
+          runAutoRefreshCycle(false);
+        }
+      });
+
+      window.__LMS_AUTO_REFRESH = {
+        intervalMs: AUTO_REFRESH_MS,
+        isEnabled: function () { return autoRefresh.enabled; },
+        isActive: function () { return autoRefresh.active; },
+        getRemainingMs: function () { return Math.max(0, autoRefresh.nextAt - Date.now()); },
+        getRefreshCount: function () { return autoRefresh.refreshCount; },
+        triggerNow: function () { return runAutoRefreshCycle(true); }
+      };
+
+      async function loadLiveFirestore(opts) {
+        var isSilent = Boolean(opts && opts.silent);
         var api = window.KETAuth;
         if (!api || !api._fb) return;
-        $("hdr-sub").textContent = "Đang tải số liệu từ Cloud Firestore...";
+        if (autoRefresh.inFlight) return;
+        autoRefresh.inFlight = true;
+        updateAutoRefreshUi();
+        var prevPending = (state.paymentRequests || []).filter(function (r) { return r.status === "pending"; }).length;
+        if (!isSilent) {
+          $("hdr-sub").textContent = "Đang tải số liệu từ Cloud Firestore...";
+        }
         var fs = api._fb.fsMod;
         var db = api._fb.db;
         try {
@@ -1831,15 +1965,28 @@
           if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
 
           state.demo = false;
-          $("hdr-sub").textContent = "Đã kết nối Firebase thật · Cập nhật lúc " + new Date().toLocaleTimeString("vi-VN");
-          renderDashboard();
+          autoRefresh.refreshCount += 1;
+          var timeStr = new Date().toLocaleTimeString("vi-VN");
+          var newPending = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
+          $("hdr-sub").textContent = "Đã kết nối Firebase thật · " + (isSilent ? "Tự làm mới lúc " : "Cập nhật lúc ") + timeStr;
+          renderDashboard({ silent: isSilent });
+          if (isSilent && newPending > prevPending) {
+            showBoxMsg("pay-msg", "info", "🔔 Tự làm mới phát hiện +" + (newPending - prevPending) + " đơn chuyển khoản mới chờ duyệt lúc " + timeStr + "!");
+          }
         } catch (err) {
-          $("hdr-sub").textContent = "Lỗi đọc Firestore";
-          $("auth-gate-section").classList.remove("hidden");
-          $("ag-title").textContent = "Không đọc được dữ liệu Firestore";
-          $("ag-desc").textContent = "Kiểm tra Firestore Rules mới nhất đã publish trên Firebase Console chưa.";
-          $("ag-err").textContent = err && err.message ? err.message : String(err);
-          $("ag-err").classList.remove("hidden");
+          if (isSilent) {
+            $("hdr-sub").textContent = "Tự làm mới lỗi mạng lúc " + new Date().toLocaleTimeString("vi-VN") + " · sẽ thử lại sau 2 phút";
+          } else {
+            $("hdr-sub").textContent = "Lỗi đọc Firestore";
+            $("auth-gate-section").classList.remove("hidden");
+            $("ag-title").textContent = "Không đọc được dữ liệu Firestore";
+            $("ag-desc").textContent = "Kiểm tra Firestore Rules mới nhất đã publish trên Firebase Console chưa.";
+            $("ag-err").textContent = err && err.message ? err.message : String(err);
+            $("ag-err").classList.remove("hidden");
+          }
+        } finally {
+          autoRefresh.inFlight = false;
+          if (autoRefresh.active) resetAutoRefreshCountdown();
         }
       }
 
@@ -1860,14 +2007,23 @@
       });
 
       $("btn-toggle-demo").addEventListener("click", function () {
-        if (state.demo) { state.demo = false; $("dashboard-section").classList.add("hidden"); return; }
+        if (state.demo) { state.demo = false; $("dashboard-section").classList.add("hidden"); stopAutoRefresh(); return; }
         var d = buildDemoData();
         Object.assign(state, d, { demo: true });
         renderDashboard();
+        startAutoRefresh();
       });
-      $("btn-close-demo").addEventListener("click", function () { state.demo = false; $("dashboard-section").classList.add("hidden"); });
+      $("btn-close-demo").addEventListener("click", function () { state.demo = false; $("dashboard-section").classList.add("hidden"); stopAutoRefresh(); });
       $("btn-export-csv").addEventListener("click", exportCsv);
-      $("btn-refresh").addEventListener("click", loadLiveFirestore);
+      $("btn-refresh").addEventListener("click", function () { loadLiveFirestore({ silent: false }); });
+      if ($("btn-auto-refresh")) {
+        $("btn-auto-refresh").addEventListener("click", function () {
+          autoRefresh.enabled = !autoRefresh.enabled;
+          try { localStorage.setItem(AUTO_REFRESH_KEY, autoRefresh.enabled ? "1" : "0"); } catch (_e) {}
+          if (autoRefresh.enabled) resetAutoRefreshCountdown();
+          else updateAutoRefreshUi();
+        });
+      }
       $("rev-month-select").addEventListener("change", function () {
         state.revMonth = this.value;
         renderRevenue();
@@ -2428,6 +2584,7 @@
           $("dashboard-section").classList.add("hidden");
           $("btn-show-rules").classList.add("hidden");
           $("btn-refresh").classList.add("hidden");
+          stopAutoRefresh();
           $("btn-export-csv").classList.add("hidden");
           $("btn-signout").classList.add("hidden");
           $("auth-gate-section").classList.remove("hidden");
@@ -2439,6 +2596,8 @@
           $("hdr-sub").textContent = "Không có quyền quản trị: " + (user.email || "");
           $("dashboard-section").classList.add("hidden");
           $("btn-show-rules").classList.add("hidden");
+          $("btn-refresh").classList.add("hidden");
+          stopAutoRefresh();
           $("auth-gate-section").classList.remove("hidden");
           $("ag-title").textContent = "⛔ Chỉ dành cho Admin";
           $("ag-desc").textContent = "Tài khoản " + (user.email || "") + " không nằm trong adminEmails.";
@@ -2448,7 +2607,8 @@
         $("auth-gate-section").classList.add("hidden");
         $("btn-show-rules").classList.remove("hidden");
         $("btn-refresh").classList.remove("hidden");
-        loadLiveFirestore();
+        startAutoRefresh();
+        loadLiveFirestore({ silent: false });
       });
 
       document.addEventListener("DOMContentLoaded", function () {
@@ -2460,6 +2620,7 @@
           if (params.get("demo") === "1") {
             Object.assign(state, buildDemoData(), { demo: true });
             renderDashboard();
+            startAutoRefresh();
           }
         } else {
           $("hdr-sub").textContent = "Đang xác thực tài khoản Google...";

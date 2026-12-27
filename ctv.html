@@ -90,6 +90,7 @@
     .btn.green { background: rgba(34, 197, 94, 0.2); border-color: rgba(74, 222, 128, 0.55); color: #86EFAC; }
     .btn.red { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
     .btn.active { box-shadow: 0 0 0 2px #2DD4BF; border-color: #2DD4BF; }
+    .btn.auto-rf { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .panel {
       background: var(--panel); border: 1px solid var(--border);
@@ -187,6 +188,7 @@
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <a class="btn amber hidden" id="btn-go-admin" href="./admin.html">📊 Về Admin chính</a>
         <button type="button" class="btn hidden" id="btn-ctv-refresh">↻ Làm mới</button>
+        <button type="button" class="btn green auto-rf hidden" id="btn-ctv-auto-refresh" aria-pressed="true" title="Tự động làm mới đơn chờ duyệt mỗi 2 phút (bấm để bật/tắt)">⏱ Tự làm mới: 02:00</button>
         <button type="button" class="btn hidden" id="btn-ctv-signout">↪ Đăng xuất</button>
       </div>
     </header>
@@ -384,6 +386,6 @@
   <script src="./shared/auth-sync.js?v=202612csvh2"></script>
   <script src="./shared/referral.js?v=202612csvh2"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
-  <script src="./shared/ctv-page.js?v=202612csvh2"></script>
+  <script src="./shared/ctv-page.js?v=202612ar1"></script>
 </body>
 </html>

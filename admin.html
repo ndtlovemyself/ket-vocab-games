@@ -90,6 +90,7 @@
     .btn.green { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.55); color: #86EFAC; }
     .btn.red { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
     .btn.active { box-shadow: 0 0 0 2px #FBBF24; }
+    .btn.auto-rf { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .panel {
       background: var(--panel); border: 1px solid var(--border);
@@ -308,6 +309,7 @@
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <button type="button" class="btn hidden" id="btn-show-rules">🔐 Firestore Rules</button>
         <button type="button" class="btn hidden" id="btn-refresh">↻ Làm mới</button>
+        <button type="button" class="btn green auto-rf hidden" id="btn-auto-refresh" aria-pressed="true" title="Tự động làm mới dữ liệu mỗi 2 phút (bấm để bật/tắt)">⏱ Tự làm mới: 02:00</button>
         <button type="button" class="btn green hidden" id="btn-export-csv">⬇ Xuất CSV</button>
         <button type="button" class="btn hidden" id="btn-signout">↪ Đăng xuất</button>
       </div>
@@ -1208,6 +1210,6 @@ service cloud.firestore {
   <script src="./shared/monthly-vip.js?v=202612csvh2"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202612csvh2"></script>
+  <script src="./shared/admin-page.js?v=202612ar1"></script>
 </body>
 </html>
