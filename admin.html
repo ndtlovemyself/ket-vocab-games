@@ -245,6 +245,18 @@
     .rev-split-grid > div { min-width: 0; }
     .rev-sub-title { font-size: 0.81rem; font-weight: 800; color: #E2E8F0; margin-bottom: 0.45rem; }
     table.compact { min-width: 280px; }
+    .nf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; margin: 0.65rem 0; }
+    .nf-grid .field, .nf-grid .input { min-width: 0; max-width: 100%; width: 100%; }
+    .nf-full { grid-column: 1 / -1; }
+    .nf-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.45rem 0 0.75rem; min-width: 0; max-width: 100%; }
+    .nf-chips .badge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .nf-checks { display: flex; flex-wrap: wrap; gap: 0.85rem; margin: 0.55rem 0 0.8rem; font-size: 0.8rem; color: #CBD5E1; }
+    .nf-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .nf-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 0.8rem; }
+    .nf-details { margin-top: 0.55rem; background: rgba(9, 14, 26, 0.55); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 12px; padding: 0.7rem 0.85rem; max-width: 100%; overflow: hidden; }
+    .nf-details summary { cursor: pointer; font-size: 0.82rem; font-weight: 800; color: #7DD3FC; }
+    .nf-details ol { margin: 0.55rem 0 0.55rem 1.25rem; font-size: 0.78rem; line-height: 1.55; color: #CBD5E1; }
+    .nf-details .rules-pre { max-width: 100%; max-height: 300px; overflow: auto; white-space: pre; }
     @media (max-width: 1024px) {
       .kpi-grid, .rev-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .rev-split-grid { grid-template-columns: minmax(0, 1fr); }
@@ -252,7 +264,7 @@
       .qr-admin-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .kpi-grid, .rev-kpi-grid, .form-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+      .kpi-grid, .rev-kpi-grid, .form-grid, .detail-grid, .nf-grid { grid-template-columns: minmax(0, 1fr); }
       .rev-chart-wrap { gap: 4px; height: 150px; }
       .rev-bar-val { font-size: 0.58rem; }
       .rev-bar-lbl { font-size: 0.6rem; }
@@ -347,6 +359,7 @@ service cloud.firestore {
       allow create: if isAdmin()
         || (isCTV()
           &amp;&amp; uid != '_monthly_vip_admin'
+          &amp;&amp; uid != '_notify_admin'
           &amp;&amp; request.resource.data.keys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'requestId',
@@ -358,6 +371,7 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (isCTV()
           &amp;&amp; uid != '_monthly_vip_admin'
+          &amp;&amp; uid != '_notify_admin'
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'requestId',
@@ -808,6 +822,51 @@ service cloud.firestore {
         </div>
       </section>
 
+      <!-- EMAIL ORDER NOTIFICATIONS (ADMIN + CTV · 0đ) -->
+      <section class="panel" id="email-notify-section" aria-label="Thông báo Gmail khi có đơn mới">
+        <div class="sec-head">
+          <h2>📧 Thông báo Gmail tự động (Admin + CTV · 0đ)</h2>
+          <span class="badge free" id="nf-status-badge">⚪ Chưa bật</span>
+        </div>
+        <div id="nf-msg" class="banner hidden"></div>
+        <div style="font-size:0.77rem;color:#94A3B8;font-weight:700;">Người nhận tự động mỗi khi học viên gửi đơn chuyển khoản (kèm ảnh bill CK):</div>
+        <div class="nf-chips" id="nf-recipient-chips"></div>
+        <div class="nf-grid">
+          <div class="field">
+            <label for="nf-admin-email">Gmail Admin chính (người gửi &amp; nhận)</label>
+            <input type="email" id="nf-admin-email" class="input" value="nguyenducthinh1128@gmail.com" placeholder="nguyenducthinh1128@gmail.com" />
+          </div>
+          <div class="field">
+            <label for="nf-extra-emails">Gmail nhận thêm (tùy chọn, cách bởi dấu phẩy)</label>
+            <input type="text" id="nf-extra-emails" class="input" placeholder="VD: phutrach1@gmail.com, phutrach2@gmail.com" />
+          </div>
+          <div class="field nf-full">
+            <label for="nf-webhook-url">URL Google Apps Script Web App (<code>https://script.google.com/macros/s/.../exec</code>)</label>
+            <input type="url" id="nf-webhook-url" class="input" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+          </div>
+        </div>
+        <div class="nf-checks">
+          <label><input type="checkbox" id="nf-enabled" /> Bật gửi Gmail tự động khi có đơn mới</label>
+          <label><input type="checkbox" id="nf-include-ctv" checked /> Gửi kèm tất cả CTV đang hoạt động</label>
+          <label><input type="checkbox" id="nf-test-ctv" /> Khi bấm Test cũng gửi thử tới CTV</label>
+        </div>
+        <div class="nf-actions">
+          <button type="button" class="btn primary" id="btn-nf-save">💾 Lưu cấu hình &amp; Đồng bộ CTV</button>
+          <button type="button" class="btn amber" id="btn-nf-test">📨 Gửi email Test</button>
+          <button type="button" class="btn green" id="btn-nf-copy-code">📋 Copy mã Apps Script (Code.gs)</button>
+          <a class="btn" href="https://script.google.com/home/start" target="_blank" rel="noopener">↗ Mở script.google.com</a>
+        </div>
+        <details class="nf-details" id="nf-guide-details">
+          <summary>📖 Hướng dẫn bật miễn phí 0đ trong ~45 giây (Google Apps Script)</summary>
+          <ol>
+            <li>Bấm <strong>📋 Copy mã Apps Script (Code.gs)</strong> ở trên, rồi bấm <strong>↗ Mở script.google.com</strong> (đăng nhập bằng <code>nguyenducthinh1128@gmail.com</code>).</li>
+            <li>Tạo <strong>Dự án mới</strong> → xóa code mặc định → dán toàn bộ mã đã copy → bấm lưu (<code>Ctrl+S</code>).</li>
+            <li>Bấm <strong>Triển khai → Tùy chọn triển khai mới → Ứng dụng web</strong>, chọn <em>Thực thi dưới dạng: Tôi</em> và <em>Ai có quyền truy cập: Bất kỳ ai</em> → cấp quyền Gmail → copy URL <code>.../exec</code> dán vào ô phía trên → tick <strong>Bật gửi Gmail tự động</strong> → bấm <strong>Lưu cấu hình &amp; Đồng bộ CTV</strong>.</li>
+          </ol>
+          <pre class="rules-pre" id="nf-script-code"></pre>
+        </details>
+      </section>
+
       <!-- 14-DAY CHART -->
       <section class="panel" aria-label="Biểu đồ 14 ngày gần nhất">
         <div class="sec-head">
@@ -874,6 +933,7 @@ service cloud.firestore {
   <script src="./shared/referral.js?v=202606ctv1"></script>
   <script src="./shared/monthly-vip.js?v=202606mv1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
+  <script src="./shared/order-notify.js?v=202606notify1"></script>
   <script>
     (function () {
       "use strict";
@@ -898,6 +958,14 @@ service cloud.firestore {
         referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
         ctvPromoCodes: [],
         ctvStaff: [],
+        notifyCfg: {
+          enabled: false,
+          webhookUrl: "",
+          adminEmail: "nguyenducthinh1128@gmail.com",
+          extraEmails: "",
+          includeCtvs: true,
+          adminKey: window.KETOrderNotify ? window.KETOrderNotify.generateAdminKey() : "LMS_NDT_KEY_DEMO"
+        },
         revMonth: "",
         monthlyVip: { cycleMode: "30days", entries: [] },
         customTests: [],
@@ -1063,6 +1131,14 @@ service cloud.firestore {
           ctvStaff: [
             { email: "ctv.demo@gmail.com", name: "Trần Lan Anh", promoCode: "CTV20", commissionPct: 20, active: true }
           ],
+          notifyCfg: {
+            enabled: false,
+            webhookUrl: "",
+            adminEmail: "nguyenducthinh1128@gmail.com",
+            extraEmails: "",
+            includeCtvs: true,
+            adminKey: window.KETOrderNotify ? window.KETOrderNotify.generateAdminKey() : "LMS_NDT_KEY_DEMO"
+          },
           monthlyVip: {
             cycleMode: "30days",
             entries: [
@@ -1132,6 +1208,8 @@ service cloud.firestore {
         fillQrForm();
         renderReferrals();
         renderCtvStaff();
+        fillNotifyForm();
+        renderNotifyPanel();
         renderTable();
         renderCustomTests();
       }
@@ -1307,6 +1385,62 @@ service cloud.firestore {
         }
       }
 
+      function getNotifyRecipients() {
+        var nf = state.notifyCfg || {};
+        var api = window.KETOrderNotify;
+        var adminEmail = String(nf.adminEmail || "nguyenducthinh1128@gmail.com").trim().toLowerCase() || "nguyenducthinh1128@gmail.com";
+        var ctvEmails = nf.includeCtvs !== false
+          ? (state.ctvStaff || []).filter(function (c) { return c && c.active !== false && c.email; }).map(function (c) { return String(c.email).trim().toLowerCase(); })
+          : [];
+        var extraEmails = api ? api.parseEmailList(nf.extraEmails || "") : [];
+        return { adminEmail: adminEmail, ctvEmails: ctvEmails, extraEmails: extraEmails };
+      }
+
+      function fillNotifyForm() {
+        var nf = state.notifyCfg || {};
+        if ($("nf-admin-email") && document.activeElement !== $("nf-admin-email")) $("nf-admin-email").value = nf.adminEmail || "nguyenducthinh1128@gmail.com";
+        if ($("nf-extra-emails") && document.activeElement !== $("nf-extra-emails")) $("nf-extra-emails").value = nf.extraEmails || "";
+        if ($("nf-webhook-url") && document.activeElement !== $("nf-webhook-url")) $("nf-webhook-url").value = nf.webhookUrl || "";
+        if ($("nf-enabled")) $("nf-enabled").checked = Boolean(nf.enabled);
+        if ($("nf-include-ctv")) $("nf-include-ctv").checked = nf.includeCtvs !== false;
+      }
+
+      function renderNotifyPanel() {
+        var api = window.KETOrderNotify;
+        var nf = state.notifyCfg || {};
+        var rec = getNotifyRecipients();
+        var activeOn = Boolean(nf.enabled) && api && api.isValidWebhookUrl(nf.webhookUrl);
+        if ($("nf-status-badge")) {
+          $("nf-status-badge").className = "badge " + (activeOn ? "approved" : "free");
+          $("nf-status-badge").textContent = activeOn ? "🟢 Đang bật" : "⚪ Chưa bật";
+        }
+        var chips = ['<span class="badge vip">👑 Admin: ' + esc(rec.adminEmail) + '</span>'];
+        rec.ctvEmails.forEach(function (em) {
+          if (em !== rec.adminEmail) chips.push('<span class="badge ktdl">🤝 CTV: ' + esc(em) + '</span>');
+        });
+        rec.extraEmails.forEach(function (em) {
+          if (em !== rec.adminEmail && rec.ctvEmails.indexOf(em) < 0) {
+            chips.push('<span class="badge pending">➕ Thêm: ' + esc(em) + '</span>');
+          }
+        });
+        if ($("nf-recipient-chips")) $("nf-recipient-chips").innerHTML = chips.join("");
+        if ($("nf-script-code") && api) {
+          $("nf-script-code").textContent = api.generateAppsScriptCode({
+            adminKey: nf.adminKey,
+            adminEmail: rec.adminEmail,
+            ctvEmails: rec.ctvEmails,
+            extraEmails: rec.extraEmails
+          });
+        }
+      }
+
+      function syncNotifyIfLive() {
+        var api = window.KETOrderNotify;
+        var nf = state.notifyCfg || {};
+        if (state.demo || !api || !nf.enabled || !api.isValidWebhookUrl(nf.webhookUrl)) return;
+        api.syncRecipients(nf.webhookUrl, nf.adminKey, getNotifyRecipients()).catch(function () {});
+      }
+
       function renderCtvStaff() {
         var rows = state.ctvStaff || [];
         $("ctv-staff-count").textContent = rows.length + " CTV (" + rows.filter(function (c) { return c.active !== false; }).length + " đang hoạt động)";
@@ -1344,6 +1478,7 @@ service cloud.firestore {
             if (state.demo) {
               state.ctvStaff = state.ctvStaff.map(function (x) { return x.email === em ? next : x; });
               renderCtvStaff();
+              renderNotifyPanel();
               renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã " + (next.active ? "mở lại" : "tạm khóa") + " CTV " + em + ".");
               return;
@@ -1354,6 +1489,8 @@ service cloud.firestore {
               await fs.setDoc(fs.doc(api._fb.db, "ctv_staff", em), { active: next.active }, { merge: true });
               state.ctvStaff = state.ctvStaff.map(function (x) { return x.email === em ? next : x; });
               renderCtvStaff();
+              renderNotifyPanel();
+              syncNotifyIfLive();
               renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cập nhật trạng thái CTV " + em + ".");
             } catch (err) {
@@ -1368,6 +1505,7 @@ service cloud.firestore {
             if (state.demo) {
               state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== em; });
               renderCtvStaff();
+              renderNotifyPanel();
               renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã xóa CTV " + em + ".");
               return;
@@ -1378,6 +1516,8 @@ service cloud.firestore {
               await fs.deleteDoc(fs.doc(api._fb.db, "ctv_staff", em));
               state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== em; });
               renderCtvStaff();
+              renderNotifyPanel();
+              syncNotifyIfLive();
               renderTable();
               showBoxMsg("ctv-staff-msg", "ok", "✓ Đã thu hồi quyền và xóa CTV " + em + ".");
             } catch (err) {
@@ -2009,14 +2149,28 @@ service cloud.firestore {
 
           var entMap = {};
           var mvDoc = null;
+          var notifyDoc = null;
           results[3].docs.forEach(function (ds) {
             if (ds.id === "_monthly_vip_admin") {
               mvDoc = ds.data() || {};
               return;
             }
+            if (ds.id === "_notify_admin") {
+              notifyDoc = ds.data() || {};
+              return;
+            }
             entMap[ds.id] = ds.data() || {};
           });
           state.entitlements = entMap;
+
+          state.notifyCfg = {
+            enabled: false,
+            webhookUrl: "",
+            adminEmail: (notifyDoc && notifyDoc.adminEmail) || "nguyenducthinh1128@gmail.com",
+            extraEmails: (notifyDoc && notifyDoc.extraEmails) || "",
+            includeCtvs: notifyDoc ? notifyDoc.includeCtvs !== false : true,
+            adminKey: (notifyDoc && notifyDoc.adminKey) || (window.KETOrderNotify ? window.KETOrderNotify.generateAdminKey() : "LMS_NDT_KEY")
+          };
 
           state.monthlyVip = {
             cycleMode: mvDoc && mvDoc.cycleMode === "calendar_month" ? "calendar_month" : "30days",
@@ -2034,6 +2188,9 @@ service cloud.firestore {
           if (results[5].exists()) {
             var pCfg = results[5].data() || {};
             state.payCfg = Object.assign({}, state.payCfg, pCfg);
+            state.notifyCfg.enabled = Boolean(pCfg.notifyEnabled);
+            state.notifyCfg.webhookUrl = String(pCfg.notifyWebhookUrl || "").trim();
+            if (window.KETOrderNotify) window.KETOrderNotify.setConfigFromPayment(pCfg);
             if (Array.isArray(pCfg.referralCodes)) {
               state.referralCodes = pCfg.referralCodes;
               if (window.KETReferral) window.KETReferral.setCodesFromConfig(pCfg.referralCodes);
@@ -2294,6 +2451,7 @@ service cloud.firestore {
           state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== email; }).concat([entry]);
           $("ctv-email-input").value = ""; $("ctv-name-input").value = ""; $("ctv-code-input").value = "";
           renderCtvStaff();
+          renderNotifyPanel();
           renderTable();
           showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn!");
           return;
@@ -2305,11 +2463,114 @@ service cloud.firestore {
           state.ctvStaff = state.ctvStaff.filter(function (x) { return x.email !== email; }).concat([entry]);
           $("ctv-email-input").value = ""; $("ctv-name-input").value = ""; $("ctv-code-input").value = "";
           renderCtvStaff();
+          renderNotifyPanel();
+          syncNotifyIfLive();
           renderTable();
           showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cấp quyền CTV cho " + email + " & tự động mở VIP Full 5 môn! Gửi link ctv.html cho họ đăng nhập.");
         } catch (err) {
           handleFirestoreErr("ctv-staff-msg", "Lỗi thêm CTV", err);
         }
+      });
+
+      $("btn-nf-save").addEventListener("click", async function () {
+        var api = window.KETOrderNotify;
+        var adminEmail = $("nf-admin-email").value.trim().toLowerCase() || "nguyenducthinh1128@gmail.com";
+        var extraEmails = $("nf-extra-emails").value.trim();
+        var webhookUrl = $("nf-webhook-url").value.trim();
+        var enabled = Boolean($("nf-enabled").checked);
+        var includeCtvs = Boolean($("nf-include-ctv").checked);
+
+        if ((enabled || webhookUrl) && (!api || !api.isValidWebhookUrl(webhookUrl))) {
+          showBoxMsg("nf-msg", "warn", "URL Apps Script không hợp lệ. Phải có dạng https://script.google.com/macros/s/.../exec");
+          return;
+        }
+
+        state.notifyCfg = Object.assign({}, state.notifyCfg, {
+          enabled: enabled,
+          webhookUrl: webhookUrl,
+          adminEmail: adminEmail,
+          extraEmails: extraEmails,
+          includeCtvs: includeCtvs
+        });
+        if (api) api.setConfigFromPayment({ notifyEnabled: enabled, notifyWebhookUrl: webhookUrl });
+        renderNotifyPanel();
+
+        if (state.demo) {
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Đã lưu cấu hình thông báo Gmail" + (enabled ? " (Đang bật)." : " (Đang tắt)."));
+          return;
+        }
+        try {
+          var authApi = window.KETAuth;
+          var fs = authApi._fb.fsMod;
+          var db = authApi._fb.db;
+          await Promise.all([
+            fs.setDoc(fs.doc(db, "config", "payment"), {
+              notifyEnabled: enabled,
+              notifyWebhookUrl: webhookUrl
+            }, { merge: true }),
+            fs.setDoc(fs.doc(db, "entitlements", "_notify_admin"), {
+              adminKey: state.notifyCfg.adminKey,
+              adminEmail: adminEmail,
+              extraEmails: extraEmails,
+              includeCtvs: includeCtvs,
+              lastSyncAt: fs.serverTimestamp()
+            }, { merge: true })
+          ]);
+          var syncRes = { ok: true, skipped: true };
+          if (enabled && api && api.isValidWebhookUrl(webhookUrl)) {
+            syncRes = await api.syncRecipients(webhookUrl, state.notifyCfg.adminKey, getNotifyRecipients());
+          }
+          if (syncRes.ok) {
+            showBoxMsg("nf-msg", "ok", "✓ Đã lưu cấu hình Gmail và đồng bộ " + getNotifyRecipients().ctvEmails.length + " CTV!");
+          } else {
+            showBoxMsg("nf-msg", "warn", "Đã lưu Firestore nhưng đồng bộ sang Apps Script chưa thành công: " + (syncRes.message || syncRes.error || "kiểm tra ADMIN_KEY/URL."));
+          }
+        } catch (err) {
+          handleFirestoreErr("nf-msg", "Lỗi lưu cấu hình Gmail", err);
+        }
+      });
+
+      $("btn-nf-test").addEventListener("click", async function () {
+        var api = window.KETOrderNotify;
+        var webhookUrl = $("nf-webhook-url").value.trim();
+        var includeCtvsInTest = Boolean($("nf-test-ctv").checked);
+        var rec = {
+          adminEmail: $("nf-admin-email").value.trim().toLowerCase() || "nguyenducthinh1128@gmail.com",
+          ctvEmails: Boolean($("nf-include-ctv").checked) ? getNotifyRecipients().ctvEmails : [],
+          extraEmails: api ? api.parseEmailList($("nf-extra-emails").value) : []
+        };
+        if (state.demo) {
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Đã mô phỏng gửi email Test tới " + rec.adminEmail + (includeCtvsInTest && rec.ctvEmails.length ? " + " + rec.ctvEmails.length + " CTV" : "") + ".");
+          return;
+        }
+        if (!api || !api.isValidWebhookUrl(webhookUrl)) {
+          showBoxMsg("nf-msg", "warn", "Vui lòng nhập URL Apps Script hợp lệ trước khi gửi Test.");
+          return;
+        }
+        showBoxMsg("nf-msg", "info", "⏳ Đang gửi email Test qua Apps Script...");
+        var res = await api.sendTestEmail(webhookUrl, state.notifyCfg.adminKey, {
+          adminEmail: rec.adminEmail,
+          ctvEmails: rec.ctvEmails,
+          extraEmails: rec.extraEmails,
+          includeCtvsInTest: includeCtvsInTest
+        });
+        if (res.ok) {
+          showBoxMsg("nf-msg", "ok", res.opaque
+            ? "✓ Đã gửi yêu cầu email Test tới " + rec.adminEmail + "! Hãy kiểm tra hộp thư đến / Spam sau 5–10 giây."
+            : "✓ Đã gửi email Test thành công tới " + ((res.sentTo || [rec.adminEmail]).join(", ")) + "!");
+        } else {
+          showBoxMsg("nf-msg", "err", "✕ Gửi email Test thất bại: " + (res.message || res.error || "kiểm tra quyền Web App."));
+        }
+      });
+
+      $("btn-nf-copy-code").addEventListener("click", function () {
+        var b = this;
+        var code = $("nf-script-code") ? $("nf-script-code").textContent : "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).catch(function () {});
+        }
+        b.textContent = "✓ Đã copy Code.gs";
+        setTimeout(function () { b.textContent = "📋 Copy mã Apps Script (Code.gs)"; }, 2000);
       });
 
       $("btn-add-ref-code").addEventListener("click", function () {
@@ -2354,7 +2615,7 @@ service cloud.firestore {
           showBoxMsg("qr-msg", "warn", "Vui lòng chọn Ngân hàng và nhập Số tài khoản.");
           return;
         }
-        state.payCfg = cfgObj;
+        state.payCfg = Object.assign({}, state.payCfg, cfgObj);
         updateQrPreview();
         if (state.demo) {
           showBoxMsg("qr-msg", "ok", "✓ (Demo) Đã lưu cấu hình VietQR " + cfgObj.bankName + " · " + cfgObj.accountNo + " · " + formatVnd(cfgObj.amount));

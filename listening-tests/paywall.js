@@ -135,6 +135,9 @@
           if (window.KETMonthlyVip && Array.isArray(d.monthlyVipHashes)) {
             window.KETMonthlyVip.setHashesFromConfig(d.monthlyVipHashes);
           }
+          if (window.KETOrderNotify && typeof window.KETOrderNotify.setConfigFromPayment === "function") {
+            window.KETOrderNotify.setConfigFromPayment(d);
+          }
         }
       }).catch(function () {}),
       fs.getDocs(fs.collection(db, "custom_tests")).then(function (qs) {
@@ -231,6 +234,20 @@
         createdAt: fs.serverTimestamp()
       };
       var docRef = await fs.addDoc(fs.collection(fb.db, "payment_requests"), payload);
+      if (window.KETOrderNotify && typeof window.KETOrderNotify.notifyNewOrder === "function") {
+        window.KETOrderNotify.notifyNewOrder({
+          reqId: docRef.id,
+          displayName: payload.displayName,
+          email: payload.email,
+          product: "listening_vip",
+          productLabel: "Listening A1–C2 VIP",
+          amount: payload.amount,
+          txCode: payload.txCode,
+          referralCode: payload.referralCode,
+          note: payload.note,
+          proofImage: payload.proofImage
+        }).catch(function () {});
+      }
       payload.id = docRef.id;
       payload.createdAt = { seconds: Math.floor(Date.now() / 1000) };
       _requests.unshift(payload);

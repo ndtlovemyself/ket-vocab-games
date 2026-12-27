@@ -125,6 +125,9 @@
           if (window.KETMonthlyVip && Array.isArray(d.monthlyVipHashes)) {
             window.KETMonthlyVip.setHashesFromConfig(d.monthlyVipHashes);
           }
+          if (window.KETOrderNotify && typeof window.KETOrderNotify.setConfigFromPayment === "function") {
+            window.KETOrderNotify.setConfigFromPayment(d);
+          }
         }
       }).catch(function () {})
     ];
@@ -200,6 +203,20 @@
         createdAt: fs.serverTimestamp()
       };
       var ref = await fs.addDoc(fs.collection(fb.db, "payment_requests"), payload);
+      if (window.KETOrderNotify && typeof window.KETOrderNotify.notifyNewOrder === "function") {
+        window.KETOrderNotify.notifyNewOrder({
+          reqId: ref.id,
+          displayName: payload.displayName,
+          email: payload.email,
+          product: payload.product,
+          productLabel: payload.productLabel,
+          amount: payload.amount,
+          txCode: payload.txCode,
+          referralCode: payload.referralCode,
+          note: payload.note,
+          proofImage: payload.proofImage
+        }).catch(function () {});
+      }
       payload.id = ref.id;
       payload.createdAt = { seconds: Math.floor(Date.now() / 1000) };
       _requests.unshift(payload);
