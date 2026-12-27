@@ -210,13 +210,42 @@
     .auth-card p { color: #CBD5E1; font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.2rem; }
     .hidden { display: none !important; }
 
+    .rev-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin-bottom: 0.95rem; }
+    .rev-kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 0.95rem 1.05rem; position: relative; overflow: hidden; min-width: 0; }
+    .rev-kpi::after { content: ""; position: absolute; inset: 0 auto auto 0; width: 100%; height: 3px; background: var(--accent, var(--green)); }
+    .rev-kpi.sky { --accent: var(--sky); }
+    .rev-kpi.amber { --accent: var(--amber); }
+    .rev-kpi.purple { --accent: var(--purple); }
+    .rev-kpi-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .rev-kpi-val { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 2rem; line-height: 1.12; margin: 0.22rem 0 0.2rem; color: var(--text); }
+    .rev-kpi-sub { font-size: 0.74rem; color: #CBD5E1; line-height: 1.38; }
+    .rev-chart-wrap {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.6rem;
+      align-items: end; height: 170px; padding: 1.2rem 0.55rem 0.35rem;
+      border-radius: 13px; background: rgba(9, 14, 26, 0.55); border: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 0.95rem;
+    }
+    .rev-bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; min-width: 0; }
+    .rev-bar-val { font-size: 0.69rem; font-weight: 700; color: #86EFAC; min-height: 14px; white-space: nowrap; }
+    .rev-bar-track { width: 100%; max-width: 52px; flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+    .rev-bar-fill { width: 100%; min-height: 4px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #34D399, #059669); }
+    .rev-bar-fill.selected { background: linear-gradient(180deg, #FDE047, #F59E0B); }
+    .rev-bar-lbl { font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+    .rev-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; }
+    .rev-split-grid > div { min-width: 0; }
+    .rev-sub-title { font-size: 0.81rem; font-weight: 800; color: #E2E8F0; margin-bottom: 0.45rem; }
+    table.compact { min-width: 280px; }
     @media (max-width: 1024px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-grid, .rev-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rev-split-grid { grid-template-columns: minmax(0, 1fr); }
       .detail-grid { grid-template-columns: repeat(2, 1fr); }
       .qr-admin-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .kpi-grid, .form-grid, .detail-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .rev-kpi-grid, .form-grid, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+      .rev-chart-wrap { gap: 4px; height: 150px; }
+      .rev-bar-val { font-size: 0.58rem; }
+      .rev-bar-lbl { font-size: 0.6rem; }
       .chart-wrap { gap: 3px; height: 150px; overflow-x: auto; }
       .bar-lbl { font-size: 0.56rem; }
     }
@@ -448,6 +477,60 @@ service cloud.firestore {
           <div class="kpi-val" id="kpi-pending-pay">0</div>
           <div class="kpi-sub" id="kpi-avg-sub">TB từ thuộc: 0 (0%)</div>
         </article>
+      </section>
+
+      <!-- TOTAL & MONTHLY REVENUE -->
+      <section class="panel" id="revenue-section" aria-label="Tổng doanh thu và thống kê theo tháng">
+        <div class="sec-head">
+          <h2>💰 Tổng Doanh Thu &amp; Thống Kê Theo Tháng</h2>
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;min-width:0;">
+            <label for="rev-month-select" style="font-size:0.78rem;color:#CBD5E1;font-weight:700;">Kỳ xem:</label>
+            <select id="rev-month-select" class="input" style="max-width:100%;" aria-label="Chọn kỳ doanh thu"></select>
+          </div>
+        </div>
+        <div class="rev-kpi-grid">
+          <article class="rev-kpi">
+            <div class="rev-kpi-lbl">Tổng doanh thu (toàn bộ)</div>
+            <div class="rev-kpi-val" id="rev-total-all">0đ</div>
+            <div class="rev-kpi-sub" id="rev-total-sub">0 đơn đã duyệt</div>
+          </article>
+          <article class="rev-kpi sky">
+            <div class="rev-kpi-lbl" id="rev-month-lbl">Doanh thu kỳ chọn</div>
+            <div class="rev-kpi-val" id="rev-month-val">0đ</div>
+            <div class="rev-kpi-sub" id="rev-month-sub">0 đơn · 0% so với tháng trước</div>
+          </article>
+          <article class="rev-kpi amber">
+            <div class="rev-kpi-lbl">Doanh thu 7 ngày gần nhất</div>
+            <div class="rev-kpi-val" id="rev-7d-val">0đ</div>
+            <div class="rev-kpi-sub" id="rev-today-sub">Hôm nay: 0đ</div>
+          </article>
+          <article class="rev-kpi purple">
+            <div class="rev-kpi-lbl">Trung bình / đơn duyệt</div>
+            <div class="rev-kpi-val" id="rev-avg-val">0đ</div>
+            <div class="rev-kpi-sub" id="rev-pending-sub">Chờ duyệt: 0 đơn</div>
+          </article>
+        </div>
+        <div class="rev-chart-wrap" id="admin-rev-chart" aria-label="Biểu đồ doanh thu 6 tháng gần nhất"></div>
+        <div class="rev-split-grid">
+          <div>
+            <div class="rev-sub-title">📚 Tách theo gói / môn học</div>
+            <div class="tbl-scroll">
+              <table class="compact">
+                <thead><tr><th>Gói mở khóa</th><th>Số đơn</th><th>Doanh thu</th></tr></thead>
+                <tbody id="admin-rev-by-prod"></tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div class="rev-sub-title">🎟 Tách theo mã khuyến mại / CTV</div>
+            <div class="tbl-scroll">
+              <table class="compact">
+                <thead><tr><th>Mã áp dụng</th><th>Số đơn</th><th>Doanh thu</th></tr></thead>
+                <tbody id="admin-rev-by-code"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- PAYMENT APPROVALS -->
@@ -707,7 +790,7 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ xem được doanh thu theo tháng, duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn) và tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi. CTV không thể chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
+          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn) và tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi. CTV không thể xem tổng doanh thu, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
         </div>
       </section>
 
@@ -800,6 +883,7 @@ service cloud.firestore {
         referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
         ctvPromoCodes: [],
         ctvStaff: [],
+        revMonth: "",
         monthlyVip: { cycleMode: "30days", entries: [] },
         customTests: [],
         expandedUid: null,
@@ -951,7 +1035,9 @@ service cloud.firestore {
             { id: "req-demo-sp-combo", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "speaking_ta_combo", productLabel: "Combo Full Speaking TA 1–4", txCode: "COMBOTA DEMO02", amount: 15000, note: "Chuyển combo Speaking 15k", status: "pending", createdMs: now - 2 * 60000 },
             { id: "req-demo-combo", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo Full 2 môn Du lịch (285 câu)", txCode: "COMBODL DEMO01", amount: 15000, note: "Em chuyển combo 2 môn 15k ạ", status: "pending", createdMs: now - 4 * 60000 },
             { id: "req-demo-ktdl", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Mở Full Kinh tế Du lịch (150 câu)", txCode: "KTDL DEMO02", amount: 10000, note: "MB 10k lúc 09:20", status: "pending", createdMs: now - 11 * 60000 },
-            { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", product: "listening_vip", productLabel: "Listening VIP (20k)", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", status: "approved", createdMs: now - 2 * 86400000 }
+            { id: "req-demo-2", uid: "demo-3", displayName: "Lê Thu Hà", email: "thuha.demo@gmail.com", product: "listening_vip", productLabel: "Listening VIP (20k)", txCode: "KETVIP DEMO03", amount: 20000, note: "Chuyển từ VCB", status: "approved", createdMs: now - 2 * 86400000 },
+            { id: "req-demo-hist1", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo 2 môn DL (15k)", txCode: "COMBODL DEMO01 CTV20", referralCode: "CTV20", amount: 15000, note: "Đã duyệt qua CTV", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "ctv.demo@gmail.com" },
+            { id: "req-demo-hist2", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Kinh tế DL (10k)", txCode: "KTDL DEMO02 UHL50", referralCode: "UHL50", amount: 10000, note: "Đơn tháng trước", status: "approved", createdMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedBy: "admin" }
           ],
           payCfg: { bankId: "MB", bankName: "MBBank", accountNo: "0987654321", accountName: "NGUYEN VAN DEMO", amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 09xx.xxx.xxx" },
           referralCodes: [
@@ -1025,6 +1111,7 @@ service cloud.firestore {
         $("kpi-avg-sub").textContent = "TB từ thuộc: " + avg + " (" + ((avg / TOTAL_VOCAB) * 100).toFixed(1) + "%)";
 
         renderChart(todayKey);
+        renderRevenue();
         renderPayments();
         renderMonthlyVip();
         fillQrForm();
@@ -1365,6 +1452,136 @@ service cloud.firestore {
         });
       }
 
+      function revMonthKeyFromMs(ms) {
+        var vn = new Date((Number(ms) || Date.now()) + 7 * 3600000);
+        return vn.getUTCFullYear() + "-" + String(vn.getUTCMonth() + 1).padStart(2, "0");
+      }
+
+      function revShiftMonth(key, delta) {
+        var p = String(key || "").split("-");
+        var d = new Date(Date.UTC(Number(p[0]) || 2026, (Number(p[1]) || 1) - 1 + delta, 1));
+        return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
+      }
+
+      function revLabelMonth(key) {
+        if (key === "ALL") return "Tất cả tháng";
+        var p = String(key || "").split("-");
+        return p.length === 2 ? ("T" + p[1] + "/" + p[0]) : key;
+      }
+
+      function revOrderMonth(o) {
+        return revMonthKeyFromMs(o.reviewedMs || o.createdMs || Date.now());
+      }
+
+      function formatShortVnd(n) {
+        var v = Number(n) || 0;
+        if (v >= 1000000) return (v / 1000000).toFixed(1).replace(/\.0$/, "") + "tr";
+        if (v >= 1000) return Math.round(v / 1000) + "k";
+        return v ? (v + "đ") : "";
+      }
+
+      function renderRevenue() {
+        var now = Date.now();
+        var cur = revMonthKeyFromMs(now);
+        var set = Object.create(null);
+        set[cur] = true;
+        for (var i = 1; i < 6; i++) set[revShiftMonth(cur, -i)] = true;
+        (state.paymentRequests || []).forEach(function (r) { set[revOrderMonth(r)] = true; });
+        var keys = Object.keys(set).sort().reverse();
+        if (!state.revMonth || (state.revMonth !== "ALL" && !set[state.revMonth])) state.revMonth = cur;
+
+        var selEl = $("rev-month-select");
+        selEl.innerHTML = keys.map(function (k) {
+          return '<option value="' + esc(k) + '"' + (k === state.revMonth ? " selected" : "") + '>' + esc(revLabelMonth(k)) + (k === cur ? " (Tháng này)" : "") + '</option>';
+        }).join("") + '<option value="ALL"' + (state.revMonth === "ALL" ? " selected" : "") + '>Tất cả các tháng</option>';
+
+        var sel = state.revMonth;
+        var allApproved = (state.paymentRequests || []).filter(function (r) { return r.status === "approved"; });
+        var totalAll = allApproved.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        $("rev-total-all").textContent = formatVnd(totalAll);
+        $("rev-total-sub").textContent = allApproved.length + " đơn đã duyệt (tất cả thời gian)";
+
+        var inPeriod = allApproved.filter(function (r) { return sel === "ALL" || revOrderMonth(r) === sel; });
+        var monthSum = inPeriod.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        var prevKey = sel === "ALL" ? revShiftMonth(cur, -1) : revShiftMonth(sel, -1);
+        var prevSum = allApproved.filter(function (r) { return revOrderMonth(r) === prevKey; })
+          .reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        var diffPct = prevSum > 0 ? Math.round(((monthSum - prevSum) / prevSum) * 100) : (monthSum > 0 ? 100 : 0);
+        $("rev-month-lbl").textContent = sel === "ALL" ? "Doanh thu (tất cả tháng)" : ("Doanh thu " + revLabelMonth(sel));
+        $("rev-month-val").textContent = formatVnd(monthSum);
+        $("rev-month-sub").textContent = inPeriod.length + " đơn · " + (sel === "ALL" ? ("Tháng trước: " + formatVnd(prevSum)) : ((diffPct >= 0 ? "+" : "") + diffPct + "% so với " + revLabelMonth(prevKey)));
+
+        var todayKey = dayKeyOffset(0);
+        var rev7d = allApproved.filter(function (r) {
+          var t = Number(r.reviewedMs || r.createdMs) || 0;
+          return t && (now - t) <= 7 * 86400000;
+        }).reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        var revToday = allApproved.filter(function (r) {
+          var t = Number(r.reviewedMs || r.createdMs) || 0;
+          if (!t) return false;
+          try {
+            return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t)) === todayKey;
+          } catch (_e) { return new Date(t).toISOString().slice(0, 10) === todayKey; }
+        }).reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        $("rev-7d-val").textContent = formatVnd(rev7d);
+        $("rev-today-sub").textContent = "Hôm nay: " + formatVnd(revToday);
+
+        var avgAll = allApproved.length ? Math.round(totalAll / allApproved.length) : 0;
+        var pendingArr = (state.paymentRequests || []).filter(function (r) { return r.status === "pending"; });
+        var pendingSum = pendingArr.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+        $("rev-avg-val").textContent = formatVnd(avgAll);
+        $("rev-pending-sub").textContent = "Chờ duyệt: " + pendingArr.length + " đơn (~" + formatVnd(pendingSum) + ")";
+
+        // 6-month chart
+        var bars = [];
+        for (var j = 5; j >= 0; j--) {
+          var mk = revShiftMonth(cur, -j);
+          var sum = allApproved.filter(function (r) { return revOrderMonth(r) === mk; })
+            .reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+          bars.push({ mk: mk, sum: sum });
+        }
+        var maxV = Math.max(1000, bars.reduce(function (m, b) { return Math.max(m, b.sum); }, 0));
+        $("admin-rev-chart").innerHTML = bars.map(function (b) {
+          var h = b.sum > 0 ? Math.max(8, Math.round((b.sum / maxV) * 100)) : 4;
+          return '<div class="rev-bar-col" title="' + esc(revLabelMonth(b.mk) + ": " + formatVnd(b.sum)) + '">' +
+            '<span class="rev-bar-val">' + esc(formatShortVnd(b.sum)) + '</span>' +
+            '<div class="rev-bar-track"><div class="rev-bar-fill' + (b.mk === sel ? " selected" : "") + '" style="height:' + h + '%"></div></div>' +
+            '<span class="rev-bar-lbl">' + esc(revLabelMonth(b.mk)) + '</span></div>';
+        }).join("");
+
+        // Breakdown by product
+        var prodMap = Object.create(null);
+        inPeriod.forEach(function (r) {
+          var pk = r.product || "listening_vip";
+          if (!prodMap[pk]) prodMap[pk] = { count: 0, sum: 0 };
+          prodMap[pk].count += 1;
+          prodMap[pk].sum += Number(r.amount) || 0;
+        });
+        var prodKeys = Object.keys(prodMap).sort(function (a, b) { return prodMap[b].sum - prodMap[a].sum; });
+        $("admin-rev-by-prod").innerHTML = prodKeys.length
+          ? prodKeys.map(function (pk) {
+            var pm = getProductMeta(pk);
+            return '<tr><td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span></td><td>' + prodMap[pk].count + '</td><td><strong>' + esc(formatVnd(prodMap[pk].sum)) + '</strong></td></tr>';
+          }).join("")
+          : '<tr><td colspan="3" class="empty-row">Chưa có đơn duyệt trong kỳ này.</td></tr>';
+
+        // Breakdown by code
+        var codeMap = Object.create(null);
+        inPeriod.forEach(function (r) {
+          var ck = String(r.referralCode || "").trim().toUpperCase() || "__NONE__";
+          if (!codeMap[ck]) codeMap[ck] = { count: 0, sum: 0 };
+          codeMap[ck].count += 1;
+          codeMap[ck].sum += Number(r.amount) || 0;
+        });
+        var codeKeys = Object.keys(codeMap).sort(function (a, b) { return codeMap[b].sum - codeMap[a].sum; });
+        $("admin-rev-by-code").innerHTML = codeKeys.length
+          ? codeKeys.map(function (ck) {
+            var lbl = ck === "__NONE__" ? '<span style="color:#94A3B8;">Không dùng mã</span>' : '<span class="badge ref-tag">🎟 ' + esc(ck) + '</span>';
+            return '<tr><td>' + lbl + '</td><td>' + codeMap[ck].count + '</td><td><strong>' + esc(formatVnd(codeMap[ck].sum)) + '</strong></td></tr>';
+          }).join("")
+          : '<tr><td colspan="3" class="empty-row">Chưa có dữ liệu theo mã.</td></tr>';
+      }
+
       function renderPayments() {
         var rows = state.paymentRequests || [];
         $("pay-count-lbl").textContent = rows.length + " yêu cầu (" + rows.filter(function (r) { return r.status === "pending"; }).length + " chờ duyệt)";
@@ -1430,7 +1647,7 @@ service cloud.firestore {
         try {
           if (state.demo) {
             state.paymentRequests = state.paymentRequests.map(function (r) {
-              return r.id === reqId ? Object.assign({}, r, { status: "approved" }) : r;
+              return r.id === reqId ? Object.assign({}, r, { status: "approved", reviewedMs: Date.now() }) : r;
             });
             await setEntitlement(uid, pm.patch, "Duyệt demo: " + pm.short);
             showBoxMsg("pay-msg", "ok", "✓ (Demo) Đã duyệt và mở khóa " + pm.short + " cho UID " + uid);
@@ -1447,7 +1664,7 @@ service cloud.firestore {
           ]);
           state.entitlements[uid] = Object.assign({}, state.entitlements[uid] || {}, pm.patch);
           state.paymentRequests = state.paymentRequests.map(function (r) {
-            return r.id === reqId ? Object.assign({}, r, { status: "approved" }) : r;
+            return r.id === reqId ? Object.assign({}, r, { status: "approved", reviewedMs: Date.now() }) : r;
           });
           showBoxMsg("pay-msg", "ok", "✓ Đã duyệt và mở khóa " + pm.short + " vĩnh viễn!");
           renderDashboard();
@@ -1761,6 +1978,7 @@ service cloud.firestore {
             var d = ds.data() || {};
             d.id = ds.id;
             d.createdMs = tsToMs(d.createdAt);
+            d.reviewedMs = tsToMs(d.reviewedAt);
             return d;
           }).sort(function (a, b) { return b.createdMs - a.createdMs; });
 
@@ -1835,6 +2053,10 @@ service cloud.firestore {
       $("btn-close-demo").addEventListener("click", function () { state.demo = false; $("dashboard-section").classList.add("hidden"); });
       $("btn-export-csv").addEventListener("click", exportCsv);
       $("btn-refresh").addEventListener("click", loadLiveFirestore);
+      $("rev-month-select").addEventListener("change", function () {
+        state.revMonth = this.value;
+        renderRevenue();
+      });
       $("btn-signout").addEventListener("click", function () { if (window.KETAuth) window.KETAuth.signOut(); });
       $("search-learner").addEventListener("input", renderTable);
       $("sort-learner").addEventListener("change", function () {
