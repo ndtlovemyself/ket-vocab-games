@@ -11,7 +11,7 @@
     'wss://broker.emqx.io:8084/mqtt'
   ];
   const TOPIC_PREFIX = 'ketv26/fire/';
-  const PUBLIC_URL = 'https://ndtlovemyself.github.io/ket-vocab-games/ket-fire/';
+  const PUBLIC_URL = 'https://lmsndt.ap.vn/ket-fire/';
   const COLORS = ['#F59E0B', '#38BDF8', '#22C55E', '#EC4899', '#A855F7', '#F97316', '#14B8A6', '#EAB308'];
 
   const enc = new TextEncoder();

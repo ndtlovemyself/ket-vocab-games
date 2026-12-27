@@ -11,7 +11,7 @@
     'wss://broker.emqx.io:8084/mqtt'
   ];
   const TOPIC_PREFIX = 'ketv26/krk/';
-  const PUBLIC_URL = 'https://ndtlovemyself.github.io/ket-vocab-games/ket-krunker/';
+  const PUBLIC_URL = 'https://lmsndt.ap.vn/ket-krunker/';
   const COLORS = [0x0EA5E9, 0x22C55E, 0xF97316, 0xA855F7, 0xEC4899, 0xEAB308, 0xEF4444, 0x14B8A6];
 
   const enc = new TextEncoder();

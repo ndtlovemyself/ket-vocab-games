@@ -1170,7 +1170,7 @@
         $("ref-tbody").querySelectorAll("[data-ref-copy]").forEach(function (b) {
           b.addEventListener("click", function () {
             var code = b.getAttribute("data-ref-copy");
-            var link = "https://ndtlovemyself.github.io/ket-vocab-games/?ref=" + encodeURIComponent(code);
+            var link = "https://lmsndt.ap.vn/?ref=" + encodeURIComponent(code);
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
             b.textContent = "✓ Đã copy";
             setTimeout(function () { b.textContent = "🔗 Copy link"; }, 1800);
@@ -2043,7 +2043,7 @@
         });
       });
       $("btn-copy-ctv-link").addEventListener("click", function () {
-        var link = "https://ndtlovemyself.github.io/ket-vocab-games/ctv.html";
+        var link = "https://lmsndt.ap.vn/ctv.html";
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
         var b = this;
         b.textContent = "✓ Đã copy link";

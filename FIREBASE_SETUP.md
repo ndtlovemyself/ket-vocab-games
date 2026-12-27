@@ -12,7 +12,7 @@ Hệ thống đã tích hợp sẵn ở **cả 5 trang** (`index.html`, `ket-pla
 ### Bước 2 — Bật Đăng nhập Google (Authentication)
 1. Menu trái → **Build → Authentication → Get started**.
 2. Tab **Sign-in method** → chọn **Google** → bật **Enable** → chọn Support email → **Save**.
-3. Tab **Settings → Authorized domains** → bấm **Add domain** → thêm `ndtlovemyself.github.io`.
+3. Tab **Settings → Authorized domains** → bấm **Add domain** → thêm `lmsndt.ap.vn` (và `ndtlovemyself.github.io` làm dự phòng).
 
 ### Bước 3 — Tạo cơ sở dữ liệu Cloud Firestore
 1. Menu trái → **Build → Firestore Database → Create database**.

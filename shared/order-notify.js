@@ -10,8 +10,8 @@
   var WEBHOOK_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(\?.*)?$/i;
   var EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
   var DEFAULT_ADMIN_EMAIL = "nguyenducthinh1128@gmail.com";
-  var ADMIN_PORTAL_URL = "https://ndtlovemyself.github.io/ket-vocab-games/admin.html";
-  var CTV_PORTAL_URL = "https://ndtlovemyself.github.io/ket-vocab-games/ctv.html";
+  var ADMIN_PORTAL_URL = "https://lmsndt.ap.vn/admin.html";
+  var CTV_PORTAL_URL = "https://lmsndt.ap.vn/ctv.html";
 
   var _cfg = { enabled: false, webhookUrl: "" };
 
@@ -239,8 +239,8 @@
       "var DEFAULT_EXTRA_EMAILS = " + JSON.stringify(extraList) + ";",
       "var MAX_MAIL_PER_HOUR = 30;",
       "var FIREBASE_PROJECT_ID = 'ket-vocab-games';",
-      "var FIXED_ADMIN_URL = 'https://ndtlovemyself.github.io/ket-vocab-games/admin.html';",
-      "var FIXED_CTV_URL = 'https://ndtlovemyself.github.io/ket-vocab-games/ctv.html';",
+      "var FIXED_ADMIN_URL = 'https://lmsndt.ap.vn/admin.html';",
+      "var FIXED_CTV_URL = 'https://lmsndt.ap.vn/ctv.html';",
       "",
       "function cleanLine_(s, maxLen) {",
       "  return String(s || '').replace(/[\\r\\n\\t]+/g, ' ').trim().slice(0, maxLen || 120);",

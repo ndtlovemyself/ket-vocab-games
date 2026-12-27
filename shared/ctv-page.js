@@ -342,7 +342,7 @@
         $("ctv-promo-tbody").querySelectorAll("[data-cp-copy]").forEach(function (b) {
           b.addEventListener("click", function () {
             var code = b.getAttribute("data-cp-copy");
-            var link = "https://ndtlovemyself.github.io/ket-vocab-games/?ref=" + encodeURIComponent(code);
+            var link = "https://lmsndt.ap.vn/?ref=" + encodeURIComponent(code);
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
             b.textContent = "✓ Đã copy";
             setTimeout(function () { b.textContent = "🔗 Copy link"; }, 1800);
