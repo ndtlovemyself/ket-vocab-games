@@ -1698,6 +1698,20 @@
           : '<tr><td colspan="3" class="empty-row">Chưa có dữ liệu theo mã.</td></tr>';
       }
 
+      function getOrderRefOwner(order) {
+        var code = String((order && order.referralCode) || "").trim().toUpperCase();
+        if (!code) return null;
+        var matched = (state.ctvPromoCodes || []).find(function (c) {
+          return c && String(c.code || "").trim().toUpperCase() === code && c.type === "track" && c.active !== false && (c.ownerEmail || c.createdBy);
+        });
+        if (!matched) return null;
+        return {
+          code: code,
+          email: String(matched.ownerEmail || matched.createdBy || "").trim().toLowerCase(),
+          name: String(matched.ownerName || "").trim()
+        };
+      }
+
       function renderPayments() {
         var rows = state.paymentRequests || [];
         $("pay-count-lbl").textContent = rows.length + " yêu cầu (" + rows.filter(function (r) { return r.status === "pending"; }).length + " chờ duyệt)";
@@ -1707,6 +1721,7 @@
         }
         $("pay-tbody").innerHTML = rows.map(function (r) {
           var pm = getProductMeta(r.product);
+          var refOwner = getOrderRefOwner(r);
           var stBadge = r.status === "approved"
             ? '<span class="badge approved">✓ Đã duyệt</span>'
             : r.status === "rejected"
@@ -1716,13 +1731,30 @@
             stBadge += '<br><small style="color:#94A3B8;">bởi ' + esc(r.reviewedBy) + '</small>';
           }
           var proofCell = window.KETProof ? window.KETProof.renderThumbButton(r.proofImage, r.id) : '<span style="color:#94A3B8;">—</span>';
-          var acts = r.status === "pending"
-            ? '<button type="button" class="btn xs green" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở</button> ' +
-              '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '">✕ Từ chối</button>'
-            : '<small style="color:#94A3B8;">Đã xử lý</small>';
+          var acts = "";
+          if (r.status === "pending") {
+            if (refOwner) {
+              acts = '<span class="badge ktdl" style="display:inline-block;margin-bottom:4px;">🔒 Chỉ CTV ' + esc(refOwner.name || refOwner.email) + ' duyệt</span><br>' +
+                '<button type="button" class="btn xs amber" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '" data-pay-ctv-owner="' + esc(refOwner.email) + '">⚡ Duyệt thay (Admin)</button> ' +
+                '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '" data-pay-ctv-owner="' + esc(refOwner.email) + '">✕ Từ chối</button>';
+            } else {
+              acts = '<button type="button" class="btn xs green" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở</button> ' +
+                '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '">✕ Từ chối</button>';
+            }
+          } else {
+            acts = '<small style="color:#94A3B8;">Đã xử lý</small>';
+          }
+          var refBadgeHtml = "";
+          if (refOwner) {
+            refBadgeHtml = '<br><span class="badge approved" style="margin-top:3px;">🔒 Riêng CTV: ' + esc(refOwner.name || refOwner.email) + ' (' + esc(refOwner.code) + ')</span>';
+          } else if (r.referralCode) {
+            refBadgeHtml = '<br><span class="badge ref-tag" style="margin-top:3px;">🎟 ' + esc(r.referralCode) + '</span>';
+          } else if (r.status === "pending") {
+            refBadgeHtml = '<br><span class="badge pending" style="margin-top:3px;">🌐 Đơn chung</span>';
+          }
           return '<tr data-pay-id="' + esc(r.id) + '">' +
             '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
-            '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + (r.referralCode ? '<br><span class="badge ref-tag" style="margin-top:3px;">🎟 ' + esc(r.referralCode) + '</span>' : '') + '</td>' +
+            '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + refBadgeHtml + '</td>' +
             '<td><code>' + esc(r.txCode) + '</code></td>' +
             '<td><strong>' + esc(formatVnd(r.amount)) + '</strong></td>' +
             '<td>' + esc(r.note || "—") + '</td>' +
@@ -1747,11 +1779,15 @@
 
         $("pay-tbody").querySelectorAll("[data-pay-ok]").forEach(function (b) {
           b.addEventListener("click", function () {
+            var ctvOwner = b.getAttribute("data-pay-ctv-owner");
+            if (ctvOwner && !window.confirm("Đơn này dùng mã giới thiệu riêng của CTV (" + ctvOwner + "). Chỉ CTV đó nên duyệt đơn này. Bạn chắc chắn muốn Admin duyệt thay không?")) return;
             approvePayment(b.getAttribute("data-pay-ok"), b.getAttribute("data-pay-uid"), b.getAttribute("data-pay-prod"));
           });
         });
         $("pay-tbody").querySelectorAll("[data-pay-no]").forEach(function (b) {
           b.addEventListener("click", function () {
+            var ctvOwner = b.getAttribute("data-pay-ctv-owner");
+            if (ctvOwner && !window.confirm("Đơn này thuộc mã giới thiệu riêng của CTV (" + ctvOwner + "). Bạn chắc chắn muốn từ chối thay không?")) return;
             rejectPayment(b.getAttribute("data-pay-no"));
           });
         });

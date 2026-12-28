@@ -119,6 +119,37 @@
         return String(o.referralCode || "").trim().toUpperCase();
       }
 
+      function getOrderRefOwner(order) {
+        var code = extractOrderCode(order);
+        if (!code) return null;
+        var matched = (state.ctvCodes || []).find(function (c) {
+          return c && c.code === code && c.type === "track" && c.active !== false && c.ownerEmail;
+        });
+        if (!matched) return null;
+        return {
+          code: matched.code,
+          email: String(matched.ownerEmail || "").trim().toLowerCase(),
+          name: String(matched.ownerName || "").trim()
+        };
+      }
+
+      function canCurrentCtvHandleOrder(order) {
+        if (!order) return false;
+        if (state.isAdmin) return true;
+        var owner = getOrderRefOwner(order);
+        if (!owner) return true; // Không nhập mã CTV riêng -> CTV nào duyệt cũng được
+        var myEmail = getCurrentUserEmail();
+        return Boolean(myEmail && owner.email === myEmail);
+      }
+
+      function isOrderVisibleToCurrentCtv(order) {
+        if (!order) return false;
+        if (state.isAdmin) return true;
+        var myEmail = getCurrentUserEmail();
+        if (myEmail && String(order.reviewedBy || "").trim().toLowerCase() === myEmail) return true;
+        return canCurrentCtvHandleOrder(order);
+      }
+
       function normalizeRefCode(raw) {
         if (window.KETReferral && typeof window.KETReferral.normalizeCode === "function") {
           return window.KETReferral.normalizeCode(raw).slice(0, 20);
@@ -161,6 +192,7 @@
         var orders = [
           { id: "ord-p1", uid: "u-101", displayName: "Nguyễn Minh Khoa", email: "khoa.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KHOA01 LANANH", referralCode: "LANANH", note: "CK MB luc 10:15", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL KHOA01 LANANH", amount: 15000, displayName: "Nguyễn Minh Khoa", bank: "MBBank", time: "Hôm nay · 10:15" }) : "", status: "pending", createdMs: now - 15 * 60000, reviewedMs: 0 },
           { id: "ord-p2", uid: "u-102", displayName: "Phạm Thảo Vy", email: "vy.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP VY02", referralCode: "", note: "Em vua CK 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP VY02", amount: 20000, displayName: "Phạm Thảo Vy", bank: "MBBank", time: "Hôm nay · 09:42" }) : "", status: "pending", createdMs: now - 42 * 60000, reviewedMs: 0 },
+          { id: "ord-p3", uid: "u-105", displayName: "Vũ Gia Bảo", email: "giabao.demo@gmail.com", product: "quiz_csvh", amount: 35000, txCode: "CSVH BAO05 BAONHI", referralCode: "BAONHI", note: "Nhập mã BAONHI (đơn riêng CTV khác)", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "CSVH BAO05 BAONHI", amount: 35000, displayName: "Vũ Gia Bảo", bank: "MBBank", time: "Hôm nay · 09:50" }) : "", status: "pending", createdMs: now - 30 * 60000, reviewedMs: 0 },
           { id: "ord-a1", uid: "u-103", displayName: "Lê Hoàng Nam", email: "nam.demo@gmail.com", product: "speaking_ta_combo", amount: 15000, txCode: "COMBOTA NAM03 LANANH", referralCode: "LANANH", note: "Nhập mã giới thiệu LANANH", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA NAM03 LANANH", amount: 15000, displayName: "Lê Hoàng Nam", bank: "MBBank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000, reviewedMs: now - 2 * 86400000, reviewedBy: "ctv.demo@gmail.com", reviewedByRole: "ctv", commissionSettled: false },
           { id: "ord-a2", uid: "u-104", displayName: "Đỗ Gia Hân", email: "han.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP HAN04", referralCode: "", note: "VCB 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP HAN04", amount: 20000, displayName: "Đỗ Gia Hân", bank: "Vietcombank", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "admin" },
           { id: "ord-r1", uid: "u-109", displayName: "Trương Hải Đăng", email: "dang.demo@gmail.com", product: "speaking_ta12", amount: 10000, txCode: "TA12 DANG09", referralCode: "", note: "Sai số tiền", status: "rejected", createdMs: now - 4 * 86400000, reviewedMs: now - 4 * 86400000, reviewedBy: "ctv.demo@gmail.com" }
@@ -181,12 +213,13 @@
       function renderPayments() {
         var myRefObj = getMyRefCodeObj();
         var myRefCode = myRefObj ? myRefObj.code : "";
-        var pendAll = state.orders.filter(function (o) { return o.status === "pending"; }).length;
-        var mineAll = myRefCode ? state.orders.filter(function (o) { return extractOrderCode(o) === myRefCode; }).length : 0;
+        var visibleOrders = (state.orders || []).filter(isOrderVisibleToCurrentCtv);
+        var pendAll = visibleOrders.filter(function (o) { return o.status === "pending"; }).length;
+        var mineAll = myRefCode ? visibleOrders.filter(function (o) { return extractOrderCode(o) === myRefCode; }).length : 0;
         if ($("btn-pf-pending")) $("btn-pf-pending").textContent = "⏳ Chờ duyệt (" + pendAll + ")";
         if ($("btn-pf-mine")) $("btn-pf-mine").textContent = "🏷 Mã của tôi (" + mineAll + ")";
         var q = String($("ctv-pay-search").value || "").trim().toLowerCase();
-        var filtered = state.orders.filter(function (o) {
+        var filtered = visibleOrders.filter(function (o) {
           if (state.payFilter === "mine") {
             if (!myRefCode || extractOrderCode(o) !== myRefCode) return false;
           } else if (state.payFilter !== "all" && o.status !== state.payFilter) {
@@ -204,7 +237,9 @@
         $("ctv-pay-tbody").innerHTML = filtered.map(function (r) {
           var pm = getProductMeta(r.product);
           var ordRef = extractOrderCode(r);
+          var refOwner = getOrderRefOwner(r);
           var isMineRef = Boolean(myRefCode && ordRef && ordRef === myRefCode);
+          var canHandle = canCurrentCtvHandleOrder(r);
           var stBadge = r.status === "approved"
             ? '<span class="badge approved">✓ Đã duyệt</span>'
             : r.status === "rejected"
@@ -213,12 +248,21 @@
           var byTxt = r.reviewedBy ? ('<br><small style="color:#94A3B8;">bởi ' + esc(r.reviewedBy) + '</small>') : "";
           var proofCell = window.KETProof ? window.KETProof.renderThumbButton(r.proofImage, r.id) : '<span style="color:#94A3B8;">—</span>';
           var acts = r.status === "pending"
-            ? '<button type="button" class="btn xs green" data-ctv-ok="' + esc(r.id) + '" data-ctv-uid="' + esc(r.uid) + '" data-ctv-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở VIP</button> ' +
-              '<button type="button" class="btn xs red" data-ctv-no="' + esc(r.id) + '">✕ Từ chối</button>'
+            ? (canHandle
+              ? '<button type="button" class="btn xs green" data-ctv-ok="' + esc(r.id) + '" data-ctv-uid="' + esc(r.uid) + '" data-ctv-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở VIP</button> ' +
+                '<button type="button" class="btn xs red" data-ctv-no="' + esc(r.id) + '">✕ Từ chối</button>'
+              : '<span class="badge admin-ro">🔒 Chỉ CTV ' + esc((refOwner && (refOwner.name || refOwner.email)) || ordRef) + ' duyệt</span>')
             : '<small style="color:#94A3B8;">Đã xử lý</small>';
-          var refTagHtml = ordRef
-            ? ('<br><span class="badge ' + (isMineRef ? 'approved' : 'ref-tag') + '" style="margin-top:3px;">' + (isMineRef ? '🏷 Mã của bạn: ' : '🎟 ') + esc(ordRef) + '</span>')
-            : '';
+          var refTagHtml = "";
+          if (isMineRef) {
+            refTagHtml = '<br><span class="badge approved" style="margin-top:3px;">🔒 Đơn riêng của bạn: ' + esc(ordRef) + '</span>';
+          } else if (refOwner) {
+            refTagHtml = '<br><span class="badge admin-ro" style="margin-top:3px;">🔒 Riêng CTV: ' + esc(refOwner.name || refOwner.email) + ' (' + esc(ordRef) + ')</span>';
+          } else if (ordRef) {
+            refTagHtml = '<br><span class="badge ref-tag" style="margin-top:3px;">🎟 ' + esc(ordRef) + '</span>';
+          } else if (r.status === "pending") {
+            refTagHtml = '<br><span class="badge pending" style="margin-top:3px;">🌐 Đơn chung · CTV nào duyệt cũng được</span>';
+          }
           return '<tr data-ord-id="' + esc(r.id) + '"' + (isMineRef ? ' class="ord-mine-row"' : '') + '>' +
             '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
             '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + refTagHtml + '</td>' +
@@ -258,6 +302,11 @@
       }
 
       async function approveOrder(reqId, uid, product) {
+        var targetOrder = (state.orders || []).find(function (o) { return o && o.id === reqId; });
+        if (targetOrder && !canCurrentCtvHandleOrder(targetOrder)) {
+          showMsg("ctv-pay-msg", "err", "⛔ Đơn này dùng mã giới thiệu riêng của CTV khác — chỉ CTV sở hữu mã đó mới được duyệt.");
+          return { ok: false, reason: "forbidden_ref_owner" };
+        }
         var pm = getProductMeta(product);
         var reviewer = getCurrentUserEmail() || "ctv";
         var now = Date.now();
@@ -268,7 +317,7 @@
             });
             showMsg("ctv-pay-msg", "ok", "✓ (Demo) Đã duyệt và mở " + pm.short + " cho đơn " + reqId + ".");
             renderAll();
-            return;
+            return { ok: true };
           }
           var api = window.KETAuth;
           var fs = api._fb.fsMod;
@@ -299,12 +348,20 @@
           });
           showMsg("ctv-pay-msg", "ok", "✓ Đã duyệt và mở khóa " + pm.short + " thành công!");
           renderAll();
+          return { ok: true };
         } catch (err) {
-          showMsg("ctv-pay-msg", "err", "Lỗi duyệt đơn: " + (err && err.message ? err.message : String(err)));
+          var errMsg = err && err.message ? err.message : String(err);
+          showMsg("ctv-pay-msg", "err", "Lỗi duyệt đơn: " + errMsg + (/permission|insufficient/i.test(errMsg) ? " (Đơn có thể thuộc mã giới thiệu riêng của CTV khác hoặc đã được xử lý.)" : ""));
+          return { ok: false, error: errMsg };
         }
       }
 
       async function rejectOrder(reqId) {
+        var targetOrder = (state.orders || []).find(function (o) { return o && o.id === reqId; });
+        if (targetOrder && !canCurrentCtvHandleOrder(targetOrder)) {
+          showMsg("ctv-pay-msg", "err", "⛔ Đơn này dùng mã giới thiệu riêng của CTV khác — chỉ CTV sở hữu mã đó mới được xử lý.");
+          return { ok: false, reason: "forbidden_ref_owner" };
+        }
         var reviewer = getCurrentUserEmail() || "ctv";
         var now = Date.now();
         try {
@@ -314,7 +371,7 @@
             });
             showMsg("ctv-pay-msg", "warn", "(Demo) Đã từ chối đơn " + reqId + ".");
             renderAll();
-            return;
+            return { ok: true };
           }
           var api = window.KETAuth;
           var fs = api._fb.fsMod;
@@ -329,8 +386,11 @@
           });
           showMsg("ctv-pay-msg", "warn", "Đã từ chối đơn.");
           renderAll();
+          return { ok: true };
         } catch (err) {
-          showMsg("ctv-pay-msg", "err", "Lỗi từ chối đơn: " + (err && err.message ? err.message : String(err)));
+          var errMsg = err && err.message ? err.message : String(err);
+          showMsg("ctv-pay-msg", "err", "Lỗi từ chối đơn: " + errMsg);
+          return { ok: false, error: errMsg };
         }
       }
 
@@ -717,7 +777,7 @@
         if (autoRefresh.inFlight) return;
         autoRefresh.inFlight = true;
         updateAutoRefreshUi();
-        var prevPending = (state.orders || []).filter(function (o) { return o.status === "pending"; }).length;
+        var prevPending = (state.orders || []).filter(function (o) { return o.status === "pending" && isOrderVisibleToCurrentCtv(o); }).length;
         var fs = api._fb.fsMod;
         var db = api._fb.db;
         if (!isSilent) {
@@ -796,7 +856,7 @@
 
           autoRefresh.refreshCount += 1;
           var timeStr = new Date().toLocaleTimeString("vi-VN");
-          var newPending = state.orders.filter(function (o) { return o.status === "pending"; }).length;
+          var newPending = state.orders.filter(function (o) { return o.status === "pending" && isOrderVisibleToCurrentCtv(o); }).length;
           var roleLabel = state.isAdmin ? "Super Admin xem giao diện CTV" : ("CTV: " + ((state.staff && state.staff.name) || getCurrentUserEmail()));
           $("ctv-hdr-sub").textContent = roleLabel + " · " + (isSilent ? "Tự làm mới " : "Cập nhật ") + timeStr;
           renderAll(!isSilent);
@@ -1235,6 +1295,22 @@
           setGateExtras({ reload: true });
         }, 9000);
       }
+
+      window.__LMS_CTV_TEST = {
+        approveOrder: function (reqId, uid, prod) {
+          if (!state.demo) return Promise.resolve({ ok: false, reason: "demo_only" });
+          return approveOrder(reqId, uid, prod);
+        },
+        rejectOrder: function (reqId) {
+          if (!state.demo) return Promise.resolve({ ok: false, reason: "demo_only" });
+          return rejectOrder(reqId);
+        },
+        canHandleOrderId: function (id) {
+          if (!state.demo) return false;
+          var o = (state.orders || []).find(function (x) { return x && x.id === id; });
+          return canCurrentCtvHandleOrder(o);
+        }
+      };
 
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bootCtvAuth);

@@ -361,6 +361,23 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/payment_requests/$(reqId)).data;
     }
 
+    function hasCtvRefOwner(data) {
+      return 'referralCode' in data
+        &amp;&amp; data.referralCode is string
+        &amp;&amp; data.referralCode.matches('^[A-Za-z0-9_-]{3,32}$')
+        &amp;&amp; exists(/databases/$(database)/documents/promo_codes/$(data.referralCode.upper()))
+        &amp;&amp; get(/databases/$(database)/documents/promo_codes/$(data.referralCode.upper())).data.type == 'track'
+        &amp;&amp; get(/databases/$(database)/documents/promo_codes/$(data.referralCode.upper())).data.active != false
+        &amp;&amp; 'ownerEmail' in get(/databases/$(database)/documents/promo_codes/$(data.referralCode.upper())).data
+        &amp;&amp; get(/databases/$(database)/documents/promo_codes/$(data.referralCode.upper())).data.ownerEmail is string
+        &amp;&amp; get(/databases/$(database)/documents/promo_codes/$(data.referralCode.upper())).data.ownerEmail.size() &gt; 3;
+    }
+
+    function ctvCanHandleOrder(data) {
+      return !hasCtvRefOwner(data)
+        || get(/databases/$(database)/documents/promo_codes/$(data.referralCode.upper())).data.ownerEmail.lower() == request.auth.token.email.lower();
+    }
+
     function ctvProductAllows(prod, data) {
       return (prod == 'listening_vip'
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -477,6 +494,7 @@ service cloud.firestore {
           &amp;&amp; exists(/databases/$(database)/documents/payment_requests/$(request.resource.data.requestId))
           &amp;&amp; reqDoc(request.resource.data.requestId).uid == uid
           &amp;&amp; reqDoc(request.resource.data.requestId).status == 'pending'
+          &amp;&amp; ctvCanHandleOrder(reqDoc(request.resource.data.requestId))
           &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data));
       allow update: if isAdmin()
         || (isCTV()
@@ -493,6 +511,7 @@ service cloud.firestore {
           &amp;&amp; exists(/databases/$(database)/documents/payment_requests/$(request.resource.data.requestId))
           &amp;&amp; reqDoc(request.resource.data.requestId).uid == uid
           &amp;&amp; reqDoc(request.resource.data.requestId).status == 'pending'
+          &amp;&amp; ctvCanHandleOrder(reqDoc(request.resource.data.requestId))
           &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh']) ? request.resource.data : {})
           &amp;&amp; noRevoke('active')
           &amp;&amp; noRevoke('quizKtdl')
@@ -526,6 +545,7 @@ service cloud.firestore {
           'listening_vip', 'quiz_ktdl', 'quiz_dldl', 'quiz_tourism_combo',
           'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo', 'quiz_csvh'
         ])
+        &amp;&amp; (!('referralCode' in request.resource.data) || request.resource.data.referralCode == '' || request.resource.data.referralCode.matches('^[A-Za-z0-9_-]{3,32}$'))
         &amp;&amp; (!('note' in request.resource.data) || request.resource.data.note.size() &lt;= 200)
         &amp;&amp; request.resource.data.proofImage is string
         &amp;&amp; request.resource.data.proofImage.size() &gt;= 100
@@ -535,6 +555,7 @@ service cloud.firestore {
         || (isCTV()
           &amp;&amp; resource.data.uid != request.auth.uid
           &amp;&amp; resource.data.status == 'pending'
+          &amp;&amp; ctvCanHandleOrder(resource.data)
           &amp;&amp; request.resource.data.status in ['approved', 'rejected']
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['status', 'reviewedAt', 'reviewedBy', 'reviewedByRole'])
@@ -1038,7 +1059,7 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tự tạo <strong>tối đa 1 mã giới thiệu riêng</strong> (không được tự tạo mã khuyến mại giảm giá — chỉ Super Admin tạo mã giảm giá/FREE), và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. Khi khách nhập mã giới thiệu riêng của CTV nào, <strong>thông báo đơn hàng chỉ gửi về riêng Gmail của CTV đó</strong>. CTV đang hoạt động được <strong>tự động mở VIP Full toàn bộ các môn học (kể cả mọi môn mới thêm về sau)</strong> — tạm khóa/xóa sẽ tự thu hồi VIP CTV và khóa/xóa mã giới thiệu của họ.
+          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tự tạo <strong>tối đa 1 mã giới thiệu riêng</strong> (không được tự tạo mã khuyến mại giảm giá — chỉ Super Admin tạo mã giảm giá/FREE), và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. Khi khách nhập mã giới thiệu riêng của CTV nào, <strong>chỉ CTV đó nhận thông báo Gmail và chỉ CTV đó mới thấy/duyệt được đơn đó</strong> (khóa cứng bằng <code>ctvCanHandleOrder</code> trên Firestore Rules). Nếu khách <strong>không nhập mã gì</strong> thì bất kỳ CTV nào cũng thấy và duyệt được. CTV đang hoạt động được <strong>tự động mở VIP Full toàn bộ các môn học (kể cả mọi môn mới thêm về sau)</strong> — tạm khóa/xóa sẽ tự thu hồi VIP CTV và khóa/xóa mã giới thiệu của họ.
         </div>
       </section>
 
@@ -1316,6 +1337,6 @@ service cloud.firestore {
   <script src="./shared/monthly-vip.js?v=202612autovip1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202612ctvref1"></script>
-  <script src="./shared/admin-page.js?v=202612ctvref1"></script>
+  <script src="./shared/admin-page.js?v=202612ctvref2"></script>
 </body>
 </html>
