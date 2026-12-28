@@ -18,7 +18,10 @@
     bankName: "MBBank",
     accountNo: "0876526310",
     accountName: "NGUYEN DUC THINH",
-    contactZalo: "0876526310"
+    contactZalo: "0876526310",
+    momoPhone: "",
+    momoName: "",
+    momoEnabled: false
   };
 
   var _ent = { quizCsvh: false, vipAll: false, loaded: false };
@@ -122,6 +125,23 @@
     }) || null;
   }
 
+  function applyPaymentConfig(d) {
+    if (!d || typeof d !== "object") return;
+    // Keep ONLY bank & MoMo account details; CSVH price is fixed at 35.000đ!
+    if (d.bankId) _bankCfg.bankId = d.bankId;
+    if (d.bankName) _bankCfg.bankName = d.bankName;
+    if (d.accountNo) _bankCfg.accountNo = d.accountNo;
+    if (d.accountName) _bankCfg.accountName = d.accountName;
+    if (d.contactZalo !== undefined) _bankCfg.contactZalo = d.contactZalo;
+    if (d.momoPhone !== undefined) {
+      _bankCfg.momoPhone = window.KETProof && window.KETProof.cleanMomoPhone
+        ? window.KETProof.cleanMomoPhone(d.momoPhone)
+        : String(d.momoPhone || "").replace(/\D+/g, "");
+    }
+    if (d.momoName !== undefined) _bankCfg.momoName = String(d.momoName || "").trim();
+    if (d.momoEnabled !== undefined) _bankCfg.momoEnabled = Boolean(d.momoEnabled);
+  }
+
   async function refresh() {
     var fb = getFb();
     if (!fb) {
@@ -136,12 +156,7 @@
       fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
         if (snap.exists()) {
           var d = snap.data() || {};
-          // Keep ONLY bank account details; CSVH price is fixed at 35.000đ!
-          if (d.bankId) _bankCfg.bankId = d.bankId;
-          if (d.bankName) _bankCfg.bankName = d.bankName;
-          if (d.accountNo) _bankCfg.accountNo = d.accountNo;
-          if (d.accountName) _bankCfg.accountName = d.accountName;
-          if (d.contactZalo !== undefined) _bankCfg.contactZalo = d.contactZalo;
+          applyPaymentConfig(d);
           if (window.KETReferral && Array.isArray(d.referralCodes)) {
             window.KETReferral.setCodesFromConfig(d.referralCodes);
           }
@@ -289,6 +304,8 @@
     _activeProofState = proofState;
     var refMsgText = "";
     var refMsgKind = "";
+    var payMethod = "bank";
+    var draftNote = "";
 
     var overlay = document.createElement("div");
     overlay.id = "csvh-paywall-modal";
@@ -308,7 +325,15 @@
       var activeObj = refApi ? refApi.getActiveCodeObj() : null;
       var activeCode = (activeObj && refApi.matchesScope(activeObj, SCOPE_KEY)) ? activeObj.code : "";
       var displayTxCode = baseTxCode + (activeCode ? (" " + activeCode) : "");
-      var qrUrl = buildVietQrUrl(finalAmount, displayTxCode);
+      var momoReady = Boolean(window.KETProof && typeof window.KETProof.isMomoReady === "function" && window.KETProof.isMomoReady(_bankCfg));
+      if (!momoReady) payMethod = "bank";
+      var isMomo = momoReady && payMethod === "momo";
+      var methodTabsHtml = momoReady ? window.KETProof.renderPayMethodTabs(_bankCfg, payMethod) : "";
+      var qrUrl = isMomo
+        ? window.KETProof.buildMomoQrUrl(_bankCfg, finalAmount, displayTxCode)
+        : buildVietQrUrl(finalAmount, displayTxCode);
+      var qrAlt = isMomo ? ("Mã VietQR MoMo " + formatVnd(finalAmount)) : ("Mã VietQR " + formatVnd(finalAmount));
+      var qrCap = isMomo ? "Quét bằng app MoMo hoặc app Ngân hàng (VietQR)" : "Quét bằng app Ngân hàng / MoMo / ZaloPay";
       var pending = getPendingRequest();
       var rejected = !pending ? getRejectedRequest() : null;
       var user = getUser();
@@ -336,6 +361,18 @@
         ? '<div class="csvh-pw-banner warn">⚠ Hãy đăng nhập Google trước để hệ thống gắn quyền mở khóa Cơ Sở Văn Hóa VN vào đúng tài khoản của bạn.</div>'
         : '';
 
+      var infoRowsHtml = isMomo
+        ? (
+            '<div class="csvh-pw-row"><span>Ví nhận</span><strong><span class="kp-momo-badge">MoMo</span> Ví điện tử MoMo</strong></div>' +
+            '<div class="csvh-pw-row"><span>SĐT MoMo</span><strong class="csvh-mono" data-allow-select>' + esc(_bankCfg.momoPhone) + '</strong><button type="button" class="csvh-btn sm" data-copy="' + esc(_bankCfg.momoPhone) + '">Copy</button></div>' +
+            '<div class="csvh-pw-row"><span>Chủ ví</span><strong>' + esc(_bankCfg.momoName || _bankCfg.accountName) + '</strong></div>'
+          )
+        : (
+            '<div class="csvh-pw-row"><span>Ngân hàng</span><strong>' + esc(_bankCfg.bankName || _bankCfg.bankId) + '</strong></div>' +
+            '<div class="csvh-pw-row"><span>Số tài khoản</span><strong class="csvh-mono" data-allow-select>' + esc(_bankCfg.accountNo) + '</strong><button type="button" class="csvh-btn sm" data-copy="' + esc(_bankCfg.accountNo) + '">Copy</button></div>' +
+            '<div class="csvh-pw-row"><span>Chủ tài khoản</span><strong>' + esc(_bankCfg.accountName) + '</strong></div>'
+          );
+
       overlay.innerHTML =
         '<div class="csvh-modal-card">' +
           '<div class="csvh-modal-head">' +
@@ -359,15 +396,14 @@
             '</div>' +
             (refBannerText ? '<div id="csvh-ref-msg" class="csvh-pw-banner ' + esc(refBannerKind) + '" style="margin-top:0.45rem;">' + esc(refBannerText) + '</div>' : '<div id="csvh-ref-msg"></div>') +
           '</div>' +
+          methodTabsHtml +
           '<div class="csvh-pw-qr-grid">' +
             '<div class="csvh-pw-qr-box">' +
-              '<img id="csvh-qr-img" src="' + esc(qrUrl) + '" alt="Mã VietQR ' + esc(formatVnd(finalAmount)) + '" width="192" height="220" />' +
-              '<small>Quét bằng app Ngân hàng / MoMo / ZaloPay</small>' +
+              '<img id="csvh-qr-img" src="' + esc(qrUrl) + '" alt="' + esc(qrAlt) + '" width="192" height="220" />' +
+              '<small>' + esc(qrCap) + '</small>' +
             '</div>' +
             '<div class="csvh-pw-info">' +
-              '<div class="csvh-pw-row"><span>Ngân hàng</span><strong>' + esc(_bankCfg.bankName || _bankCfg.bankId) + '</strong></div>' +
-              '<div class="csvh-pw-row"><span>Số tài khoản</span><strong class="csvh-mono" data-allow-select>' + esc(_bankCfg.accountNo) + '</strong><button type="button" class="csvh-btn sm" data-copy="' + esc(_bankCfg.accountNo) + '">Copy</button></div>' +
-              '<div class="csvh-pw-row"><span>Chủ tài khoản</span><strong>' + esc(_bankCfg.accountName) + '</strong></div>' +
+              infoRowsHtml +
               '<div class="csvh-pw-row"><span>Số tiền</span><strong class="csvh-pw-price" id="csvh-pw-amount">' + priceHtml + '</strong><button type="button" class="csvh-btn sm" data-copy="' + esc(String(finalAmount)) + '">Copy</button></div>' +
               '<div class="csvh-pw-row"><span>Nội dung CK</span><strong class="csvh-pw-code" id="csvh-pw-code" data-allow-select>' + esc(displayTxCode) + '</strong><button type="button" class="csvh-btn sm" data-copy="' + esc(displayTxCode) + '">Copy</button></div>' +
             '</div>' +
@@ -375,9 +411,9 @@
           '<div class="csvh-pw-form">' +
             '<div id="csvh-proof-slot"></div>' +
             '<label for="csvh-pw-note">Ghi chú chuyển khoản (tùy chọn):</label>' +
-            '<input type="text" id="csvh-pw-note" class="csvh-input" maxlength="200" placeholder="VD: Tên người chuyển, giờ chuyển khoản" />' +
+            '<input type="text" id="csvh-pw-note" class="csvh-input" maxlength="200" value="' + esc(draftNote) + '" placeholder="VD: Tên người chuyển, giờ chuyển khoản" />' +
             '<div class="csvh-pw-actions">' +
-              '<button type="button" class="csvh-btn amber" id="csvh-pw-submit">✅ Tôi đã chuyển khoản ' + esc(formatVnd(finalAmount)) + ' — Gửi duyệt</button>' +
+              '<button type="button" class="csvh-btn amber" id="csvh-pw-submit">' + (isMomo ? '✅ Tôi đã chuyển MoMo ' : '✅ Tôi đã chuyển khoản ') + esc(formatVnd(finalAmount)) + ' — Gửi duyệt</button>' +
               '<button type="button" class="csvh-btn primary" id="csvh-pw-recheck">↻ Kiểm tra mở khóa</button>' +
             '</div>' +
             (_bankCfg.contactZalo ? '<small class="csvh-pw-zalo">Hỗ trợ duyệt nhanh Zalo Nguyễn Đức Thịnh: <strong>' + esc(_bankCfg.contactZalo) + '</strong></small>' : '') +
@@ -386,6 +422,17 @@
         '</div>';
 
       overlay.querySelector("#csvh-pw-close").addEventListener("click", closeModal);
+      var noteEl = overlay.querySelector("#csvh-pw-note");
+      if (noteEl) {
+        noteEl.addEventListener("input", function () { draftNote = noteEl.value; });
+      }
+      overlay.querySelectorAll("[data-pay-method]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (noteEl) draftNote = noteEl.value;
+          payMethod = b.getAttribute("data-pay-method") === "momo" ? "momo" : "bank";
+          draw();
+        });
+      });
       overlay.querySelectorAll("[data-copy]").forEach(function (b) {
         b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });
       });
@@ -453,7 +500,11 @@
             submitTxCode = baseTxCode + " " + submitCode;
           }
         }
-        var res = await submitRequest(submitTxCode, overlay.querySelector("#csvh-pw-note").value, finalAmount, submitCode, proofState);
+        var rawNote = overlay.querySelector("#csvh-pw-note").value;
+        var finalNote = window.KETProof && window.KETProof.formatOrderNote
+          ? window.KETProof.formatOrderNote(rawNote, isMomo ? "momo" : "bank")
+          : rawNote;
+        var res = await submitRequest(submitTxCode, finalNote, finalAmount, submitCode, proofState);
         if (res.ok) {
           fbBox.className = "csvh-pw-banner ok";
           fbBox.textContent = "✓ Đã gửi yêu cầu duyệt! Admin/CTV sẽ mở khóa trong vài phút.";
@@ -504,6 +555,7 @@
     SCOPE_KEY: SCOPE_KEY,
     formatVnd: formatVnd,
     getBankConfig: function () { return _bankCfg; },
+    applyPaymentConfig: applyPaymentConfig,
     isAdminReal: isAdminReal,
     isCtvReal: isCtvReal,
     isSimulateFree: function () { return _simulateFree; },

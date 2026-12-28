@@ -77,7 +77,15 @@
       ".kp-lb-title{font-size:0.92rem;font-weight:800;color:#F8FAFC;line-height:1.3;}",
       ".kp-lb-sub{font-size:0.74rem;color:#94A3B8;margin-top:2px;line-height:1.35;word-break:break-word;}",
       ".kp-lb-body{overflow:auto;display:flex;align-items:center;justify-content:center;background:#020617;border-radius:10px;border:1px solid rgba(148,163,184,0.18);padding:0.45rem;max-height:calc(92vh - 96px);}",
-      ".kp-lb-body img{max-width:100%;max-height:calc(92vh - 116px);width:auto;height:auto;border-radius:6px;display:block;object-fit:contain;}"
+      ".kp-lb-body img{max-width:100%;max-height:calc(92vh - 116px);width:auto;height:auto;border-radius:6px;display:block;object-fit:contain;}",
+      ".kp-method-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem;margin:0.6rem 0 0.75rem;box-sizing:border-box;max-width:100%;}",
+      ".kp-method-tab{display:flex;align-items:center;justify-content:center;gap:6px;padding:0.56rem 0.72rem;border-radius:11px;border:1.5px solid rgba(148,163,184,0.34);background:rgba(15,23,42,0.72);color:#E2E8F0;font-family:inherit;font-size:0.81rem;font-weight:700;cursor:pointer;transition:border-color 0.14s ease,background 0.14s ease,color 0.14s ease;min-width:0;text-align:center;line-height:1.25;}",
+      ".kp-method-tab:hover{border-color:#38BDF8;background:rgba(14,165,233,0.14);}",
+      ".kp-method-tab:focus-visible{outline:2px solid #38BDF8;outline-offset:2px;}",
+      ".kp-method-tab.active{border-color:#38BDF8;background:rgba(14,165,233,0.22);color:#FFFFFF;box-shadow:0 0 0 1px rgba(56,189,248,0.35);}",
+      ".kp-method-tab.momo:hover{border-color:#D82D8B;background:rgba(165,0,100,0.18);}",
+      ".kp-method-tab.momo.active{border-color:#EC4899;background:linear-gradient(135deg,#A50064,#D82D8B);color:#FFFFFF;box-shadow:0 0 0 1px rgba(244,114,182,0.45);}",
+      ".kp-momo-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;background:#A50064;color:#FFFFFF;}"
     ].join("\n");
     document.head.appendChild(style);
   }
@@ -520,6 +528,55 @@
     return url;
   }
 
+  function cleanMomoPhone(raw) {
+    return String(raw || "").replace(/\D+/g, "");
+  }
+
+  function isMomoReady(cfg) {
+    if (!cfg || !cfg.momoEnabled) return false;
+    var p = cleanMomoPhone(cfg.momoPhone);
+    return p.length >= 9 && p.length <= 12;
+  }
+
+  function buildMomoQrUrl(cfg, amount, txCode) {
+    if (!cfg) return "";
+    var p = cleanMomoPhone(cfg.momoPhone);
+    if (p.length < 9 || p.length > 12) return "";
+    var params = [
+      "amount=" + encodeURIComponent(String(Number(amount) || 0)),
+      "addInfo=" + encodeURIComponent(String(txCode || ""))
+    ];
+    var name = String(cfg.momoName || cfg.accountName || "").trim();
+    if (name) params.push("accountName=" + encodeURIComponent(name));
+    return "https://img.vietqr.io/image/MOMO-" + encodeURIComponent(p) + "-compact2.png?" + params.join("&");
+  }
+
+  function renderPayMethodTabs(cfg, activeMethod) {
+    ensureStyles();
+    if (!isMomoReady(cfg)) return "";
+    var isMomo = activeMethod === "momo";
+    return (
+      '<div class="kp-method-tabs" role="tablist" aria-label="Chọn phương thức thanh toán">' +
+        '<button type="button" class="kp-method-tab' + (!isMomo ? " active" : "") + '" data-pay-method="bank" role="tab" aria-selected="' + (!isMomo ? "true" : "false") + '">' +
+          '🏦 Ngân hàng (VietQR)' +
+        '</button>' +
+        '<button type="button" class="kp-method-tab momo' + (isMomo ? " active" : "") + '" data-pay-method="momo" role="tab" aria-selected="' + (isMomo ? "true" : "false") + '">' +
+          '📱 Ví MoMo' +
+        '</button>' +
+      '</div>'
+    );
+  }
+
+  function formatOrderNote(noteText, payMethod) {
+    var clean = String(noteText || "").trim();
+    if (payMethod === "momo") {
+      if (!/^\[MoMo\]/i.test(clean)) {
+        clean = clean ? ("[MoMo] " + clean) : "[MoMo]";
+      }
+    }
+    return clean.slice(0, 200);
+  }
+
   window.KETProof = {
     MAX_DATA_URL_LEN: MAX_DATA_URL_LEN,
     isSafeDataUrl: isSafeDataUrl,
@@ -530,6 +587,11 @@
     bindThumbButtons: bindThumbButtons,
     openLightbox: openLightbox,
     closeLightbox: closeLightbox,
-    makeDemoReceiptDataUrl: makeDemoReceiptDataUrl
+    makeDemoReceiptDataUrl: makeDemoReceiptDataUrl,
+    cleanMomoPhone: cleanMomoPhone,
+    isMomoReady: isMomoReady,
+    buildMomoQrUrl: buildMomoQrUrl,
+    renderPayMethodTabs: renderPayMethodTabs,
+    formatOrderNote: formatOrderNote
   };
 })();
