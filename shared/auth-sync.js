@@ -107,6 +107,7 @@
     var p = (location.pathname || "").toLowerCase();
     if (p.indexOf("admin.html") >= 0) return "admin";
     if (p.indexOf("ctv.html") >= 0) return "ctv";
+    if (p.indexOf("payroll.html") >= 0) return "payroll";
     if (p.indexOf("/ket-play") >= 0 || p.indexOf("/web-game") >= 0) return "ket-play";
     if (p.indexOf("/ket-fire") >= 0) return "ket-fire";
     if (p.indexOf("/ket-krunker") >= 0) return "ket-krunker";
@@ -120,14 +121,23 @@
     return "hub";
   }
 
+  function isPortalPage(k) {
+    return k === "admin" || k === "ctv" || k === "payroll";
+  }
+
   function getAdminUrl() {
-    if (pageKey === "hub" || pageKey === "admin" || pageKey === "ctv") return "./admin.html";
+    if (pageKey === "hub" || isPortalPage(pageKey)) return "./admin.html";
     return "../admin.html";
   }
 
   function getCtvUrl() {
-    if (pageKey === "hub" || pageKey === "admin" || pageKey === "ctv") return "./ctv.html";
+    if (pageKey === "hub" || isPortalPage(pageKey)) return "./ctv.html";
     return "../ctv.html";
+  }
+
+  function getPayrollUrl() {
+    if (pageKey === "hub" || isPortalPage(pageKey)) return "./payroll.html";
+    return "../payroll.html";
   }
 
   function isCtvUser(user) {
@@ -560,6 +570,24 @@
       out.history = Object.keys(t3HistMap).map(function (hk) { return t3HistMap[hk]; })
         .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
         .slice(-80);
+      var t3ExBest = Object.assign({}, cloudObj.examBest || {});
+      var t3LocalExBest = localObj.examBest && typeof localObj.examBest === "object" ? localObj.examBest : {};
+      Object.keys(t3LocalExBest).forEach(function (eid) {
+        var lb = t3LocalExBest[eid];
+        var cb = t3ExBest[eid];
+        if (!cb || (Number(lb && lb.totalScore) || 0) >= (Number(cb && cb.totalScore) || 0)) t3ExBest[eid] = lb;
+      });
+      out.examBest = t3ExBest;
+      var t3ExHistMap = Object.create(null);
+      (Array.isArray(cloudObj.examHistory) ? cloudObj.examHistory : []).concat(
+        Array.isArray(localObj.examHistory) ? localObj.examHistory : []
+      ).forEach(function (h) {
+        if (!h) return;
+        t3ExHistMap[String(h.examId || "") + "_" + String(h.ts || 0)] = h;
+      });
+      out.examHistory = Object.keys(t3ExHistMap).map(function (hk) { return t3ExHistMap[hk]; })
+        .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
+        .slice(-80);
       var lPlan = localObj.plan && typeof localObj.plan === "object" ? localObj.plan : null;
       var cPlan = cloudObj.plan && typeof cloudObj.plan === "object" ? cloudObj.plan : null;
       if (lPlan && cPlan) {
@@ -634,11 +662,20 @@
 
   function summarizeToeic300(obj) {
     var hist = obj && Array.isArray(obj.history) ? obj.history : [];
+    var exBest = obj && obj.examBest && typeof obj.examBest === "object" ? obj.examBest : {};
+    var exIds = Object.keys(exBest);
+    var bestExScore = 0;
+    exIds.forEach(function (id) {
+      var sc = Number(exBest[id] && exBest[id].totalScore) || 0;
+      if (sc > bestExScore) bestExScore = sc;
+    });
     return {
       mastered: obj && Array.isArray(obj.masteredWords) ? obj.masteredWords.length : 0,
       completedTopics: obj && Array.isArray(obj.completedTopics) ? obj.completedTopics.length : 0,
       reviewCount: obj && Array.isArray(obj.reviewWords) ? obj.reviewWords.length : 0,
-      quizzes: hist.length
+      quizzes: hist.length,
+      examsDone: exIds.length,
+      bestExamScore: bestExScore
     };
   }
 
@@ -727,7 +764,7 @@
   }
 
   function recordWebVisitTouch() {
-    if (pageKey === "admin" || pageKey === "ctv") return readLocalActivity();
+    if (isPortalPage(pageKey)) return readLocalActivity();
     try {
       var today = getTodayKey();
       var flagKey = "lms_user_visit_session_" + today;
@@ -848,9 +885,10 @@
     var csvhEx = Number(s.quizCsvh && s.quizCsvh.exams) || 0;
     var toeicM = Number(s.toeic300 && s.toeic300.mastered) || 0;
     var toeicQ = Number(s.toeic300 && s.toeic300.quizzes) || 0;
+    var toeicEx = Number(s.toeic300 && s.toeic300.examsDone) || 0;
     var quizTotal = ktdlM + dldlM + csvhM;
     var speakingTotal = sp12L + sp34L;
-    var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests + toeicM;
+    var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests + toeicM + toeicEx;
 
     var days = Array.isArray(act.studyDays) ? act.studyDays.slice() : [];
     var vDays = Array.isArray(act.visitDays) ? act.visitDays.slice() : [];
@@ -1020,6 +1058,7 @@
       csvhEx * 30 +
       toeicM * 2 +
       toeicQ * 15 +
+      toeicEx * 40 +
       sp12L * 4 +
       sp34L * 5 +
       activeDays * 20 +
@@ -1400,7 +1439,7 @@
   }
 
   function renderSetupPill() {
-    if (pageKey === "admin" || pageKey === "ctv") return;
+    if (isPortalPage(pageKey)) return;
     if (sessionStorage.getItem(SETUP_DISMISS_KEY) === "1") return;
     if (pillWrapEl && pillWrapEl.parentNode) pillWrapEl.parentNode.removeChild(pillWrapEl);
 
@@ -1445,6 +1484,7 @@
       : '<span class="ka-avatar" aria-hidden="true">' + escapeHtml(initial) + "</span>";
     var adminLink = isAdminUser(user)
       ? '<a class="ka-menu-item" href="' + escapeHtml(getAdminUrl()) + '">📊 Quản trị &amp; Lượt truy cập</a>'
+        + '<a class="ka-menu-item" href="' + escapeHtml(getPayrollUrl()) + '">💸 Tổng lương &amp; Tất toán CTV</a>'
       : "";
     var ctvLink = (!isAdminUser(user) && isCtvUser(user))
       ? '<a class="ka-menu-item" href="' + escapeHtml(getCtvUrl()) + '">🤝 Cổng CTV · VIP Full</a>'
@@ -1655,7 +1695,7 @@
   }
 
   async function recordPageVisit() {
-    if (!fb || pageKey === "admin" || pageKey === "ctv") return;
+    if (!fb || isPortalPage(pageKey)) return;
     var dayKey = getTodayKey();
     var sessKey = "ket_visit_tracked_" + dayKey + "_" + pageKey;
     if (sessionStorage.getItem(sessKey) === "1") return;
@@ -1849,7 +1889,7 @@
 
     // Reload once if cloud brought newer data into an active game page
     var reloadFlag = "ket_reloaded_" + pageKey;
-    if ((localChanged || switchedAccount) && pageKey !== "hub" && pageKey !== "admin" && pageKey !== "ctv" && sessionStorage.getItem(reloadFlag) !== "1") {
+    if ((localChanged || switchedAccount) && pageKey !== "hub" && !isPortalPage(pageKey) && sessionStorage.getItem(reloadFlag) !== "1") {
       sessionStorage.setItem(reloadFlag, "1");
       await syncNow().catch(function () {});
       location.reload();
@@ -1991,7 +2031,7 @@
           authSettled = true;
           lastAuthDetail = { user: null, isAdmin: false, isCtv: false, ctvStaff: null, ctvError: null, redirectNotice: lastRedirectNotice };
           document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: lastAuthDetail }));
-          if (requireLogin && pageKey !== "admin" && pageKey !== "ctv") {
+          if (requireLogin && !isPortalPage(pageKey)) {
             renderLoginGate(false);
           }
           return;
@@ -2004,7 +2044,7 @@
 
         // On Admin & CTV portals, dispatch ket-auth-user immediately without blocking
         // on full game localStorage/Firestore sync (critical on slow mobile 4G/5G networks!)
-        if (pageKey === "admin" || pageKey === "ctv") {
+        if (isPortalPage(pageKey)) {
           var fastSnap = computeUserSnapshot();
           authSettled = true;
           lastAuthDetail = {
@@ -2041,7 +2081,7 @@
       });
     } catch (err) {
       lastAuthError = err;
-      if (pageKey !== "admin" && pageKey !== "ctv") {
+      if (!isPortalPage(pageKey)) {
         renderLoginGate(true, {
           initialError: "Không tải được Firebase SDK (" + (err && err.message ? err.message : "offline") + "). Kiểm tra kết nối mạng."
         });
@@ -2054,7 +2094,7 @@
     if (!configured) {
       document.dispatchEvent(new CustomEvent("ket-auth-ready", { detail: window.KETAuth }));
       var params = new URLSearchParams(location.search || "");
-      if (params.get("preview_auth") === "1" && pageKey !== "admin" && pageKey !== "ctv") {
+      if (params.get("preview_auth") === "1" && !isPortalPage(pageKey)) {
         renderLoginGate(true);
       }
       renderSetupPill();
@@ -2089,6 +2129,7 @@
     refreshCtvStatus: refreshCtvStatus,
     getAdminUrl: getAdminUrl,
     getCtvUrl: getCtvUrl,
+    getPayrollUrl: getPayrollUrl,
     computeUserSnapshot: computeUserSnapshot,
     computeLeaderboardPayload: computeLeaderboardPayload,
     safePublicDisplayName: safePublicDisplayName,

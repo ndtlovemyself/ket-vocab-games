@@ -47,6 +47,8 @@
       completedTopics: [],
       quizBest: {},
       history: [],
+      examBest: {},
+      examHistory: [],
       accent: "en-US"
     };
     try {
@@ -66,6 +68,8 @@
       if (Array.isArray(raw.completedTopics)) base.completedTopics = raw.completedTopics;
       if (raw.quizBest && typeof raw.quizBest === "object") base.quizBest = raw.quizBest;
       if (Array.isArray(raw.history)) base.history = raw.history;
+      if (raw.examBest && typeof raw.examBest === "object") base.examBest = raw.examBest;
+      if (Array.isArray(raw.examHistory)) base.examHistory = raw.examHistory;
       if (raw.accent === "en-GB" || raw.accent === "en-US") base.accent = raw.accent;
     } catch (_e) {}
     return base;
@@ -299,13 +303,14 @@
       ? '<button type="button" class="tr-btn xs" id="btn-tr-sim-free">' + (window.TOEICPaywall.isSimulateFree() ? "👁 Đang thử Free" : "👁 Xem thử Free") + '</button>'
       : '';
 
+    var examManifest = window.TOEICExamEngine ? window.TOEICExamEngine.getManifest() : { exams: [], targetTotal: 100 };
     return (
       '<header class="tr-topbar">' +
         '<div class="tr-brand">' +
           '<div class="tr-brand-ico" aria-hidden="true">🎯</div>' +
           '<div>' +
-            '<h1>Lộ Trình TOEIC 0–300+ Mất Gốc</h1>' +
-            '<div class="tr-brand-sub">40 Chủ đề · ' + getTotalWordCount().toLocaleString("vi-VN") + ' Từ vựng nền tảng · Học thử 2 bài đầu miễn phí</div>' +
+            '<h1>Lộ Trình TOEIC 0–300+ &amp; Đề IIG</h1>' +
+            '<div class="tr-brand-sub">40 Chủ đề (' + getTotalWordCount().toLocaleString("vi-VN") + ' từ) · ' + examManifest.exams.length + '/' + examManifest.targetTotal + ' Đề thi chuẩn IIG · Free 2 bài &amp; 2 đề đầu</div>' +
           '</div>' +
         '</div>' +
         '<div class="tr-actions">' +
@@ -730,14 +735,26 @@
   function render() {
     var root = document.getElementById("toeic-root");
     if (!root) return;
-    var mainContent = ui.activeTopicId
-      ? renderStudyView()
-      : (ui.tab === "topics" ? renderTopicsTab() : ui.tab === "review" ? renderReviewTab() : ui.tab === "overview" ? renderOverviewTab() : renderRoadmapTab());
+    var examEngine = window.TOEICExamEngine || null;
+    var inExam = Boolean(examEngine && examEngine.isSessionActive());
+    var examManifest = examEngine ? examEngine.getManifest() : { exams: [], targetTotal: 100 };
+
+    var mainContent = inExam
+      ? examEngine.renderRunner()
+      : ui.activeTopicId
+        ? renderStudyView()
+        : (ui.tab === "exams" && examEngine
+          ? examEngine.renderCatalog(prog)
+          : ui.tab === "topics" ? renderTopicsTab()
+          : ui.tab === "review" ? renderReviewTab()
+          : ui.tab === "overview" ? renderOverviewTab()
+          : renderRoadmapTab());
 
     var reviewCount = getUnlockedReviewItems().length;
-    var tabsHtml = !ui.activeTopicId
+    var tabsHtml = (!ui.activeTopicId && !inExam)
       ? '<nav class="tr-tabs" role="tablist" aria-label="Điều hướng Lộ trình TOEIC">' +
           '<button type="button" class="tr-tab ' + (ui.tab === "roadmap" ? "active" : "") + '" data-tab="roadmap" role="tab" aria-selected="' + (ui.tab === "roadmap") + '">🗺 Lộ trình của tôi</button>' +
+          '<button type="button" class="tr-tab ' + (ui.tab === "exams" ? "active" : "") + '" data-tab="exams" role="tab" aria-selected="' + (ui.tab === "exams") + '">📝 Đề thi mẫu IIG (' + examManifest.exams.length + '/' + examManifest.targetTotal + ')</button>' +
           '<button type="button" class="tr-tab ' + (ui.tab === "topics" ? "active" : "") + '" data-tab="topics" role="tab" aria-selected="' + (ui.tab === "topics") + '">📚 40 Chủ đề</button>' +
           '<button type="button" class="tr-tab ' + (ui.tab === "review" ? "active" : "") + '" data-tab="review" role="tab" aria-selected="' + (ui.tab === "review") + '">🔁 Ôn từ yếu' + (reviewCount ? ' (' + reviewCount + ')' : '') + '</button>' +
           '<button type="button" class="tr-tab ' + (ui.tab === "overview" ? "active" : "") + '" data-tab="overview" role="tab" aria-selected="' + (ui.tab === "overview") + '">🏆 4 Giai đoạn</button>' +
@@ -747,12 +764,13 @@
     root.innerHTML =
       renderTopbar() +
       '<main id="toeic-main">' +
-        renderKpis() +
+        (inExam ? '' : renderKpis()) +
         tabsHtml +
         mainContent +
       '</main>';
 
     bindEvents(root);
+    if (examEngine) examEngine.bindEvents(root);
     if (window.LMSTheme && typeof window.LMSTheme.syncButtons === "function") {
       window.LMSTheme.syncButtons();
     }
@@ -1051,6 +1069,15 @@
       }
     }
   });
+
+  if (window.TOEICExamEngine && typeof window.TOEICExamEngine.configure === "function") {
+    window.TOEICExamEngine.configure({
+      render: render,
+      save: saveProgress,
+      openTopic: function (tid) { openTopic(tid, "list"); },
+      getProg: function () { return prog; }
+    });
+  }
 
   if (window.TOEICPaywall && typeof window.TOEICPaywall.onChange === "function") {
     window.TOEICPaywall.onChange(render);

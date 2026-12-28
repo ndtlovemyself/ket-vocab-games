@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="vi" data-ka-page="payroll" data-lms-editorial="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <script src="./shared/frame-guard.js?v=202606sec1"></script>
+  <title>LMS CỦA NDT · Tổng Lương &amp; Tất Toán CTV (25%)</title>
+  <meta name="theme-color" content="#004646" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=202612ic1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=202612ic1" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=202612ic1" />
+  <link rel="shortcut icon" href="./favicon.ico?v=202612ic1" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=202612ic1" />
+  <link rel="manifest" href="./site.webmanifest?v=202612ic1" />
+  <meta name="description" content="LMS CỦA NDT — Trang tổng lương, đối soát hoa hồng 25% và tất toán VietQR riêng cho Super Admin." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="LMS CỦA NDT" />
+  <meta property="og:title" content="LMS CỦA NDT · Tổng Lương &amp; Tất Toán CTV" />
+  <meta property="og:description" content="Bảng tổng lương và tất toán VietQR hoa hồng 25% cho cộng tác viên LMS CỦA NDT." />
+  <meta property="og:image" content="https://lmsndt.ap.vn/shared/og-lms-ndt.png?v=202606og1" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=202606comm1" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=202612ctvmob1" />
+  <script src="./shared/theme-toggle.js?v=202606ui1"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0B1120;
+      --panel: rgba(17, 26, 46, 0.92);
+      --panel-2: rgba(25, 37, 63, 0.85);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --sky: #38BDF8;
+      --amber: #F59E0B;
+      --green: #22C55E;
+      --red: #EF4444;
+      --purple: #A855F7;
+    }
+    body {
+      font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.25rem 1rem 4rem;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+      padding: 1rem 1.25rem; border-radius: 18px;
+      background: var(--panel); border: 1px solid var(--border);
+      margin-bottom: 1.2rem;
+    }
+    .brand-row { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+    .brand-ico {
+      width: 44px; height: 44px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #004646, #0A7D74);
+      font-size: 1.35rem; flex-shrink: 0; color: #FFFFFF;
+    }
+    .brand-title { font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+    .top-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 0.5rem 0.85rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      font-family: inherit; font-size: 0.79rem; font-weight: 700; text-decoration: none;
+      cursor: pointer; transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .btn.xs { padding: 0.32rem 0.6rem; font-size: 0.72rem; border-radius: 8px; }
+    .btn:hover:not(:disabled) { border-color: rgba(56, 189, 248, 0.55); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.primary { background: linear-gradient(180deg, #0A7D74, #004646); border-color: #27C4B5; color: #FFFFFF; }
+    .btn.amber { background: linear-gradient(180deg, #FBBF24, #D97706); border-color: #FDE68A; color: #0F172A; }
+    .btn.green { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.55); color: #86EFAC; }
+    .btn.red { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
+    .btn.active { box-shadow: 0 0 0 2px #0A7D74; }
+    .btn.auto-rf { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.25rem; margin-bottom: 1.15rem;
+    }
+    .banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
+      padding: 0.82rem 1.05rem; border-radius: 14px; margin-bottom: 1rem;
+      font-size: 0.83rem; line-height: 1.45;
+    }
+    .banner.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); color: #FDE68A; }
+    .banner.info { background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #BAE6FD; }
+    .banner.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.45); color: #BBF7D0; }
+    .banner.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(248, 113, 113, 0.45); color: #FECACA; }
+
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .sec-head h2 { font-size: 1.06rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .sec-head small { color: var(--muted); font-size: 0.78rem; }
+
+    .rev-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.85rem; margin-bottom: 1.15rem; }
+    .rev-kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.05rem 1.15rem; position: relative; overflow: hidden; min-width: 0; }
+    .rev-kpi::after { content: ""; position: absolute; inset: 0 auto auto 0; width: 100%; height: 3px; background: var(--accent, var(--green)); }
+    .rev-kpi.sky { --accent: var(--sky); }
+    .rev-kpi.amber { --accent: var(--amber); }
+    .rev-kpi.purple { --accent: var(--purple); }
+    .rev-kpi-lbl { font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .rev-kpi-val { font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; font-size: 1.95rem; font-weight: 800; line-height: 1.15; margin: 0.25rem 0 0.22rem; color: var(--text); }
+    .rev-kpi-sub { font-size: 0.75rem; color: var(--muted); line-height: 1.38; }
+
+    .filter-bar {
+      display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+      margin-bottom: 0.95rem;
+    }
+    .input {
+      background: #0B1222; border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 0.5rem 0.78rem; font-family: inherit; font-size: 0.82rem; outline: none;
+    }
+    .input:focus { border-color: var(--sky); }
+    .input.search { flex: 1; min-width: 210px; }
+    .pill-group { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 0.42rem 0.75rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--muted); font-family: inherit; font-size: 0.75rem; font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.active { background: #004646; border-color: #27C4B5; color: #FFFFFF; }
+
+    .rev-chart-wrap {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.65rem;
+      align-items: end; height: 170px; padding: 1.2rem 0.6rem 0.4rem;
+      border-radius: 13px; background: rgba(9, 14, 26, 0.5); border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .rev-bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; min-width: 0; }
+    .rev-bar-val { font-size: 0.68rem; font-weight: 700; color: #86EFAC; min-height: 14px; white-space: nowrap; }
+    .rev-bar-track { width: 100%; max-width: 56px; flex: 1; display: flex; align-items: flex-end; justify-content: center; }
+    .rev-bar-fill { width: 100%; min-height: 4px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #27C4B5, #004646); }
+    .rev-bar-fill.selected { background: linear-gradient(180deg, #FDE047, #D97706); }
+    .rev-bar-lbl { font-size: 0.69rem; color: var(--muted); white-space: nowrap; }
+
+    .tbl-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 0.8rem; }
+    table.compact { min-width: 520px; }
+    th, td { padding: 0.66rem 0.72rem; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.14); vertical-align: middle; }
+    th { background: rgba(15, 23, 42, 0.92); color: #CBD5E1; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.35px; white-space: nowrap; }
+    tr.detail-row td { background: rgba(9, 14, 26, 0.68); padding: 0.85rem; }
+    .empty-row { text-align: center; color: var(--muted); padding: 1.35rem !important; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 800; white-space: nowrap; }
+    .badge.approved { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.5); color: #86EFAC; }
+    .badge.pending { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #BAE6FD; }
+    .badge.rejected { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.5); color: #FECACA; }
+    .badge.ref-tag { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7DD3FC; font-family: "JetBrains Mono", monospace; font-size: 0.64rem; }
+    .badge.vip { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
+    .badge.ktdl { background: rgba(20, 184, 166, 0.2); border: 1px solid rgba(45, 212, 191, 0.55); color: #99F6E4; }
+    .badge.dldl { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
+    .badge.sp12 { background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #A7F3D0; }
+    .badge.sp34 { background: rgba(236, 72, 153, 0.22); border: 1px solid rgba(244, 114, 182, 0.55); color: #FBCFE8; }
+    .badge.csvh { background: rgba(190, 18, 60, 0.25); border: 1px solid rgba(251, 113, 133, 0.6); color: #FECDD3; }
+    .badge.toeic { background: rgba(14, 165, 233, 0.22); border: 1px solid rgba(56, 189, 248, 0.6); color: #BAE6FD; }
+    .badge.combo { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.55); color: #FECACA; }
+    .badge.admin-ro { background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.35); color: #CBD5E1; }
+
+    .qr-preview-box { background: #FFFFFF; color: #0F172A; border-radius: 12px; padding: 0.7rem; text-align: center; }
+    .qr-preview-box img { width: 100%; border-radius: 6px; display: block; }
+    .qr-preview-box small { display: block; font-size: 0.7rem; font-weight: 700; color: #334155; margin-top: 4px; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .auth-card { max-width: 470px; margin: 3rem auto; text-align: center; padding: 2rem 1.75rem; }
+    .auth-card h2 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+    .auth-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.2rem; }
+    .hidden { display: none !important; }
+    .stl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin: 0.85rem 0 0.45rem; }
+    .stl-chk { width: 16px; height: 16px; cursor: pointer; accent-color: #004646; }
+    .field-note { margin-top: 0.75rem; font-size: 0.77rem; color: var(--muted); line-height: 1.45; }
+
+    /* Editorial Light/Dark contrast fixes */
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .rev-chart-wrap {
+      background: #F4F1E8; border-color: #D7D1C2;
+    }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .rev-bar-val { color: #004646; }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .input {
+      background: #FFFFFF; color: #162220; border-color: #CFC8B8;
+    }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) tr.detail-row td {
+      background: #F6F3EB;
+    }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) th {
+      background: #EDE8DC; color: #2D3E3B;
+    }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .pill-btn {
+      background: #FFFFFF; color: #364B47; border-color: #CFC8B8;
+    }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .pill-btn.active {
+      background: #004646; color: #FFFFFF; border-color: #004646;
+    }
+    html[data-lms-editorial="1"][data-theme="dark"] .input {
+      background: #141D1C; color: #ECF5F3; border-color: #314845;
+    }
+    html[data-lms-editorial="1"][data-theme="dark"] .rev-chart-wrap {
+      background: #141D1C; border-color: #2E423F;
+    }
+    html[data-lms-editorial="1"][data-theme="dark"] tr.detail-row td {
+      background: #121A19;
+    }
+
+    /* Printable A4 Payroll Slip */
+    #payroll-print-slip { display: none; }
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; padding: 0 !important; }
+      .wrap, #pr-settle-modal, .ka-user-pill-wrap, #kp-lightbox { display: none !important; }
+      #payroll-print-slip {
+        display: block !important;
+        font-family: "Be Vietnam Pro", Arial, sans-serif;
+        color: #111827;
+        padding: 16px 20px;
+      }
+      #payroll-print-slip h1 { font-size: 20px; margin-bottom: 4px; color: #004646; }
+      #payroll-print-slip .ps-meta { font-size: 12px; color: #374151; margin-bottom: 12px; line-height: 1.5; }
+      #payroll-print-slip .ps-box { border: 1px solid #D1D5DB; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; }
+      #payroll-print-slip table { width: 100%; border-collapse: collapse; min-width: 0; font-size: 11px; margin-top: 8px; }
+      #payroll-print-slip th, #payroll-print-slip td { border: 1px solid #D1D5DB; padding: 5px 6px; color: #111827; background: #FFFFFF; }
+      #payroll-print-slip th { background: #F3F4F6; }
+      #payroll-print-slip .ps-sign { display: flex; justify-content: space-between; margin-top: 28px; font-size: 12px; text-align: center; }
+    }
+
+    @media (max-width: 1024px) {
+      .rev-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      body { padding: 0.75rem 0.6rem 3rem; }
+      .topbar { padding: 0.85rem; }
+      .brand-title { font-size: 1.18rem; }
+      .rev-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+      .rev-chart-wrap { gap: 4px; height: 150px; }
+      .rev-bar-val { font-size: 0.58rem; }
+      .rev-bar-lbl { font-size: 0.62rem; }
+      .input.search { min-width: 0; width: 100%; }
+      .filter-bar > select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-ico" aria-hidden="true">💸</div>
+        <div>
+          <div class="brand-title">LMS Của NDT · TỔNG LƯƠNG &amp; TẤT TOÁN CTV</div>
+          <div class="brand-sub" id="hdr-sub">Đang kiểm tra kết nối Firebase...</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="./admin.html">← Quản trị chính</a>
+        <a class="btn" href="./ctv.html">🤝 Trang CTV</a>
+        <a class="btn" href="./index.html">🏠 LMS Của NDT</a>
+        <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
+        <button type="button" class="btn hidden" id="btn-refresh">↻ Làm mới</button>
+        <button type="button" class="btn green auto-rf hidden" id="btn-auto-refresh" aria-pressed="true" title="Tự động làm mới dữ liệu mỗi 2 phút (bấm để bật/tắt)">⏱ Tự làm mới: 02:00</button>
+        <button type="button" class="btn green hidden" id="btn-export-summary-csv">⬇ CSV tổng lương</button>
+        <button type="button" class="btn hidden" id="btn-export-orders-csv">⬇ CSV chi tiết đơn</button>
+        <button type="button" class="btn hidden" id="btn-signout">↪ Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- SETUP MODE PANEL (when Firebase is not configured) -->
+    <section id="setup-section" class="panel hidden">
+      <div class="banner warn" style="margin-bottom:0;">
+        <div>
+          <strong>⚠ Chưa kết nối Firebase thật.</strong> Trang Tổng lương dùng chung dữ liệu <code>ctv_staff</code>, <code>payment_requests</code> và <code>ctv_settlements</code> trên Firestore (không cần sửa Rules).
+        </div>
+        <button type="button" class="btn amber" id="btn-toggle-demo">👁 Xem thử Bảng Lương (Dữ liệu mẫu)</button>
+      </div>
+    </section>
+
+    <!-- SUPER ADMIN AUTH GATE -->
+    <section id="auth-gate-section" class="panel auth-card hidden">
+      <h2 id="ag-title">Đăng nhập Google Super Admin</h2>
+      <p id="ag-desc">Trang Tổng lương &amp; Tất toán CTV chỉ dành cho tài khoản quản trị chính đã khai báo trong hệ thống.</p>
+      <button type="button" class="ka-google-btn" id="btn-admin-google">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+        </svg>
+        <span>Đăng nhập bằng Google</span>
+      </button>
+      <div id="ag-ctv-jump" class="banner ok hidden" style="margin-top:0.85rem;margin-bottom:0;text-align:left;">
+        <span>🤝 Tài khoản của bạn là <strong>CTV</strong>. Hãy vào Cổng CTV để xem đơn chờ duyệt và cập nhật VietQR nhận lương.</span>
+        <a class="btn primary" href="./ctv.html">Vào Cổng CTV →</a>
+      </div>
+      <div id="ag-err" class="banner err hidden" style="margin-top:1rem;margin-bottom:0;text-align:left;"></div>
+    </section>
+
+    <!-- MAIN PAYROLL DASHBOARD -->
+    <main id="payroll-dashboard" class="hidden">
+      <div id="demo-banner" class="banner info hidden">
+        <span><strong>👁 ĐANG XEM DỮ LIỆU MẪU BẢNG LƯƠNG</strong> — Thao tác lọc kỳ, xem bill, bật/tắt đơn tất toán và quét VietQR chạy trong bộ nhớ (không chạm Firestore thật).</span>
+        <button type="button" class="btn xs" id="btn-close-demo">Ẩn dữ liệu mẫu</button>
+      </div>
+      <div id="pay-msg" class="banner hidden"></div>
+
+      <!-- 4 KPI CARDS -->
+      <section class="rev-kpi-grid" aria-label="Tổng quan lương và hoa hồng CTV">
+        <article class="rev-kpi amber">
+          <div class="rev-kpi-lbl">Tổng lương chờ tất toán</div>
+          <div class="rev-kpi-val" id="pr-kpi-unpaid">0đ</div>
+          <div class="rev-kpi-sub" id="pr-kpi-unpaid-sub">0 đơn · 0 CTV chờ trả · 25%/đơn</div>
+        </article>
+        <article class="rev-kpi">
+          <div class="rev-kpi-lbl">Tổng đã tất toán</div>
+          <div class="rev-kpi-val" id="pr-kpi-paid">0đ</div>
+          <div class="rev-kpi-sub" id="pr-kpi-paid-sub">0 đợt đã chuyển khoản</div>
+        </article>
+        <article class="rev-kpi sky">
+          <div class="rev-kpi-lbl">Hoa hồng kỳ đang chọn</div>
+          <div class="rev-kpi-val" id="pr-kpi-period">0đ</div>
+          <div class="rev-kpi-sub" id="pr-kpi-period-sub">0 đơn CTV duyệt · doanh thu 0đ</div>
+        </article>
+        <article class="rev-kpi purple">
+          <div class="rev-kpi-lbl">CTV sẵn sàng VietQR</div>
+          <div class="rev-kpi-val" id="pr-kpi-qr-ready">0/0</div>
+          <div class="rev-kpi-sub" id="pr-kpi-qr-sub">0 CTV có lương chưa cài QR</div>
+        </article>
+      </section>
+
+      <!-- 6-MONTH COMMISSION CHART -->
+      <section class="panel" aria-label="Biểu đồ hoa hồng CTV 6 tháng gần nhất">
+        <div class="sec-head">
+          <h2>📊 Biểu đồ Hoa Hồng CTV (25%) — 6 Tháng Gần Nhất</h2>
+          <small id="pr-chart-sub">Chỉ tính đơn do CTV duyệt (không tính đơn Admin tự duyệt)</small>
+        </div>
+        <div class="rev-chart-wrap" id="pr-chart-6m"></div>
+      </section>
+
+      <!-- PAYROLL LEDGER -->
+      <section class="panel" aria-label="Bảng tổng lương cộng tác viên">
+        <div class="sec-head">
+          <h2>🧾 Bảng Tổng Lương Cộng Tác Viên (25% / Đơn Duyệt)</h2>
+          <small id="pr-ledger-count">0 CTV</small>
+        </div>
+        <div class="filter-bar">
+          <select id="pr-period-select" class="input" aria-label="Chọn kỳ đối soát">
+            <option value="unpaid" selected>Đơn chưa tất toán (Mặc định)</option>
+            <option value="cur_month">Tháng này</option>
+            <option value="prev_month">Tháng trước</option>
+            <option value="all">Tất cả thời gian</option>
+          </select>
+          <div class="pill-group" role="group" aria-label="Lọc nhanh CTV">
+            <button type="button" class="pill-btn active" data-pr-filter="all">Tất cả CTV</button>
+            <button type="button" class="pill-btn" data-pr-filter="unpaid_only">Có lương cần trả</button>
+            <button type="button" class="pill-btn" data-pr-filter="missing_qr">Chưa cài VietQR</button>
+          </div>
+          <input type="search" id="pr-search" class="input search" placeholder="Tìm theo tên CTV, Gmail, mã giới thiệu hoặc STK..." />
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Cộng tác viên</th>
+                <th>Tài khoản nhận lương (VietQR)</th>
+                <th>Đơn kỳ chọn / Doanh thu</th>
+                <th>Chưa tất toán (25%)</th>
+                <th>Đã tất toán</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="pr-ctv-tbody"></tbody>
+          </table>
+        </div>
+        <p class="field-note">
+          💡 <strong>Đồng bộ 2 chiều với trang Quản trị:</strong> Bấm <strong>📱 QR &amp; Tất toán</strong> để chọn từng đơn hoặc chốt toàn bộ đơn chưa trả của CTV, quét mã VietQR tự điền đúng số tiền &amp; nội dung CK, rồi lưu lịch sử tất toán (dùng chung <code>ctv_settlements</code> &amp; <code>payment_requests</code> với <code>admin.html</code>).
+        </p>
+      </section>
+
+      <!-- SETTLEMENT HISTORY -->
+      <section class="panel" aria-label="Lịch sử các đợt đã tất toán">
+        <div class="sec-head">
+          <h2>📜 Lịch Sử Các Đợt Đã Tất Toán</h2>
+          <input type="search" id="pr-hist-search" class="input" style="min-width:220px;max-width:100%;" placeholder="Tìm trong lịch sử tất toán..." />
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Cộng tác viên</th>
+                <th>Số đơn</th>
+                <th>Doanh thu duyệt</th>
+                <th>Hoa hồng 25%</th>
+                <th>Ngân hàng / STK</th>
+                <th>Ghi chú</th>
+                <th>Phiếu lương</th>
+              </tr>
+            </thead>
+            <tbody id="pr-history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- VIETQR SETTLEMENT MODAL (with per-order checkboxes) -->
+  <div id="pr-settle-modal" class="settle-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pr-settle-title">
+    <div class="settle-modal-card">
+      <div class="sec-head" style="margin-bottom:0.75rem;">
+        <div>
+          <h2 id="pr-settle-title">📱 Quét VietQR &amp; Tất Toán Lương CTV</h2>
+          <small id="pr-settle-ctv">—</small>
+        </div>
+        <button type="button" class="btn xs" id="btn-close-settle-x" aria-label="Đóng">✕</button>
+      </div>
+      <div id="pr-settle-summary" class="settle-amount-box"></div>
+      <div class="settle-grid">
+        <div id="pr-settle-bank-meta" class="settle-bank-meta"></div>
+        <div class="qr-preview-box">
+          <img id="pr-settle-qr-img" src="" alt="Mã VietQR trả lương CTV" class="hidden" />
+          <div id="pr-settle-qr-empty" class="settle-qr-empty">CTV chưa thiết lập tài khoản ngân hàng / VietQR trên trang ctv.html.</div>
+          <small id="pr-settle-qr-lbl">Chưa có VietQR</small>
+        </div>
+      </div>
+
+      <div class="stl-toolbar">
+        <strong style="font-size:0.82rem;">Chọn đơn cần chốt tất toán trong đợt này</strong>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+          <button type="button" class="btn xs" id="btn-stl-select-all">Chọn tất cả</button>
+          <button type="button" class="btn xs" id="btn-stl-select-cur-month">Chỉ tháng này</button>
+          <button type="button" class="btn xs" id="btn-stl-clear-all">Bỏ chọn</button>
+        </div>
+      </div>
+      <div class="tbl-scroll" style="max-height:200px;overflow-y:auto;margin-bottom:0.8rem;">
+        <table class="compact comm-detail-tbl">
+          <thead>
+            <tr>
+              <th style="width:36px;">Chọn</th>
+              <th>Thời gian</th>
+              <th>Học viên / Gói</th>
+              <th>Mã CK</th>
+              <th>Tiền đơn</th>
+              <th>25%</th>
+            </tr>
+          </thead>
+          <tbody id="pr-settle-orders-body"></tbody>
+        </table>
+      </div>
+      <div class="field" style="margin-bottom:0.85rem;">
+        <label for="pr-settle-note">Ghi chú chuyển khoản / đợt lương (tùy chọn)</label>
+        <input type="text" id="pr-settle-note" class="input" maxlength="160" placeholder="VD: Đã CK MB · Lương CTV đợt T12/2026" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;flex-wrap:wrap;">
+        <button type="button" class="btn" id="btn-close-settle">Đóng</button>
+        <button type="button" class="btn" id="btn-print-slip">🖨 In phiếu lương</button>
+        <button type="button" class="btn green" id="btn-confirm-settle">✓ Xác nhận đã CK &amp; Tất toán</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- A4 PRINTABLE PAYROLL SLIP -->
+  <div id="payroll-print-slip" aria-hidden="true"></div>
+
+  <script src="./shared/firebase-config.js?v=202605live"></script>
+  <script src="./shared/auth-sync.js?v=202612pay1"></script>
+  <script src="./shared/payment-proof.js?v=202606proof1"></script>
+  <script src="./shared/payroll-page.js?v=202612pay1"></script>
+</body>
+</html>

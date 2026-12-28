@@ -807,3 +807,384 @@ html, body {
   .tr-pw-qr-grid { grid-template-columns: 1fr; }
   .tr-pw-qr-box { max-width: 240px; margin: 0 auto; width: 100%; }
 }
+
+/* ============================================================
+   TOEIC IIG FULL SAMPLE EXAMS (100 QUESTIONS · 7 PARTS)
+   ============================================================ */
+.te-progress-banner {
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--tr-accent-soft);
+  border: 1px solid rgba(10, 125, 116, 0.25);
+  margin-bottom: 0.9rem;
+}
+.te-pb-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  margin-bottom: 0.45rem;
+}
+.te-mini-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 0.95rem;
+}
+.te-mini-kpis > div {
+  background: var(--tr-surface-soft);
+  border: 1px solid var(--tr-line);
+  border-radius: 13px;
+  padding: 0.7rem 0.85rem;
+}
+.te-mini-kpis small { display: block; font-size: 0.72rem; color: var(--tr-muted); font-weight: 700; }
+.te-mini-kpis strong { font-family: var(--ff-display); font-size: 1.25rem; color: var(--tr-accent); }
+
+.te-exam-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: var(--tr-surface-soft);
+  border: 1px solid var(--tr-line);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.te-exam-card:hover { transform: translateY(-2px); border-color: var(--tr-accent); }
+.te-exam-card.locked { opacity: 0.9; }
+.te-part-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.te-part-chips span {
+  font-family: var(--ff-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--tr-cream);
+  color: var(--tr-ink-soft);
+}
+.te-card-score { font-size: 0.78rem; color: var(--tr-muted); }
+.te-card-score strong { color: var(--tr-accent); }
+
+/* Active Exam Sticky Bar */
+.te-sticky-bar {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  border-radius: 16px;
+  background: var(--tr-surface);
+  border: 1px solid var(--tr-line);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+  margin-bottom: 0.85rem;
+}
+.te-sb-left { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.te-sb-left strong { display: block; font-size: 0.92rem; line-height: 1.25; }
+.te-sb-left small { display: block; font-size: 0.74rem; color: var(--tr-muted); }
+.te-sb-right { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.te-timer {
+  font-family: var(--ff-mono);
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 0.34rem 0.7rem;
+  border-radius: 10px;
+  background: var(--tr-accent-soft);
+  color: var(--tr-accent);
+  border: 1px solid rgba(10, 125, 116, 0.3);
+}
+.te-timer.urgent { background: var(--tr-red-bg); color: var(--tr-red); border-color: var(--tr-red); }
+
+.te-part-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.te-runner-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 1rem;
+  align-items: start;
+}
+.te-questions-col { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+
+.te-q-card, .te-group-card {
+  background: var(--tr-surface);
+  border: 1px solid var(--tr-line);
+  border-radius: 18px;
+  padding: 1.05rem;
+}
+.te-group-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.te-group-head h3 { font-family: var(--ff-display); font-size: 1.02rem; margin-top: 4px; }
+.te-group-qs { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 0.85rem; }
+.te-sub-q {
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--tr-line);
+}
+.te-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.55rem;
+}
+.te-q-num {
+  font-family: var(--ff-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--tr-accent);
+}
+.te-q-stem {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.55;
+  margin-bottom: 0.65rem;
+}
+
+/* Part 1 SVG & Audio */
+.te-p1-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+.te-p1-figure {
+  margin: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--tr-line);
+  background: var(--tr-surface-soft);
+}
+.te-p1-svg { width: 100%; height: auto; display: block; color: var(--tr-ink); }
+.te-p1-cue {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--tr-muted);
+  border-top: 1px solid var(--tr-line);
+}
+.te-audio-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+.te-audio-hint { font-size: 0.76rem; color: var(--tr-muted); }
+.tr-btn.playing { background: #D97706 !important; border-color: #F59E0B !important; color: #FFFFFF !important; }
+
+/* Options */
+.te-opts-list { display: grid; grid-template-columns: 1fr; gap: 0.45rem; }
+.te-opt-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.62rem 0.8rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--tr-line);
+  background: var(--tr-surface-soft);
+  color: var(--tr-ink);
+  font-family: inherit;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.te-opt-btn:hover:not(:disabled) { border-color: var(--tr-accent); background: var(--tr-accent-soft); }
+.te-opt-btn.selected { border-color: #0284C7; background: var(--tr-blue-bg); font-weight: 700; }
+.te-opt-btn.correct { border-color: var(--tr-green); background: var(--tr-green-bg); color: var(--tr-green); font-weight: 700; }
+.te-opt-btn.wrong { border-color: var(--tr-red); background: var(--tr-red-bg); color: var(--tr-red); }
+.te-opt-ltr {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--ff-mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  background: var(--tr-cream);
+  color: var(--tr-ink);
+}
+.te-opt-btn.selected .te-opt-ltr { background: #0284C7; color: #FFFFFF; }
+.te-opt-btn.correct .te-opt-ltr { background: var(--tr-green); color: #FFFFFF; }
+.te-opt-btn.wrong .te-opt-ltr { background: var(--tr-red); color: #FFFFFF; }
+
+/* Passages & Graphics */
+.te-docs-stack { display: flex; flex-direction: column; gap: 0.7rem; }
+.te-passage-box {
+  padding: 0.9rem 1rem;
+  border-radius: 13px;
+  background: var(--tr-surface-soft);
+  border: 1px solid var(--tr-line);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+.te-doc-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
+.te-doc-meta { font-size: 0.76rem; color: var(--tr-muted); margin-bottom: 0.5rem; padding-bottom: 0.45rem; border-bottom: 1px solid var(--tr-line); }
+.te-blank-tag {
+  display: inline-block;
+  font-family: var(--ff-mono);
+  font-weight: 800;
+  font-size: 0.8rem;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--tr-amber-bg);
+  color: var(--tr-amber);
+  border: 1px solid var(--tr-amber-line);
+}
+.te-graphic-box {
+  margin-bottom: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: var(--tr-surface-soft);
+  border: 1px solid var(--tr-line);
+}
+.te-graphic-title { font-size: 0.8rem; font-weight: 800; margin-bottom: 0.45rem; color: var(--tr-accent); }
+.te-graphic-scroll { overflow-x: auto; }
+.te-graphic-scroll table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
+.te-graphic-scroll th, .te-graphic-scroll td { padding: 0.4rem 0.55rem; border: 1px solid var(--tr-line); text-align: left; }
+.te-graphic-scroll th { background: var(--tr-cream); font-weight: 700; }
+
+/* Explanations & Scripts */
+.te-exp-box, .te-script-details {
+  margin-top: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: var(--tr-surface-soft);
+  border: 1px solid var(--tr-line);
+  font-size: 0.81rem;
+  line-height: 1.55;
+}
+.te-script-details summary { cursor: pointer; font-weight: 800; color: var(--tr-accent); }
+.te-script-lines { margin-top: 0.45rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.te-ans-line { color: var(--tr-green); font-weight: 700; }
+.te-vi-note { margin-top: 0.45rem; color: var(--tr-muted); font-size: 0.79rem; }
+.te-exp-txt { margin-top: 0.4rem; color: var(--tr-ink); }
+.te-empty-note { padding: 1.5rem; text-align: center; color: var(--tr-muted); background: var(--tr-surface); border-radius: 16px; border: 1px solid var(--tr-line); }
+
+/* Answer Sheet Sidebar */
+.te-sheet-col { position: sticky; top: 4.8rem; }
+.te-sheet-card {
+  background: var(--tr-surface);
+  border: 1px solid var(--tr-line);
+  border-radius: 16px;
+  padding: 0.85rem;
+}
+.te-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
+  font-size: 0.82rem;
+}
+.te-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.te-sheet-cell {
+  height: 29px;
+  border-radius: 7px;
+  border: 1px solid var(--tr-line);
+  background: var(--tr-surface-soft);
+  color: var(--tr-ink-soft);
+  font-family: var(--ff-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.te-sheet-cell.cur-part { border-color: var(--tr-accent); }
+.te-sheet-cell.done { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+.te-sheet-cell.ok { background: var(--tr-green); color: #FFFFFF; border-color: var(--tr-green); }
+.te-sheet-cell.bad { background: var(--tr-red); color: #FFFFFF; border-color: var(--tr-red); }
+.te-sheet-cell.flag { box-shadow: inset 0 0 0 2px #F59E0B; }
+.te-sheet-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+  font-size: 0.7rem;
+  color: var(--tr-muted);
+}
+.te-sheet-legend .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.te-sheet-legend .dot.done { background: #0284C7; }
+.te-sheet-legend .dot.flag { background: #F59E0B; }
+.te-sheet-legend .dot.ok { background: var(--tr-green); }
+.te-sheet-legend .dot.bad { background: var(--tr-red); }
+
+/* Result & Diagnostics */
+.te-score-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+.te-score-hero h2 { font-family: var(--ff-display); font-size: 1.25rem; margin: 0.35rem 0 0.2rem; }
+.te-score-cards { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.te-score-pill {
+  padding: 0.65rem 0.9rem;
+  border-radius: 14px;
+  background: var(--tr-surface-soft);
+  border: 1px solid var(--tr-line);
+  min-width: 112px;
+  text-align: center;
+}
+.te-score-pill.total { background: #004646; color: #FFFFFF; border-color: #004646; }
+:root[data-theme="dark"] .te-score-pill.total { background: #2DD4BF; color: #052623; border-color: #5EEAD4; }
+.te-score-pill small { display: block; font-size: 0.7rem; opacity: 0.85; font-weight: 700; }
+.te-score-pill strong { font-family: var(--ff-display); font-size: 1.45rem; }
+.te-score-pill strong span { font-size: 0.78rem; opacity: 0.75; }
+.te-diag-grid { display: flex; flex-direction: column; gap: 0.45rem; }
+.te-diag-row {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr) 92px;
+  gap: 0.65rem;
+  align-items: center;
+  font-size: 0.79rem;
+}
+.te-diag-val { text-align: right; font-family: var(--ff-mono); font-size: 0.76rem; }
+
+@media (max-width: 960px) {
+  .te-runner-layout { grid-template-columns: 1fr; }
+  .te-sheet-col { display: none; position: static; }
+  .te-sheet-col.open { display: block; }
+  .te-p1-grid { grid-template-columns: 1fr; }
+  .te-mini-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .te-diag-row { grid-template-columns: 125px minmax(0, 1fr) 74px; font-size: 0.73rem; }
+  .te-sticky-bar { position: static; }
+}

@@ -2025,7 +2025,7 @@
               '<div class="detail-card"><strong>🗺 Địa lý Du lịch VN</strong>Thuộc: ' + (qd.mastered || 0) + '/135 câu<br>Sai tồn: ' + (qd.wrong || 0) + ' · TB cao nhất: ' + (qd.bestAvg || 0) + '%<br>Lượt làm: ' + (qd.attempts || 0) + '</div>' +
               '<div class="detail-card"><strong>🗣 Speaking TA 1–2</strong>Thuộc: ' + (s12.learned || 0) + '/65 mục<br>Đã lưu: ' + (s12.bookmarked || 0) + '</div>' +
               '<div class="detail-card"><strong>🎙 Speaking TA 3–4</strong>Thuộc: ' + (s34.learned || 0) + '/50 đề<br>Đã lưu: ' + (s34.bookmarked || 0) + '</div>' +
-              '<div class="detail-card"><strong>🎯 TOEIC 0–300+</strong>Thuộc: ' + (t3.mastered || 0) + '/1.034 từ<br>Chủ đề xong: ' + (t3.completedTopics || 0) + '/40 · Quiz: ' + (t3.quizzes || 0) + '</div>' +
+              '<div class="detail-card"><strong>🎯 TOEIC 0–300+</strong>Thuộc: ' + (t3.mastered || 0) + '/1.034 từ · ' + (t3.completedTopics || 0) + '/40 chủ đề<br>Đề IIG: ' + (t3.examsDone || 0) + ' đề · Cao nhất: ' + (t3.bestExamScore ? (t3.bestExamScore + '/990') : '—') + '</div>' +
             '</div></td></tr>';
           }
         });

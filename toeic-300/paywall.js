@@ -306,8 +306,8 @@
     document.body.appendChild(overlay);
 
     var triggerReason = opts.topicTitle
-      ? ('Chủ đề <strong>#' + String(opts.topicNum || "").padStart(2, "0") + " · " + esc(opts.topicTitle) + '</strong> thuộc gói Full 40 chủ đề TOEIC 0–300+.')
-      : 'Bạn đang học thử miễn phí <strong>2 chủ đề đầu tiên (62 từ)</strong>.';
+      ? ('Nội dung <strong>' + esc(opts.topicTitle) + '</strong> thuộc gói Full TOEIC 0–300+ (40 chủ đề + Kho 100 đề chuẩn IIG).')
+      : 'Bạn đang học thử miễn phí <strong>2 chủ đề đầu tiên (62 từ) &amp; 2 đề thi mẫu chuẩn IIG</strong>.';
 
     function draw() {
       var baseTxCode = getTxCode();
@@ -357,7 +357,7 @@
             '<button type="button" class="tr-btn xs" id="tr-pw-close" aria-label="Đóng">✕</button>' +
           '</div>' +
           '<div class="tr-pw-reason">' +
-            triggerReason + ' Mở khóa <strong>trọn bộ 40 chủ đề (1.034 từ vựng TOEIC nền tảng chia 4 giai đoạn)</strong> kèm tạo lộ trình theo ngày, Flashcard 3D, Trắc nghiệm, Nghe phản xạ US/UK &amp; kho ôn từ yếu — chỉ <strong>60.000đ trọn đời</strong>.' +
+            triggerReason + ' Mở khóa <strong>trọn bộ 40 chủ đề (1.034 từ TOEIC chia 4 giai đoạn) + Toàn bộ kho Đề thi mẫu chuẩn IIG (100 câu/đề · đủ 7 Parts · tự cập nhật +10 đề mỗi tuần tới đủ 100 đề)</strong> — chỉ <strong>60.000đ trọn đời</strong>.' +
           '</div>' +
           loginWarn +
           statusHtml +
