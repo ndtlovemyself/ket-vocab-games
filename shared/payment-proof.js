@@ -339,16 +339,16 @@
           '</div>';
       } else {
         bodyHtml =
-          '<div class="kp-drop' + (stateRef.error ? " err" : "") + '" id="' + esc(idPrefix) + '-proof-drop" role="button" tabindex="0" aria-label="Chọn ảnh minh chứng chuyển khoản">' +
+          '<div class="kp-drop' + (stateRef.error ? " err" : "") + '" id="' + esc(idPrefix) + '-proof-drop" role="button" tabindex="0" aria-label="Chọn ảnh minh chứng chuyển tiền MoMo">' +
             '<div class="kp-drop-ico" aria-hidden="true">🧾</div>' +
-            '<div class="kp-drop-main">Chọn ảnh bill CK, kéo thả hoặc nhấn Ctrl+V để dán</div>' +
+            '<div class="kp-drop-main">Chọn ảnh bill chuyển tiền MoMo, kéo thả hoặc nhấn Ctrl+V để dán</div>' +
             '<div class="kp-drop-sub">Hỗ trợ JPG, PNG, WEBP · Tự động nén nhẹ để duyệt nhanh</div>' +
           '</div>';
       }
 
       containerEl.innerHTML =
         '<div class="kp-wrap">' +
-          '<label class="kp-label" for="' + esc(inputId) + '">📸 Minh chứng chuyển khoản <span class="kp-req">*Bắt buộc</span></label>' +
+          '<label class="kp-label" for="' + esc(inputId) + '">📸 Minh chứng chuyển tiền MoMo <span class="kp-req">*Bắt buộc</span></label>' +
           '<input type="file" accept="image/*" id="' + esc(inputId) + '" class="kp-file-input" />' +
           bodyHtml +
           (stateRef.busy ? '<div class="kp-busy-txt">⏳ Đang nén ảnh...</div>' : '') +
@@ -453,16 +453,22 @@
     ctx.fillStyle = "#F8FAFC";
     ctx.fillRect(0, 0, 420, 600);
 
+    var isCustomBank = Boolean(info.bank && !/momo/i.test(String(info.bank)));
     var grad = ctx.createLinearGradient(0, 0, 420, 145);
-    grad.addColorStop(0, "#0B3B8C");
-    grad.addColorStop(1, "#0EA5E9");
+    if (isCustomBank) {
+      grad.addColorStop(0, "#0B3B8C");
+      grad.addColorStop(1, "#0EA5E9");
+    } else {
+      grad.addColorStop(0, "#A50064");
+      grad.addColorStop(1, "#D82D8B");
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 420, 145);
 
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "bold 22px system-ui, Segoe UI, sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(String(info.bank || "MBBank") + " · eBanking", 210, 48);
+    ctx.fillText(isCustomBank ? (String(info.bank) + " · eBanking") : "Ví MoMo · Chuyển tiền", 210, 48);
 
     ctx.beginPath();
     ctx.arc(210, 102, 26, 0, Math.PI * 2);
@@ -481,7 +487,7 @@
     ctx.fillText("Chuyển tiền thành công", 210, 182);
 
     var amtText = (Number(info.amount) || 20000).toLocaleString("vi-VN") + " VND";
-    ctx.fillStyle = "#0284C7";
+    ctx.fillStyle = isCustomBank ? "#0284C7" : "#A50064";
     ctx.font = "bold 34px system-ui, Segoe UI, sans-serif";
     ctx.fillText(amtText, 210, 228);
 
@@ -494,7 +500,7 @@
 
     var rows = [
       ["Người nhận", "NGUYEN DUC THINH"],
-      ["Số tài khoản", "0876526310 (MBBank)"],
+      [isCustomBank ? "Số tài khoản" : "Ví nhận", isCustomBank ? ("0876526310 (" + String(info.bank) + ")") : "0876526310 (Ví MoMo)"],
       ["Người chuyển", String(info.displayName || "Học viên Demo")],
       ["Nội dung CK", String(info.txCode || "KETVIP DEMO")],
       ["Thời gian", String(info.time || "Hôm nay · 10:15")],
@@ -533,7 +539,7 @@
   }
 
   function isMomoReady(cfg) {
-    if (!cfg || !cfg.momoEnabled) return false;
+    if (!cfg || cfg.momoEnabled === false) return false;
     var p = cleanMomoPhone(cfg.momoPhone);
     return p.length >= 9 && p.length <= 12;
   }
@@ -551,20 +557,9 @@
     return "https://img.vietqr.io/image/MOMO-" + encodeURIComponent(p) + "-compact2.png?" + params.join("&");
   }
 
-  function renderPayMethodTabs(cfg, activeMethod) {
-    ensureStyles();
-    if (!isMomoReady(cfg)) return "";
-    var isMomo = activeMethod === "momo";
-    return (
-      '<div class="kp-method-tabs" role="tablist" aria-label="Chọn phương thức thanh toán">' +
-        '<button type="button" class="kp-method-tab' + (!isMomo ? " active" : "") + '" data-pay-method="bank" role="tab" aria-selected="' + (!isMomo ? "true" : "false") + '">' +
-          '🏦 Ngân hàng (VietQR)' +
-        '</button>' +
-        '<button type="button" class="kp-method-tab momo' + (isMomo ? " active" : "") + '" data-pay-method="momo" role="tab" aria-selected="' + (isMomo ? "true" : "false") + '">' +
-          '📱 Ví MoMo' +
-        '</button>' +
-      '</div>'
-    );
+  function renderPayMethodTabs() {
+    // Student checkout is MoMo-only; never render bank/MoMo switcher tabs.
+    return "";
   }
 
   function formatOrderNote(noteText, payMethod) {

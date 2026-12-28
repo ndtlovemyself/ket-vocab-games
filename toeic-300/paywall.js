@@ -14,14 +14,10 @@
   var SCOPE_KEY = "toeic300";
   var NOTE_PREFIX = "TOEIC300";
   var DEFAULT_BANK = {
-    bankId: "MB",
-    bankName: "MBBank",
-    accountNo: "0876526310",
-    accountName: "NGUYEN DUC THINH",
-    contactZalo: "Zalo Nguyễn Đức Thịnh · 0876526310",
-    momoPhone: "",
-    momoName: "",
-    momoEnabled: false
+    momoPhone: "0876526310",
+    momoName: "NGUYEN DUC THINH",
+    momoEnabled: true,
+    contactZalo: "Zalo Nguyễn Đức Thịnh · 0876526310"
   };
 
   var _bankCfg = Object.assign({}, DEFAULT_BANK);
@@ -110,16 +106,18 @@
     return NOTE_PREFIX + " " + shortUid;
   }
 
-  function buildVietQrUrl(amount, txCode) {
-    var b = String(_bankCfg.bankId || "").trim();
-    var a = String(_bankCfg.accountNo || "").trim();
-    if (!b || !a) return "";
+  function buildMomoQrUrl(amount, txCode) {
+    if (window.KETProof && typeof window.KETProof.buildMomoQrUrl === "function") {
+      return window.KETProof.buildMomoQrUrl(_bankCfg, amount, txCode);
+    }
+    var p = String(_bankCfg.momoPhone || "").replace(/\D+/g, "");
+    if (p.length < 9 || p.length > 12) return "";
     var params = [
       "amount=" + encodeURIComponent(String(Number(amount) || PRICE_VND)),
       "addInfo=" + encodeURIComponent(txCode)
     ];
-    if (_bankCfg.accountName) params.push("accountName=" + encodeURIComponent(_bankCfg.accountName));
-    return "https://img.vietqr.io/image/" + encodeURIComponent(b) + "-" + encodeURIComponent(a) + "-compact2.png?" + params.join("&");
+    if (_bankCfg.momoName) params.push("accountName=" + encodeURIComponent(_bankCfg.momoName));
+    return "https://img.vietqr.io/image/MOMO-" + encodeURIComponent(p) + "-compact2.png?" + params.join("&");
   }
 
   function getPendingRequest() {
@@ -132,18 +130,21 @@
 
   function applyPaymentConfig(d) {
     if (!d || typeof d !== "object") return;
-    if (d.bankId) _bankCfg.bankId = String(d.bankId);
-    if (d.bankName) _bankCfg.bankName = String(d.bankName);
-    if (d.accountNo) _bankCfg.accountNo = String(d.accountNo);
-    if (d.accountName) _bankCfg.accountName = String(d.accountName);
     if (d.contactZalo) _bankCfg.contactZalo = String(d.contactZalo);
     if (d.momoPhone !== undefined) {
-      _bankCfg.momoPhone = window.KETProof && window.KETProof.cleanMomoPhone
+      var clean = window.KETProof && window.KETProof.cleanMomoPhone
         ? window.KETProof.cleanMomoPhone(d.momoPhone)
         : String(d.momoPhone || "").replace(/\D+/g, "");
+      if (clean.length >= 9 && clean.length <= 12) {
+        _bankCfg.momoPhone = clean;
+      }
     }
-    if (d.momoName !== undefined) _bankCfg.momoName = String(d.momoName || "").trim();
-    if (d.momoEnabled !== undefined) _bankCfg.momoEnabled = Boolean(d.momoEnabled);
+    if (d.momoName !== undefined && String(d.momoName || "").trim()) {
+      _bankCfg.momoName = String(d.momoName).trim();
+    } else if (!String(_bankCfg.momoName || "").trim() && d.accountName) {
+      _bankCfg.momoName = String(d.accountName).trim();
+    }
+    _bankCfg.momoEnabled = true;
   }
 
   async function refresh() {
@@ -311,7 +312,6 @@
     _activeProofState = proofState;
     var refMsgText = "";
     var refMsgKind = "";
-    var payMethod = "bank";
     var draftNote = "";
 
     var overlay = document.createElement("div");
@@ -336,15 +336,7 @@
       var activeObj = refApi ? refApi.getActiveCodeObj() : null;
       var activeCode = (activeObj && refApi.matchesScope(activeObj, SCOPE_KEY)) ? activeObj.code : "";
       var displayTxCode = baseTxCode + (activeCode ? (" " + activeCode) : "");
-      var momoReady = Boolean(window.KETProof && typeof window.KETProof.isMomoReady === "function" && window.KETProof.isMomoReady(_bankCfg));
-      if (!momoReady) payMethod = "bank";
-      var isMomo = momoReady && payMethod === "momo";
-      var methodTabsHtml = momoReady ? window.KETProof.renderPayMethodTabs(_bankCfg, payMethod) : "";
-      var qrUrl = isMomo
-        ? window.KETProof.buildMomoQrUrl(_bankCfg, finalAmount, displayTxCode)
-        : buildVietQrUrl(finalAmount, displayTxCode);
-      var qrAlt = isMomo ? ("Mã VietQR MoMo " + formatVnd(finalAmount)) : ("Mã VietQR " + formatVnd(finalAmount));
-      var qrCap = isMomo ? "Quét bằng app MoMo hoặc app Ngân hàng (VietQR)" : "Quét bằng app Ngân hàng / MoMo / ZaloPay";
+      var qrUrl = buildMomoQrUrl(finalAmount, displayTxCode);
       var pending = getPendingRequest();
       var rejected = !pending ? getRejectedRequest() : null;
       var user = getUser();
@@ -372,23 +364,11 @@
         ? '<div class="tr-pw-banner warn">⚠ Hãy đăng nhập Google trước để hệ thống gắn quyền mở khóa TOEIC 0–300+ vào đúng tài khoản của bạn.</div>'
         : '';
 
-      var infoRowsHtml = isMomo
-        ? (
-            '<div class="tr-pw-row"><span>Ví nhận</span><strong><span class="kp-momo-badge">MoMo</span> Ví điện tử MoMo</strong></div>' +
-            '<div class="tr-pw-row"><span>SĐT MoMo</span><strong class="tr-pw-code" data-allow-select>' + esc(_bankCfg.momoPhone) + '</strong><button type="button" class="tr-btn xs" data-copy="' + esc(_bankCfg.momoPhone) + '">Copy</button></div>' +
-            '<div class="tr-pw-row"><span>Chủ ví</span><strong>' + esc(_bankCfg.momoName || _bankCfg.accountName) + '</strong></div>'
-          )
-        : (
-            '<div class="tr-pw-row"><span>Ngân hàng</span><strong>' + esc(_bankCfg.bankName || _bankCfg.bankId) + '</strong></div>' +
-            '<div class="tr-pw-row"><span>Số tài khoản</span><strong class="tr-pw-code" data-allow-select>' + esc(_bankCfg.accountNo) + '</strong><button type="button" class="tr-btn xs" data-copy="' + esc(_bankCfg.accountNo) + '">Copy</button></div>' +
-            '<div class="tr-pw-row"><span>Chủ tài khoản</span><strong>' + esc(_bankCfg.accountName) + '</strong></div>'
-          );
-
       overlay.innerHTML =
         '<div class="tr-modal-card">' +
           '<div class="tr-modal-head">' +
             '<div>' +
-              '<span class="tr-pw-kicker">MỞ KHÓA TRỌN ĐỜI · VIETQR TỰ ĐỘNG</span>' +
+              '<span class="tr-pw-kicker">MỞ KHÓA TRỌN ĐỜI · VÍ MOMO TỰ ĐỘNG</span>' +
               '<h2 id="tr-pw-title">🔓 Mở Full Lộ Trình TOEIC 0–300+ (60.000đ)</h2>' +
             '</div>' +
             '<button type="button" class="tr-btn xs" id="tr-pw-close" aria-label="Đóng">✕</button>' +
@@ -406,24 +386,25 @@
             '</div>' +
             (refBannerText ? '<div id="tr-ref-msg" class="tr-pw-banner ' + esc(refBannerKind) + '" style="margin-top:0.45rem;margin-bottom:0;">' + esc(refBannerText) + '</div>' : '<div id="tr-ref-msg"></div>') +
           '</div>' +
-          methodTabsHtml +
           '<div class="tr-pw-qr-grid">' +
             '<div class="tr-pw-qr-box">' +
-              '<img id="tr-qr-img" src="' + esc(qrUrl) + '" alt="' + esc(qrAlt) + '" width="192" height="220" />' +
-              '<small>' + esc(qrCap) + '</small>' +
+              '<img id="tr-qr-img" src="' + esc(qrUrl) + '" alt="Mã QR Ví MoMo ' + esc(formatVnd(finalAmount)) + '" width="192" height="220" />' +
+              '<small>Quét mã bằng ứng dụng Ví MoMo</small>' +
             '</div>' +
             '<div class="tr-pw-info">' +
-              infoRowsHtml +
+              '<div class="tr-pw-row"><span>Thanh toán</span><strong><span class="kp-momo-badge">MoMo</span> Ví điện tử MoMo</strong></div>' +
+              '<div class="tr-pw-row"><span>SĐT MoMo</span><strong class="tr-pw-code" data-allow-select>' + esc(_bankCfg.momoPhone) + '</strong><button type="button" class="tr-btn xs" data-copy="' + esc(_bankCfg.momoPhone) + '">Copy</button></div>' +
+              '<div class="tr-pw-row"><span>Chủ ví MoMo</span><strong>' + esc(_bankCfg.momoName) + '</strong></div>' +
               '<div class="tr-pw-row"><span>Số tiền</span><strong class="tr-pw-price" id="tr-pw-amount">' + priceHtml + '</strong><button type="button" class="tr-btn xs" data-copy="' + esc(String(finalAmount)) + '">Copy</button></div>' +
               '<div class="tr-pw-row"><span>Nội dung CK</span><strong class="tr-pw-code" id="tr-pw-code" data-allow-select>' + esc(displayTxCode) + '</strong><button type="button" class="tr-btn xs" data-copy="' + esc(displayTxCode) + '">Copy</button></div>' +
             '</div>' +
           '</div>' +
           '<div class="tr-pw-form">' +
             '<div id="tr-proof-slot"></div>' +
-            '<label for="tr-pw-note">Ghi chú chuyển khoản (tùy chọn):</label>' +
-            '<input type="text" id="tr-pw-note" class="tr-input" maxlength="200" value="' + esc(draftNote) + '" placeholder="VD: Tên người chuyển, giờ chuyển khoản" />' +
+            '<label for="tr-pw-note">Ghi chú chuyển tiền MoMo (tùy chọn):</label>' +
+            '<input type="text" id="tr-pw-note" class="tr-input" maxlength="200" value="' + esc(draftNote) + '" placeholder="VD: Tên người chuyển MoMo, giờ chuyển" />' +
             '<div class="tr-pw-actions">' +
-              '<button type="button" class="tr-btn amber" id="tr-pw-submit">' + (isMomo ? '✅ Tôi đã chuyển MoMo ' : '✅ Tôi đã chuyển khoản ') + esc(formatVnd(finalAmount)) + ' — Gửi duyệt</button>' +
+              '<button type="button" class="tr-btn amber" id="tr-pw-submit">✅ Tôi đã chuyển MoMo ' + esc(formatVnd(finalAmount)) + ' — Gửi duyệt</button>' +
               '<button type="button" class="tr-btn primary" id="tr-pw-recheck">↻ Kiểm tra mở khóa</button>' +
             '</div>' +
             (_bankCfg.contactZalo ? '<small class="tr-pw-zalo">Hỗ trợ duyệt nhanh: <strong>' + esc(_bankCfg.contactZalo) + '</strong></small>' : '') +
@@ -436,13 +417,6 @@
       if (noteEl) {
         noteEl.addEventListener("input", function () { draftNote = noteEl.value; });
       }
-      overlay.querySelectorAll("[data-pay-method]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          if (noteEl) draftNote = noteEl.value;
-          payMethod = b.getAttribute("data-pay-method") === "momo" ? "momo" : "bank";
-          draw();
-        });
-      });
       overlay.querySelectorAll("[data-copy]").forEach(function (b) {
         b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });
       });
@@ -512,8 +486,8 @@
         }
         var rawNote = overlay.querySelector("#tr-pw-note").value;
         var finalNote = window.KETProof && window.KETProof.formatOrderNote
-          ? window.KETProof.formatOrderNote(rawNote, isMomo ? "momo" : "bank")
-          : rawNote;
+          ? window.KETProof.formatOrderNote(rawNote, "momo")
+          : ("[MoMo] " + String(rawNote || "").trim()).slice(0, 200);
         var res = await submitRequest(submitTxCode, finalNote, finalAmount, submitCode, proofState);
         if (res.ok) {
           fbBox.className = "tr-pw-banner ok";
