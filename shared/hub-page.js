@@ -33,11 +33,22 @@
   paintMonthlyVip();
 
   var ctvBanner = document.getElementById("hub-ctv-banner");
+  var topPortalBtn = document.querySelector(".lms-admin-btn");
   function paintCtvBanner() {
-    if (!ctvBanner) return;
     var a = window.KETAuth;
     var user = a && typeof a.getUser === "function" ? a.getUser() : null;
+    var isAdmin = Boolean(a && typeof a.isAdmin === "function" && a.isAdmin(user));
     var isCtv = Boolean(a && typeof a.isCtv === "function" && a.isCtv(user));
+    if (topPortalBtn) {
+      if (isCtv && !isAdmin) {
+        topPortalBtn.setAttribute("href", "./ctv.html");
+        topPortalBtn.textContent = "🤝 Cổng CTV";
+      } else {
+        topPortalBtn.setAttribute("href", "./admin.html");
+        topPortalBtn.textContent = "📊 Quản trị";
+      }
+    }
+    if (!ctvBanner) return;
     if (isCtv && user && user.email) {
       ctvBanner.style.display = "flex";
       ctvBanner.innerHTML =

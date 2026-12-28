@@ -2961,16 +2961,19 @@
       $("btn-admin-google").addEventListener("click", function () {
         $("ag-err").classList.add("hidden");
         window.KETAuth.signIn().catch(function (err) {
-          $("ag-err").textContent = "Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối");
+          var fmt = window.KETAuth && typeof window.KETAuth.formatAuthError === "function"
+            ? window.KETAuth.formatAuthError(err)
+            : ("Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối"));
+          $("ag-err").textContent = fmt;
           $("ag-err").classList.remove("hidden");
         });
       });
 
-      document.addEventListener("ket-auth-user", function (e) {
-        var detail = e.detail;
+      function handleAdminAuth(detail) {
         var api = window.KETAuth;
         if (!api || !api.configured) return;
         $("setup-section").classList.add("hidden");
+        if ($("ag-ctv-jump")) $("ag-ctv-jump").classList.add("hidden");
         var user = detail && detail.user;
         if (!user) {
           $("hdr-sub").textContent = "Chưa đăng nhập Google quản trị";
@@ -2986,6 +2989,19 @@
         }
         $("btn-signout").classList.remove("hidden");
         if (!detail.isAdmin) {
+          if (detail.isCtv) {
+            $("hdr-sub").textContent = "Tài khoản CTV: " + (user.email || "") + " — đang chuyển sang Cổng CTV";
+            $("dashboard-section").classList.add("hidden");
+            $("btn-show-rules").classList.add("hidden");
+            $("btn-refresh").classList.add("hidden");
+            stopAutoRefresh();
+            $("auth-gate-section").classList.remove("hidden");
+            $("ag-title").textContent = "🤝 Bạn là Cộng tác viên (CTV)";
+            $("ag-desc").textContent = "Tài khoản " + (user.email || "") + " dùng Cổng Cộng tác viên (ctv.html) để duyệt đơn & quản lý mã.";
+            $("btn-admin-google").classList.add("hidden");
+            if ($("ag-ctv-jump")) $("ag-ctv-jump").classList.remove("hidden");
+            return;
+          }
           $("hdr-sub").textContent = "Không có quyền quản trị: " + (user.email || "");
           $("dashboard-section").classList.add("hidden");
           $("btn-show-rules").classList.add("hidden");
@@ -3002,9 +3018,21 @@
         $("btn-refresh").classList.remove("hidden");
         startAutoRefresh();
         loadLiveFirestore({ silent: false });
+      }
+
+      document.addEventListener("ket-auth-user", function (e) {
+        handleAdminAuth(e.detail);
       });
 
-      document.addEventListener("DOMContentLoaded", function () {
+      document.addEventListener("ket-auth-error", function (e) {
+        var err = e.detail;
+        $("hdr-sub").textContent = "Lỗi kết nối máy chủ đăng nhập";
+        $("auth-gate-section").classList.remove("hidden");
+        $("ag-err").textContent = "Không tải được Firebase SDK: " + (err && err.message ? err.message : "offline") + ". Hãy tải lại trang bằng Chrome/Safari.";
+        $("ag-err").classList.remove("hidden");
+      });
+
+      function bootAdminAuth() {
         var api = window.KETAuth;
         if (!api || !api.configured) {
           $("hdr-sub").textContent = "Chế độ cài đặt — Chưa dán cấu hình Firebase";
@@ -3015,9 +3043,21 @@
             renderDashboard();
             startAutoRefresh();
           }
-        } else {
-          $("hdr-sub").textContent = "Đang xác thực tài khoản Google...";
+          return;
         }
-      });
+        $("hdr-sub").textContent = "Đang xác thực tài khoản Google...";
+        if (typeof api.getAuthState === "function") {
+          var st = api.getAuthState();
+          if (st && st.settled && st.detail) {
+            handleAdminAuth(st.detail);
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootAdminAuth);
+      } else {
+        bootAdminAuth();
+      }
     })();
   

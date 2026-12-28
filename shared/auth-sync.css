@@ -615,3 +615,23 @@ html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-toast {
   color: #FFFFFF;
   border-color: #0A7D74;
 }
+
+.ka-ext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(245, 158, 11, 0.24);
+  color: #FEF3C7;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ka-ext-btn:hover {
+  background: rgba(245, 158, 11, 0.36);
+}

@@ -866,19 +866,165 @@
         });
       }
 
+      var authWatchdogId = null;
+      var lastAuthHandled = false;
+
+      function updateWebviewHelper() {
+        var api = window.KETAuth;
+        var box = $("ctv-webview-box");
+        if (!box || !api) return;
+        var inWv = typeof api.isInAppWebView === "function" && api.isInAppWebView();
+        box.classList.toggle("hidden", !inWv);
+        if (!inWv) return;
+        var txt = $("ctv-webview-text");
+        var chromeBtn = $("btn-ctv-open-chrome");
+        var isIOS = typeof api.isIOS === "function" && api.isIOS();
+        var intentUrl = typeof api.getExternalBrowserIntentUrl === "function" ? api.getExternalBrowserIntentUrl(location.href) : "";
+        if (txt) {
+          txt.innerHTML = isIOS
+            ? "Google chặn đăng nhập trong Zalo/Messenger/Facebook. Hãy bấm <strong>⋯ hoặc biểu tượng la bàn góc màn hình → Mở bằng Safari</strong>, hoặc copy link dán vào Safari."
+            : "Google chặn đăng nhập trong Zalo/Messenger/Facebook. Hãy bấm <strong>Mở bằng Chrome ngay</strong> bên dưới hoặc bấm <strong>⋮ góc phải → Mở bằng trình duyệt</strong>.";
+        }
+        if (chromeBtn) {
+          if (intentUrl) {
+            chromeBtn.setAttribute("href", intentUrl);
+            chromeBtn.classList.remove("hidden");
+          } else {
+            chromeBtn.classList.add("hidden");
+          }
+        }
+      }
+
+      function setGateExtras(opts) {
+        opts = opts || {};
+        var wrap = $("ctv-ag-extra");
+        var sw = $("btn-ctv-switch-acct");
+        var rc = $("btn-ctv-recheck");
+        var rd = $("btn-ctv-google-redirect");
+        var rl = $("btn-ctv-reload");
+        if (sw) sw.classList.toggle("hidden", !opts.switchAcct);
+        if (rc) rc.classList.toggle("hidden", !opts.recheck);
+        if (rd) rd.classList.toggle("hidden", !opts.redirect);
+        if (rl) rl.classList.toggle("hidden", !opts.reload);
+        if (wrap) {
+          var any = Boolean(opts.switchAcct || opts.recheck || opts.redirect || opts.reload);
+          wrap.classList.toggle("hidden", !any);
+        }
+      }
+
+      if ($("btn-ctv-copy-link")) {
+        $("btn-ctv-copy-link").addEventListener("click", function () {
+          var btn = $("btn-ctv-copy-link");
+          var url = location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              btn.textContent = "✓ Đã copy! Dán vào Chrome / Safari";
+            }).catch(function () {
+              window.prompt("Copy link này dán vào Chrome hoặc Safari:", url);
+            });
+          } else {
+            window.prompt("Copy link này dán vào Chrome hoặc Safari:", url);
+          }
+        });
+      }
+
+      if ($("btn-ctv-reload")) {
+        $("btn-ctv-reload").addEventListener("click", function () { location.reload(); });
+      }
+
+      if ($("btn-ctv-switch-acct")) {
+        $("btn-ctv-switch-acct").addEventListener("click", async function () {
+          $("ctv-ag-err").classList.add("hidden");
+          var btn = $("btn-ctv-switch-acct");
+          btn.disabled = true;
+          try {
+            if (window.KETAuth && typeof window.KETAuth.signOut === "function") {
+              await window.KETAuth.signOut();
+            }
+            if (window.KETAuth && typeof window.KETAuth.signIn === "function") {
+              await window.KETAuth.signIn();
+            }
+          } catch (err) {
+            var fmt = window.KETAuth && typeof window.KETAuth.formatAuthError === "function"
+              ? window.KETAuth.formatAuthError(err)
+              : ("Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối"));
+            $("ctv-ag-err").textContent = fmt;
+            $("ctv-ag-err").classList.remove("hidden");
+            if (err && err.code === "auth/popup-blocked") {
+              setGateExtras({ redirect: true });
+            }
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+
+      if ($("btn-ctv-recheck")) {
+        $("btn-ctv-recheck").addEventListener("click", async function () {
+          var api = window.KETAuth;
+          if (!api) return;
+          var btn = $("btn-ctv-recheck");
+          btn.disabled = true;
+          $("ctv-ag-err").classList.add("hidden");
+          try {
+            var u = api.getUser();
+            if (u && typeof api.refreshCtvStatus === "function") {
+              await api.refreshCtvStatus(u);
+              await handleAuthDetail({
+                user: u,
+                isAdmin: api.isAdmin(u),
+                isCtv: api.isCtv(u),
+                ctvStaff: api.getCtvStaff()
+              });
+            }
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+
+      if ($("btn-ctv-google-redirect")) {
+        $("btn-ctv-google-redirect").addEventListener("click", function () {
+          $("ctv-ag-err").classList.add("hidden");
+          if (window.KETAuth && typeof window.KETAuth.signInRedirect === "function") {
+            window.KETAuth.signInRedirect().catch(function (err) {
+              var fmt = window.KETAuth.formatAuthError ? window.KETAuth.formatAuthError(err) : String(err);
+              $("ctv-ag-err").textContent = fmt;
+              $("ctv-ag-err").classList.remove("hidden");
+            });
+          }
+        });
+      }
+
       $("btn-ctv-google").addEventListener("click", function () {
         $("ctv-ag-err").classList.add("hidden");
+        var btn = $("btn-ctv-google");
+        btn.disabled = true;
         window.KETAuth.signIn().catch(function (err) {
-          $("ctv-ag-err").textContent = "Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối");
+          var fmt = window.KETAuth && typeof window.KETAuth.formatAuthError === "function"
+            ? window.KETAuth.formatAuthError(err)
+            : ("Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối"));
+          $("ctv-ag-err").textContent = fmt;
           $("ctv-ag-err").classList.remove("hidden");
+          var code = (err && err.code) || "";
+          if (code === "auth/popup-blocked") {
+            setGateExtras({ redirect: true });
+          } else if (code === "auth/in-app-webview") {
+            updateWebviewHelper();
+          }
+        }).finally(function () {
+          btn.disabled = false;
         });
       });
 
-      document.addEventListener("ket-auth-user", async function (e) {
+      async function handleAuthDetail(detail) {
         var api = window.KETAuth;
         if (!api || !api.configured) return;
+        lastAuthHandled = true;
+        if (authWatchdogId) { clearTimeout(authWatchdogId); authWatchdogId = null; }
         $("ctv-setup-sec").classList.add("hidden");
-        var detail = e.detail || {};
+        updateWebviewHelper();
+        detail = detail || {};
         var user = detail.user;
         if (!user) {
           $("ctv-hdr-sub").textContent = "Chưa đăng nhập Google CTV";
@@ -890,12 +1036,19 @@
           $("ctv-ag-title").textContent = "Đăng nhập Google Cộng tác viên";
           $("ctv-ag-desc").textContent = "Vui lòng đăng nhập bằng Gmail CTV đã được Super Admin cấp quyền.";
           $("btn-ctv-google").classList.remove("hidden");
+          setGateExtras({});
+          var notice = detail.redirectNotice || (api.getAuthState && api.getAuthState().redirectNotice) || "";
+          if (notice) {
+            $("ctv-ag-err").textContent = notice;
+            $("ctv-ag-err").classList.remove("hidden");
+          }
           return;
         }
         $("btn-ctv-signout").classList.remove("hidden");
         var emailLower = String(user.email || "").trim().toLowerCase();
         var isAdmin = Boolean(detail.isAdmin);
         var staffDoc = null;
+        var staffErr = detail.ctvError || null;
         if (!isAdmin) {
           if (detail.isCtv && detail.ctvStaff && detail.ctvStaff.active === true) {
             staffDoc = detail.ctvStaff;
@@ -905,8 +1058,13 @@
               var snap = await fs.getDoc(fs.doc(api._fb.db, "ctv_staff", emailLower));
               if (snap.exists() && snap.data() && snap.data().active === true) {
                 staffDoc = Object.assign({ email: emailLower }, snap.data());
+                staffErr = null;
+              } else if (snap.exists() && snap.data() && snap.data().active === false) {
+                staffErr = "inactive";
               }
-            } catch (_e) {}
+            } catch (eRead) {
+              staffErr = eRead;
+            }
           }
         }
         if (!isAdmin && !staffDoc) {
@@ -915,21 +1073,54 @@
           $("btn-ctv-refresh").classList.add("hidden");
           stopAutoRefresh();
           $("ctv-auth-gate").classList.remove("hidden");
-          $("ctv-ag-title").textContent = "⛔ Chỉ dành cho Cộng tác viên";
-          $("ctv-ag-desc").textContent = "Tài khoản " + emailLower + " chưa được Admin cấp quyền hoặc đang tạm khóa trong mục Quản lý CTV.";
           $("btn-ctv-google").classList.add("hidden");
+          if (staffErr && staffErr !== "inactive") {
+            var errMsg = staffErr.message ? staffErr.message : String(staffErr);
+            $("ctv-ag-title").textContent = "⚠ Chưa kiểm tra được quyền CTV";
+            $("ctv-ag-desc").textContent = "Đang đăng nhập " + emailLower + " nhưng gặp lỗi kết nối máy chủ Firebase trên điện thoại.";
+            $("ctv-ag-err").textContent = "Chi tiết: " + errMsg + " — Bấm 'Kiểm tra lại quyền' hoặc đổi sang mạng Wi-Fi/4G ổn định hơn.";
+            $("ctv-ag-err").classList.remove("hidden");
+            setGateExtras({ recheck: true, switchAcct: true, reload: true });
+          } else {
+            $("ctv-ag-title").textContent = staffErr === "inactive" ? "⛔ Tài khoản CTV đang tạm khóa" : "⛔ Chỉ dành cho Cộng tác viên";
+            $("ctv-ag-desc").textContent = "Bạn đang đăng nhập bằng " + emailLower + ". Tài khoản này " +
+              (staffErr === "inactive" ? "đang bị tạm khóa" : "chưa nằm trong danh sách CTV") +
+              ". Nếu bạn có Gmail CTV khác trên điện thoại, hãy bấm nút Đổi tài khoản bên dưới.";
+            $("ctv-ag-err").classList.add("hidden");
+            setGateExtras({ switchAcct: true, recheck: true });
+          }
           return;
         }
         state.demo = false;
         state.isAdmin = isAdmin;
         state.staff = staffDoc;
+        $("ctv-ag-err").classList.add("hidden");
         $("ctv-auth-gate").classList.add("hidden");
         $("btn-ctv-refresh").classList.remove("hidden");
         startAutoRefresh();
         loadLiveCtv({ silent: false });
+      }
+
+      document.addEventListener("ket-auth-user", function (e) {
+        handleAuthDetail(e.detail);
       });
 
-      document.addEventListener("DOMContentLoaded", function () {
+      document.addEventListener("ket-auth-error", function (e) {
+        lastAuthHandled = true;
+        if (authWatchdogId) { clearTimeout(authWatchdogId); authWatchdogId = null; }
+        var err = e.detail;
+        $("ctv-hdr-sub").textContent = "Lỗi kết nối máy chủ đăng nhập";
+        $("ctv-auth-gate").classList.remove("hidden");
+        $("btn-ctv-google").classList.add("hidden");
+        updateWebviewHelper();
+        $("ctv-ag-title").textContent = "⚠ Không tải được hệ thống đăng nhập";
+        $("ctv-ag-desc").textContent = "Mạng điện thoại hoặc trình duyệt đang chặn tải thư viện Google Firebase.";
+        $("ctv-ag-err").textContent = "Chi tiết: " + (err && err.message ? err.message : "offline / timeout") + ". Hãy mở bằng Chrome/Safari và bấm Tải lại.";
+        $("ctv-ag-err").classList.remove("hidden");
+        setGateExtras({ reload: true });
+      });
+
+      function bootCtvAuth() {
         var api = window.KETAuth;
         if (!api || !api.configured) {
           $("ctv-hdr-sub").textContent = "Chế độ xem thử — Chưa kết nối Firebase";
@@ -941,9 +1132,39 @@
             renderAll(true);
             startAutoRefresh();
           }
-        } else {
-          $("ctv-hdr-sub").textContent = "Đang xác thực quyền Cộng tác viên...";
+          return;
         }
-      });
+        $("ctv-hdr-sub").textContent = "Đang xác thực quyền Cộng tác viên...";
+        updateWebviewHelper();
+        // Replay auth state immediately if auth-sync.js already settled while mobile was downloading scripts!
+        if (typeof api.getAuthState === "function") {
+          var st = api.getAuthState();
+          if (st && st.settled && st.detail) {
+            handleAuthDetail(st.detail);
+            return;
+          }
+          if (st && st.error) {
+            document.dispatchEvent(new CustomEvent("ket-auth-error", { detail: st.error }));
+            return;
+          }
+        }
+        // Watchdog: never stay frozen blank on slow mobile networks
+        authWatchdogId = setTimeout(function () {
+          if (lastAuthHandled) return;
+          $("ctv-hdr-sub").textContent = "Kết nối chậm — bấm đăng nhập hoặc tải lại";
+          $("ctv-auth-gate").classList.remove("hidden");
+          $("btn-ctv-google").classList.remove("hidden");
+          updateWebviewHelper();
+          $("ctv-ag-err").textContent = "Hệ thống xác thực phản hồi chậm trên mạng điện thoại. Bạn có thể bấm Đăng nhập bằng Google hoặc Tải lại trang.";
+          $("ctv-ag-err").classList.remove("hidden");
+          setGateExtras({ reload: true });
+        }, 9000);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootCtvAuth);
+      } else {
+        bootCtvAuth();
+      }
     })();
   

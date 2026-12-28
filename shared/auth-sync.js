@@ -65,7 +65,14 @@
   var syncStatusTextEl = null;
   var currentUser = null;
   var currentCtvStaff = null;
+  var lastCtvCheckError = null;
   var fb = null; // { auth, db, authMod, fsMod }
+  var fbInitPromise = null;
+  var authSettled = false;
+  var lastAuthDetail = null;
+  var lastAuthError = null;
+  var lastRedirectNotice = "";
+  var REDIRECT_FLAG_KEY = "ka_redirect_pending_ts";
   var syncTimer = null;
   var syncInFlight = false;
   var syncQueued = false;
@@ -131,27 +138,39 @@
 
   async function refreshCtvStatus(user) {
     var u = user || currentUser;
+    lastCtvCheckError = null;
     if (!fb || !u || !u.email) {
       currentCtvStaff = null;
-      document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null } }));
+      document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null, error: null } }));
       return false;
     }
     var emailLower = String(u.email).trim().toLowerCase();
-    try {
-      var snap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "ctv_staff", emailLower));
-      if (snap.exists() && snap.data() && snap.data().active === true) {
-        currentCtvStaff = Object.assign({ email: emailLower }, snap.data());
-        document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: true, ctvStaff: currentCtvStaff } }));
-        return true;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        var snap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "ctv_staff", emailLower));
+        if (snap.exists() && snap.data() && snap.data().active === true) {
+          currentCtvStaff = Object.assign({ email: emailLower }, snap.data());
+          lastCtvCheckError = null;
+          document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: true, ctvStaff: currentCtvStaff, error: null } }));
+          return true;
+        }
+        currentCtvStaff = null;
+        lastCtvCheckError = snap.exists() && snap.data() && snap.data().active === false ? "inactive" : null;
+        document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null, error: lastCtvCheckError } }));
+        return false;
+      } catch (err) {
+        lastCtvCheckError = err;
+        var msg = String((err && (err.code || err.message)) || "");
+        if (attempt === 0 && /unavailable|network|offline|timeout|deadline/i.test(msg)) {
+          await new Promise(function (r) { window.setTimeout(r, 700); });
+          continue;
+        }
+        currentCtvStaff = null;
+        document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null, error: err } }));
+        return false;
       }
-      currentCtvStaff = null;
-      document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null } }));
-      return false;
-    } catch (_e) {
-      currentCtvStaff = null;
-      document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null } }));
-      return false;
     }
+    return false;
   }
 
   function getTodayKey() {
@@ -171,9 +190,81 @@
     }
   }
 
+  function isIOSDevice() {
+    var ua = navigator.userAgent || "";
+    return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function isAndroidDevice() {
+    return /Android/i.test(navigator.userAgent || "");
+  }
+
+  function isMobileDevice() {
+    return isIOSDevice() || isAndroidDevice() || /Mobile|Tablet/i.test(navigator.userAgent || "");
+  }
+
   function isInAppWebView() {
     var ua = navigator.userAgent || "";
-    return /Zalo|FBAN|FBAV|Messenger|Instagram|Line\/|TikTok|Bytedance|wv\)/i.test(ua);
+    if (/Zalo|ZaloTheme|FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|TikTok|Bytedance|Musical_ly|MicroMessenger|Barcelona|Telegram|GSA\/|; wv\)|\bwv\)/i.test(ua)) {
+      return true;
+    }
+    // Generic iOS embedded WKWebView (missing Safari/ and not Chrome/Firefox/Edge/Opera iOS)
+    if (/(iPhone|iPod|iPad).*AppleWebKit/i.test(ua) && !/Safari\/|CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua)) {
+      return true;
+    }
+    return false;
+  }
+
+  function getExternalBrowserIntentUrl(targetUrl) {
+    if (!isAndroidDevice()) return "";
+    try {
+      var u = new URL(targetUrl || location.href);
+      var stripped = u.href.replace(/^https?:\/\//i, "");
+      return "intent://" + stripped + "#Intent;scheme=" + u.protocol.replace(":", "") + ";package=com.android.chrome;end";
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  function isCrossDomainAuth() {
+    try {
+      var ad = String(cfg.authDomain || "").trim().toLowerCase();
+      var host = String(location.hostname || "").trim().toLowerCase();
+      return Boolean(ad && host && host !== "localhost" && host !== "127.0.0.1" && host !== ad);
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function formatAuthError(err) {
+    var code = (err && err.code) || "";
+    var rawMsg = (err && err.message) ? String(err.message) : "";
+    if (code === "auth/in-app-webview") {
+      return isIOSDevice()
+        ? "Google chặn đăng nhập trong trình duyệt Zalo/Messenger/Facebook. Hãy bấm nút ⋯ hoặc biểu tượng la bàn góc màn hình → chọn Mở bằng Safari rồi đăng nhập lại."
+        : "Google chặn đăng nhập trong trình duyệt Zalo/Messenger/Facebook. Hãy bấm nút Mở bằng Chrome bên trên hoặc bấm ⋮ góc phải → Mở bằng Chrome.";
+    }
+    if (code === "auth/popup-blocked") {
+      return isIOSDevice()
+        ? "Safari trên iPhone đang chặn cửa sổ đăng nhập Google. Hãy bấm Cho phép (Allow) khi Safari hỏi, hoặc vào Cài đặt → Safari → tắt 'Chặn cửa sổ bật lên' rồi bấm lại."
+        : "Trình duyệt điện thoại đang chặn cửa sổ bật lên (Pop-up). Hãy bấm Cho phép bật cửa sổ rồi bấm lại Đăng nhập bằng Google.";
+    }
+    if (code === "auth/popup-closed-by-user") {
+      return "Bạn đã đóng cửa sổ chọn tài khoản Google. Bấm lại để tiếp tục.";
+    }
+    if (code === "auth/cancelled-popup-request") {
+      return "Đang có cửa sổ đăng nhập khác đang mở. Vui lòng hoàn tất hoặc bấm lại sau 1 giây.";
+    }
+    if (code === "auth/unauthorized-domain") {
+      return "Tên miền " + location.hostname + " chưa được thêm vào Firebase Authentication → Authorized domains.";
+    }
+    if (code === "auth/network-request-failed") {
+      return "Mạng điện thoại đang chập chờn không kết nối được máy chủ Google. Hãy kiểm tra 4G/Wi-Fi rồi thử lại.";
+    }
+    if (code === "auth/web-storage-unsupported" || code === "auth/missing-initial-state") {
+      return "Trình duyệt đang tắt Cookie hoặc ở chế độ Ẩn danh chặn phiên đăng nhập. Hãy mở bằng trình duyệt Chrome/Safari thường (không ẩn danh).";
+    }
+    return "Không đăng nhập được: " + (rawMsg || "lỗi kết nối.");
   }
 
   function getAdminEmails() {
@@ -1140,8 +1231,13 @@
     var card = document.createElement("div");
     card.className = "ka-gate-card";
 
+    var intentUrl = getExternalBrowserIntentUrl(location.href);
     var webviewWarning = isInAppWebView()
-      ? '<div class="ka-gate-msg warn">⚠ Bạn đang mở bằng trình duyệt trong app (Zalo/Messenger/FB). Hãy bấm <strong>⋮ → Mở bằng Chrome / Safari</strong> để đăng nhập Google ổn định.</div>'
+      ? '<div class="ka-gate-msg warn">⚠ Bạn đang mở bằng trình duyệt trong app (Zalo/Messenger/FB) nên Google sẽ chặn đăng nhập.<br>' +
+        (intentUrl
+          ? '<a class="ka-ext-btn" href="' + escapeHtml(intentUrl) + '">🌐 Mở bằng Chrome ngay</a> '
+          : 'Hãy bấm <strong>⋯ / 🧭 góc màn hình → Mở bằng Safari</strong>. ') +
+        '<button type="button" class="ka-ext-btn" id="ka-copy-cur-url">📋 Copy link</button></div>'
       : "";
 
     var previewTop = previewMode
@@ -1189,6 +1285,21 @@
       });
     }
 
+    var copyUrlBtn = card.querySelector("#ka-copy-cur-url");
+    if (copyUrlBtn) {
+      copyUrlBtn.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(location.href).then(function () {
+            copyUrlBtn.textContent = "✓ Đã copy! Dán vào Chrome/Safari";
+          }).catch(function () {
+            window.prompt("Copy đường link này dán vào Chrome hoặc Safari:", location.href);
+          });
+        } else {
+          window.prompt("Copy đường link này dán vào Chrome hoặc Safari:", location.href);
+        }
+      });
+    }
+
     var signBtn = card.querySelector("#ka-google-signin-btn");
     var statusBox = card.querySelector("#ka-gate-status");
 
@@ -1199,6 +1310,7 @@
     }
 
     if (opts.initialError) setGateMsg("err", opts.initialError);
+    else if (lastRedirectNotice) setGateMsg("warn", lastRedirectNotice);
 
     signBtn.addEventListener("click", function () {
       if (previewMode) {
@@ -1213,13 +1325,8 @@
       signInGoogle().catch(function (err) {
         signBtn.disabled = false;
         var code = (err && err.code) || "";
-        if (code === "auth/popup-closed-by-user") {
-          setGateMsg("warn", "Bạn đã đóng cửa sổ đăng nhập. Bấm lại để tiếp tục.");
-        } else if (code === "auth/unauthorized-domain") {
-          setGateMsg("err", "Tên miền chưa được thêm vào Firebase Authentication → Authorized domains.");
-        } else {
-          setGateMsg("err", "Không đăng nhập được: " + (err && err.message ? err.message : "lỗi kết nối."));
-        }
+        var kind = (code === "auth/popup-closed-by-user" || code === "auth/popup-blocked" || code === "auth/in-app-webview") ? "warn" : "err";
+        setGateMsg(kind, formatAuthError(err));
       });
     });
   }
@@ -1686,22 +1793,48 @@
   }
 
   async function signInGoogle() {
-    if (!fb) throw new Error("Firebase chưa được cấu hình.");
+    if (isInAppWebView()) {
+      var wvErr = new Error("Google chặn đăng nhập trong trình duyệt Zalo/Messenger/Facebook.");
+      wvErr.code = "auth/in-app-webview";
+      throw wvErr;
+    }
+    if (!fb && fbInitPromise) {
+      await fbInitPromise;
+    }
+    if (!fb) throw new Error("Chưa kết nối xong Firebase. Hãy đợi 1–2 giây rồi bấm lại.");
     var provider = new fb.authMod.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     try {
       return await fb.authMod.signInWithPopup(fb.auth, provider);
     } catch (err) {
       var code = (err && err.code) || "";
+      // On custom domain (e.g. lmsndt.ap.vn != firebaseapp.com), auto-falling back to
+      // signInWithRedirect causes infinite login loops on iOS Safari ITP & mobile Chrome 3P cookie blocking.
+      // Only auto-redirect when NOT cross-domain and environment doesn't support popup.
       if (
-        code === "auth/popup-blocked" ||
-        code === "auth/operation-not-supported-in-this-environment" ||
-        isInAppWebView()
+        !isCrossDomainAuth() &&
+        (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment")
       ) {
-        return fb.authMod.signInWithRedirect(fb.auth, provider);
+        return signInGoogleRedirect();
       }
       throw err;
     }
+  }
+
+  async function signInGoogleRedirect() {
+    if (isInAppWebView()) {
+      var wvErr = new Error("Google chặn đăng nhập trong trình duyệt Zalo/Messenger/Facebook.");
+      wvErr.code = "auth/in-app-webview";
+      throw wvErr;
+    }
+    if (!fb && fbInitPromise) {
+      await fbInitPromise;
+    }
+    if (!fb) throw new Error("Chưa kết nối xong Firebase. Hãy đợi 1–2 giây rồi bấm lại.");
+    var provider = new fb.authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    try { sessionStorage.setItem(REDIRECT_FLAG_KEY, String(Date.now())); } catch (_e) {}
+    return fb.authMod.signInWithRedirect(fb.auth, provider);
   }
 
   async function signOutGoogle() {
@@ -1732,46 +1865,113 @@
 
       var app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
       var auth = authMod.getAuth(app);
-      var db = fsMod.getFirestore(app);
+      var db;
+      try {
+        if (typeof fsMod.initializeFirestore === "function") {
+          db = fsMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+        } else {
+          db = fsMod.getFirestore(app);
+        }
+      } catch (_fsInitErr) {
+        db = fsMod.getFirestore(app);
+      }
       fb = { app: app, auth: auth, db: db, authMod: authMod, fsMod: fsMod };
 
       window.KETAuth._fb = fb;
       document.dispatchEvent(new CustomEvent("ket-auth-ready", { detail: window.KETAuth }));
 
-      // Handle redirect sign-in result if returning from mobile/WebView redirect
-      authMod.getRedirectResult(auth).catch(function () {});
+      // Handle redirect sign-in result (and detect Safari/Chrome cross-domain redirect cookie drop)
+      var pendingRedirectTs = 0;
+      try { pendingRedirectTs = Number(sessionStorage.getItem(REDIRECT_FLAG_KEY) || 0); } catch (_e) {}
+      var redirectCheckPromise = authMod.getRedirectResult(auth).then(function (res) {
+        if (res && res.user) {
+          try { sessionStorage.removeItem(REDIRECT_FLAG_KEY); } catch (_e) {}
+          lastRedirectNotice = "";
+        } else if (pendingRedirectTs && (Date.now() - pendingRedirectTs) < 180000) {
+          try { sessionStorage.removeItem(REDIRECT_FLAG_KEY); } catch (_e) {}
+          if (!auth.currentUser) {
+            lastRedirectNotice = isIOSDevice()
+              ? "Safari trên iPhone đã chặn phiên đăng nhập chuyển trang do tên miền riêng. Hãy dùng nút 'Đăng nhập bằng Google' (cửa sổ bật lên) và chọn Cho phép (Allow)."
+              : "Trình duyệt điện thoại vừa chặn phiên chuyển trang (Cookie bên thứ 3). Hãy bấm lại nút 'Đăng nhập bằng Google' và cho phép cửa sổ bật lên.";
+          }
+        }
+        return res;
+      }).catch(function (rErr) {
+        try { sessionStorage.removeItem(REDIRECT_FLAG_KEY); } catch (_e) {}
+        lastRedirectNotice = formatAuthError(rErr);
+        return null;
+      });
 
       // Count visit once per session/day (runs even before login)
       recordPageVisit();
       hookStorageSync();
 
       authMod.onAuthStateChanged(auth, async function (user) {
+        if (!user && pendingRedirectTs) {
+          await redirectCheckPromise.catch(function () {});
+          user = auth.currentUser || null;
+        }
         currentUser = user || null;
         if (!user) {
           currentCtvStaff = null;
+          lastCtvCheckError = null;
           if (pillWrapEl && pillWrapEl.parentNode) {
             pillWrapEl.parentNode.removeChild(pillWrapEl);
             pillWrapEl = null;
           }
-          document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: { user: null, isAdmin: false, isCtv: false, ctvStaff: null } }));
+          authSettled = true;
+          lastAuthDetail = { user: null, isAdmin: false, isCtv: false, ctvStaff: null, ctvError: null, redirectNotice: lastRedirectNotice };
+          document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: lastAuthDetail }));
           if (requireLogin && pageKey !== "admin" && pageKey !== "ctv") {
             renderLoginGate(false);
           }
           return;
         }
 
+        lastRedirectNotice = "";
         removeLoginGate();
         await refreshCtvStatus(user);
         renderUserPill(user);
+
+        // On Admin & CTV portals, dispatch ket-auth-user immediately without blocking
+        // on full game localStorage/Firestore sync (critical on slow mobile 4G/5G networks!)
+        if (pageKey === "admin" || pageKey === "ctv") {
+          var fastSnap = computeUserSnapshot();
+          authSettled = true;
+          lastAuthDetail = {
+            user: user,
+            isAdmin: isAdminUser(user),
+            isCtv: isCtvUser(user),
+            ctvStaff: currentCtvStaff,
+            ctvError: lastCtvCheckError,
+            snapshot: fastSnap
+          };
+          document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: lastAuthDetail }));
+          reconcileUserStorage(user).then(function () {
+            var updatedSnap = computeUserSnapshot();
+            var mEl2 = document.getElementById("ka-menu-mastered");
+            if (mEl2) mEl2.textContent = updatedSnap.uniqueMastered + " / " + TOTAL_VOCAB.toLocaleString("vi-VN");
+          }).catch(function () {});
+          return;
+        }
+
         await reconcileUserStorage(user);
         var snap = computeUserSnapshot();
         var mEl = document.getElementById("ka-menu-mastered");
-        if (mEl) mEl.textContent = snap.uniqueMastered + " / " + TOTAL_VOCAB;
-        document.dispatchEvent(new CustomEvent("ket-auth-user", {
-          detail: { user: user, isAdmin: isAdminUser(user), isCtv: isCtvUser(user), ctvStaff: currentCtvStaff, snapshot: snap }
-        }));
+        if (mEl) mEl.textContent = snap.uniqueMastered + " / " + TOTAL_VOCAB.toLocaleString("vi-VN");
+        authSettled = true;
+        lastAuthDetail = {
+          user: user,
+          isAdmin: isAdminUser(user),
+          isCtv: isCtvUser(user),
+          ctvStaff: currentCtvStaff,
+          ctvError: lastCtvCheckError,
+          snapshot: snap
+        };
+        document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: lastAuthDetail }));
       });
     } catch (err) {
+      lastAuthError = err;
       if (pageKey !== "admin" && pageKey !== "ctv") {
         renderLoginGate(true, {
           initialError: "Không tải được Firebase SDK (" + (err && err.message ? err.message : "offline") + "). Kiểm tra kết nối mạng."
@@ -1791,7 +1991,7 @@
       renderSetupPill();
       return;
     }
-    initLiveFirebase();
+    fbInitPromise = initLiveFirebase();
   }
 
   window.KETAuth = {
@@ -1800,6 +2000,20 @@
     totalVocab: TOTAL_VOCAB,
     _fb: null,
     getUser: function () { return currentUser; },
+    getAuthState: function () {
+      return {
+        settled: authSettled,
+        detail: lastAuthDetail,
+        error: lastAuthError,
+        redirectNotice: lastRedirectNotice
+      };
+    },
+    isInAppWebView: isInAppWebView,
+    isIOS: isIOSDevice,
+    isAndroid: isAndroidDevice,
+    isMobile: isMobileDevice,
+    getExternalBrowserIntentUrl: getExternalBrowserIntentUrl,
+    formatAuthError: formatAuthError,
     isAdmin: function (u) { return isAdminUser(u || currentUser); },
     isCtv: function (u) { return isCtvUser(u || currentUser); },
     getCtvStaff: function () { return currentCtvStaff; },
@@ -1813,6 +2027,7 @@
     getLocalCaptureLog: readLocalCaptureLog,
     openPreviewGate: function () { renderLoginGate(true); },
     signIn: signInGoogle,
+    signInRedirect: signInGoogleRedirect,
     signOut: signOutGoogle,
     syncNow: syncNow,
     getTodayKey: getTodayKey,

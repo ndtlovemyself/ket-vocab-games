@@ -28,7 +28,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./shared/lms-theme.css?v=202606comm1" />
-  <link rel="stylesheet" href="./shared/auth-sync.css?v=202606ui1" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=202612ctvmob1" />
   <script src="./shared/theme-toggle.js?v=202606ui1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -678,6 +678,10 @@ service cloud.firestore {
         </svg>
         <span>Đăng nhập bằng Google</span>
       </button>
+      <div id="ag-ctv-jump" class="banner ok hidden" style="margin-top:0.85rem;margin-bottom:0;text-align:left;justify-content:space-between;">
+        <span>🤝 Tài khoản của bạn là <strong>Cộng tác viên (CTV)</strong>! Hãy vào Cổng CTV để duyệt đơn &amp; nhận hoa hồng 25%.</span>
+        <a class="btn primary" href="./ctv.html">🤝 Vào Cổng CTV ngay →</a>
+      </div>
       <div id="ag-err" class="banner err hidden" style="margin-top:1rem;margin-bottom:0;text-align:left;"></div>
     </section>
 
@@ -1300,11 +1304,11 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202612cefr1"></script>
+  <script src="./shared/auth-sync.js?v=202612ctvmob1"></script>
   <script src="./shared/referral.js?v=202612csvh2"></script>
   <script src="./shared/monthly-vip.js?v=202612autovip1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
   <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202612cefr1"></script>
+  <script src="./shared/admin-page.js?v=202612ctvmob1"></script>
 </body>
 </html>
