@@ -303,7 +303,7 @@
       var finalAmount = priceInfo.finalAmount;
       var activeObj = refApi ? refApi.getActiveCodeObj() : null;
       var activeCode = (activeObj && refApi.matchesScope(activeObj, scopeKey)) ? activeObj.code : "";
-      var displayTxCode = plan.txCode + (priceInfo.applied && priceInfo.code ? (" " + priceInfo.code) : "");
+      var displayTxCode = plan.txCode + (activeCode ? (" " + activeCode) : "");
       var qrUrl = buildVietQrUrl(finalAmount, displayTxCode);
       var pending = _requests.find(function (r) {
         return r.status === "pending" && (r.product === plan.productId || r.product === comboPlan.productId);
@@ -317,14 +317,20 @@
         ? '<s class="ref-old-price">' + esc(formatVnd(priceInfo.originalAmount)) + '</s> ' + esc(formatVnd(finalAmount)) + ' <span class="ref-disc-tag">-' + priceInfo.discountPct + '%</span>'
         : esc(formatVnd(finalAmount));
 
+      var autoRefInfo = (!refMsgText && activeObj && activeObj.type === "track" && activeCode)
+        ? ("✓ Đang áp dụng mã giới thiệu " + activeCode + (activeObj.ownerEmail ? " — Đơn hàng sẽ gửi thông báo trực tiếp tới CTV phụ trách." : "."))
+        : "";
+      var refBannerText = refMsgText || autoRefInfo;
+      var refBannerKind = refMsgText ? (refMsgKind || "info") : "ok";
+
       var refHtml =
         '<div class="ref-box">' +
-          '<label for="tq-ref-input">🎟 Mã giới thiệu / ưu đãi (nếu có):</label>' +
+          '<label for="tq-ref-input">🎟 Mã giới thiệu / mã CTV (nếu có):</label>' +
           '<div class="ref-row">' +
-            '<input type="text" id="tq-ref-input" class="tq-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu..." />' +
+            '<input type="text" id="tq-ref-input" class="tq-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu / mã CTV..." />' +
             '<button type="button" class="tq-btn sm primary" id="tq-ref-apply">Áp dụng</button>' +
           '</div>' +
-          (refMsgText ? '<div id="tq-ref-msg" class="tq-banner ' + esc(refMsgKind || "info") + '" style="margin:0.45rem 0 0;padding:0.45rem 0.7rem;font-size:0.78rem;">' + esc(refMsgText) + '</div>' : '<div id="tq-ref-msg"></div>') +
+          (refBannerText ? '<div id="tq-ref-msg" class="tq-banner ' + esc(refBannerKind) + '" style="margin:0.45rem 0 0;padding:0.45rem 0.7rem;font-size:0.78rem;">' + esc(refBannerText) + '</div>' : '<div id="tq-ref-msg"></div>') +
         '</div>';
 
       var tabsHtml = !otherUnlocked
@@ -462,7 +468,15 @@
         }
         var btn = this;
         btn.disabled = true;
-        var res = await submitRequest(plan, overlay.querySelector("#tq-pw-note").value, finalAmount, activeCode, proofState);
+        var submitCode = activeCode;
+        if (!submitCode && refInput && refInput.value.trim() && window.KETReferral) {
+          var typedObj = window.KETReferral.findCodeObj(refInput.value);
+          if (typedObj && typedObj.active !== false && typedObj.type === "track" && window.KETReferral.matchesScope(typedObj, scopeKey)) {
+            window.KETReferral.applyCode(typedObj.code, scopeKey);
+            submitCode = typedObj.code;
+          }
+        }
+        var res = await submitRequest(plan, overlay.querySelector("#tq-pw-note").value, finalAmount, submitCode, proofState);
         if (res.ok) {
           fbBox.className = "tq-banner ok";
           fbBox.textContent = "✓ Đã gửi yêu cầu duyệt! Admin sẽ mở khóa trong vài phút.";

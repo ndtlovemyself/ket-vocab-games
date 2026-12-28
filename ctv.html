@@ -14,12 +14,12 @@
   <link rel="shortcut icon" href="./favicon.ico?v=202612ic1" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=202612ic1" />
   <link rel="manifest" href="./site.webmanifest?v=202612ic1" />
-  <meta name="description" content="LMS CỦA NDT — Cổng Cộng tác viên (CTV) duyệt đơn chuyển khoản VIP và hỗ trợ mã khuyến mại." />
+  <meta name="description" content="LMS CỦA NDT — Cổng Cộng tác viên (CTV) duyệt đơn chuyển khoản VIP và quản lý mã giới thiệu riêng." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content="LMS CỦA NDT" />
   <meta property="og:title" content="LMS CỦA NDT · Cổng Cộng Tác Viên (CTV)" />
-  <meta property="og:description" content="LMS CỦA NDT — Cổng Cộng tác viên duyệt đơn VIP và mã khuyến mại." />
+  <meta property="og:description" content="LMS CỦA NDT — Cổng Cộng tác viên duyệt đơn VIP và mã giới thiệu riêng." />
   <meta property="og:image" content="https://lmsndt.ap.vn/shared/og-lms-ndt.png?v=202606og1" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -121,10 +121,44 @@
     .field label { font-size: 0.74rem; font-weight: 700; color: #CBD5E1; }
 
     .tbl-tools { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; margin-bottom: 0.8rem; }
-    .promo-form-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr) minmax(0, 0.7fr) minmax(0, 1.2fr); gap: 0.65rem; margin-bottom: 0.65rem; }
-    .promo-form-grid .input, .promo-form-grid select { width: 100%; }
-    .ref-scopes { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; padding: 0.35rem 0 0.7rem; }
-    .ref-scopes label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #CBD5E1; cursor: pointer; }
+    .ref-create-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto; gap: 0.65rem; align-items: end; margin-bottom: 0.55rem; }
+    .ref-create-grid .input { width: 100%; }
+    .ref-link-preview { font-size: 0.78rem; color: var(--muted); word-break: break-all; margin-top: 0.3rem; }
+    .ref-link-preview code { color: var(--teal); font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 700; }
+    .my-ref-card {
+      display: flex; flex-direction: column; gap: 0.75rem;
+      padding: 1.05rem 1.15rem; border-radius: 15px;
+      background: rgba(20, 184, 166, 0.1);
+      border: 1.5px solid rgba(45, 212, 191, 0.48);
+    }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-card {
+      background: #F0FDFA;
+      border-color: #14B8A6;
+    }
+    .my-ref-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .my-ref-code-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 1.38rem; font-weight: 800; letter-spacing: 0.8px;
+      color: var(--teal);
+    }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-code-badge { color: #0F766E; }
+    .my-ref-link-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+      padding: 0.6rem 0.8rem; border-radius: 10px;
+      background: rgba(6, 16, 19, 0.62); border: 1px solid var(--border);
+      font-size: 0.8rem; word-break: break-all;
+    }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-link-box {
+      background: #FFFFFF; border-color: rgba(15, 118, 110, 0.25); color: #0F172A;
+    }
+    .my-ref-meta { display: flex; flex-wrap: wrap; gap: 0.65rem 1.15rem; font-size: 0.8rem; color: var(--muted); }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-meta { color: #334155; }
+    .my-ref-meta strong { color: var(--text); }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-meta strong { color: #0F172A; }
+    .my-ref-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    tr.ord-mine-row { background: rgba(20, 184, 166, 0.08); }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) tr.ord-mine-row { background: rgba(20, 184, 166, 0.07); }
 
     .tbl-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.8rem; }
@@ -177,11 +211,8 @@
       .brand-title { font-size: 1.32rem; }
     }
 
-    @media (max-width: 980px) {
-      .promo-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 600px) {
-      .promo-form-grid { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 820px) {
+      .ref-create-grid { grid-template-columns: minmax(0, 1fr); }
     }
     .qr-ctv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 235px; gap: 1rem; align-items: start; }
     .qr-ctv-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
@@ -259,7 +290,7 @@
     <!-- MAIN DASHBOARD -->
     <main id="ctv-dashboard" class="hidden">
       <div id="ctv-demo-banner" class="banner info hidden">
-        <span><strong>👁 ĐANG XEM DỮ LIỆU MẪU CTV</strong> — Mọi thao tác duyệt đơn và tạo mã khuyến mại chạy trong bộ nhớ.</span>
+        <span><strong>👁 ĐANG XEM DỮ LIỆU MẪU CTV</strong> — Mọi thao tác duyệt đơn và tạo mã giới thiệu riêng chạy trong bộ nhớ.</span>
         <button type="button" class="btn xs" id="btn-ctv-close-demo">Ẩn dữ liệu mẫu</button>
       </div>
 
@@ -272,10 +303,11 @@
         <div id="ctv-pay-msg" class="banner hidden"></div>
         <div class="tbl-tools">
           <button type="button" class="btn xs active" id="btn-pf-pending" data-pay-filter="pending">⏳ Chờ duyệt (0)</button>
+          <button type="button" class="btn xs" id="btn-pf-mine" data-pay-filter="mine">🏷 Mã của tôi (0)</button>
           <button type="button" class="btn xs" data-pay-filter="approved">✓ Đã duyệt</button>
           <button type="button" class="btn xs" data-pay-filter="rejected">✕ Từ chối</button>
           <button type="button" class="btn xs" data-pay-filter="all">Tất cả</button>
-          <input type="search" id="ctv-pay-search" class="input search" placeholder="Tìm tên, Gmail, mã CK hoặc mã CTV..." />
+          <input type="search" id="ctv-pay-search" class="input search" placeholder="Tìm tên, Gmail, mã CK hoặc mã giới thiệu..." />
         </div>
         <div class="tbl-scroll">
           <table>
@@ -297,64 +329,59 @@
         </div>
       </section>
 
-      <!-- 3. PROMO CODE SUPPORT (DISCOUNT % & TRACK ONLY) -->
-      <section class="panel" id="ctv-promo-section" aria-label="Hỗ trợ mã khuyến mại">
+      <!-- 2. PERSONAL REFERRAL CODE (MAX 1 CODE / CTV, EXCLUSIVE GMAIL ROUTING) -->
+      <section class="panel" id="ctv-ref-section" aria-label="Mã giới thiệu riêng của CTV">
         <div class="sec-head">
-          <h2>🎟 Hỗ trợ Mã Khuyến Mại (Giảm giá % &amp; Theo dõi CTV)</h2>
-          <small id="ctv-promo-count">0 mã</small>
+          <h2>🏷 Mã Giới Thiệu Riêng Của Bạn (Tối đa 1 mã / CTV)</h2>
+          <span class="badge pending" id="ctv-ref-status-badge">⚪ Chưa tạo mã</span>
         </div>
         <div class="banner info">
-          <span>🔒 Quyền hạn CTV: chỉ duyệt/từ chối đơn chờ duyệt, tạo và bật/tắt mã <strong>Giảm giá % (5%–50%)</strong> hoặc <strong>Theo dõi CTV</strong> kèm copy link gửi khách. Tổng doanh thu, mã <strong>FREE 100%</strong>, xóa mã, cấu hình ngân hàng VietQR, danh sách học viên và cấp VIP Gmail hàng loạt chỉ thuộc quyền Super Admin. 👑 Đặc quyền CTV: Tài khoản của bạn được tự động mở VIP Full tất cả 6 môn học trên LMS Của NDT.</span>
+          <span>🔒 <strong>Quyền hạn CTV:</strong> mỗi CTV được tạo <strong>duy nhất 1 mã giới thiệu cá nhân</strong> (không tự tạo mã khuyến mại giảm giá). Khi khách hàng nhập mã này hoặc vào bằng link giới thiệu của bạn và gửi đơn chuyển khoản, <strong>hệ thống chỉ gửi thông báo Gmail về riêng Gmail của bạn</strong> để bạn chủ động duyệt đơn và nhận <strong>25% hoa hồng</strong>. 👑 Tài khoản CTV đang hoạt động được tự động mở VIP Full toàn bộ các môn học trên LMS Của NDT.</span>
         </div>
-        <div id="ctv-promo-msg" class="banner hidden"></div>
-        <div class="promo-form-grid">
-          <div class="field">
-            <label for="ctv-promo-code">Mã khuyến mại (tự viết hoa)</label>
-            <input type="text" id="ctv-promo-code" class="input" maxlength="32" placeholder="VD: CTV20, UHL2026" style="text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;" />
+        <div id="ctv-ref-msg" class="banner hidden"></div>
+
+        <!-- State A: CTV chưa có mã (được phép tạo 1 lần duy nhất) -->
+        <div id="ctv-ref-create-box">
+          <div class="ref-create-grid">
+            <div class="field">
+              <label for="ctv-ref-input">Chọn mã giới thiệu riêng (3–20 ký tự, A–Z / 0–9 / _ / -)</label>
+              <input type="text" id="ctv-ref-input" class="input" maxlength="20" placeholder="VD: LANANH, BAONHI, CTVTHAO" style="text-transform:uppercase;font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;" />
+            </div>
+            <div class="field">
+              <label for="ctv-ref-note">Ghi chú nhận diện (tùy chọn)</label>
+              <input type="text" id="ctv-ref-note" class="input" maxlength="100" placeholder="VD: Mã giới thiệu của Lan Anh" />
+            </div>
+            <button type="button" class="btn primary" id="btn-ctv-create-ref">✨ Tạo mã giới thiệu (1 lần)</button>
           </div>
-          <div class="field">
-            <label for="ctv-promo-type">Loại mã được phép</label>
-            <select id="ctv-promo-type" class="input">
-              <option value="discount">💸 Giảm giá % VietQR (tối đa 50%)</option>
-              <option value="track">📊 Mã theo dõi CTV (0%)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="ctv-promo-pct">Giảm (5–50%)</label>
-            <input type="number" id="ctv-promo-pct" class="input" value="20" min="5" max="50" step="5" />
-          </div>
-          <div class="field">
-            <label for="ctv-promo-note">Ghi chú</label>
-            <input type="text" id="ctv-promo-note" class="input" maxlength="120" placeholder="VD: Ưu đãi tháng 12 từ CTV" />
+          <div class="ref-link-preview" id="ctv-ref-preview">
+            Link chia sẻ dự kiến: <code id="ctv-ref-preview-url">https://lmsndt.ap.vn/?ref=MACTV</code> · <em>Lưu ý: Mỗi CTV chỉ tạo được 1 mã duy nhất, không thể tự đổi sau khi tạo.</em>
           </div>
         </div>
-        <div class="ref-scopes">
-          <strong style="font-size:0.76rem;color:#94A3B8;">Phạm vi áp dụng:</strong>
-          <label><input type="checkbox" id="ctv-sc-all" checked /> Toàn bộ web (6 mục)</label>
-          <label><input type="checkbox" data-ctv-scope="listening" /> Listening A1–C2</label>
-          <label><input type="checkbox" data-ctv-scope="ktdl" /> Kinh tế DL</label>
-          <label><input type="checkbox" data-ctv-scope="dldl" /> Địa lý DL VN</label>
-          <label><input type="checkbox" data-ctv-scope="ta12" /> Speaking TA 1–2</label>
-          <label><input type="checkbox" data-ctv-scope="ta34" /> Speaking TA 3–4</label>
-          <label><input type="checkbox" data-ctv-scope="csvh" /> Cơ sở VH VN (35k)</label>
-          <button type="button" class="btn primary" id="btn-ctv-add-promo" style="margin-left:auto;">➕ Lưu mã khuyến mại</button>
-        </div>
-        <div class="tbl-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Mã</th>
-                <th>Loại ưu đãi</th>
-                <th>Phạm vi</th>
-                <th>Đơn đã duyệt</th>
-                <th>Ghi chú</th>
-                <th>Nguồn</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="ctv-promo-tbody"></tbody>
-          </table>
+
+        <!-- State B: CTV đã có mã riêng (khóa form tạo, chỉ hiển thị thẻ copy & thống kê) -->
+        <div id="ctv-ref-card" class="my-ref-card hidden">
+          <div class="my-ref-top">
+            <div>
+              <div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:3px;">MÃ GIỚI THIỆU CÁ NHÂN CỦA BẠN</div>
+              <div class="my-ref-code-badge"><span>🏷</span><span id="ctv-my-ref-code">—</span></div>
+            </div>
+            <div class="my-ref-actions">
+              <button type="button" class="btn primary xs" id="btn-ctv-copy-code">📋 Copy mã</button>
+              <button type="button" class="btn amber xs" id="btn-ctv-copy-ref-link">🔗 Copy link giới thiệu</button>
+            </div>
+          </div>
+          <div class="my-ref-link-box">
+            <span id="ctv-my-ref-link">https://lmsndt.ap.vn/?ref=—</span>
+            <span class="badge approved" id="ctv-my-ref-active-badge">✓ Đang hoạt động</span>
+          </div>
+          <div class="my-ref-meta" id="ctv-my-ref-meta">
+            <span>📧 Thông báo đơn nhập mã này <strong>chỉ gửi riêng</strong> về: <strong id="ctv-my-ref-email">—</strong></span>
+            <span>⏳ Chờ duyệt từ mã của bạn: <strong id="ctv-my-ref-pend">0 đơn</strong></span>
+            <span>✅ Đã duyệt từ mã của bạn: <strong id="ctv-my-ref-appr">0 đơn</strong></span>
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted);line-height:1.45;">
+            🔒 Giới hạn <strong>1 mã duy nhất / CTV</strong> đã được kích hoạt (bảo vệ bởi Firestore Rules). Nếu nhập nhầm cần đổi sang mã khác, vui lòng nhắn Super Admin để reset mã.
+          </div>
         </div>
       </section>
 
@@ -423,8 +450,8 @@
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
   <script src="./shared/auth-sync.js?v=202612ctvmob1"></script>
-  <script src="./shared/referral.js?v=202612csvh2"></script>
+  <script src="./shared/referral.js?v=202612ctvref1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
-  <script src="./shared/ctv-page.js?v=202612ctvmob1"></script>
+  <script src="./shared/ctv-page.js?v=202612ctvref1"></script>
 </body>
 </html>

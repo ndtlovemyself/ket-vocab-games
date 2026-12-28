@@ -419,16 +419,25 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (isCTV()
           &amp;&amp; request.auth.token.email.lower() == email
-          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['payoutBankId', 'payoutBankName', 'payoutAccNo', 'payoutAccName', 'payoutUpdatedAt'])
-          &amp;&amp; request.resource.data.payoutBankId is string
-          &amp;&amp; request.resource.data.payoutBankId.matches('^[A-Z0-9]{2,12}$')
-          &amp;&amp; request.resource.data.payoutBankName is string
-          &amp;&amp; request.resource.data.payoutBankName.size() &lt;= 60
-          &amp;&amp; request.resource.data.payoutAccNo is string
-          &amp;&amp; request.resource.data.payoutAccNo.matches('^[0-9A-Za-z]{4,30}$')
-          &amp;&amp; request.resource.data.payoutAccName is string
-          &amp;&amp; request.resource.data.payoutAccName.size() &lt;= 80);
+          &amp;&amp; (
+            (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['payoutBankId', 'payoutBankName', 'payoutAccNo', 'payoutAccName', 'payoutUpdatedAt'])
+              &amp;&amp; request.resource.data.payoutBankId is string
+              &amp;&amp; request.resource.data.payoutBankId.matches('^[A-Z0-9]{2,12}$')
+              &amp;&amp; request.resource.data.payoutBankName is string
+              &amp;&amp; request.resource.data.payoutBankName.size() &lt;= 60
+              &amp;&amp; request.resource.data.payoutAccNo is string
+              &amp;&amp; request.resource.data.payoutAccNo.matches('^[0-9A-Za-z]{4,30}$')
+              &amp;&amp; request.resource.data.payoutAccName is string
+              &amp;&amp; request.resource.data.payoutAccName.size() &lt;= 80)
+            || (request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['refCode', 'refCodeCreatedAt'])
+              &amp;&amp; (!('refCode' in resource.data) || resource.data.refCode == '')
+              &amp;&amp; request.resource.data.refCode is string
+              &amp;&amp; request.resource.data.refCode.matches('^[A-Z0-9_-]{3,20}$')
+              &amp;&amp; existsAfter(/databases/$(database)/documents/promo_codes/$(request.resource.data.refCode))
+              &amp;&amp; getAfter(/databases/$(database)/documents/promo_codes/$(request.resource.data.refCode)).data.ownerEmail == email)
+          ));
     }
 
     match /ctv_settlements/{settlementId} {
@@ -538,29 +547,24 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if isAdmin()
         || (isCTV()
-          &amp;&amp; code.matches('^[A-Z0-9_-]{3,32}$')
+          &amp;&amp; code.matches('^[A-Z0-9_-]{3,20}$')
+          &amp;&amp; (!('refCode' in get(/databases/$(database)/documents/ctv_staff/$(request.auth.token.email.lower())).data)
+            || get(/databases/$(database)/documents/ctv_staff/$(request.auth.token.email.lower())).data.refCode == '')
+          &amp;&amp; getAfter(/databases/$(database)/documents/ctv_staff/$(request.auth.token.email.lower())).data.refCode == code
           &amp;&amp; request.resource.data.code == code
-          &amp;&amp; request.resource.data.type in ['discount', 'track']
-          &amp;&amp; request.resource.data.discountPct is int
-          &amp;&amp; ((request.resource.data.type == 'track' &amp;&amp; request.resource.data.discountPct == 0)
-            || (request.resource.data.type == 'discount' &amp;&amp; request.resource.data.discountPct &gt;= 5 &amp;&amp; request.resource.data.discountPct &lt;= 50))
+          &amp;&amp; request.resource.data.type == 'track'
+          &amp;&amp; request.resource.data.discountPct == 0
+          &amp;&amp; request.resource.data.scopes == ['all']
+          &amp;&amp; request.resource.data.active == true
+          &amp;&amp; request.resource.data.ownerEmail == request.auth.token.email.lower()
           &amp;&amp; request.resource.data.createdBy == request.auth.token.email.lower()
+          &amp;&amp; request.resource.data.source == 'ctv_ref'
           &amp;&amp; request.resource.data.keys().hasOnly([
-            'code', 'type', 'discountPct', 'scopes',
-            'active', 'note', 'createdBy', 'updatedBy', 'updatedAt'
+            'code', 'type', 'discountPct', 'scopes', 'active', 'note',
+            'ownerEmail', 'ownerName', 'source',
+            'createdBy', 'createdAt', 'updatedBy', 'updatedAt'
           ]));
-      allow update: if isAdmin()
-        || (isCTV()
-          &amp;&amp; resource.data.createdBy == request.auth.token.email.lower()
-          &amp;&amp; resource.data.type in ['discount', 'track']
-          &amp;&amp; request.resource.data.type in ['discount', 'track']
-          &amp;&amp; request.resource.data.discountPct is int
-          &amp;&amp; ((request.resource.data.type == 'track' &amp;&amp; request.resource.data.discountPct == 0)
-            || (request.resource.data.type == 'discount' &amp;&amp; request.resource.data.discountPct &gt;= 5 &amp;&amp; request.resource.data.discountPct &lt;= 50))
-          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['type', 'discountPct', 'scopes', 'active', 'note', 'updatedBy', 'updatedAt'])
-          &amp;&amp; request.resource.data.updatedBy == request.auth.token.email.lower());
-      allow delete: if isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     match /config/payment {
@@ -1034,7 +1038,7 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tạo/bật/tắt mã giảm giá tối đa 50% hoặc mã theo dõi, và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. CTV đang hoạt động được <strong>tự động mở VIP Full toàn bộ các môn học (kể cả mọi môn mới thêm về sau)</strong> — tạm khóa/xóa sẽ tự thu hồi VIP CTV, không ảnh hưởng gói từng mua riêng. CTV không thể xem tổng doanh thu, lịch sử tất toán của người khác, chạm <code>config/payment</code>, danh sách học viên, analytics, đề nghe riêng hay VIP Gmail hàng loạt.
+          🔐 <strong>Phân quyền server-side (Firestore Rules):</strong> CTV đăng nhập tại <code>ctv.html</code> chỉ duyệt/từ chối đơn chờ duyệt (không thu hồi được VIP đã mở, không xóa được đơn), tự tạo <strong>tối đa 1 mã giới thiệu riêng</strong> (không được tự tạo mã khuyến mại giảm giá — chỉ Super Admin tạo mã giảm giá/FREE), và tự lưu tài khoản ngân hàng / mã VietQR nhận hoa hồng <strong>25% mỗi đơn bấm duyệt</strong>. Khi khách nhập mã giới thiệu riêng của CTV nào, <strong>thông báo đơn hàng chỉ gửi về riêng Gmail của CTV đó</strong>. CTV đang hoạt động được <strong>tự động mở VIP Full toàn bộ các môn học (kể cả mọi môn mới thêm về sau)</strong> — tạm khóa/xóa sẽ tự thu hồi VIP CTV và khóa/xóa mã giới thiệu của họ.
         </div>
       </section>
 
@@ -1116,8 +1120,11 @@ service cloud.firestore {
           <span class="badge free" id="nf-status-badge">⚪ Chưa bật</span>
         </div>
         <div id="nf-msg" class="banner hidden"></div>
-        <div style="font-size:0.77rem;color:#94A3B8;font-weight:700;">Người nhận tự động mỗi khi học viên gửi đơn chuyển khoản (kèm ảnh bill CK):</div>
+        <div style="font-size:0.77rem;color:#94A3B8;font-weight:700;">Người nhận tự động khi học viên gửi đơn <u>không nhập mã giới thiệu riêng của CTV</u> (kèm ảnh bill CK):</div>
         <div class="nf-chips" id="nf-recipient-chips"></div>
+        <div class="banner info" style="margin:0.55rem 0 0.75rem;font-size:0.78rem;">
+          <span>🏷 <strong>Định tuyến riêng theo mã giới thiệu CTV:</strong> Khi khách nhập mã giới thiệu cá nhân của một CTV, hệ thống <strong>chỉ gửi thông báo đơn về riêng Gmail của CTV sở hữu mã đó</strong> (không gửi lan tới Admin hay CTV khác). Hãy bấm <strong>Copy mã Apps Script (Code.gs)</strong> cập nhật lên <code>script.google.com</code> (Triển khai → Phiên bản mới) để bật định tuyến riêng này.</span>
+        </div>
         <div class="nf-grid">
           <div class="field">
             <label for="nf-admin-email">Gmail Admin chính (người gửi &amp; nhận)</label>
@@ -1305,10 +1312,10 @@ service cloud.firestore {
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
   <script src="./shared/auth-sync.js?v=202612ctvmob1"></script>
-  <script src="./shared/referral.js?v=202612csvh2"></script>
+  <script src="./shared/referral.js?v=202612ctvref1"></script>
   <script src="./shared/monthly-vip.js?v=202612autovip1"></script>
   <script src="./shared/payment-proof.js?v=202606proof1"></script>
-  <script src="./shared/order-notify.js?v=202606sec1"></script>
-  <script src="./shared/admin-page.js?v=202612ctvmob1"></script>
+  <script src="./shared/order-notify.js?v=202612ctvref1"></script>
+  <script src="./shared/admin-page.js?v=202612ctvref1"></script>
 </body>
 </html>

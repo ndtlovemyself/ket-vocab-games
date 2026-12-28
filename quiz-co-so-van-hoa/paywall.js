@@ -307,7 +307,7 @@
       var finalAmount = priceInfo.finalAmount;
       var activeObj = refApi ? refApi.getActiveCodeObj() : null;
       var activeCode = (activeObj && refApi.matchesScope(activeObj, SCOPE_KEY)) ? activeObj.code : "";
-      var displayTxCode = baseTxCode + (priceInfo.applied && priceInfo.code ? (" " + priceInfo.code) : "");
+      var displayTxCode = baseTxCode + (activeCode ? (" " + activeCode) : "");
       var qrUrl = buildVietQrUrl(finalAmount, displayTxCode);
       var pending = getPendingRequest();
       var rejected = !pending ? getRejectedRequest() : null;
@@ -316,6 +316,12 @@
       var priceHtml = priceInfo.applied
         ? '<s class="csvh-ref-old">' + esc(formatVnd(priceInfo.originalAmount)) + '</s> ' + esc(formatVnd(finalAmount)) + ' <span class="csvh-ref-disc">-' + priceInfo.discountPct + '%</span>'
         : esc(formatVnd(finalAmount));
+
+      var autoRefInfo = (!refMsgText && activeObj && activeObj.type === "track" && activeCode)
+        ? ("✓ Đang áp dụng mã giới thiệu " + activeCode + (activeObj.ownerEmail ? " — Đơn hàng sẽ gửi thông báo trực tiếp tới CTV phụ trách." : "."))
+        : "";
+      var refBannerText = refMsgText || autoRefInfo;
+      var refBannerKind = refMsgText ? (refMsgKind || "info") : "ok";
 
       var sentProofBtn = (pending && window.KETProof && window.KETProof.isSafeDataUrl(pending.proofImage))
         ? ' <button type="button" class="csvh-btn sm" id="csvh-view-sent-proof" style="margin-left:6px;">🔍 Xem ảnh CK đã gửi</button>'
@@ -346,12 +352,12 @@
           loginWarn +
           statusHtml +
           '<div class="csvh-ref-box">' +
-            '<label for="csvh-ref-input">🎟 Mã giới thiệu / khuyến mại (nếu có):</label>' +
+            '<label for="csvh-ref-input">🎟 Mã giới thiệu / mã CTV (nếu có):</label>' +
             '<div class="csvh-ref-row">' +
-              '<input type="text" id="csvh-ref-input" class="csvh-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giảm giá..." />' +
+              '<input type="text" id="csvh-ref-input" class="csvh-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu / mã CTV..." />' +
               '<button type="button" class="csvh-btn sm primary" id="csvh-ref-apply">Áp dụng</button>' +
             '</div>' +
-            (refMsgText ? '<div id="csvh-ref-msg" class="csvh-pw-banner ' + esc(refMsgKind || "info") + '" style="margin-top:0.45rem;">' + esc(refMsgText) + '</div>' : '<div id="csvh-ref-msg"></div>') +
+            (refBannerText ? '<div id="csvh-ref-msg" class="csvh-pw-banner ' + esc(refBannerKind) + '" style="margin-top:0.45rem;">' + esc(refBannerText) + '</div>' : '<div id="csvh-ref-msg"></div>') +
           '</div>' +
           '<div class="csvh-pw-qr-grid">' +
             '<div class="csvh-pw-qr-box">' +
@@ -437,7 +443,17 @@
         }
         var btn = this;
         btn.disabled = true;
-        var res = await submitRequest(displayTxCode, overlay.querySelector("#csvh-pw-note").value, finalAmount, activeCode, proofState);
+        var submitCode = activeCode;
+        var submitTxCode = displayTxCode;
+        if (!submitCode && refInput && refInput.value.trim() && window.KETReferral) {
+          var typedObj = window.KETReferral.findCodeObj(refInput.value);
+          if (typedObj && typedObj.active !== false && typedObj.type === "track" && window.KETReferral.matchesScope(typedObj, SCOPE_KEY)) {
+            window.KETReferral.applyCode(typedObj.code, SCOPE_KEY);
+            submitCode = typedObj.code;
+            submitTxCode = baseTxCode + " " + submitCode;
+          }
+        }
+        var res = await submitRequest(submitTxCode, overlay.querySelector("#csvh-pw-note").value, finalAmount, submitCode, proofState);
         if (res.ok) {
           fbBox.className = "csvh-pw-banner ok";
           fbBox.textContent = "✓ Đã gửi yêu cầu duyệt! Admin/CTV sẽ mở khóa trong vài phút.";

@@ -224,25 +224,27 @@
     if (!c || typeof c !== "object") return null;
     var code = normalizeCode(c.code);
     if (!code) return null;
-    // Strict defense-in-depth: CTV promo codes can NEVER be "free" and discount caps at 50%
-    if (c.type !== "discount" && c.type !== "track") return null;
-    var type = c.type;
-    var pct = type === "discount" ? Math.min(CTV_MAX_DISCOUNT_PCT, Math.max(5, Math.round(Number(c.discountPct) || 10))) : 0;
-    var rawScopes = Array.isArray(c.scopes) ? c.scopes : ["all"];
-    var scopes = rawScopes.indexOf("all") >= 0
-      ? ["all"]
-      : rawScopes.filter(function (s) { return ALL_SCOPES.indexOf(s) >= 0; });
-    if (!scopes.length) scopes = ["all"];
+    // Strict defense-in-depth: CTV codes are personal referral tracking codes ONLY (NO free, NO % discount).
+    if (c.type !== "track") return null;
+    var ownerEmail = String(c.ownerEmail || c.createdBy || "").trim().toLowerCase();
     return {
       code: code,
-      type: type,
-      discountPct: pct,
-      scopes: scopes,
+      type: "track",
+      discountPct: 0,
+      scopes: ["all"],
       active: c.active !== false,
       note: String(c.note || "").trim().slice(0, 120),
-      source: "ctv",
-      createdBy: String(c.createdBy || "").trim().toLowerCase()
+      source: "ctv_ref",
+      ownerEmail: ownerEmail,
+      ownerName: String(c.ownerName || "").trim().slice(0, 80),
+      createdBy: String(c.createdBy || ownerEmail).trim().toLowerCase()
     };
+  }
+
+  function getCodeOwnerEmail(rawCode) {
+    var obj = findCodeObj(rawCode);
+    if (!obj || obj.active === false || obj.type !== "track") return "";
+    return String(obj.ownerEmail || "").trim().toLowerCase();
   }
 
   function getCodes() {
@@ -323,6 +325,7 @@
     if (!codeObj) return "";
     if (codeObj.type === "free") return "Mở FREE 100% (" + describeScopes(codeObj.scopes) + ")";
     if (codeObj.type === "discount") return "Giảm " + codeObj.discountPct + "% (" + describeScopes(codeObj.scopes) + ")";
+    if (codeObj.ownerEmail) return "Mã giới thiệu riêng CTV (" + codeObj.ownerEmail + ")";
     return "Ghi nhận CTV / giới thiệu (" + describeScopes(codeObj.scopes) + ")";
   }
 
@@ -385,6 +388,8 @@
       msg = "✓ Đã áp dụng mã " + appliedLabel + " — Mở khóa FREE 100% (" + describeScopes(obj.scopes) + ")!";
     } else if (obj.type === "discount") {
       msg = "✓ Đã áp dụng mã " + appliedLabel + " — Giảm " + obj.discountPct + "% khi chuyển khoản VietQR!";
+    } else if (obj.ownerEmail) {
+      msg = "✓ Đã áp dụng mã giới thiệu " + appliedLabel + " — Đơn hàng sẽ gửi thông báo trực tiếp tới CTV phụ trách!";
     } else {
       msg = "✓ Đã ghi nhận mã giới thiệu " + appliedLabel + "!";
     }
@@ -483,6 +488,7 @@
     getAppliedCode: getAppliedCode,
     findCodeObj: findCodeObj,
     getActiveCodeObj: getActiveCodeObj,
+    getCodeOwnerEmail: getCodeOwnerEmail,
     matchesScope: matchesScope,
     describeScopes: describeScopes,
     describeBenefit: describeBenefit,

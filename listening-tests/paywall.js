@@ -322,7 +322,7 @@
       var price = priceInfo.finalAmount;
       var activeObj = refApi ? refApi.getActiveCodeObj() : null;
       var activeCode = (activeObj && refApi.matchesScope(activeObj, "listening")) ? activeObj.code : "";
-      var txCode = getTxCode() + (priceInfo.applied && priceInfo.code ? (" " + priceInfo.code) : "");
+      var txCode = getTxCode() + (activeCode ? (" " + activeCode) : "");
       var qrCfg = Object.assign({}, _payCfg, { amount: price });
       var qrUrl = buildVietQrUrl(qrCfg, txCode);
       var latestPending = _requests.find(function (r) { return r.status === "pending"; });
@@ -332,14 +332,20 @@
         ? '<s class="ref-old-price">' + esc(formatVnd(priceInfo.originalAmount)) + '</s> ' + esc(formatVnd(price)) + ' <span class="ref-disc-tag">-' + priceInfo.discountPct + '%</span>'
         : esc(formatVnd(price));
 
+      var autoRefInfo = (!refMsgText && activeObj && activeObj.type === "track" && activeCode)
+        ? ("✓ Đang áp dụng mã giới thiệu " + activeCode + (activeObj.ownerEmail ? " — Đơn hàng sẽ gửi thông báo trực tiếp tới CTV phụ trách." : "."))
+        : "";
+      var refBannerText = refMsgText || autoRefInfo;
+      var refBannerKind = refMsgText ? (refMsgKind || "info") : "ok";
+
       var refHtml =
         '<div class="ref-box">' +
-          '<label for="lt-ref-input">🎟 Mã giới thiệu / ưu đãi (nếu có):</label>' +
+          '<label for="lt-ref-input">🎟 Mã giới thiệu / mã CTV (nếu có):</label>' +
           '<div class="ref-row">' +
-            '<input type="text" id="lt-ref-input" class="lt-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu..." />' +
+            '<input type="text" id="lt-ref-input" class="lt-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu / mã CTV..." />' +
             '<button type="button" class="lt-btn sky sm" id="lt-ref-apply">Áp dụng</button>' +
           '</div>' +
-          (refMsgText ? '<div id="lt-ref-msg" class="lt-banner ' + esc(refMsgKind || "info") + '" style="margin:0.45rem 0 0;padding:0.45rem 0.7rem;font-size:0.78rem;">' + esc(refMsgText) + '</div>' : '<div id="lt-ref-msg"></div>') +
+          (refBannerText ? '<div id="lt-ref-msg" class="lt-banner ' + esc(refBannerKind) + '" style="margin:0.45rem 0 0;padding:0.45rem 0.7rem;font-size:0.78rem;">' + esc(refBannerText) + '</div>' : '<div id="lt-ref-msg"></div>') +
         '</div>';
 
       var bankBlock = hasBank
@@ -473,8 +479,16 @@
         }
         var btn = this;
         btn.disabled = true;
+        var submitCode = activeCode;
+        if (!submitCode && refInput && refInput.value.trim() && window.KETReferral) {
+          var typedObj = window.KETReferral.findCodeObj(refInput.value);
+          if (typedObj && typedObj.active !== false && typedObj.type === "track" && window.KETReferral.matchesScope(typedObj, "listening")) {
+            window.KETReferral.applyCode(typedObj.code, "listening");
+            submitCode = typedObj.code;
+          }
+        }
         var noteVal = overlay.querySelector("#pw-note").value;
-        var res = await submitPaymentRequest(noteVal, price, activeCode, proofState);
+        var res = await submitPaymentRequest(noteVal, price, submitCode, proofState);
         if (res.ok) {
           fbBox.className = "lt-banner ok";
           fbBox.textContent = "✓ Đã gửi yêu cầu thành công! Admin sẽ bấm duyệt 1 click trong admin.html để mở khóa vĩnh viễn.";

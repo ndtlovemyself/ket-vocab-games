@@ -1,8 +1,8 @@
 (function () {
       "use strict";
 
-      var MAX_CTV_PCT = 50;
       var CTV_COMMISSION_PCT = 25;
+      var REF_CODE_RE = /^[A-Z0-9_-]{3,20}$/;
       var BANK_NAMES = {
         MB: "MBBank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",
         BIDV: "BIDV", ICB: "VietinBank", VPB: "VPBank", TPB: "TPBank",
@@ -57,10 +57,9 @@
       var state = {
         demo: false,
         isAdmin: false,
-        staff: null,             // { email, name, promoCode, commissionPct, active }
+        staff: null,             // { email, name, refCode, promoCode, commissionPct, active }
         orders: [],              // [{ id, uid, displayName, email, product, amount, txCode, referralCode, note, status, createdMs, reviewedMs, reviewedBy }]
-        ctvCodes: [],            // Editable promo_codes docs
-        adminVisibleCodes: [],   // Read-only discount/track codes from config/payment
+        ctvCodes: [],            // All promo_codes docs (for global uniqueness check & finding my personal refCode)
         adminReservedCodes: [],  // All uppercase admin codes (incl. hidden free codes) to prevent collision
         adminReservedHashes: [], // SHA-256 hashes of hidden free admin codes to prevent collision
         payFilter: "pending"
@@ -120,26 +119,59 @@
         return String(o.referralCode || "").trim().toUpperCase();
       }
 
+      function normalizeRefCode(raw) {
+        if (window.KETReferral && typeof window.KETReferral.normalizeCode === "function") {
+          return window.KETReferral.normalizeCode(raw).slice(0, 20);
+        }
+        return String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 20);
+      }
+
+      function getMyRefCodeObj() {
+        var myEmail = getCurrentUserEmail();
+        var staffCode = normalizeRefCode(state.staff && state.staff.refCode);
+        if (staffCode) {
+          var matched = (state.ctvCodes || []).find(function (c) { return c && c.code === staffCode; });
+          if (matched) return matched;
+          return {
+            code: staffCode,
+            type: "track",
+            discountPct: 0,
+            scopes: ["all"],
+            active: state.staff ? state.staff.active !== false : true,
+            note: "",
+            ownerEmail: myEmail,
+            createdBy: myEmail,
+            source: "ctv_ref"
+          };
+        }
+        if (myEmail) {
+          var owned = (state.ctvCodes || []).find(function (c) {
+            return c && c.type === "track" && (
+              String(c.ownerEmail || "").toLowerCase() === myEmail ||
+              (c.source === "ctv_ref" && String(c.createdBy || "").toLowerCase() === myEmail)
+            );
+          });
+          if (owned) return owned;
+        }
+        return null;
+      }
+
       function buildDemoData() {
         var now = Date.now();
         var orders = [
-          { id: "ord-p1", uid: "u-101", displayName: "Nguyễn Minh Khoa", email: "khoa.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KHOA01", referralCode: "CTV20", note: "CK MB luc 10:15", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL KHOA01", amount: 15000, displayName: "Nguyễn Minh Khoa", bank: "MBBank", time: "Hôm nay · 10:15" }) : "", status: "pending", createdMs: now - 15 * 60000, reviewedMs: 0 },
+          { id: "ord-p1", uid: "u-101", displayName: "Nguyễn Minh Khoa", email: "khoa.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KHOA01 LANANH", referralCode: "LANANH", note: "CK MB luc 10:15", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL KHOA01 LANANH", amount: 15000, displayName: "Nguyễn Minh Khoa", bank: "MBBank", time: "Hôm nay · 10:15" }) : "", status: "pending", createdMs: now - 15 * 60000, reviewedMs: 0 },
           { id: "ord-p2", uid: "u-102", displayName: "Phạm Thảo Vy", email: "vy.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP VY02", referralCode: "", note: "Em vua CK 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP VY02", amount: 20000, displayName: "Phạm Thảo Vy", bank: "MBBank", time: "Hôm nay · 09:42" }) : "", status: "pending", createdMs: now - 42 * 60000, reviewedMs: 0 },
-          { id: "ord-a1", uid: "u-103", displayName: "Lê Hoàng Nam", email: "nam.demo@gmail.com", product: "speaking_ta_combo", amount: 12000, txCode: "COMBOTA NAM03 CTV20", referralCode: "CTV20", note: "Dùng mã CTV20", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA NAM03 CTV20", amount: 12000, displayName: "Lê Hoàng Nam", bank: "MBBank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000, reviewedMs: now - 2 * 86400000, reviewedBy: "ctv.demo@gmail.com", reviewedByRole: "ctv", commissionSettled: false },
+          { id: "ord-a1", uid: "u-103", displayName: "Lê Hoàng Nam", email: "nam.demo@gmail.com", product: "speaking_ta_combo", amount: 15000, txCode: "COMBOTA NAM03 LANANH", referralCode: "LANANH", note: "Nhập mã giới thiệu LANANH", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA NAM03 LANANH", amount: 15000, displayName: "Lê Hoàng Nam", bank: "MBBank", time: "2 ngày trước" }) : "", status: "approved", createdMs: now - 2 * 86400000, reviewedMs: now - 2 * 86400000, reviewedBy: "ctv.demo@gmail.com", reviewedByRole: "ctv", commissionSettled: false },
           { id: "ord-a2", uid: "u-104", displayName: "Đỗ Gia Hân", email: "han.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP HAN04", referralCode: "", note: "VCB 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP HAN04", amount: 20000, displayName: "Đỗ Gia Hân", bank: "Vietcombank", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "admin" },
           { id: "ord-r1", uid: "u-109", displayName: "Trương Hải Đăng", email: "dang.demo@gmail.com", product: "speaking_ta12", amount: 10000, txCode: "TA12 DANG09", referralCode: "", note: "Sai số tiền", status: "rejected", createdMs: now - 4 * 86400000, reviewedMs: now - 4 * 86400000, reviewedBy: "ctv.demo@gmail.com" }
         ];
         return {
           demo: true,
           isAdmin: false,
-          staff: { email: "ctv.demo@gmail.com", name: "Trần Lan Anh (CTV)", promoCode: "CTV20", commissionPct: 25, active: true, payoutBankId: "MB", payoutBankName: "MBBank", payoutAccNo: "0912345678", payoutAccName: "TRAN LAN ANH" },
+          staff: { email: "ctv.demo@gmail.com", name: "Trần Lan Anh (CTV)", refCode: "", commissionPct: 25, active: true, payoutBankId: "MB", payoutBankName: "MBBank", payoutAccNo: "0912345678", payoutAccName: "TRAN LAN ANH" },
           orders: orders,
           ctvCodes: [
-            { code: "CTV20", type: "discount", discountPct: 20, scopes: ["all"], active: true, note: "Ưu đãi 20% của CTV Lan Anh", createdBy: "ctv.demo@gmail.com" },
-            { code: "CTVLAN", type: "track", discountPct: 0, scopes: ["all"], active: true, note: "Link chia sẻ group Zalo", createdBy: "ctv.demo@gmail.com" }
-          ],
-          adminVisibleCodes: [
-            { code: "UHL50", type: "discount", discountPct: 50, scopes: ["ktdl", "dldl", "ta12", "ta34"], active: true, note: "Chương trình chung từ Admin", source: "admin" }
+            { code: "BAONHI", type: "track", discountPct: 0, scopes: ["all"], active: true, note: "Mã giới thiệu CTV Bảo Nhi", ownerEmail: "baonhi.demo@gmail.com", ownerName: "Bảo Nhi", createdBy: "baonhi.demo@gmail.com", source: "ctv_ref" }
           ],
           adminReservedCodes: (window.KETReferral ? window.KETReferral.getDefaultCodes().map(function (c) { return c.code; }).filter(Boolean) : []).concat(["UHL50"]),
           adminReservedHashes: window.KETReferral ? window.KETReferral.getDefaultCodes().map(function (c) { return String(c.codeHash || "").toLowerCase(); }).filter(function (h) { return /^[a-f0-9]{64}$/.test(h); }) : []
@@ -147,22 +179,32 @@
       }
 
       function renderPayments() {
+        var myRefObj = getMyRefCodeObj();
+        var myRefCode = myRefObj ? myRefObj.code : "";
         var pendAll = state.orders.filter(function (o) { return o.status === "pending"; }).length;
+        var mineAll = myRefCode ? state.orders.filter(function (o) { return extractOrderCode(o) === myRefCode; }).length : 0;
         if ($("btn-pf-pending")) $("btn-pf-pending").textContent = "⏳ Chờ duyệt (" + pendAll + ")";
+        if ($("btn-pf-mine")) $("btn-pf-mine").textContent = "🏷 Mã của tôi (" + mineAll + ")";
         var q = String($("ctv-pay-search").value || "").trim().toLowerCase();
         var filtered = state.orders.filter(function (o) {
-          if (state.payFilter !== "all" && o.status !== state.payFilter) return false;
+          if (state.payFilter === "mine") {
+            if (!myRefCode || extractOrderCode(o) !== myRefCode) return false;
+          } else if (state.payFilter !== "all" && o.status !== state.payFilter) {
+            return false;
+          }
           if (!q) return true;
           return (String(o.displayName || "") + " " + String(o.email || "") + " " + String(o.txCode || "") + " " + String(o.referralCode || "")).toLowerCase().indexOf(q) >= 0;
         }).slice().sort(function (a, b) { return (Number(b.createdMs) || 0) - (Number(a.createdMs) || 0); });
 
         $("ctv-pay-count").textContent = filtered.length + " đơn hiển thị";
         if (!filtered.length) {
-          $("ctv-pay-tbody").innerHTML = '<tr><td colspan="9" class="empty-row">Không có đơn nào trong mục lọc này.</td></tr>';
+          $("ctv-pay-tbody").innerHTML = '<tr><td colspan="9" class="empty-row">' + (state.payFilter === "mine" && !myRefCode ? "Bạn chưa tạo mã giới thiệu riêng ở khung bên dưới." : "Không có đơn nào trong mục lọc này.") + '</td></tr>';
           return;
         }
         $("ctv-pay-tbody").innerHTML = filtered.map(function (r) {
           var pm = getProductMeta(r.product);
+          var ordRef = extractOrderCode(r);
+          var isMineRef = Boolean(myRefCode && ordRef && ordRef === myRefCode);
           var stBadge = r.status === "approved"
             ? '<span class="badge approved">✓ Đã duyệt</span>'
             : r.status === "rejected"
@@ -174,9 +216,12 @@
             ? '<button type="button" class="btn xs green" data-ctv-ok="' + esc(r.id) + '" data-ctv-uid="' + esc(r.uid) + '" data-ctv-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở VIP</button> ' +
               '<button type="button" class="btn xs red" data-ctv-no="' + esc(r.id) + '">✕ Từ chối</button>'
             : '<small style="color:#94A3B8;">Đã xử lý</small>';
-          return '<tr data-ord-id="' + esc(r.id) + '">' +
+          var refTagHtml = ordRef
+            ? ('<br><span class="badge ' + (isMineRef ? 'approved' : 'ref-tag') + '" style="margin-top:3px;">' + (isMineRef ? '🏷 Mã của bạn: ' : '🎟 ') + esc(ordRef) + '</span>')
+            : '';
+          return '<tr data-ord-id="' + esc(r.id) + '"' + (isMineRef ? ' class="ord-mine-row"' : '') + '>' +
             '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
-            '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + (r.referralCode ? '<br><span class="badge ref-tag" style="margin-top:3px;">🎟 ' + esc(r.referralCode) + '</span>' : '') + '</td>' +
+            '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + refTagHtml + '</td>' +
             '<td><code>' + esc(r.txCode) + '</code></td>' +
             '<td><strong>' + esc(formatVnd(r.amount)) + '</strong></td>' +
             '<td>' + esc(r.note || "—") + '</td>' +
@@ -289,108 +334,171 @@
         }
       }
 
-      function renderPromos() {
-        var refApi = window.KETReferral;
-        // NEVER display "free" codes on CTV portal
-        var combined = [];
-        state.ctvCodes.forEach(function (c) {
-          if (c && (c.type === "discount" || c.type === "track")) {
-            combined.push(Object.assign({}, c, { _editable: true }));
-          }
-        });
-        state.adminVisibleCodes.forEach(function (c) {
-          if (c && (c.type === "discount" || c.type === "track")) {
-            combined.push(Object.assign({}, c, { _editable: false }));
-          }
-        });
-        $("ctv-promo-count").textContent = combined.length + " mã (" + combined.filter(function (c) { return c.active !== false; }).length + " đang bật)";
-        if (!combined.length) {
-          $("ctv-promo-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Chưa có mã khuyến mại nào. Tạo mã giảm % hoặc theo dõi CTV ở khung trên.</td></tr>';
-          return;
-        }
-        $("ctv-promo-tbody").innerHTML = combined.map(function (c) {
-          var active = c.active !== false;
-          var usedApproved = state.orders.filter(function (o) {
-            return o.status === "approved" && extractOrderCode(o) === c.code;
-          }).length;
-          var typeBadge = c.type === "discount"
-            ? '<span class="badge vip">💸 Giảm ' + (Number(c.discountPct) || 10) + '%</span>'
-            : '<span class="badge pending">📊 Theo dõi CTV</span>';
-          var scopeTxt = refApi ? refApi.describeScopes(c.scopes) : (Array.isArray(c.scopes) ? c.scopes.join(", ") : "Toàn bộ web");
-          var srcBadge = c._editable
-            ? '<span class="badge approved">CTV</span>'
-            : '<span class="badge admin-ro">Admin</span>';
-          var actBtns = (c._editable
-            ? '<button type="button" class="btn xs ' + (active ? "amber" : "green") + '" data-cp-toggle="' + esc(c.code) + '">' + (active ? "Tắt" : "Bật") + '</button> '
-            : '') + '<button type="button" class="btn xs" data-cp-copy="' + esc(c.code) + '">🔗 Copy link</button>';
-          return '<tr data-ctv-promo="' + esc(c.code) + '">' +
-            '<td><code style="font-weight:800;">' + esc(c.code) + '</code></td>' +
-            '<td>' + typeBadge + '</td>' +
-            '<td>' + esc(scopeTxt) + '</td>' +
-            '<td><strong>' + usedApproved + '</strong></td>' +
-            '<td>' + esc(c.note || "—") + '</td>' +
-            '<td>' + srcBadge + '</td>' +
-            '<td>' + (active ? '<span class="badge approved">Đang bật</span>' : '<span class="badge rejected">Đã tắt</span>') + '</td>' +
-            '<td style="white-space:nowrap;">' + actBtns + '</td>' +
-          '</tr>';
-        }).join("");
-
-        $("ctv-promo-tbody").querySelectorAll("[data-cp-toggle]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            togglePromoCode(b.getAttribute("data-cp-toggle"));
-          });
-        });
-        $("ctv-promo-tbody").querySelectorAll("[data-cp-copy]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            var code = b.getAttribute("data-cp-copy");
-            var link = "https://lmsndt.ap.vn/?ref=" + encodeURIComponent(code);
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
-            b.textContent = "✓ Đã copy";
-            setTimeout(function () { b.textContent = "🔗 Copy link"; }, 1800);
-          });
-        });
+      function updateRefLinkPreview() {
+        var inp = $("ctv-ref-input");
+        var out = $("ctv-ref-preview-url");
+        if (!inp || !out) return;
+        var norm = normalizeRefCode(inp.value);
+        out.textContent = "https://lmsndt.ap.vn/?ref=" + (norm || "MACTV");
       }
 
-      async function savePromoDoc(entry, isNew, msgText) {
-        if (state.demo) {
-          state.ctvCodes = state.ctvCodes.filter(function (c) { return c.code !== entry.code; }).concat([entry]);
-          if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvCodes);
-          renderPromos();
-          showMsg("ctv-promo-msg", "ok", "✓ (Demo) " + msgText);
+      function renderPersonalRef() {
+        var myRef = getMyRefCodeObj();
+        var myEmail = getCurrentUserEmail();
+        var badge = $("ctv-ref-status-badge");
+        var createBox = $("ctv-ref-create-box");
+        var card = $("ctv-ref-card");
+        if (!createBox || !card) return;
+
+        if (!myRef) {
+          createBox.classList.remove("hidden");
+          card.classList.add("hidden");
+          if (badge) {
+            badge.className = "badge pending";
+            badge.textContent = "⚪ Chưa tạo mã (0/1)";
+          }
+          updateRefLinkPreview();
           return;
         }
+
+        createBox.classList.add("hidden");
+        card.classList.remove("hidden");
+        var isActive = myRef.active !== false;
+        if (badge) {
+          badge.className = "badge " + (isActive ? "approved" : "rejected");
+          badge.textContent = isActive ? "✓ Đã tạo (1/1 mã)" : "⏸ Đang tạm khóa";
+        }
+        if ($("ctv-my-ref-code")) $("ctv-my-ref-code").textContent = myRef.code;
+        var shareUrl = "https://lmsndt.ap.vn/?ref=" + encodeURIComponent(myRef.code);
+        if ($("ctv-my-ref-link")) $("ctv-my-ref-link").textContent = shareUrl;
+        if ($("ctv-my-ref-active-badge")) {
+          $("ctv-my-ref-active-badge").className = "badge " + (isActive ? "approved" : "rejected");
+          $("ctv-my-ref-active-badge").textContent = isActive ? "✓ Đang hoạt động" : "⏸ Đang tạm khóa";
+        }
+        if ($("ctv-my-ref-email")) $("ctv-my-ref-email").textContent = myRef.ownerEmail || myEmail || "—";
+
+        var pendCnt = state.orders.filter(function (o) {
+          return o.status === "pending" && extractOrderCode(o) === myRef.code;
+        }).length;
+        var apprCnt = state.orders.filter(function (o) {
+          return o.status === "approved" && extractOrderCode(o) === myRef.code;
+        }).length;
+        if ($("ctv-my-ref-pend")) $("ctv-my-ref-pend").textContent = pendCnt + " đơn";
+        if ($("ctv-my-ref-appr")) $("ctv-my-ref-appr").textContent = apprCnt + " đơn";
+      }
+
+      async function createPersonalRefCode() {
+        var existingMine = getMyRefCodeObj();
+        if (existingMine) {
+          showMsg("ctv-ref-msg", "warn", "Bạn đã có mã giới thiệu riêng \"" + existingMine.code + "\". Mỗi CTV chỉ tạo tối đa 1 mã duy nhất.");
+          renderPersonalRef();
+          return;
+        }
+        var raw = $("ctv-ref-input") ? $("ctv-ref-input").value : "";
+        var code = normalizeRefCode(raw);
+        if (!REF_CODE_RE.test(code)) {
+          showMsg("ctv-ref-msg", "warn", "Mã giới thiệu phải dài 3–20 ký tự, chỉ gồm chữ cái không dấu A–Z, số 0–9, dấu _ hoặc -.");
+          return;
+        }
+        var refApi = window.KETReferral;
+        var codeHash = refApi && typeof refApi.hashFreeCode === "function" ? refApi.hashFreeCode(code) : "";
+        var defaultHashes = refApi && typeof refApi.getDefaultCodes === "function"
+          ? refApi.getDefaultCodes().map(function (c) { return String(c.codeHash || "").toLowerCase(); })
+          : [];
+        var reservedByHash = Boolean(codeHash && (state.adminReservedHashes.indexOf(codeHash) >= 0 || defaultHashes.indexOf(codeHash) >= 0));
+        if (state.adminReservedCodes.indexOf(code) >= 0 || reservedByHash) {
+          showMsg("ctv-ref-msg", "err", "Mã \"" + code + "\" thuộc quyền quản trị hệ thống. Hãy chọn mã khác.");
+          return;
+        }
+        var takenByOther = (state.ctvCodes || []).some(function (c) { return c && c.code === code; });
+        if (takenByOther) {
+          showMsg("ctv-ref-msg", "err", "Mã \"" + code + "\" đã có CTV khác sử dụng. Hãy chọn tên mã riêng khác.");
+          return;
+        }
+
+        var myEmail = getCurrentUserEmail();
+        var myName = (state.staff && state.staff.name) || (myEmail ? myEmail.split("@")[0] : "CTV");
+        var note = ($("ctv-ref-note") ? $("ctv-ref-note").value.trim().slice(0, 100) : "") || ("Mã giới thiệu CTV " + myName);
+        var entry = {
+          code: code,
+          type: "track",
+          discountPct: 0,
+          scopes: ["all"],
+          active: true,
+          note: note,
+          ownerEmail: myEmail,
+          ownerName: myName,
+          source: "ctv_ref",
+          createdBy: myEmail
+        };
+
+        if (state.demo) {
+          state.staff = Object.assign({}, state.staff || { email: myEmail }, { refCode: code });
+          state.ctvCodes = state.ctvCodes.filter(function (c) { return c.code !== code; }).concat([entry]);
+          if (refApi) refApi.setCtvCodesFromCloud(state.ctvCodes);
+          if ($("ctv-ref-input")) $("ctv-ref-input").value = "";
+          if ($("ctv-ref-note")) $("ctv-ref-note").value = "";
+          renderAll(false);
+          showMsg("ctv-ref-msg", "ok", "✓ (Demo) Đã tạo mã giới thiệu riêng " + code + "! Khách nhập mã này sẽ chỉ gửi thông báo về Gmail " + myEmail + ".");
+          return;
+        }
+
+        if (state.isAdmin && !state.staff) {
+          showMsg("ctv-ref-msg", "warn", "Bạn đang đăng nhập bằng Super Admin (chưa có hồ sơ CTV). Hãy tạo mã trong admin.html hoặc tự thêm mình vào danh sách CTV nếu cần mã cá nhân.");
+          return;
+        }
+
+        var btn = $("btn-ctv-create-ref");
+        if (btn) btn.disabled = true;
         try {
           var api = window.KETAuth;
           var fs = api._fb.fsMod;
-          var email = getCurrentUserEmail();
-          var payload = {
-            type: entry.type,
-            discountPct: entry.discountPct,
-            scopes: entry.scopes,
-            active: entry.active !== false,
-            note: entry.note,
-            updatedBy: email,
+          var db = api._fb.db;
+          var promoRef = fs.doc(db, "promo_codes", code);
+          var staffRef = fs.doc(db, "ctv_staff", myEmail);
+          var promoPayload = {
+            code: code,
+            type: "track",
+            discountPct: 0,
+            scopes: ["all"],
+            active: true,
+            note: note,
+            ownerEmail: myEmail,
+            ownerName: myName,
+            source: "ctv_ref",
+            createdBy: myEmail,
+            createdAt: fs.serverTimestamp(),
+            updatedBy: myEmail,
             updatedAt: fs.serverTimestamp()
           };
-          if (isNew) {
-            payload.code = entry.code;
-            payload.createdBy = email;
-          }
-          await fs.setDoc(fs.doc(api._fb.db, "promo_codes", entry.code), payload, { merge: true });
-          state.ctvCodes = state.ctvCodes.filter(function (c) { return c.code !== entry.code; }).concat([entry]);
-          if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvCodes);
-          renderPromos();
-          showMsg("ctv-promo-msg", "ok", "✓ " + msgText);
-        } catch (err) {
-          showMsg("ctv-promo-msg", "err", "Lỗi lưu mã khuyến mại: " + (err && err.message ? err.message : String(err)));
-        }
-      }
+          var staffPayload = {
+            refCode: code,
+            refCodeCreatedAt: fs.serverTimestamp()
+          };
 
-      function togglePromoCode(code) {
-        var found = state.ctvCodes.find(function (c) { return c.code === code; });
-        if (!found) return;
-        var next = Object.assign({}, found, { active: found.active === false });
-        savePromoDoc(next, false, "Đã đổi trạng thái mã " + code + " thành " + (next.active ? "Đang bật" : "Đã tắt") + ".");
+          if (typeof fs.writeBatch === "function") {
+            var batch = fs.writeBatch(db);
+            batch.set(promoRef, promoPayload);
+            batch.update(staffRef, staffPayload);
+            await batch.commit();
+          } else {
+            await fs.setDoc(promoRef, promoPayload);
+            await fs.setDoc(staffRef, staffPayload, { merge: true });
+          }
+
+          state.staff = Object.assign({ email: myEmail }, state.staff || {}, { refCode: code });
+          state.ctvCodes = state.ctvCodes.filter(function (c) { return c.code !== code; }).concat([entry]);
+          if (refApi) refApi.setCtvCodesFromCloud(state.ctvCodes);
+          if ($("ctv-ref-input")) $("ctv-ref-input").value = "";
+          if ($("ctv-ref-note")) $("ctv-ref-note").value = "";
+          renderAll(false);
+          showMsg("ctv-ref-msg", "ok", "✓ Đã tạo thành công mã giới thiệu riêng " + code + "! Khi khách nhập mã này, thông báo đơn sẽ chỉ gửi về Gmail " + myEmail + ".");
+        } catch (err) {
+          var errStr = err && err.message ? err.message : String(err);
+          showMsg("ctv-ref-msg", "err", "Không tạo được mã " + code + ": " + errStr + (/permission|insufficient/i.test(errStr) ? " (Mã có thể đã trùng người khác, bạn đã có mã, hoặc Admin chưa Publish Firestore Rules mới nhất.)" : ""));
+        } finally {
+          if (btn) btn.disabled = false;
+        }
       }
 
       function getOwnCommissionStats() {
@@ -473,7 +581,7 @@
         $("ctv-demo-banner").classList.toggle("hidden", !state.demo);
         $("btn-go-admin").classList.toggle("hidden", !state.isAdmin);
         renderPayments();
-        renderPromos();
+        renderPersonalRef();
         renderPayoutQr(Boolean(fillQrInputs));
       }
 
@@ -548,7 +656,8 @@
           try {
             autoRefresh.refreshCount += 1;
             var tDemo = new Date().toLocaleTimeString("vi-VN");
-            $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20) · Tự làm mới " + tDemo;
+            var demoRef = getMyRefCodeObj();
+            $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh" + (demoRef ? (" (mã " + demoRef.code + ")") : "") + " · Tự làm mới " + tDemo;
             renderAll(false);
           } finally {
             autoRefresh.inFlight = false;
@@ -612,7 +721,7 @@
         var fs = api._fb.fsMod;
         var db = api._fb.db;
         if (!isSilent) {
-          $("ctv-hdr-sub").textContent = "Đang tải đơn chờ duyệt & mã khuyến mại...";
+          $("ctv-hdr-sub").textContent = "Đang tải đơn chờ duyệt & mã giới thiệu...";
         }
         try {
           var myEmail = getCurrentUserEmail();
@@ -654,20 +763,22 @@
           });
           state.ctvCodes = results[1].docs.map(function (ds) {
             var d = ds.data() || {};
-            var code = String(d.code || ds.id || "").toUpperCase();
-            if (d.type !== "discount" && d.type !== "track") return null;
+            var code = normalizeRefCode(d.code || ds.id);
+            if (!code) return null;
             return {
               code: code,
-              type: d.type,
-              discountPct: d.type === "discount" ? Math.min(MAX_CTV_PCT, Math.max(5, Math.round(Number(d.discountPct) || 10))) : 0,
-              scopes: Array.isArray(d.scopes) && d.scopes.length ? d.scopes : ["all"],
+              type: d.type === "track" ? "track" : String(d.type || ""),
+              discountPct: 0,
+              scopes: ["all"],
               active: d.active !== false,
               note: String(d.note || ""),
-              createdBy: String(d.createdBy || "")
+              ownerEmail: String(d.ownerEmail || d.createdBy || "").trim().toLowerCase(),
+              ownerName: String(d.ownerName || ""),
+              source: String(d.source || "ctv_ref"),
+              createdBy: String(d.createdBy || "").trim().toLowerCase()
             };
           }).filter(Boolean);
 
-          state.adminVisibleCodes = [];
           state.adminReservedCodes = [];
           state.adminReservedHashes = [];
           if (results[2].exists()) {
@@ -680,16 +791,6 @@
               if (!c.code) return;
               var norm = String(c.code).trim().toUpperCase();
               state.adminReservedCodes.push(norm);
-              if (c.type === "discount" || c.type === "track") {
-                state.adminVisibleCodes.push({
-                  code: norm,
-                  type: c.type,
-                  discountPct: Number(c.discountPct) || 0,
-                  scopes: Array.isArray(c.scopes) ? c.scopes : ["all"],
-                  active: c.active !== false,
-                  note: String(c.note || "")
-                });
-              }
             });
           }
 
@@ -718,7 +819,7 @@
       // Wire events
       $("btn-ctv-demo").addEventListener("click", function () {
         Object.assign(state, buildDemoData());
-        $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20)";
+        $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh";
         renderAll(true);
         startAutoRefresh();
       });
@@ -746,59 +847,33 @@
         });
       });
 
-      $("ctv-promo-type").addEventListener("change", function () {
-        $("ctv-promo-pct").disabled = this.value !== "discount";
-      });
-      $("ctv-sc-all").addEventListener("change", function () {
-        if (this.checked) document.querySelectorAll("[data-ctv-scope]").forEach(function (cb) { cb.checked = false; });
-      });
-      document.querySelectorAll("[data-ctv-scope]").forEach(function (cb) {
-        cb.addEventListener("change", function () {
-          if (this.checked) $("ctv-sc-all").checked = false;
-          var any = Array.from(document.querySelectorAll("[data-ctv-scope]")).some(function (x) { return x.checked; });
-          if (!any) $("ctv-sc-all").checked = true;
+      if ($("ctv-ref-input")) {
+        $("ctv-ref-input").addEventListener("input", updateRefLinkPreview);
+      }
+      if ($("btn-ctv-create-ref")) {
+        $("btn-ctv-create-ref").addEventListener("click", createPersonalRefCode);
+      }
+      if ($("btn-ctv-copy-code")) {
+        $("btn-ctv-copy-code").addEventListener("click", function () {
+          var myRef = getMyRefCodeObj();
+          if (!myRef) return;
+          var btn = this;
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(myRef.code).catch(function () {});
+          btn.textContent = "✓ Đã copy mã";
+          setTimeout(function () { btn.textContent = "📋 Copy mã"; }, 1800);
         });
-      });
-
-      $("btn-ctv-add-promo").addEventListener("click", function () {
-        var raw = $("ctv-promo-code").value;
-        var code = window.KETReferral ? window.KETReferral.normalizeCode(raw) : String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-        if (!code || code.length < 3) {
-          showMsg("ctv-promo-msg", "warn", "Mã khuyến mại phải dài tối thiểu 3 ký tự (chữ hoa, số, - hoặc _).");
-          return;
-        }
-        var refApi = window.KETReferral;
-        var codeHash = refApi && typeof refApi.hashFreeCode === "function" ? refApi.hashFreeCode(code) : "";
-        var defaultHashes = refApi && typeof refApi.getDefaultCodes === "function"
-          ? refApi.getDefaultCodes().map(function (c) { return String(c.codeHash || "").toLowerCase(); })
-          : [];
-        var reservedByHash = Boolean(codeHash && (state.adminReservedHashes.indexOf(codeHash) >= 0 || defaultHashes.indexOf(codeHash) >= 0));
-        if (state.adminReservedCodes.indexOf(code) >= 0 || reservedByHash) {
-          showMsg("ctv-promo-msg", "err", "Mã này thuộc quyền quản trị hệ thống, hãy chọn tên mã khác.");
-          return;
-        }
-        var type = $("ctv-promo-type").value === "track" ? "track" : "discount";
-        var rawPct = Math.round(Number($("ctv-promo-pct").value) || 20);
-        var pct = type === "discount" ? Math.min(MAX_CTV_PCT, Math.max(5, rawPct)) : 0;
-        var scopes = $("ctv-sc-all").checked
-          ? ["all"]
-          : Array.from(document.querySelectorAll("[data-ctv-scope]:checked")).map(function (cb) { return cb.getAttribute("data-ctv-scope"); });
-        if (!scopes.length) scopes = ["all"];
-        var existed = state.ctvCodes.some(function (c) { return c.code === code; });
-        var entry = {
-          code: code,
-          type: type,
-          discountPct: pct,
-          scopes: scopes,
-          active: true,
-          note: $("ctv-promo-note").value.trim().slice(0, 120),
-          createdBy: getCurrentUserEmail()
-        };
-        $("ctv-promo-code").value = "";
-        $("ctv-promo-note").value = "";
-        var clampedNote = (type === "discount" && rawPct > MAX_CTV_PCT) ? " (đã giới hạn tối đa " + MAX_CTV_PCT + "%)" : "";
-        savePromoDoc(entry, !existed, "Đã lưu mã " + code + clampedNote + "!");
-      });
+      }
+      if ($("btn-ctv-copy-ref-link")) {
+        $("btn-ctv-copy-ref-link").addEventListener("click", function () {
+          var myRef = getMyRefCodeObj();
+          if (!myRef) return;
+          var link = "https://lmsndt.ap.vn/?ref=" + encodeURIComponent(myRef.code);
+          var btn = this;
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+          btn.textContent = "✓ Đã copy link";
+          setTimeout(function () { btn.textContent = "🔗 Copy link giới thiệu"; }, 1800);
+        });
+      }
 
       ["ctv-qr-bank", "ctv-qr-acc-no", "ctv-qr-acc-name"].forEach(function (id) {
         if ($(id)) {
@@ -1128,7 +1203,7 @@
           var params = new URLSearchParams(location.search || "");
           if (params.get("demo") === "1") {
             Object.assign(state, buildDemoData());
-            $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh (mã CTV20)";
+            $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh";
             renderAll(true);
             startAutoRefresh();
           }
