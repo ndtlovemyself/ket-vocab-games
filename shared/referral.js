@@ -13,15 +13,16 @@
   "use strict";
 
   var STORAGE_KEY = "ket_referral_v1";
-  var ALL_SCOPES = ["listening", "ktdl", "dldl", "ta12", "ta34", "csvh"];
+  var ALL_SCOPES = ["listening", "ktdl", "dldl", "ta12", "ta34", "csvh", "toeic300"];
   var SCOPE_LABELS = {
-    all: "Toàn bộ web (6 mục)",
+    all: "Toàn bộ web (7 mục)",
     listening: "Listening A1–C2",
     ktdl: "Kinh tế DL",
     dldl: "Địa lý DL VN",
     ta12: "Speaking TA 1–2",
     ta34: "Speaking TA 3–4",
-    csvh: "Cơ sở VH VN (35k)"
+    csvh: "Cơ sở VH VN (35k)",
+    toeic300: "TOEIC 0–300+ (60k)"
   };
 
   var _K = [

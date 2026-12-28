@@ -1,0 +1,531 @@
+/*
+ * Paywall & Entitlement Manager — Lộ trình TOEIC 0–300+ Mất gốc (LMS Của NDT)
+ * Free trial: First 2 topics (Topics 1 & 2, 62 words).
+ * Full unlock (Topics 3–40, 1,034 words total): 60.000đ lifetime via VietQR + receipt proof.
+ * Auto-VIP: Super Admin, active CTV, active Monthly/Permanent VIP, entitlements.vipAll, entitlements.toeic300, or free referral.
+ */
+(function () {
+  "use strict";
+
+  var PRICE_VND = 60000;
+  var FREE_TOPICS = 2;
+  var PRODUCT_ID = "toeic_300";
+  var PRODUCT_LABEL = "Lộ trình TOEIC 0–300+ Mất gốc (Full 40 chủ đề)";
+  var SCOPE_KEY = "toeic300";
+  var NOTE_PREFIX = "TOEIC300";
+  var DEFAULT_BANK = {
+    bankId: "MB",
+    bankName: "MBBank",
+    accountNo: "0876526310",
+    accountName: "NGUYEN DUC THINH",
+    contactZalo: "Zalo Nguyễn Đức Thịnh · 0876526310"
+  };
+
+  var _bankCfg = Object.assign({}, DEFAULT_BANK);
+  var _ent = { toeic300: false, vipAll: false, loaded: false };
+  var _requests = [];
+  var _simulateFree = false;
+  var _listeners = [];
+  var _activeProofState = null;
+
+  function esc(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatVnd(n) {
+    return (Number(n) || 0).toLocaleString("vi-VN") + "đ";
+  }
+
+  function getAuth() { return window.KETAuth || null; }
+  function getFb() { var a = getAuth(); return a && a._fb ? a._fb : null; }
+  function getUser() { var a = getAuth(); return a && typeof a.getUser === "function" ? a.getUser() : null; }
+
+  function isAdminReal() {
+    var a = getAuth();
+    var u = getUser();
+    return Boolean(a && u && typeof a.isAdmin === "function" && a.isAdmin(u));
+  }
+
+  function isCtvReal() {
+    var a = getAuth();
+    var u = getUser();
+    return Boolean(a && u && typeof a.isCtv === "function" && a.isCtv(u));
+  }
+
+  function isUnlocked() {
+    if (_simulateFree) return false;
+    if (isAdminReal()) return true;
+    if (isCtvReal()) return true;
+    if (window.KETMonthlyVip && typeof window.KETMonthlyVip.isCurrentUserActive === "function" && window.KETMonthlyVip.isCurrentUserActive()) {
+      return true;
+    }
+    if (Boolean(_ent.vipAll)) return true;
+    if (Boolean(_ent.toeic300)) return true;
+    if (window.KETReferral && typeof window.KETReferral.isFreeUnlocked === "function" && window.KETReferral.isFreeUnlocked(SCOPE_KEY)) {
+      return true;
+    }
+    return false;
+  }
+
+  function isTopicUnlocked(topicNum) {
+    return Number(topicNum) <= FREE_TOPICS || isUnlocked();
+  }
+
+  function getUnlockReason() {
+    if (_simulateFree) return "sim_free";
+    if (isAdminReal()) return "admin";
+    if (isCtvReal()) return "ctv";
+    if (window.KETMonthlyVip && window.KETMonthlyVip.isCurrentUserActive && window.KETMonthlyVip.isCurrentUserActive()) return "monthly_vip";
+    if (_ent.vipAll) return "vip_all";
+    if (_ent.toeic300) return "purchased";
+    if (window.KETReferral && window.KETReferral.isFreeUnlocked && window.KETReferral.isFreeUnlocked(SCOPE_KEY)) return "referral";
+    return "locked";
+  }
+
+  function setSimulateFree(val) {
+    _simulateFree = Boolean(val);
+    emit();
+  }
+
+  function onChange(fn) {
+    if (typeof fn === "function") _listeners.push(fn);
+  }
+
+  function emit() {
+    _listeners.forEach(function (fn) {
+      try { fn(); } catch (_e) {}
+    });
+  }
+
+  function getTxCode() {
+    var u = getUser();
+    var shortUid = u && u.uid ? u.uid.slice(0, 6).toUpperCase() : "GUEST";
+    return NOTE_PREFIX + " " + shortUid;
+  }
+
+  function buildVietQrUrl(amount, txCode) {
+    var b = String(_bankCfg.bankId || "").trim();
+    var a = String(_bankCfg.accountNo || "").trim();
+    if (!b || !a) return "";
+    var params = [
+      "amount=" + encodeURIComponent(String(Number(amount) || PRICE_VND)),
+      "addInfo=" + encodeURIComponent(txCode)
+    ];
+    if (_bankCfg.accountName) params.push("accountName=" + encodeURIComponent(_bankCfg.accountName));
+    return "https://img.vietqr.io/image/" + encodeURIComponent(b) + "-" + encodeURIComponent(a) + "-compact2.png?" + params.join("&");
+  }
+
+  function getPendingRequest() {
+    return _requests.find(function (r) { return r.status === "pending" && r.product === PRODUCT_ID; }) || null;
+  }
+
+  function getRejectedRequest() {
+    return _requests.find(function (r) { return r.status === "rejected" && r.product === PRODUCT_ID; }) || null;
+  }
+
+  async function refresh() {
+    var fb = getFb();
+    if (!fb) {
+      _ent.loaded = true;
+      emit();
+      return;
+    }
+    var fs = fb.fsMod;
+    var db = fb.db;
+    var user = getUser();
+    var jobs = [];
+
+    jobs.push(
+      fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
+        if (snap.exists()) {
+          var d = snap.data() || {};
+          if (d.bankId) _bankCfg.bankId = String(d.bankId);
+          if (d.bankName) _bankCfg.bankName = String(d.bankName);
+          if (d.accountNo) _bankCfg.accountNo = String(d.accountNo);
+          if (d.accountName) _bankCfg.accountName = String(d.accountName);
+          if (d.contactZalo) _bankCfg.contactZalo = String(d.contactZalo);
+          if (window.KETReferral && Array.isArray(d.referralCodes)) {
+            window.KETReferral.setCodesFromConfig(d.referralCodes);
+          }
+          if (window.KETMonthlyVip && Array.isArray(d.monthlyVipHashes)) {
+            window.KETMonthlyVip.setHashesFromConfig(d.monthlyVipHashes);
+          }
+          if (window.KETOrderNotify && typeof window.KETOrderNotify.setConfigFromPayment === "function") {
+            window.KETOrderNotify.setConfigFromPayment(d);
+          }
+        }
+      }).catch(function () {})
+    );
+
+    if (user) {
+      jobs.push(
+        fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
+          if (snap.exists()) {
+            var d = snap.data() || {};
+            _ent = {
+              toeic300: Boolean(d.toeic300 || d.vipAll),
+              vipAll: Boolean(d.vipAll),
+              loaded: true
+            };
+          } else {
+            _ent = { toeic300: false, vipAll: false, loaded: true };
+          }
+        }).catch(function () { _ent.loaded = true; })
+      );
+      jobs.push(
+        fs.getDocs(fs.query(fs.collection(db, "payment_requests"), fs.where("uid", "==", user.uid))).then(function (qs) {
+          var list = [];
+          qs.forEach(function (docSnap) {
+            var row = docSnap.data() || {};
+            row.id = docSnap.id;
+            list.push(row);
+          });
+          list.sort(function (a, b) {
+            var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+            var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+            return tb - ta;
+          });
+          _requests = list;
+        }).catch(function () {})
+      );
+    } else {
+      _ent = { toeic300: false, vipAll: false, loaded: true };
+      _requests = [];
+    }
+
+    await Promise.all(jobs);
+    emit();
+  }
+
+  async function submitRequest(txCode, noteText, finalAmount, referralCode, proof) {
+    var proofApi = window.KETProof;
+    if (!proofApi || !proofApi.isSafeDataUrl(proof && proof.dataUrl)) {
+      return { ok: false, message: "⚠ Bạn bắt buộc phải đính kèm ảnh chụp minh chứng chuyển khoản trước khi gửi duyệt." };
+    }
+    var fb = getFb();
+    var user = getUser();
+    if (!fb || !user) {
+      return { ok: false, message: "Bạn cần đăng nhập Google trước khi gửi yêu cầu duyệt thanh toán." };
+    }
+    try {
+      var fs = fb.fsMod;
+      var payload = {
+        uid: user.uid,
+        email: user.email || "",
+        displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên"),
+        amount: Number(finalAmount) || PRICE_VND,
+        txCode: txCode,
+        referralCode: String(referralCode || ""),
+        product: PRODUCT_ID,
+        productLabel: PRODUCT_LABEL,
+        note: String(noteText || "").trim().slice(0, 200),
+        proofImage: proof.dataUrl,
+        proofMeta: {
+          width: Number(proof.width) || 0,
+          height: Number(proof.height) || 0,
+          sizeKb: Number(proof.sizeKb) || 0
+        },
+        status: "pending",
+        createdAt: fs.serverTimestamp()
+      };
+      var ref = await fs.addDoc(fs.collection(fb.db, "payment_requests"), payload);
+      if (window.KETOrderNotify && typeof window.KETOrderNotify.notifyNewOrder === "function") {
+        window.KETOrderNotify.notifyNewOrder({
+          reqId: ref.id,
+          displayName: payload.displayName,
+          email: payload.email,
+          product: payload.product,
+          productLabel: payload.productLabel,
+          amount: payload.amount,
+          txCode: payload.txCode,
+          referralCode: payload.referralCode,
+          note: payload.note,
+          proofImage: payload.proofImage
+        }).catch(function () {});
+      }
+      payload.id = ref.id;
+      payload.createdAt = { seconds: Math.floor(Date.now() / 1000) };
+      _requests.unshift(payload);
+      emit();
+      return { ok: true, id: ref.id };
+    } catch (err) {
+      return { ok: false, message: "Gửi yêu cầu thất bại: " + (err && err.message ? err.message : "kiểm tra mạng/Firestore.") };
+    }
+  }
+
+  function copyText(txt, btnEl) {
+    var orig = btnEl ? btnEl.textContent : "";
+    function done() {
+      if (btnEl) {
+        btnEl.textContent = "✓ Đã copy";
+        setTimeout(function () { btnEl.textContent = orig; }, 1600);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(fallback);
+    } else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_e) {}
+      ta.remove();
+      done();
+    }
+  }
+
+  function closeModal() {
+    if (_activeProofState && typeof _activeProofState._cleanupPaste === "function") {
+      _activeProofState._cleanupPaste();
+      _activeProofState._cleanupPaste = null;
+    }
+    _activeProofState = null;
+    var old = document.getElementById("toeic-paywall-modal");
+    if (old) old.remove();
+  }
+
+  function openUpgradeModal(opts) {
+    closeModal();
+    opts = opts || {};
+    var proofState = { dataUrl: "", width: 0, height: 0, sizeKb: 0, error: "", busy: false, _cleanupPaste: null };
+    _activeProofState = proofState;
+    var refMsgText = "";
+    var refMsgKind = "";
+
+    var overlay = document.createElement("div");
+    overlay.id = "toeic-paywall-modal";
+    overlay.className = "tr-modal-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "tr-pw-title");
+    document.body.appendChild(overlay);
+
+    var triggerReason = opts.topicTitle
+      ? ('Chủ đề <strong>#' + String(opts.topicNum || "").padStart(2, "0") + " · " + esc(opts.topicTitle) + '</strong> thuộc gói Full 40 chủ đề TOEIC 0–300+.')
+      : 'Bạn đang học thử miễn phí <strong>2 chủ đề đầu tiên (62 từ)</strong>.';
+
+    function draw() {
+      var baseTxCode = getTxCode();
+      var refApi = window.KETReferral;
+      var priceInfo = refApi
+        ? refApi.getPriceInfo(PRICE_VND, SCOPE_KEY)
+        : { originalAmount: PRICE_VND, finalAmount: PRICE_VND, savedAmount: 0, discountPct: 0, code: "", applied: false };
+      var finalAmount = priceInfo.finalAmount;
+      var activeObj = refApi ? refApi.getActiveCodeObj() : null;
+      var activeCode = (activeObj && refApi.matchesScope(activeObj, SCOPE_KEY)) ? activeObj.code : "";
+      var displayTxCode = baseTxCode + (activeCode ? (" " + activeCode) : "");
+      var qrUrl = buildVietQrUrl(finalAmount, displayTxCode);
+      var pending = getPendingRequest();
+      var rejected = !pending ? getRejectedRequest() : null;
+      var user = getUser();
+
+      var priceHtml = priceInfo.applied
+        ? '<s class="tr-ref-old">' + esc(formatVnd(priceInfo.originalAmount)) + '</s> ' + esc(formatVnd(finalAmount)) + ' <span class="tr-ref-disc">-' + priceInfo.discountPct + '%</span>'
+        : esc(formatVnd(finalAmount));
+
+      var autoRefInfo = (!refMsgText && activeObj && activeObj.type === "track" && activeCode)
+        ? ("✓ Đang áp dụng mã giới thiệu " + activeCode + (activeObj.ownerEmail ? " — Đơn hàng sẽ gửi thông báo trực tiếp tới CTV phụ trách." : "."))
+        : "";
+      var refBannerText = refMsgText || autoRefInfo;
+      var refBannerKind = refMsgText ? (refMsgKind || "info") : "ok";
+
+      var sentProofBtn = (pending && window.KETProof && window.KETProof.isSafeDataUrl(pending.proofImage))
+        ? ' <button type="button" class="tr-btn xs" id="tr-view-sent-proof" style="margin-left:6px;">🔍 Xem ảnh CK đã gửi</button>'
+        : '';
+      var statusHtml = pending
+        ? '<div class="tr-pw-banner info"><span>⏳ <strong>Đã gửi yêu cầu duyệt!</strong> Mã CK: <code>' + esc(pending.txCode) + '</code>. Admin/CTV sẽ mở khóa nhanh trong vài phút.' + sentProofBtn + '</span></div>'
+        : rejected
+          ? '<div class="tr-pw-banner err"><span>✕ Yêu cầu trước chưa được duyệt. Vui lòng kiểm tra đúng số tiền <strong>' + esc(formatVnd(finalAmount)) + '</strong> và nội dung <code>' + esc(displayTxCode) + '</code> rồi gửi lại.</span></div>'
+          : '';
+
+      var loginWarn = (!user && getAuth() && getAuth().configured)
+        ? '<div class="tr-pw-banner warn">⚠ Hãy đăng nhập Google trước để hệ thống gắn quyền mở khóa TOEIC 0–300+ vào đúng tài khoản của bạn.</div>'
+        : '';
+
+      overlay.innerHTML =
+        '<div class="tr-modal-card">' +
+          '<div class="tr-modal-head">' +
+            '<div>' +
+              '<span class="tr-pw-kicker">MỞ KHÓA TRỌN ĐỜI · VIETQR TỰ ĐỘNG</span>' +
+              '<h2 id="tr-pw-title">🔓 Mở Full Lộ Trình TOEIC 0–300+ (60.000đ)</h2>' +
+            '</div>' +
+            '<button type="button" class="tr-btn xs" id="tr-pw-close" aria-label="Đóng">✕</button>' +
+          '</div>' +
+          '<div class="tr-pw-reason">' +
+            triggerReason + ' Mở khóa <strong>trọn bộ 40 chủ đề (1.034 từ vựng TOEIC nền tảng chia 4 giai đoạn)</strong> kèm tạo lộ trình theo ngày, Flashcard 3D, Trắc nghiệm, Nghe phản xạ US/UK &amp; kho ôn từ yếu — chỉ <strong>60.000đ trọn đời</strong>.' +
+          '</div>' +
+          loginWarn +
+          statusHtml +
+          '<div class="tr-ref-box">' +
+            '<label for="tr-ref-input">🎟 Mã giới thiệu / mã CTV (nếu có):</label>' +
+            '<div class="tr-ref-row">' +
+              '<input type="text" id="tr-ref-input" class="tr-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu / mã CTV..." />' +
+              '<button type="button" class="tr-btn sm primary" id="tr-ref-apply">Áp dụng</button>' +
+            '</div>' +
+            (refBannerText ? '<div id="tr-ref-msg" class="tr-pw-banner ' + esc(refBannerKind) + '" style="margin-top:0.45rem;margin-bottom:0;">' + esc(refBannerText) + '</div>' : '<div id="tr-ref-msg"></div>') +
+          '</div>' +
+          '<div class="tr-pw-qr-grid">' +
+            '<div class="tr-pw-qr-box">' +
+              '<img id="tr-qr-img" src="' + esc(qrUrl) + '" alt="Mã VietQR ' + esc(formatVnd(finalAmount)) + '" width="192" height="220" />' +
+              '<small>Quét bằng app Ngân hàng / MoMo / ZaloPay</small>' +
+            '</div>' +
+            '<div class="tr-pw-info">' +
+              '<div class="tr-pw-row"><span>Ngân hàng</span><strong>' + esc(_bankCfg.bankName || _bankCfg.bankId) + '</strong></div>' +
+              '<div class="tr-pw-row"><span>Số tài khoản</span><strong class="tr-pw-code" data-allow-select>' + esc(_bankCfg.accountNo) + '</strong><button type="button" class="tr-btn xs" data-copy="' + esc(_bankCfg.accountNo) + '">Copy</button></div>' +
+              '<div class="tr-pw-row"><span>Chủ tài khoản</span><strong>' + esc(_bankCfg.accountName) + '</strong></div>' +
+              '<div class="tr-pw-row"><span>Số tiền</span><strong class="tr-pw-price" id="tr-pw-amount">' + priceHtml + '</strong><button type="button" class="tr-btn xs" data-copy="' + esc(String(finalAmount)) + '">Copy</button></div>' +
+              '<div class="tr-pw-row"><span>Nội dung CK</span><strong class="tr-pw-code" id="tr-pw-code" data-allow-select>' + esc(displayTxCode) + '</strong><button type="button" class="tr-btn xs" data-copy="' + esc(displayTxCode) + '">Copy</button></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tr-pw-form">' +
+            '<div id="tr-proof-slot"></div>' +
+            '<label for="tr-pw-note">Ghi chú chuyển khoản (tùy chọn):</label>' +
+            '<input type="text" id="tr-pw-note" class="tr-input" maxlength="200" placeholder="VD: Tên người chuyển, giờ chuyển khoản" />' +
+            '<div class="tr-pw-actions">' +
+              '<button type="button" class="tr-btn amber" id="tr-pw-submit">✅ Tôi đã chuyển khoản ' + esc(formatVnd(finalAmount)) + ' — Gửi duyệt</button>' +
+              '<button type="button" class="tr-btn primary" id="tr-pw-recheck">↻ Kiểm tra mở khóa</button>' +
+            '</div>' +
+            (_bankCfg.contactZalo ? '<small class="tr-pw-zalo">Hỗ trợ duyệt nhanh: <strong>' + esc(_bankCfg.contactZalo) + '</strong></small>' : '') +
+            '<div id="tr-pw-fb"></div>' +
+          '</div>' +
+        '</div>';
+
+      overlay.querySelector("#tr-pw-close").addEventListener("click", closeModal);
+      overlay.querySelectorAll("[data-copy]").forEach(function (b) {
+        b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });
+      });
+
+      var refApply = overlay.querySelector("#tr-ref-apply");
+      var refInput = overlay.querySelector("#tr-ref-input");
+      if (refApply && refInput) {
+        refApply.addEventListener("click", function () {
+          if (!window.KETReferral) return;
+          var res = window.KETReferral.applyCode(refInput.value, SCOPE_KEY);
+          refMsgText = res.message;
+          refMsgKind = res.ok ? "ok" : "err";
+          if (res.ok && res.codeObj.type === "free") {
+            draw();
+            setTimeout(closeModal, 900);
+          } else {
+            draw();
+          }
+        });
+      }
+
+      var fbBox = overlay.querySelector("#tr-pw-fb");
+      var proofSlot = overlay.querySelector("#tr-proof-slot");
+      if (window.KETProof && proofSlot) {
+        window.KETProof.mountUploader(proofSlot, proofState, {
+          idPrefix: "tr",
+          pasteTarget: overlay,
+          onChange: function (st) {
+            if (st && st.dataUrl && fbBox && fbBox.className.indexOf("warn") >= 0) {
+              fbBox.className = "";
+              fbBox.textContent = "";
+            }
+          }
+        });
+      }
+      var viewSentBtn = overlay.querySelector("#tr-view-sent-proof");
+      if (viewSentBtn && pending && window.KETProof) {
+        viewSentBtn.addEventListener("click", function () {
+          window.KETProof.openLightbox(pending.proofImage, {
+            title: "Ảnh minh chứng CK đã gửi",
+            txCode: pending.txCode,
+            amount: pending.amount
+          });
+        });
+      }
+
+      overlay.querySelector("#tr-pw-submit").addEventListener("click", async function () {
+        if (!window.KETProof || !window.KETProof.isSafeDataUrl(proofState.dataUrl)) {
+          if (window.KETProof && proofSlot) {
+            window.KETProof.highlightError(proofSlot, "Bạn bắt buộc phải tải ảnh minh chứng chuyển khoản trước khi gửi duyệt.");
+          }
+          fbBox.className = "tr-pw-banner warn";
+          fbBox.textContent = "⚠ Vui lòng đính kèm ảnh chụp bill chuyển khoản trước khi bấm gửi duyệt.";
+          return;
+        }
+        var btn = this;
+        btn.disabled = true;
+        var submitCode = activeCode;
+        var submitTxCode = displayTxCode;
+        if (!submitCode && refInput && refInput.value.trim() && window.KETReferral) {
+          var typedObj = window.KETReferral.findCodeObj(refInput.value);
+          if (typedObj && typedObj.active !== false && typedObj.type === "track" && window.KETReferral.matchesScope(typedObj, SCOPE_KEY)) {
+            window.KETReferral.applyCode(typedObj.code, SCOPE_KEY);
+            submitCode = typedObj.code;
+            submitTxCode = baseTxCode + " " + submitCode;
+          }
+        }
+        var res = await submitRequest(submitTxCode, overlay.querySelector("#tr-pw-note").value, finalAmount, submitCode, proofState);
+        if (res.ok) {
+          fbBox.className = "tr-pw-banner ok";
+          fbBox.textContent = "✓ Đã gửi yêu cầu duyệt! Admin/CTV sẽ mở khóa trọn bộ 40 chủ đề trong vài phút.";
+          btn.textContent = "✓ Đã gửi yêu cầu";
+        } else {
+          btn.disabled = false;
+          fbBox.className = "tr-pw-banner warn";
+          fbBox.textContent = res.message;
+        }
+      });
+
+      overlay.querySelector("#tr-pw-recheck").addEventListener("click", async function () {
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = "Đang kiểm tra...";
+        await refresh();
+        btn.disabled = false;
+        btn.textContent = "↻ Kiểm tra mở khóa";
+        if (isUnlocked()) {
+          fbBox.className = "tr-pw-banner ok";
+          fbBox.textContent = "🎉 Đã mở khóa trọn bộ 40 chủ đề TOEIC 0–300+! Đang cập nhật...";
+          setTimeout(closeModal, 700);
+        } else {
+          fbBox.className = "tr-pw-banner info";
+          fbBox.textContent = "Tài khoản hiện đang ở gói Học thử (2 chủ đề đầu). Nếu vừa chuyển khoản 60.000đ, vui lòng chờ Admin/CTV bấm duyệt.";
+        }
+      });
+    }
+
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
+    function onEsc(e) { if (e.key === "Escape") { closeModal(); window.removeEventListener("keydown", onEsc); } }
+    window.addEventListener("keydown", onEsc);
+    draw();
+  }
+
+  if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
+    window.KETReferral.onChange(emit);
+  }
+  if (window.KETMonthlyVip && typeof window.KETMonthlyVip.onChange === "function") {
+    window.KETMonthlyVip.onChange(emit);
+  }
+  document.addEventListener("ket-auth-ready", function () { refresh(); });
+  document.addEventListener("ket-auth-user", function () { refresh(); });
+
+  window.TOEICPaywall = {
+    PRICE_VND: PRICE_VND,
+    FREE_TOPICS: FREE_TOPICS,
+    PRODUCT_ID: PRODUCT_ID,
+    SCOPE_KEY: SCOPE_KEY,
+    formatVnd: formatVnd,
+    getBankConfig: function () { return _bankCfg; },
+    isAdminReal: isAdminReal,
+    isCtvReal: isCtvReal,
+    isSimulateFree: function () { return _simulateFree; },
+    setSimulateFree: setSimulateFree,
+    isUnlocked: isUnlocked,
+    isTopicUnlocked: isTopicUnlocked,
+    getUnlockReason: getUnlockReason,
+    getPendingRequest: getPendingRequest,
+    refresh: refresh,
+    onChange: onChange,
+    openUpgradeModal: openUpgradeModal,
+    closeModal: closeModal
+  };
+})();

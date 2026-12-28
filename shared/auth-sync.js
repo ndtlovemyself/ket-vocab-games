@@ -18,6 +18,7 @@
     "ket_speaking_ta12_v1",
     "ket_speaking_ta34_v1",
     "lms_csvh_2026_v1",
+    "lms_toeic300_v1",
     "lms_study_activity_v1",
     "ket_referral_v1"
   ];
@@ -30,7 +31,8 @@
     "ket_quiz_dldl_v1",
     "ket_speaking_ta12_v1",
     "ket_speaking_ta34_v1",
-    "lms_csvh_2026_v1"
+    "lms_csvh_2026_v1",
+    "lms_toeic300_v1"
   ];
   var ACTIVITY_KEY = "lms_study_activity_v1";
   var CAPTURE_LOG_KEY = "lms_capture_log_v1";
@@ -114,6 +116,7 @@
     if (p.indexOf("/speaking-ta-12") >= 0) return "speaking-ta12";
     if (p.indexOf("/speaking-ta-34") >= 0) return "speaking-ta34";
     if (p.indexOf("/quiz-co-so-van-hoa") >= 0) return "quiz-csvh";
+    if (p.indexOf("/toeic-300") >= 0) return "toeic-300";
     return "hub";
   }
 
@@ -530,6 +533,42 @@
       out.examHistory = Object.keys(exMap).map(function (ek) { return exMap[ek]; })
         .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
         .slice(-40);
+    } else if (key === "lms_toeic300_v1") {
+      delete out.mastered;
+      var t3Mastered = unionStrings(localObj.masteredWords, cloudObj.masteredWords);
+      var t3MasteredSet = Object.create(null);
+      t3Mastered.forEach(function (w) { t3MasteredSet[w] = true; });
+      out.masteredWords = t3Mastered;
+      out.reviewWords = unionStrings(localObj.reviewWords, cloudObj.reviewWords)
+        .filter(function (w) { return !t3MasteredSet[w]; });
+      out.completedTopics = unionStrings(localObj.completedTopics, cloudObj.completedTopics);
+      var t3Best = Object.assign({}, cloudObj.quizBest || {});
+      var t3LocalBest = localObj.quizBest && typeof localObj.quizBest === "object" ? localObj.quizBest : {};
+      Object.keys(t3LocalBest).forEach(function (tid) {
+        var lb = t3LocalBest[tid];
+        var cb = t3Best[tid];
+        if (!cb || (Number(lb && lb.pct) || 0) >= (Number(cb && cb.pct) || 0)) t3Best[tid] = lb;
+      });
+      out.quizBest = t3Best;
+      var t3HistMap = Object.create(null);
+      (Array.isArray(cloudObj.history) ? cloudObj.history : []).concat(
+        Array.isArray(localObj.history) ? localObj.history : []
+      ).forEach(function (h) {
+        if (!h) return;
+        t3HistMap[String(h.topicId || "") + "_" + String(h.ts || 0)] = h;
+      });
+      out.history = Object.keys(t3HistMap).map(function (hk) { return t3HistMap[hk]; })
+        .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
+        .slice(-80);
+      var lPlan = localObj.plan && typeof localObj.plan === "object" ? localObj.plan : null;
+      var cPlan = cloudObj.plan && typeof cloudObj.plan === "object" ? cloudObj.plan : null;
+      if (lPlan && cPlan) {
+        out.plan = (Number(lPlan.createdAt) || 0) >= (Number(cPlan.createdAt) || 0) ? lPlan : cPlan;
+      } else {
+        out.plan = lPlan || cPlan || out.plan;
+      }
+      if (localObj.accent === "en-GB" || localObj.accent === "en-US") out.accent = localObj.accent;
+      else if (cloudObj.accent === "en-GB" || cloudObj.accent === "en-US") out.accent = cloudObj.accent;
     } else if (key === "lms_study_activity_v1") {
       delete out.mastered;
       out.studyDays = unionStrings(localObj.studyDays, cloudObj.studyDays)
@@ -590,6 +629,16 @@
       wrong: obj && Array.isArray(obj.wrongIds) ? obj.wrongIds.length : 0,
       exams: hist.length,
       best10: Math.round(best10 * 10) / 10
+    };
+  }
+
+  function summarizeToeic300(obj) {
+    var hist = obj && Array.isArray(obj.history) ? obj.history : [];
+    return {
+      mastered: obj && Array.isArray(obj.masteredWords) ? obj.masteredWords.length : 0,
+      completedTopics: obj && Array.isArray(obj.completedTopics) ? obj.completedTopics.length : 0,
+      reviewCount: obj && Array.isArray(obj.reviewWords) ? obj.reviewWords.length : 0,
+      quizzes: hist.length
     };
   }
 
@@ -797,9 +846,11 @@
     var sp34L = Number(s.speakingTa34 && s.speakingTa34.learned) || 0;
     var csvhM = Number(s.quizCsvh && s.quizCsvh.mastered) || 0;
     var csvhEx = Number(s.quizCsvh && s.quizCsvh.exams) || 0;
+    var toeicM = Number(s.toeic300 && s.toeic300.mastered) || 0;
+    var toeicQ = Number(s.toeic300 && s.toeic300.quizzes) || 0;
     var quizTotal = ktdlM + dldlM + csvhM;
     var speakingTotal = sp12L + sp34L;
-    var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests;
+    var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests + toeicM;
 
     var days = Array.isArray(act.studyDays) ? act.studyDays.slice() : [];
     var vDays = Array.isArray(act.visitDays) ? act.visitDays.slice() : [];
@@ -817,7 +868,7 @@
     var lastSeenMs = Number(u.lastSeenMs) || nowMs;
     var lastStudyMs = Number(act.lastStudyMs) || (totalMastered > 0 ? lastSeenMs : 0);
     var firstSeenMs = Number(act.firstSeenMs) || Number(u.firstSeenMs) || lastSeenMs || nowMs;
-    var histAttempts = ltAttempts + krMatches + ktdlAtt + dldlAtt + csvhEx;
+    var histAttempts = ltAttempts + krMatches + ktdlAtt + dldlAtt + csvhEx + toeicQ;
     var visitCount = Math.min(100000, Math.max(
       1,
       Number(act.visitCount) || 0,
@@ -921,6 +972,19 @@
           if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
         });
       }
+      var t3Raw = safeParse(rawJson.lms_toeic300_v1);
+      if (t3Raw && Array.isArray(t3Raw.history)) {
+        t3Raw.history.forEach(function (h) {
+          if (!h || !h.ts) return;
+          var ym = monthKeyFromMs(h.ts);
+          var b = ensureMonthBucket(mMap, ym);
+          if (b) {
+            b.visits = Math.max(b.visits, 1);
+            b.activeDays = Math.max(b.activeDays, 1);
+          }
+          if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
+        });
+      }
     }
 
     // Merge local/cloud per-month captures
@@ -954,6 +1018,8 @@
       dldlM * 3 +
       csvhM * 2 +
       csvhEx * 30 +
+      toeicM * 2 +
+      toeicQ * 15 +
       sp12L * 4 +
       sp34L * 5 +
       activeDays * 20 +
@@ -1056,6 +1122,7 @@
     var spTa12 = safeParse(localStorage.getItem("ket_speaking_ta12_v1")) || {};
     var spTa34 = safeParse(localStorage.getItem("ket_speaking_ta34_v1")) || {};
     var qCsvh = safeParse(localStorage.getItem("lms_csvh_2026_v1")) || {};
+    var t300 = safeParse(localStorage.getItem("lms_toeic300_v1")) || {};
     var actObj = readLocalActivity();
     var refObj = safeParse(localStorage.getItem("ket_referral_v1")) || {};
 
@@ -1149,6 +1216,7 @@
       speakingTa12: summarizeSpeaking(spTa12),
       speakingTa34: summarizeSpeaking(spTa34),
       quizCsvh: summarizeCsvh(qCsvh),
+      toeic300: summarizeToeic300(t300),
       studyActivity: actObj,
       referralCode: String(refObj.code || "").trim().toUpperCase(),
       referralAppliedAt: Number(refObj.appliedAt) || 0,
@@ -1542,6 +1610,7 @@
         speakingTa12: snap.speakingTa12,
         speakingTa34: snap.speakingTa34,
         quizCsvh: snap.quizCsvh,
+        toeic300: snap.toeic300,
         studyActivity: snap.studyActivity,
         referralCode: snap.referralCode,
         referralAppliedAt: snap.referralAppliedAt,

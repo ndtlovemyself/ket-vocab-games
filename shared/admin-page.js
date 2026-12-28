@@ -171,7 +171,8 @@
         speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
         speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } },
         quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } },
-        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true } }
+        toeic_300: { label: "🎯 TOEIC 0–300+ 60k", short: "TOEIC 0–300+", cls: "toeic", patch: { toeic300: true } },
+        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true } }
       };
 
       function getProductMeta(product) {
@@ -370,7 +371,7 @@
         $("kpi-unique-browsers").textContent = (Number(s.uniqueBrowsers) || 0).toLocaleString("vi-VN");
 
         var pages = s.pages || {};
-        var pageLabels = { hub: "Hub", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4", "quiz-csvh": "Cơ sở VH" };
+        var pageLabels = { hub: "Hub", "toeic-300": "TOEIC 0–300+", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4", "quiz-csvh": "Cơ sở VH" };
         $("kpi-page-chips").innerHTML = Object.keys(pageLabels).map(function (k) {
           return '<span class="pchip">' + pageLabels[k] + ": " + (Number(pages[k]) || 0) + "</span>";
         }).join("");
@@ -389,9 +390,10 @@
         var s12Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa12; }).length;
         var s34Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].speakingTa34; }).length;
         var csvhVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizCsvh; }).length;
+        var t3Vip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].toeic300; }).length;
         var mvActiveCount = getActiveMonthlyVipEntries().length;
         $("kpi-learners").textContent = learners.length.toLocaleString("vi-VN");
-        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " VH:" + csvhVip + " · VIP tháng:" + mvActiveCount;
+        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " VH:" + csvhVip + " T3:" + t3Vip + " · VIP tháng:" + mvActiveCount;
 
         var pendingPay = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
         $("kpi-pending-pay").textContent = pendingPay.toLocaleString("vi-VN");
@@ -1968,6 +1970,7 @@
           var qd = u.quizDldl || {};
           var s12 = u.speakingTa12 || {};
           var s34 = u.speakingTa34 || {};
+          var t3 = u.toeic300 || {};
           var ent = state.entitlements[u.uid] || {};
           var isLt = Boolean(ent.active);
           var isKt = Boolean(ent.quizKtdl);
@@ -1975,6 +1978,7 @@
           var isS12 = Boolean(ent.speakingTa12);
           var isS34 = Boolean(ent.speakingTa34);
           var isCsvh = Boolean(ent.quizCsvh);
+          var isT3 = Boolean(ent.toeic300);
           var isVipAll = Boolean(ent.vipAll);
           var mvHit = findActiveMonthlyVip(u.email);
           var mvPerm = mvHit ? isMonthlyEntryPermanent(mvHit) : false;
@@ -2003,6 +2007,7 @@
                 '<button type="button" class="vp-btn s12 ' + (isS12 ? "on" : "") + '" data-toggle-flag="speakingTa12" data-uid="' + esc(u.uid) + '" data-next="' + (isS12 ? "0" : "1") + '" title="Bật/tắt Speaking TA 1–2 10k">S12 ' + (isS12 ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn s34 ' + (isS34 ? "on" : "") + '" data-toggle-flag="speakingTa34" data-uid="' + esc(u.uid) + '" data-next="' + (isS34 ? "0" : "1") + '" title="Bật/tắt Speaking TA 3–4 10k">S34 ' + (isS34 ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn csvh ' + (isCsvh ? "on" : "") + '" data-toggle-flag="quizCsvh" data-uid="' + esc(u.uid) + '" data-next="' + (isCsvh ? "0" : "1") + '" title="Bật/tắt Cơ sở VH VN 35k">VH ' + (isCsvh ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn toeic ' + (isT3 ? "on" : "") + '" data-toggle-flag="toeic300" data-uid="' + esc(u.uid) + '" data-next="' + (isT3 ? "0" : "1") + '" title="Bật/tắt TOEIC 0–300+ 60k">T3 ' + (isT3 ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn ' + (isVipAll ? "on" : "") + '" data-toggle-flag="vipAll" data-uid="' + esc(u.uid) + '" data-next="' + (isVipAll ? "0" : "1") + '" title="Bật/tắt VIP Toàn Web Vĩnh Viễn (tự mở cả môn mới)">ALL ' + (isVipAll ? "✓" : "×") + '</button>' +
                 mvBadge +
                 ctvBadge +
@@ -2020,6 +2025,7 @@
               '<div class="detail-card"><strong>🗺 Địa lý Du lịch VN</strong>Thuộc: ' + (qd.mastered || 0) + '/135 câu<br>Sai tồn: ' + (qd.wrong || 0) + ' · TB cao nhất: ' + (qd.bestAvg || 0) + '%<br>Lượt làm: ' + (qd.attempts || 0) + '</div>' +
               '<div class="detail-card"><strong>🗣 Speaking TA 1–2</strong>Thuộc: ' + (s12.learned || 0) + '/65 mục<br>Đã lưu: ' + (s12.bookmarked || 0) + '</div>' +
               '<div class="detail-card"><strong>🎙 Speaking TA 3–4</strong>Thuộc: ' + (s34.learned || 0) + '/50 đề<br>Đã lưu: ' + (s34.bookmarked || 0) + '</div>' +
+              '<div class="detail-card"><strong>🎯 TOEIC 0–300+</strong>Thuộc: ' + (t3.mastered || 0) + '/1.034 từ<br>Chủ đề xong: ' + (t3.completedTopics || 0) + '/40 · Quiz: ' + (t3.quizzes || 0) + '</div>' +
             '</div></td></tr>';
           }
         });
@@ -2034,7 +2040,7 @@
             var patch = {};
             patch[flag] = next;
             if (flag === "active") patch.plan = next ? "vip_20k" : "free";
-            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
             setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
               showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
             }).catch(function (err) {
@@ -2080,7 +2086,7 @@
       }
 
       function exportCsv() {
-        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "Lan cuoi"];
+        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "TOEIC 0-300+", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "TOEIC tu", "Lan cuoi"];
         var lines = [header.join(",")];
         state.learners.forEach(function (u) {
           var ent = state.entitlements[u.uid] || {};
@@ -2089,14 +2095,16 @@
           var qd = u.quizDldl || {};
           var s12 = u.speakingTa12 || {};
           var s34 = u.speakingTa34 || {};
+          var t3 = u.toeic300 || {};
           var row = [
             u.displayName || "", u.email || "", u.referralCode || "",
             ent.active ? "VIP" : "FREE", ent.quizKtdl ? "FULL" : "FREE", ent.quizDldl ? "FULL" : "FREE",
             ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE", ent.quizCsvh ? "FULL" : "FREE",
+            ent.toeic300 ? "FULL" : "FREE",
             u.uniqueMastered || 0,
             (u.ketPlay && u.ketPlay.mastered) || 0, (u.ketFire && u.ketFire.mastered) || 0,
             (u.ketKrunker && u.ketKrunker.mastered) || 0, lt.testsCompleted || 0, lt.avgAccuracy || 0,
-            qt.mastered || 0, qd.mastered || 0, s12.learned || 0, s34.learned || 0,
+            qt.mastered || 0, qd.mastered || 0, s12.learned || 0, s34.learned || 0, t3.mastered || 0,
             u.lastSeenMs ? new Date(u.lastSeenMs).toLocaleString("vi-VN") : ""
           ].map(function (c) {
             var s = String(c == null ? "" : c);

@@ -13,19 +13,19 @@
   <link rel="shortcut icon" href="./favicon.ico?v=202612ic1" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=202612ic1" />
   <link rel="manifest" href="./site.webmanifest?v=202612ic1" />
-  <meta name="description" content="LMS CỦA NDT — Hệ thống học tập &amp; ôn thi trực tuyến: 3.698 từ vựng CEFR A1–C2, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
+  <meta name="description" content="LMS CỦA NDT — Hệ thống học tập &amp; ôn thi trực tuyến: Lộ trình TOEIC 0–300+ (40 chủ đề · 1.034 từ), 3.698 từ vựng CEFR A1–C2, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content="LMS CỦA NDT" />
   <meta property="og:title" content="LMS CỦA NDT" />
-  <meta property="og:description" content="LMS CỦA NDT — Hệ thống học tập &amp; ôn thi trực tuyến: 3.698 từ vựng CEFR A1–C2, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
+  <meta property="og:description" content="LMS CỦA NDT — Hệ thống học tập &amp; ôn thi trực tuyến: Lộ trình TOEIC 0–300+ (40 chủ đề · 1.034 từ), 3.698 từ vựng CEFR A1–C2, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
   <meta property="og:url" content="https://lmsndt.ap.vn/" />
   <meta property="og:image" content="https://lmsndt.ap.vn/shared/og-lms-ndt.png?v=202606og1" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="LMS CỦA NDT" />
-  <meta name="twitter:description" content="LMS CỦA NDT — Hệ thống học tập &amp; ôn thi trực tuyến: 3.698 từ vựng CEFR A1–C2, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
+  <meta name="twitter:description" content="LMS CỦA NDT — Hệ thống học tập &amp; ôn thi trực tuyến: Lộ trình TOEIC 0–300+ (40 chủ đề · 1.034 từ), 3.698 từ vựng CEFR A1–C2, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
   <meta name="twitter:image" content="https://lmsndt.ap.vn/shared/og-lms-ndt.png?v=202606og1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -408,6 +408,7 @@
     .card-csvh { --card-accent: #9F1239; --card-tint: #FFE4E6; --card-ink: #881337; }
     .card-sp12 { --card-accent: #059669; --card-tint: #D1FAE5; --card-ink: #065F46; }
     .card-sp34 { --card-accent: #6D28D9; --card-tint: #F3E8FF; --card-ink: #5B21B6; }
+    .card-toeic { --card-accent: #0369A1; --card-tint: #E0F2FE; --card-ink: #075985; }
 
     :root[data-theme="dark"] .card-play { --card-tint: #132C3C; --card-ink: #7DD3FC; }
     :root[data-theme="dark"] .card-fire { --card-tint: #322414; --card-ink: #FCD34D; }
@@ -418,6 +419,7 @@
     :root[data-theme="dark"] .card-csvh { --card-accent: #F43F5E; --card-tint: #3B1823; --card-ink: #FDA4AF; }
     :root[data-theme="dark"] .card-sp12 { --card-tint: #143227; --card-ink: #6EE7B7; }
     :root[data-theme="dark"] .card-sp34 { --card-tint: #281D3D; --card-ink: #D8B4FE; }
+    :root[data-theme="dark"] .card-toeic { --card-accent: #38BDF8; --card-tint: #102A3A; --card-ink: #7DD3FC; }
 
     .banner {
       padding: 1.2rem 1.35rem 0.65rem;
@@ -566,7 +568,7 @@
         </span>
       </a>
       <div class="lms-top-actions">
-        <span class="lms-pill">🎓 9 Học phần</span>
+        <span class="lms-pill">🎓 10 Học phần</span>
         <a class="lms-zalo-top-btn" href="https://zalo.me/g/nk7upmyfxtf8oxzushj1" target="_blank" rel="noopener noreferrer">💬 Nhóm Zalo</a>
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <a class="lms-admin-btn" href="./admin.html">📊 Quản trị</a>
@@ -579,11 +581,11 @@
       <div>
         <span class="kicker">HỆ THỐNG QUẢN LÝ HỌC TẬP · LMS</span>
         <h1>LMS Của <span>NDT</span></h1>
-        <p class="sub"><strong>3.698 từ vựng CEFR A1–C2</strong> · <strong>40 đề Listening A1–C2</strong> · <strong>Cơ sở Văn hóa VN (1.180 câu + Tài liệu 5 chương)</strong> · 2 bộ <strong>Quiz Du lịch 2025</strong> · 2 bộ <strong>Speaking TA 1–2 &amp; 3–4</strong>.</p>
+        <p class="sub"><strong>Lộ trình TOEIC 0–300+ (40 chủ đề · 1.034 từ)</strong> · <strong>3.698 từ vựng CEFR A1–C2</strong> · <strong>40 đề Listening A1–C2</strong> · <strong>Cơ sở Văn hóa VN (1.180 câu + Tài liệu 5 chương)</strong> · 2 bộ <strong>Quiz Du lịch 2025</strong> · 2 bộ <strong>Speaking TA 1–2 &amp; 3–4</strong>.</p>
       </div>
       <div class="lms-stats" aria-label="Thống kê nhanh LMS Của NDT">
-        <div class="lms-stat"><strong>9</strong><span>Học phần đang mở</span></div>
-        <div class="lms-stat"><strong>3.698</strong><span>Từ vựng CEFR A1–C2</span></div>
+        <div class="lms-stat"><strong>10</strong><span>Học phần đang mở</span></div>
+        <div class="lms-stat"><strong>4.732</strong><span>Từ vựng CEFR &amp; TOEIC</span></div>
         <div class="lms-stat"><strong>40 Đề</strong><span>Listening A1–C2</span></div>
         <div class="lms-stat"><strong>1.465+</strong><span>Câu CSVH, Du lịch &amp; 98 đề Nói</span></div>
       </div>
@@ -654,8 +656,8 @@
           <div class="lms-flow-title">Chọn học phần để bắt đầu</div>
         </div>
         <div class="lms-filter-bar" role="tablist" aria-label="Lọc học phần">
-          <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (9)</button>
-          <button type="button" class="lms-filter-btn" data-filter="eng" role="tab" aria-selected="false">🎧 Nghe &amp; Nói (3)</button>
+          <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (10)</button>
+          <button type="button" class="lms-filter-btn" data-filter="eng" role="tab" aria-selected="false">🎧 Tiếng Anh &amp; TOEIC (4)</button>
           <button type="button" class="lms-filter-btn" data-filter="tourism" role="tab" aria-selected="false">📘 Du lịch &amp; Văn hóa (3)</button>
           <button type="button" class="lms-filter-btn" data-filter="games" role="tab" aria-selected="false">🎮 Game Từ vựng (3)</button>
         </div>
@@ -665,6 +667,28 @@
       <div id="hub-ctv-banner" class="mv-hub-banner ctv-banner" style="display:none;" aria-live="polite"></div>
 
       <main id="main-courses" class="grid">
+        <a class="card card-toeic" data-cat="eng" href="./toeic-300/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Mới · TOEIC Mất gốc · Free 2 bài đầu</span>
+                <h2>LỘ TRÌNH <span>TOEIC 0–300+</span></h2>
+                <small>40 Chủ Đề · 1.034 Từ Vựng · Tự Tạo Lịch Học · Full 60k</small>
+              </div>
+              <span class="ico" aria-hidden="true">🎯</span>
+            </div>
+          </div>
+          <div class="body">
+            <ul class="features">
+              <li>🗺 <strong>Tự tạo Lộ trình theo ngày (14 / 20 / 40 ngày hoặc Tùy chỉnh):</strong> Chia sẵn bài từng ngày theo 4 giai đoạn từ mất gốc đến TOEIC Part 1</li>
+              <li>📚 <strong>Trọn bộ 40 chủ đề · 1.034 từ vựng tự biên soạn:</strong> Đủ IPA, từ loại, nghĩa Việt, câu ví dụ công sở &amp; mẹo nhớ nhanh</li>
+              <li>🃏 <strong>4 chế độ luyện trực tiếp:</strong> Bảng từ + Phát âm Anh–Mỹ / Anh–Anh, Flashcard lật thẻ, Trắc nghiệm 4 đáp án &amp; Nghe chọn nghĩa</li>
+              <li>🎁 <strong>Học thử miễn phí 2 chủ đề đầu (62 từ):</strong> Mở khóa trọn đời toàn bộ 40 chủ đề chỉ <strong>60.000đ</strong> qua VietQR</li>
+            </ul>
+            <span class="cta"><span>Vào Lộ trình TOEIC 0–300+</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
         <a class="card card-play" data-cat="games" href="./ket-play/">
           <div class="banner">
             <div class="banner-top">
@@ -871,8 +895,8 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202605live"></script>
-  <script src="./shared/auth-sync.js?v=202612ctvmob1"></script>
-  <script src="./shared/referral.js?v=202612ctvref1"></script>
+  <script src="./shared/auth-sync.js?v=202612toeic1"></script>
+  <script src="./shared/referral.js?v=202612toeic1"></script>
   <script src="./shared/monthly-vip.js?v=202612autovip1"></script>
   <script src="./shared/hub-page.js?v=202612ctvmob1"></script>
   <script src="./shared/leaderboards.js?v=202612lb3"></script>
