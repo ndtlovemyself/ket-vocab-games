@@ -1,44 +1,101 @@
 /*
- * KET Voice Studio — Unified Multi-Tier AI Speech Engine (OmniVoice + Studio Neural MP3 + Browser Neural TTS)
- * Shared across: ket-play, ket-fire, ket-krunker, listening-tests.
+ * LMS Của NDT — Studio HD AI Speech Engine (Multilingual Neural HD + WebAudio Mastering Rack + OmniVoice)
+ * Shared across: ket-play, ket-fire, ket-krunker, listening-tests, speaking-ta-12, speaking-ta-34.
+ * Features:
+ *  - Dual-accent 48 kbps Broadcast HD Vocab Sprites (3,698 CEFR A1–C2 words in BOTH US Multilingual & UK Cambridge)
+ *  - Real-time WebAudio Studio Mastering Rack (4 Clarity Presets: Siêu rõ nét, Ấm áp Podcast, Chậm dễ nghe, Phòng thi)
+ *  - MediaElement DSP attachment for Listening & Speaking Studio MP3s
+ *  - Smart Neural-ranked Browser TTS fallback with natural phrasing & abbreviation expansion
  * Safe on headless browsers where AudioContext / speechSynthesis may be unavailable.
  */
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "ket_voice_settings_v1";
-  var AUDIO_VER = "202606v1";
+  var STORAGE_KEY = "ket_voice_settings_v2";
+  var LEGACY_KEY = "ket_voice_settings_v1";
+  var AUDIO_VER = "202612hd1";
 
   var DEFAULT_SETTINGS = {
-    mode: "auto", // "auto" | "bridge" | "browser"
-    accent: "en-GB", // "en-GB" | "en-US" | "en-AU"
+    mode: "auto",          // "auto" | "bridge" | "browser"
+    accent: "en-US",       // "en-US" (Emma & Ava Multilingual HD) | "en-GB" (Hollie & Oliver UK HD) | "en-AU"
+    clarityPreset: "clarity", // "clarity" | "warm" | "slow" | "exam"
     browserVoiceName: "",
     bridgeUrl: "http://127.0.0.1:8765",
-    omniInstruct: "female, young adult, moderate pitch, british accent",
+    omniInstruct: "female, young adult, moderate pitch, american accent",
     warmEq: true,
     chime: true
   };
 
+  var CLARITY_PRESETS = {
+    clarity: {
+      label: "✨ Siêu rõ nét",
+      desc: "Nổi rõ phụ âm, âm lượng đều, dễ nghe nhất cho người học",
+      rateMul: 1.0,
+      bypass: false,
+      hp: 65,
+      lowFreq: 185, lowGain: 1.4,
+      mudFreq: 440, mudGain: -1.0,
+      presFreq: 2950, presQ: 1.15, presGain: 2.0,
+      deessFreq: 6800, deessQ: 1.2, deessGain: -1.5,
+      compThresh: -18, compRatio: 2.3
+    },
+    warm: {
+      label: "🎙 Ấm áp Podcast",
+      desc: "Giọng dày ấm, giảm chói tai khi nghe học lâu",
+      rateMul: 0.98,
+      bypass: false,
+      hp: 60,
+      lowFreq: 175, lowGain: 2.4,
+      mudFreq: 420, mudGain: -0.8,
+      presFreq: 2600, presQ: 1.0, presGain: 1.1,
+      deessFreq: 6200, deessQ: 1.0, deessGain: -2.2,
+      compThresh: -19, compRatio: 2.1
+    },
+    slow: {
+      label: "🐢 Chậm dễ nghe",
+      desc: "Tự động chậm êm 0.85x (giữ nguyên cao độ) + tăng độ rõ từng từ",
+      rateMul: 0.85,
+      bypass: false,
+      hp: 65,
+      lowFreq: 190, lowGain: 1.2,
+      mudFreq: 450, mudGain: -1.1,
+      presFreq: 3150, presQ: 1.2, presGain: 2.4,
+      deessFreq: 6800, deessQ: 1.2, deessGain: -1.6,
+      compThresh: -18, compRatio: 2.5
+    },
+    exam: {
+      label: "📝 Chuẩn phòng thi",
+      desc: "Âm thanh nguyên bản không chỉnh EQ, đúng chuẩn thi thật",
+      rateMul: 1.0,
+      bypass: true,
+      hp: 30,
+      lowFreq: 185, lowGain: 0,
+      mudFreq: 440, mudGain: 0,
+      presFreq: 2950, presQ: 1.0, presGain: 0,
+      deessFreq: 6800, deessQ: 1.0, deessGain: 0,
+      compThresh: -6, compRatio: 1.0
+    }
+  };
+
   var OMNI_PRESETS = [
-    { id: "female_uk", label: "British Examiner (Female)", instruct: "female, young adult, moderate pitch, british accent" },
-    { id: "male_uk", label: "British Examiner (Male)", instruct: "male, middle-aged, moderate pitch, british accent" },
-    { id: "female_us", label: "American Tutor (Female)", instruct: "female, young adult, moderate pitch, american accent" },
-    { id: "male_us", label: "American Tutor (Male)", instruct: "male, young adult, moderate pitch, american accent" },
-    { id: "female_au", label: "Australian Host (Female)", instruct: "female, young adult, moderate pitch, australian accent" },
-    { id: "male_au", label: "Australian Host (Male)", instruct: "male, middle-aged, low pitch, australian accent" },
+    { id: "female_us", label: "Ava Multilingual HD (Female US)", instruct: "female, young adult, moderate pitch, american accent" },
+    { id: "male_us", label: "Andrew Multilingual HD (Male US)", instruct: "male, young adult, moderate pitch, american accent" },
+    { id: "female_uk", label: "Hollie Cambridge HD (Female UK)", instruct: "female, young adult, moderate pitch, british accent" },
+    { id: "male_uk", label: "Oliver Cambridge HD (Male UK)", instruct: "male, middle-aged, moderate pitch, british accent" },
+    { id: "female_au", label: "Natasha Host (Female AU)", instruct: "female, young adult, moderate pitch, australian accent" },
+    { id: "male_au", label: "William Multilingual (Male AU)", instruct: "male, middle-aged, low pitch, australian accent" },
     { id: "whisper_story", label: "Whisper Storytelling (UK)", instruct: "female, young adult, low pitch, whisper, british accent" }
   ];
 
   var VOICE_PROFILES = {
-    female_uk: { lang: "en-GB", gender: "female", pitch: 1.03, rateMul: 0.97 },
-    male_uk:   { lang: "en-GB", gender: "male",   pitch: 0.90, rateMul: 0.96 },
-    female_us: { lang: "en-US", gender: "female", pitch: 1.02, rateMul: 0.99 },
-    male_us:   { lang: "en-US", gender: "male",   pitch: 0.92, rateMul: 0.98 },
-    female_au: { lang: "en-AU", gender: "female", pitch: 1.05, rateMul: 0.97 },
-    male_au:   { lang: "en-AU", gender: "male",   pitch: 0.89, rateMul: 0.96 }
+    female_us: { lang: "en-US", gender: "female", pitch: 1.00, rateMul: 0.96 },
+    male_us:   { lang: "en-US", gender: "male",   pitch: 0.95, rateMul: 0.96 },
+    female_uk: { lang: "en-GB", gender: "female", pitch: 1.01, rateMul: 0.95 },
+    male_uk:   { lang: "en-GB", gender: "male",   pitch: 0.94, rateMul: 0.95 },
+    female_au: { lang: "en-AU", gender: "female", pitch: 1.01, rateMul: 0.96 },
+    male_au:   { lang: "en-AU", gender: "male",   pitch: 0.94, rateMul: 0.96 }
   };
 
-  // Detect ../shared/ base path reliably across sub-apps and file://
   var sharedBase = "../shared/";
   try {
     var cs = document.currentScript;
@@ -50,7 +107,7 @@
   var settings = loadSettings();
   var _token = 0;
   var _audioCtx = null;
-  var _bufferCache = new Map(); // topicId -> Promise<AudioBuffer>
+  var _bufferCache = new Map(); // subdir:topicId -> Promise<AudioBuffer>
   var _activeSource = null;
   var _spriteAudioEl = null;
   var _bridgeAudioEl = null;
@@ -61,6 +118,9 @@
   var _pauseTimer = null;
   var _watchdogTimer = null;
   var _spriteEndTimer = null;
+  var _ukManifestLoading = false;
+  var _mediaNodes = typeof WeakMap === "function" ? new WeakMap() : null;
+  var _liveRacks = []; // Track attached MediaElement racks so preset changes apply live!
 
   function isSafeBridgeUrl(url) {
     var v = String(url || "").trim();
@@ -78,23 +138,82 @@
         if (parsed && typeof parsed === "object") {
           if (parsed.mode === "auto" || parsed.mode === "bridge" || parsed.mode === "browser") out.mode = parsed.mode;
           if (parsed.accent === "en-GB" || parsed.accent === "en-US" || parsed.accent === "en-AU") out.accent = parsed.accent;
+          if (parsed.clarityPreset && CLARITY_PRESETS[parsed.clarityPreset]) out.clarityPreset = parsed.clarityPreset;
           if (typeof parsed.browserVoiceName === "string") out.browserVoiceName = parsed.browserVoiceName;
           if (typeof parsed.bridgeUrl === "string" && isSafeBridgeUrl(parsed.bridgeUrl.trim().replace(/\/+$/, ""))) {
             out.bridgeUrl = parsed.bridgeUrl.trim().replace(/\/+$/, "");
           }
           if (typeof parsed.omniInstruct === "string" && parsed.omniInstruct.trim()) out.omniInstruct = parsed.omniInstruct.trim();
-          if (typeof parsed.warmEq === "boolean") out.warmEq = parsed.warmEq;
           if (typeof parsed.chime === "boolean") out.chime = parsed.chime;
+          out.warmEq = out.clarityPreset !== "exam";
+        }
+      } else {
+        // Soft migration from v1: preserve bridgeUrl / chime / mode while upgrading accent & clarity to HD defaults
+        var oldRaw = localStorage.getItem(LEGACY_KEY);
+        if (oldRaw) {
+          var old = JSON.parse(oldRaw);
+          if (old && typeof old === "object") {
+            if (old.mode === "auto" || old.mode === "bridge" || old.mode === "browser") out.mode = old.mode;
+            if (typeof old.bridgeUrl === "string" && isSafeBridgeUrl(old.bridgeUrl.trim().replace(/\/+$/, ""))) {
+              out.bridgeUrl = old.bridgeUrl.trim().replace(/\/+$/, "");
+            }
+            if (typeof old.chime === "boolean") out.chime = old.chime;
+            if (old.warmEq === false) out.clarityPreset = "exam";
+          }
         }
       }
     } catch (_e) {}
     return out;
   }
 
+  function emitSettingsChanged() {
+    updateLiveDspRacks();
+    try {
+      document.dispatchEvent(new CustomEvent("ket-voice-settings-changed", { detail: getSettings() }));
+    } catch (_e) {}
+  }
+
   function saveSettings() {
+    settings.warmEq = settings.clarityPreset !== "exam";
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     } catch (_e) {}
+    emitSettingsChanged();
+  }
+
+  function getSettings() {
+    return Object.assign({}, settings);
+  }
+
+  function setAccent(acc) {
+    if (acc !== "en-US" && acc !== "en-GB" && acc !== "en-AU") return;
+    settings.accent = acc;
+    if (acc === "en-GB") ensureUkManifestLoaded();
+    saveSettings();
+    if (_modalEl && !_modalEl.classList.contains("hidden")) syncModalUI();
+  }
+
+  function setClarityPreset(presetKey) {
+    if (!CLARITY_PRESETS[presetKey]) return;
+    settings.clarityPreset = presetKey;
+    saveSettings();
+    if (_modalEl && !_modalEl.classList.contains("hidden")) syncModalUI();
+  }
+
+  function getActivePreset() {
+    return CLARITY_PRESETS[settings.clarityPreset] || CLARITY_PRESETS.clarity;
+  }
+
+  function getEffectiveRate(requestedRate) {
+    var base = Number(requestedRate);
+    if (!isFinite(base) || base <= 0) base = 1.0;
+    var preset = getActivePreset();
+    var mul = preset.rateMul || 1.0;
+    if (settings.clarityPreset === "slow") {
+      // Gently slow down without making already-slow speeds crawl
+      return Math.max(0.65, Math.min(1.5, Math.min(base, base * mul)));
+    }
+    return Math.max(0.6, Math.min(1.6, base * mul));
   }
 
   function hasTTS() {
@@ -134,31 +253,156 @@
     return _audioCtx;
   }
 
+  /* ==================== WEBAUDIO STUDIO MASTERING RACK ==================== */
+  function createDspNodes(ctx) {
+    var hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    var low = ctx.createBiquadFilter();
+    low.type = "lowshelf";
+    var mud = ctx.createBiquadFilter();
+    mud.type = "peaking";
+    mud.Q.value = 1.2;
+    var pres = ctx.createBiquadFilter();
+    pres.type = "peaking";
+    var deess = ctx.createBiquadFilter();
+    deess.type = "peaking";
+    var comp = typeof ctx.createDynamicsCompressor === "function" ? ctx.createDynamicsCompressor() : null;
+
+    hp.connect(low);
+    low.connect(mud);
+    mud.connect(pres);
+    pres.connect(deess);
+    if (comp) {
+      comp.knee.value = 18;
+      comp.attack.value = 0.008;
+      comp.release.value = 0.14;
+      deess.connect(comp);
+    }
+    var rack = { hp: hp, low: low, mud: mud, pres: pres, deess: deess, comp: comp, input: hp, output: comp || deess };
+    applyPresetToRack(rack, getActivePreset());
+    return rack;
+  }
+
+  function applyPresetToRack(rack, p) {
+    try {
+      rack.hp.frequency.value = p.hp;
+      rack.low.frequency.value = p.lowFreq;
+      rack.low.gain.value = p.bypass ? 0 : p.lowGain;
+      rack.mud.frequency.value = p.mudFreq;
+      rack.mud.gain.value = p.bypass ? 0 : p.mudGain;
+      rack.pres.frequency.value = p.presFreq;
+      rack.pres.Q.value = p.presQ;
+      rack.pres.gain.value = p.bypass ? 0 : p.presGain;
+      rack.deess.frequency.value = p.deessFreq;
+      rack.deess.Q.value = p.deessQ;
+      rack.deess.gain.value = p.bypass ? 0 : p.deessGain;
+      if (rack.comp) {
+        rack.comp.threshold.value = p.bypass ? -2 : p.compThresh;
+        rack.comp.ratio.value = p.bypass ? 1.0 : p.compRatio;
+      }
+    } catch (_e) {}
+  }
+
+  function updateLiveDspRacks() {
+    var p = getActivePreset();
+    for (var i = 0; i < _liveRacks.length; i++) {
+      applyPresetToRack(_liveRacks[i], p);
+    }
+  }
+
+  function attachWarmChain(ctx, src, dest) {
+    var p = getActivePreset();
+    if (p.bypass || !settings.warmEq) {
+      src.connect(dest);
+      return;
+    }
+    try {
+      var rack = createDspNodes(ctx);
+      src.connect(rack.input);
+      rack.output.connect(dest);
+    } catch (_e) {
+      src.connect(dest);
+    }
+  }
+
+  function attachMediaElement(audioEl) {
+    if (!audioEl || !_mediaNodes || location.protocol === "file:") return false;
+    var ctx = getAudioCtx();
+    if (!ctx || typeof ctx.createMediaElementSource !== "function") return false;
+    if (_mediaNodes.has(audioEl)) {
+      if (ctx.state === "suspended") {
+        try { ctx.resume().catch(function () {}); } catch (_e) {}
+      }
+      return true;
+    }
+    try {
+      var src = ctx.createMediaElementSource(audioEl);
+      var rack = createDspNodes(ctx);
+      src.connect(rack.input);
+      rack.output.connect(ctx.destination);
+      _mediaNodes.set(audioEl, rack);
+      _liveRacks.push(rack);
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  /* ==================== TEXT CLEANUP & BROWSER NEURAL RANKING ==================== */
   function stripMarkdown(s) {
-    return String(s || "").replace(/\*\*/g, "").trim();
+    return String(s || "").replace(/\*\*/g, "").replace(/__/g, "").trim();
+  }
+
+  function cleanForBrowserSpeech(text) {
+    var s = stripMarkdown(text);
+    s = s
+      .replace(/\be\.g\./gi, "for example")
+      .replace(/\bi\.e\./gi, "that is")
+      .replace(/\betc\./gi, "and so on")
+      .replace(/\bvs\./gi, "versus")
+      .replace(/\bapprox\./gi, "approximately")
+      .replace(/\bDr\./g, "Doctor")
+      .replace(/\bMr\./g, "Mister")
+      .replace(/\bMrs\./g, "Missus")
+      .replace(/\bMs\./g, "Miz")
+      .replace(/\ba\.m\./gi, "A M")
+      .replace(/\bp\.m\./gi, "P M")
+      .replace(/\s*\/\s*/g, ", or ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return s;
   }
 
   function scoreVoice(v, targetLang, gender) {
     var name = String((v && v.name) || "");
     var lang = String((v && v.lang) || "").toLowerCase();
-    var target = String(targetLang || settings.accent || "en-GB").toLowerCase();
+    var target = String(targetLang || settings.accent || "en-US").toLowerCase();
     if (lang.indexOf("en") !== 0) return -999;
 
     var s = 10;
-    if (/online\s*\(natural\)/i.test(name)) s += 120;
-    else if (/google\s+(uk|us)\s+english|natural|neural/i.test(name)) s += 90;
-    else if (/siri|enhanced|premium|daniel|samantha|karen|serena|martha|oliver|libby|sonia|ryan|ava|andrew|natasha|william/i.test(name)) s += 80;
-    else if (/microsoft\s+(david|zira|mark)|espeak/i.test(name)) s -= 60;
+    if (/multilingual.*natural|natural.*multilingual|ava|emma|andrew|brian/i.test(name) && /online|natural|neural|multilingual/i.test(name)) {
+      s += 160;
+    } else if (/online\s*\(natural\)/i.test(name)) {
+      s += 135;
+    } else if (/multilingual|neural/i.test(name)) {
+      s += 115;
+    } else if (/google\s+(uk|us)\s+english|natural/i.test(name)) {
+      s += 100;
+    } else if (/siri|enhanced|premium|daniel|samantha|karen|serena|martha|oliver|hollie|libby|sonia|ryan|ava|andrew|emma|brian|natasha|william/i.test(name)) {
+      s += 88;
+    } else if (/microsoft\s+(david|zira|mark|hazel|george|susan)|espeak|compact/i.test(name)) {
+      s -= 90;
+    }
 
-    if (lang.indexOf(target) === 0) s += 40;
+    if (lang.indexOf(target) === 0) s += 42;
+    else if (lang.indexOf("en-us") === 0) s += 18;
     else if (lang.indexOf("en-gb") === 0) s += 16;
-    else if (lang.indexOf("en-us") === 0) s += 12;
 
     if (gender) {
-      var fHints = /female|samantha|victoria|karen|serena|martha|libby|sonia|hazel|susan|zira|aria|jenny|ava|natasha|moira|tessa|kate|amy|emma|olivia|maisie/i;
-      var mHints = /\bmale\b|daniel|oliver|george|ryan|arthur|thomas|david|mark|guy|james|william|rishi|lee|gordon|brian|eric|andrew/i;
-      if (gender === "female" && fHints.test(name)) s += 20;
-      if (gender === "male" && mHints.test(name)) s += 20;
+      var fHints = /female|ava|emma|hollie|samantha|victoria|karen|serena|martha|libby|sonia|aria|jenny|natasha|moira|tessa|kate|amy|olivia|maisie|molly|clara/i;
+      var mHints = /\bmale\b|andrew|brian|oliver|william|daniel|george|ryan|arthur|thomas|david|mark|guy|james|rishi|lee|gordon|eric|liam|mitchell/i;
+      if (gender === "female" && fHints.test(name)) s += 22;
+      if (gender === "male" && mHints.test(name)) s += 22;
     }
     return s;
   }
@@ -172,12 +416,11 @@
   }
 
   function pickBrowserVoice(profileKey, targetLangOverride) {
-    var prof = VOICE_PROFILES[profileKey] || { lang: settings.accent, gender: "", pitch: 1.0, rateMul: 0.98 };
+    var prof = VOICE_PROFILES[profileKey] || { lang: settings.accent, gender: "", pitch: 1.0, rateMul: 0.96 };
     var targetLang = targetLangOverride || (profileKey ? prof.lang : settings.accent);
     var voices = refreshVoices();
     if (!voices.length) return { voice: null, prof: Object.assign({}, prof, { lang: targetLang }) };
 
-    // Respect explicit user voice pick when not differentiating multi-speaker dialogue
     if (!profileKey && settings.browserVoiceName) {
       var pickedExact = voices.find(function (v) { return v.name === settings.browserVoiceName; });
       if (pickedExact) {
@@ -188,11 +431,10 @@
     var ranked = getRankedEnglishVoices(targetLang, prof.gender);
     if (!ranked.length) return { voice: null, prof: Object.assign({}, prof, { lang: targetLang }) };
 
-    // When picking for multi-speaker male/female with only low-ranked voices, try not to collide
     var chosen = ranked[0].voice;
     if (profileKey && prof.gender === "male" && ranked.length > 1) {
       var mMatch = ranked.find(function (r) {
-        return /\bmale\b|daniel|oliver|george|ryan|arthur|thomas|david|mark|guy|james|william|rishi|lee|gordon|brian|eric|andrew/i.test(r.voice.name);
+        return /\bmale\b|andrew|brian|oliver|william|daniel|george|ryan|arthur|thomas|david|mark|guy|james|rishi|lee|gordon|eric|liam|mitchell/i.test(r.voice.name);
       });
       chosen = mMatch ? mMatch.voice : ranked[1].voice;
     }
@@ -231,73 +473,83 @@
     } catch (_e) {}
   }
 
-  function vocabMap() {
-    return (window.KET_VOCAB_AUDIO && window.KET_VOCAB_AUDIO.map) || null;
+  /* ==================== DUAL-ACCENT STUDIO VOCAB SPRITES (3,698 WORDS x 2) ==================== */
+  function ensureUkManifestLoaded() {
+    if (window.KET_VOCAB_AUDIO_UK || _ukManifestLoading || typeof document === "undefined") return;
+    _ukManifestLoading = true;
+    try {
+      var sc = document.createElement("script");
+      sc.src = sharedBase + "audio/vocab-uk/manifest.js?v=" + AUDIO_VER;
+      sc.async = true;
+      sc.onload = function () { _ukManifestLoading = false; };
+      sc.onerror = function () { _ukManifestLoading = false; };
+      document.head.appendChild(sc);
+    } catch (_e) {
+      _ukManifestLoading = false;
+    }
   }
 
-  function lookupVocabSprite(word) {
-    var map = vocabMap();
-    if (!map) return null;
+  function getActiveVocabPack(accentOverride) {
+    var acc = accentOverride || settings.accent;
+    if (acc === "en-GB" && window.KET_VOCAB_AUDIO_UK && window.KET_VOCAB_AUDIO_UK.map) {
+      return { subdir: "vocab-uk", map: window.KET_VOCAB_AUDIO_UK.map, ver: window.KET_VOCAB_AUDIO_UK.ver || AUDIO_VER };
+    }
+    if (window.KET_VOCAB_AUDIO && window.KET_VOCAB_AUDIO.map) {
+      return { subdir: "vocab", map: window.KET_VOCAB_AUDIO.map, ver: window.KET_VOCAB_AUDIO.ver || AUDIO_VER };
+    }
+    if (window.KET_VOCAB_AUDIO_UK && window.KET_VOCAB_AUDIO_UK.map) {
+      return { subdir: "vocab-uk", map: window.KET_VOCAB_AUDIO_UK.map, ver: window.KET_VOCAB_AUDIO_UK.ver || AUDIO_VER };
+    }
+    return null;
+  }
+
+  function vocabMap() {
+    var pack = getActiveVocabPack();
+    return pack ? pack.map : null;
+  }
+
+  function lookupVocabSprite(word, accentOverride) {
+    var pack = getActiveVocabPack(accentOverride);
+    if (!pack) return null;
     var key = stripMarkdown(word).toLowerCase().replace(/[.!?,;:]+$/g, "").trim();
     if (!key) return null;
-    return map[key] || null;
+    var hit = pack.map[key];
+    if (!hit) return null;
+    return { subdir: pack.subdir, ver: pack.ver, tid: hit[0], startSec: Number(hit[1]), endSec: Number(hit[2]) };
   }
 
-  function topicUrl(tid) {
+  function topicUrl(subdir, tid, ver) {
     var pad = tid < 10 ? "0" + tid : String(tid);
-    return sharedBase + "audio/vocab/t" + pad + ".mp3?v=" + AUDIO_VER;
+    return sharedBase + "audio/" + subdir + "/t" + pad + ".mp3?v=" + (ver || AUDIO_VER);
   }
 
-  function fetchTopicBuffer(tid) {
-    if (_bufferCache.has(tid)) return _bufferCache.get(tid);
+  function fetchTopicBuffer(subdir, tid, ver) {
+    var cacheKey = subdir + ":" + tid;
+    if (_bufferCache.has(cacheKey)) return _bufferCache.get(cacheKey);
     var ctx = getAudioCtx();
     if (!ctx) return Promise.reject(new Error("No AudioContext"));
-    var p = fetch(topicUrl(tid))
+    var p = fetch(topicUrl(subdir, tid, ver))
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.arrayBuffer();
       })
       .then(function (ab) { return ctx.decodeAudioData(ab); });
-    p.catch(function () { _bufferCache.delete(tid); });
-    _bufferCache.set(tid, p);
+    p.catch(function () { _bufferCache.delete(cacheKey); });
+    _bufferCache.set(cacheKey, p);
     return p;
   }
 
-  function attachWarmChain(ctx, src, dest) {
-    if (!settings.warmEq) {
-      src.connect(dest);
-      return;
-    }
-    try {
-      var low = ctx.createBiquadFilter();
-      low.type = "lowshelf";
-      low.frequency.value = 220;
-      low.gain.value = 1.6;
-      var presence = ctx.createBiquadFilter();
-      presence.type = "peaking";
-      presence.frequency.value = 3200;
-      presence.Q.value = 1.1;
-      presence.gain.value = 1.4;
-      src.connect(low);
-      low.connect(presence);
-      presence.connect(dest);
-    } catch (_e) {
-      src.connect(dest);
-    }
-  }
-
   function playVocabSprite(word, opts, myToken) {
-    var hit = lookupVocabSprite(word);
+    var hit = lookupVocabSprite(word, opts.lang || "");
     if (!hit) return false;
-    var tid = hit[0], startSec = Number(hit[1]), endSec = Number(hit[2]);
-    var dur = Math.max(0.08, endSec - startSec);
-    var rate = Math.max(0.55, Math.min(1.8, Number(opts.rate || 1.0)));
+    var dur = Math.max(0.08, hit.endSec - hit.startSec);
+    var rate = getEffectiveRate(opts.rate || 1.0);
 
     if (opts.onStart) try { opts.onStart(); } catch (_e) {}
 
-    // Use AudioContext buffer slicing for near-1.0x speed (0ms gap, click-free fade)
+    // Use WebAudio buffer slicing for near-1.0x speed (0ms gap, click-free fade, Studio Mastering Rack)
     if (rate >= 0.94 && rate <= 1.06 && getAudioCtx() && typeof fetch === "function" && location.protocol !== "file:") {
-      fetchTopicBuffer(tid).then(function (buf) {
+      fetchTopicBuffer(hit.subdir, hit.tid, hit.ver).then(function (buf) {
         if (myToken !== _token) return;
         var ctx = getAudioCtx();
         var src = ctx.createBufferSource();
@@ -310,7 +562,7 @@
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(1.0, now + fade);
         gain.gain.setValueAtTime(1.0, Math.max(now + fade, now + realDur - fade));
-        gain.gain.linearRampToValueAtTime(0.0001, now + realDur + 0.01);
+        gain.gain.linearRampToValueAtTime(0.0001, now + realDur + 0.012);
         attachWarmChain(ctx, src, gain);
         gain.connect(ctx.destination);
         _activeSource = src;
@@ -318,7 +570,7 @@
           if (_activeSource === src) _activeSource = null;
           if (myToken === _token && opts.onEnd) opts.onEnd();
         };
-        src.start(now, Math.max(0, startSec), Math.min(buf.duration - Math.max(0, startSec), dur + 0.02));
+        src.start(now, Math.max(0, hit.startSec), Math.min(buf.duration - Math.max(0, hit.startSec), dur + 0.025));
       }).catch(function () {
         if (myToken !== _token) return;
         speakBrowser(word, opts, myToken);
@@ -326,17 +578,19 @@
       return true;
     }
 
-    // Fallback or pitch-preserving slow/fast playback using <audio>
+    // Pitch-preserving slow/fast playback using <audio> + WebAudio Mastering Rack
     try {
       if (!_spriteAudioEl) _spriteAudioEl = new Audio();
       var el = _spriteAudioEl;
-      var targetSrc = topicUrl(tid);
+      var targetSrc = topicUrl(hit.subdir, hit.tid, hit.ver);
+      var keyAttr = hit.subdir + ":" + hit.tid;
       setPreservesPitch(el);
+      attachMediaElement(el);
 
       function startSlice() {
         if (myToken !== _token) return;
         el.playbackRate = rate;
-        try { el.currentTime = Math.max(0, startSec); } catch (_e) {}
+        try { el.currentTime = Math.max(0, hit.startSec); } catch (_e) {}
         var ended = false;
         function finish() {
           if (ended) return;
@@ -348,11 +602,11 @@
           if (myToken === _token && opts.onEnd) opts.onEnd();
         }
         el.ontimeupdate = function () {
-          if (el.currentTime >= endSec - 0.01) finish();
+          if (el.currentTime >= hit.endSec - 0.01) finish();
         };
         el.onended = finish;
         var p = el.play();
-        _spriteEndTimer = setTimeout(finish, Math.max(250, Math.ceil((dur / rate) * 1000) + 320));
+        _spriteEndTimer = setTimeout(finish, Math.max(250, Math.ceil((dur / rate) * 1000) + 340));
         if (p && typeof p.catch === "function") {
           p.catch(function () {
             finish();
@@ -361,11 +615,10 @@
         }
       }
 
-      var curAttr = el.getAttribute("data-tid");
-      if (curAttr === String(tid) && el.readyState >= 1) {
+      if (el.getAttribute("data-tid") === keyAttr && el.readyState >= 1) {
         startSlice();
       } else {
-        el.setAttribute("data-tid", String(tid));
+        el.setAttribute("data-tid", keyAttr);
         el.src = targetSrc;
         el.onloadedmetadata = startSlice;
         el.onerror = function () {
@@ -389,8 +642,8 @@
   }
 
   function speakViaBridge(text, opts, myToken) {
-    var rate = Math.max(0.6, Math.min(1.5, Number(opts.rate || 1.0)));
-    var prof = opts.profile || "";
+    var rate = getEffectiveRate(opts.rate || 1.0);
+    var prof = opts.profile || (settings.accent === "en-GB" ? "female_uk" : "female_us");
     var instruct = opts.instruct || settings.omniInstruct;
     var key = [prof, instruct, rate.toFixed(2), text].join("|");
 
@@ -399,6 +652,7 @@
       if (!_bridgeAudioEl) _bridgeAudioEl = new Audio();
       _bridgeAudioEl.src = url;
       setPreservesPitch(_bridgeAudioEl);
+      attachMediaElement(_bridgeAudioEl);
       _bridgeAudioEl.playbackRate = 1.0;
       if (opts.onStart) try { opts.onStart(); } catch (_e) {}
       _bridgeAudioEl.onended = function () {
@@ -428,7 +682,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         text: text,
-        voice: prof || "female_uk",
+        voice: prof,
         instruct: instruct,
         speed: rate,
         language: "English"
@@ -452,25 +706,24 @@
   }
 
   function splitNaturalChunks(text) {
-    var clean = stripMarkdown(text);
-    if (clean.length <= 145) return [clean];
+    var clean = cleanForBrowserSpeech(text);
+    if (clean.length <= 135) return [clean];
     var parts = clean.match(/[^.!?;:]+[.!?;:]*\s*/g) || [clean];
     var chunks = [];
     var cur = "";
     parts.forEach(function (part) {
       var trimmed = part.trim();
       if (!trimmed) return;
-      if ((cur + " " + trimmed).trim().length <= 145) {
+      if ((cur + " " + trimmed).trim().length <= 135) {
         cur = (cur + " " + trimmed).trim();
       } else {
         if (cur) chunks.push(cur);
-        if (trimmed.length <= 145) {
+        if (trimmed.length <= 135) {
           cur = trimmed;
         } else {
-          // Split overly long sentence at commas
           trimmed.split(/,\s*/).forEach(function (sub) {
             if (!sub) return;
-            if ((cur + ", " + sub).length <= 145 && cur) cur += ", " + sub;
+            if ((cur + ", " + sub).length <= 135 && cur) cur += ", " + sub;
             else {
               if (cur) chunks.push(cur);
               cur = sub;
@@ -491,11 +744,10 @@
     var chunks = splitNaturalChunks(text);
     var idx = 0;
     var picked = pickBrowserVoice(opts.profile || "", opts.lang || "");
-    var baseRate = Number(opts.rate || 1.0);
+    var baseRate = getEffectiveRate(opts.rate || 1.0);
 
     try { window.speechSynthesis.cancel(); } catch (_e) {}
 
-    // Watchdog to prevent Chrome 15-second synthesis freeze
     clearInterval(_watchdogTimer);
     _watchdogTimer = setInterval(function () {
       if (myToken !== _token || !hasTTS()) {
@@ -526,12 +778,13 @@
       if (picked.voice) u.voice = picked.voice;
       u.lang = picked.prof.lang || settings.accent;
       u.pitch = Number(opts.pitch || picked.prof.pitch || 1.0);
-      u.rate = Math.max(0.62, Math.min(1.5, baseRate * (picked.prof.rateMul || 0.98)));
+      u.rate = Math.max(0.62, Math.min(1.45, baseRate * (picked.prof.rateMul || 0.96)));
       var done = false;
       function finish() {
         if (done || myToken !== _token) return;
         done = true;
-        _pauseTimer = setTimeout(nextChunk, 95);
+        var pauseMs = /[.!?]$/.test(chunk) ? 135 : 85;
+        _pauseTimer = setTimeout(nextChunk, pauseMs);
       }
       u.onend = finish;
       u.onerror = finish;
@@ -561,9 +814,10 @@
       if (dotIdx > 0 && dotIdx < 28) {
         var head = clean.slice(0, dotIdx).trim();
         var tail = clean.slice(dotIdx + 2).trim();
-        if (tail && lookupVocabSprite(head)) {
+        if (tail && lookupVocabSprite(head, opts.lang || "")) {
           playVocabSprite(head, {
             rate: opts.rate,
+            lang: opts.lang,
             onStart: opts.onStart,
             onEnd: function () {
               if (myToken !== _token) return;
@@ -584,8 +838,8 @@
       }
     }
 
-    // Tier 1: Pre-rendered Studio Vocab Sprite (0ms latency, studio British voice)
-    if (settings.mode !== "browser" && !opts.skipSprite && !opts.profile && lookupVocabSprite(clean)) {
+    // Tier 1: Pre-rendered Dual-Accent 48k Broadcast HD Vocab Sprite (3,698 words, 0ms latency)
+    if (settings.mode !== "browser" && !opts.skipSprite && !opts.profile && lookupVocabSprite(clean, opts.lang || "")) {
       if (playVocabSprite(clean, opts, myToken)) return;
     }
 
@@ -612,12 +866,12 @@
       o.type = "sine";
       o.frequency.setValueAtTime(pair[0], now + pair[1]);
       g.gain.setValueAtTime(0.0001, now + pair[1]);
-      g.gain.linearRampToValueAtTime(0.08, now + pair[1] + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + pair[1] + 0.25);
+      g.gain.linearRampToValueAtTime(0.075, now + pair[1] + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + pair[1] + 0.26);
       o.connect(g);
       g.connect(ctx.destination);
       o.start(now + pair[1]);
-      o.stop(now + pair[1] + 0.28);
+      o.stop(now + pair[1] + 0.29);
     });
   }
 
@@ -651,13 +905,15 @@
     if (!_bridgeAudioEl) _bridgeAudioEl = new Audio();
     _bridgeAudioEl.src = url;
     setPreservesPitch(_bridgeAudioEl);
+    attachMediaElement(_bridgeAudioEl);
+    _bridgeAudioEl.playbackRate = getEffectiveRate(1.0);
     _bridgeAudioEl.onerror = function () {
       if (myToken === _token) {
         speakBrowser(
           filename.indexOf("uk") >= 0
-            ? "Welcome to KET Vocab Studio! Every word and Cambridge listening test now sounds clear and natural."
-            : "Great job! Keep practicing every day and you will master English listening faster than ever.",
-          { profile: filename.indexOf("uk") >= 0 ? "female_uk" : "male_us" },
+            ? "Welcome to LMS NDT Studio! Every word, speaking topic, and Cambridge listening test now sounds warm, clear, and effortlessly natural."
+            : "Hey there! You are listening to our next-generation Multilingual HD studio voice. Clear, expressive, and genuinely human.",
+          { profile: filename.indexOf("uk") >= 0 ? "female_uk" : "female_us" },
           myToken
         );
       }
@@ -681,45 +937,61 @@
       '<div class="kv-modal">' +
         '<div class="kv-head">' +
           '<div>' +
-            '<h2 id="kv-modal-title">🎙 Giọng AI Studio (OmniVoice &amp; Neural HD)</h2>' +
-            '<p>Chọn nguồn giọng cho 3.698 từ vựng A1–C2, ví dụ và toàn bộ đề luyện nghe.</p>' +
+            '<h2 id="kv-modal-title">🎙 Phòng Thu Giọng AI (Multilingual HD)</h2>' +
+            '<p>Giọng người thật chuẩn phòng thu 48kbps cho 3.698 từ A1–C2, 115 bài Speaking và 40 đề Listening.</p>' +
           '</div>' +
           '<button type="button" class="kv-close" id="kv-close-btn" aria-label="Đóng">✕</button>' +
         '</div>' +
         '<div class="kv-status-bar" id="kv-status-bar"></div>' +
 
         '<div class="kv-section">' +
-          '<span class="kv-label">Chế độ phát giọng</span>' +
+          '<span class="kv-label">Chất âm &amp; Độ dễ nghe (Xử lý phòng thu trực tiếp)</span>' +
+          '<div class="kv-preset-grid" id="kv-clarity-grid">' +
+            '<button type="button" data-kv-clarity="clarity"><strong>✨ Siêu rõ nét</strong><small>Mặc định · Rõ từng phụ âm</small></button>' +
+            '<button type="button" data-kv-clarity="warm"><strong>🎙 Ấm áp Podcast</strong><small>Êm tai · Học lâu không mỏi</small></button>' +
+            '<button type="button" data-kv-clarity="slow"><strong>🐢 Chậm dễ nghe</strong><small>Tự động 0.85x · Giữ cao độ</small></button>' +
+            '<button type="button" data-kv-clarity="exam"><strong>📝 Chuẩn phòng thi</strong><small>Nguyên bản không chỉnh EQ</small></button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="kv-section">' +
+          '<span class="kv-label">Giọng đọc Studio HD (Từ vựng 3.698 từ &amp; Speaking)</span>' +
+          '<div class="kv-seg" id="kv-accent-seg">' +
+            '<button type="button" data-kv-accent="en-US">🇺🇸 Anh–Mỹ HD<small>Emma &amp; Ava</small></button>' +
+            '<button type="button" data-kv-accent="en-GB">🇬🇧 Anh–Anh HD<small>Hollie &amp; Oliver</small></button>' +
+            '<button type="button" data-kv-accent="en-AU">🇦🇺 Anh–Úc<small>Natasha &amp; William</small></button>' +
+          '</div>' +
+        '</div>' +
+
+        '<div class="kv-section">' +
+          '<span class="kv-label">Nguồn phát giọng</span>' +
           '<div class="kv-seg" id="kv-mode-seg">' +
             '<button type="button" data-kv-mode="auto">✨ Tự động (Studio HD)</button>' +
             '<button type="button" data-kv-mode="bridge">🧬 OmniVoice Bridge</button>' +
             '<button type="button" data-kv-mode="browser">🌐 Giọng trình duyệt</button>' +
           '</div>' +
-        '</div>' +
-
-        '<div class="kv-section">' +
-          '<span class="kv-label">Vùng giọng ưu tiên (câu ví dụ / dự phòng)</span>' +
-          '<div class="kv-seg" id="kv-accent-seg">' +
-            '<button type="button" data-kv-accent="en-GB">🇬🇧 Anh–Anh (UK)</button>' +
-            '<button type="button" data-kv-accent="en-US">🇺🇸 Anh–Mỹ (US)</button>' +
-            '<button type="button" data-kv-accent="en-AU">🇦🇺 Anh–Úc (AU)</button>' +
+          '<div class="kv-toggles">' +
+            '<label class="kv-check"><input type="checkbox" id="kv-chime" /> Chuông báo dịu giữa các đoạn đề nghe</label>' +
           '</div>' +
         '</div>' +
 
         '<div class="kv-section">' +
-          '<label class="kv-label" for="kv-browser-voice">Giọng trình duyệt (xếp hạng tự động ⭐ Neural lên đầu)</label>' +
-          '<select id="kv-browser-voice" class="kv-select"></select>' +
-          '<p class="kv-hint" id="kv-browser-hint"></p>' +
-          '<div class="kv-toggles">' +
-            '<label class="kv-check"><input type="checkbox" id="kv-warm-eq" /> Làm ấm giọng (Studio EQ)</label>' +
-            '<label class="kv-check"><input type="checkbox" id="kv-chime" /> Chuông báo giữa các đoạn đề nghe</label>' +
+          '<span class="kv-label">Nghe thử chất lượng phòng thu</span>' +
+          '<div class="kv-preview-grid">' +
+            '<button type="button" class="kv-btn primary" id="kv-test-word">🔊 Thử từ (Studio HD)</button>' +
+            '<button type="button" class="kv-btn" id="kv-test-sent">📖 Thử câu ví dụ</button>' +
+            '<button type="button" class="kv-btn amber" id="kv-demo-us">🇺🇸 Mẫu Ava Multilingual HD</button>' +
+            '<button type="button" class="kv-btn amber" id="kv-demo-uk">🇬🇧 Mẫu Hollie Cambridge HD</button>' +
           '</div>' +
         '</div>' +
 
         '<details class="kv-details">' +
-          '<summary>🧬 OmniVoice Voice Design &amp; Local Bridge (tùy chọn nâng cao)</summary>' +
+          '<summary>⚙ Tùy chọn nâng cao (Giọng trình duyệt &amp; OmniVoice Bridge)</summary>' +
           '<div class="kv-details-body">' +
-            '<label class="kv-label" for="kv-preset-sel">Preset Voice Design</label>' +
+            '<label class="kv-label" for="kv-browser-voice">Giọng trình duyệt dự phòng (Xếp ⭐ Neural lên đầu)</label>' +
+            '<select id="kv-browser-voice" class="kv-select"></select>' +
+            '<p class="kv-hint" id="kv-browser-hint"></p>' +
+            '<label class="kv-label" for="kv-preset-sel">Preset Voice Design (Bridge)</label>' +
             '<select id="kv-preset-sel" class="kv-select"></select>' +
             '<label class="kv-label" for="kv-bridge-url">URL cầu nối cục bộ</label>' +
             '<div class="kv-row">' +
@@ -730,16 +1002,6 @@
             '<pre class="kv-code">python omnivoice_bridge.py --backend auto --port 8765</pre>' +
           '</div>' +
         '</details>' +
-
-        '<div class="kv-section" style="margin-bottom:0;">' +
-          '<span class="kv-label">Nghe thử chất lượng</span>' +
-          '<div class="kv-preview-grid">' +
-            '<button type="button" class="kv-btn primary" id="kv-test-word">🔊 Thử từ (Studio HD)</button>' +
-            '<button type="button" class="kv-btn" id="kv-test-sent">📖 Thử câu ví dụ</button>' +
-            '<button type="button" class="kv-btn amber" id="kv-demo-uk">🧬 Mẫu OmniVoice UK</button>' +
-            '<button type="button" class="kv-btn amber" id="kv-demo-us">🧬 Mẫu OmniVoice US</button>' +
-          '</div>' +
-        '</div>' +
       '</div>';
 
     document.body.appendChild(wrap);
@@ -749,6 +1011,14 @@
       if (ev.target === wrap) closeStudioModal();
     });
     wrap.querySelector("#kv-close-btn").addEventListener("click", closeStudioModal);
+
+    wrap.querySelectorAll("[data-kv-clarity]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        settings.clarityPreset = b.getAttribute("data-kv-clarity");
+        saveSettings();
+        syncModalUI();
+      });
+    });
 
     wrap.querySelectorAll("[data-kv-mode]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -761,6 +1031,7 @@
     wrap.querySelectorAll("[data-kv-accent]").forEach(function (b) {
       b.addEventListener("click", function () {
         settings.accent = b.getAttribute("data-kv-accent");
+        if (settings.accent === "en-GB") ensureUkManifestLoaded();
         saveSettings();
         syncModalUI();
       });
@@ -768,11 +1039,6 @@
 
     wrap.querySelector("#kv-browser-voice").addEventListener("change", function () {
       settings.browserVoiceName = this.value || "";
-      saveSettings();
-    });
-
-    wrap.querySelector("#kv-warm-eq").addEventListener("change", function () {
-      settings.warmEq = Boolean(this.checked);
       saveSettings();
     });
 
@@ -821,7 +1087,7 @@
           msg.textContent = "✓ Kết nối thành công! Engine: " + (res.data.activeEngine || "ready");
         } else {
           msg.className = "kv-ping-msg err";
-          msg.textContent = "Chưa bật cầu nối cục bộ (" + res.error + "). Web vẫn dùng Studio MP3 HD bình thường.";
+          msg.textContent = "Chưa bật cầu nối cục bộ (" + res.error + "). Web vẫn dùng Studio MP3 48kbps HD bình thường.";
         }
         syncModalUI();
       });
@@ -841,8 +1107,10 @@
 
   function syncModalUI() {
     var wrap = ensureModal();
-    var vCount = vocabMap() ? Object.keys(vocabMap()).length : 0;
+    var vCountUs = (window.KET_VOCAB_AUDIO && window.KET_VOCAB_AUDIO.map) ? Object.keys(window.KET_VOCAB_AUDIO.map).length : 0;
+    var vCountUk = (window.KET_VOCAB_AUDIO_UK && window.KET_VOCAB_AUDIO_UK.map) ? Object.keys(window.KET_VOCAB_AUDIO_UK.map).length : 0;
     var ltCount = (window.LT_STUDIO_AUDIO && window.LT_STUDIO_AUDIO.tests) ? Object.keys(window.LT_STUDIO_AUDIO.tests).length : 0;
+    var spCount = (window.SP_STUDIO_AUDIO && window.SP_STUDIO_AUDIO.items) ? Object.keys(window.SP_STUDIO_AUDIO.items).length : 0;
 
     var bar = wrap.querySelector("#kv-status-bar");
     if (_bridgeOnline) {
@@ -851,18 +1119,28 @@
       var s1 = document.createElement("span");
       s1.textContent = "🧬 OmniVoice Bridge Online (" + String(_bridgeEngine || "ready").slice(0, 48) + ")";
       var s2 = document.createElement("span");
-      s2.textContent = "HD + Live";
+      s2.textContent = "48kbps Broadcast HD";
       bar.appendChild(s1);
       bar.appendChild(s2);
-    } else if (vCount > 0 || ltCount > 0) {
+    } else if (vCountUs > 0 || ltCount > 0 || spCount > 0) {
       bar.className = "kv-status-bar";
-      var label = vCount > 0 ? (vCount.toLocaleString("vi-VN") + " từ Studio HD") : (ltCount + " đề nghe Studio HD");
-      bar.innerHTML = "<span>✨ Studio Neural HD sẵn sàng</span><span>" + label + "</span>";
+      var label = "";
+      if (vCountUs > 0) {
+        label = vCountUs.toLocaleString("vi-VN") + " từ Studio HD" + (vCountUk > 0 ? " (US + UK)" : "");
+      } else if (spCount > 0) {
+        label = spCount + " bài Speaking HD (US + UK)";
+      } else {
+        label = ltCount + " đề nghe Multilingual HD";
+      }
+      bar.innerHTML = "<span>✨ Multilingual Studio HD 48kbps sẵn sàng</span><span>" + label + "</span>";
     } else {
       bar.className = "kv-status-bar";
       bar.innerHTML = "<span>🌐 Đang dùng Browser Neural TTS</span><span>Không cần server</span>";
     }
 
+    wrap.querySelectorAll("[data-kv-clarity]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-kv-clarity") === settings.clarityPreset);
+    });
     wrap.querySelectorAll("[data-kv-mode]").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-kv-mode") === settings.mode);
     });
@@ -880,10 +1158,10 @@
     var ranked = getRankedEnglishVoices(settings.accent, "");
     var hasNeuralBrowser = false;
     ranked.forEach(function (item) {
-      if (item.score >= 85) hasNeuralBrowser = true;
+      if (item.score >= 90) hasNeuralBrowser = true;
       var o = document.createElement("option");
       o.value = item.voice.name;
-      var badge = item.score >= 110 ? "⭐ Neural · " : (item.score >= 85 ? "✨ " : "");
+      var badge = item.score >= 130 ? "⭐ Multilingual · " : (item.score >= 95 ? "✨ " : "");
       o.textContent = badge + item.voice.name + " (" + item.voice.lang + ")";
       sel.appendChild(o);
     });
@@ -892,13 +1170,12 @@
     var hint = wrap.querySelector("#kv-browser-hint");
     if (!hasNeuralBrowser && ranked.length) {
       hint.className = "kv-hint warn";
-      hint.textContent = "Mẹo: Mở trên Microsoft Edge để có thêm giọng Online (Natural) cho câu ví dụ ngoài bộ MP3 Studio.";
+      hint.textContent = "Mẹo: Mọi từ vựng, Speaking và Listening đều đã dùng MP3 phòng thu 48kbps HD. Nếu mở trên Microsoft Edge, cả câu ví dụ dự phòng cũng có thêm giọng Online (Natural).";
     } else {
       hint.className = "kv-hint";
-      hint.textContent = "Mọi từ vựng và đề nghe có sẵn MP3 Studio sẽ phát trực tiếp với độ nét phòng thu.";
+      hint.textContent = "Toàn bộ từ vựng A1–C2, Speaking và Listening phát trực tiếp từ kho MP3 Multilingual HD 48kbps.";
     }
 
-    wrap.querySelector("#kv-warm-eq").checked = settings.warmEq;
     wrap.querySelector("#kv-chime").checked = settings.chime;
     wrap.querySelector("#kv-preset-sel").value = settings.omniInstruct;
     wrap.querySelector("#kv-bridge-url").value = settings.bridgeUrl;
@@ -929,19 +1206,26 @@
   }
 
   window.KETVoice = {
+    AUDIO_VER: AUDIO_VER,
     speak: speak,
     stop: stop,
     playChime: playChime,
+    attachMediaElement: attachMediaElement,
+    getEffectiveRate: getEffectiveRate,
+    setAccent: setAccent,
+    setClarityPreset: setClarityPreset,
+    bindTriggerButton: bindTriggerButton,
     openStudioModal: openStudioModal,
     closeStudioModal: closeStudioModal,
     pingBridge: pingBridge,
     getMode: function () { return settings.mode; },
-    getSettings: function () { return Object.assign({}, settings); },
+    getSettings: getSettings,
     isBridgeOnline: function () { return _bridgeOnline; },
     hasVocabSprite: function (w) { return Boolean(lookupVocabSprite(w)); },
     pickBrowserVoice: pickBrowserVoice,
     getRankedEnglishVoices: getRankedEnglishVoices,
     isChimeEnabled: function () { return Boolean(settings.chime); },
+    CLARITY_PRESETS: CLARITY_PRESETS,
     VOICE_PROFILES: VOICE_PROFILES,
     OMNI_PRESETS: OMNI_PRESETS
   };

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: https:; connect-src 'self' data: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://w.soundcloud.com https://embed.music.apple.com https://www.mixcloud.com https://player-widget.mixcloud.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: https: http://127.0.0.1:8765 http://localhost:8765; connect-src 'self' data: https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com http://127.0.0.1:8765 http://localhost:8765; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://w.soundcloud.com https://embed.music.apple.com https://www.mixcloud.com https://player-widget.mixcloud.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>LMS CỦA NDT · Speaking Tiếng Anh 1–2 (A2) — 48 Chủ Đề</title>
   <meta name="theme-color" content="#004646" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg?v=202612ic1" />
@@ -28,7 +28,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../shared/lms-theme.css?v=202606ui1" />
   <link rel="stylesheet" href="../shared/auth-sync.css?v=202606ui1" />
-  <link rel="stylesheet" href="../shared/speaking-topics.css?v=202606ref1" />
+  <link rel="stylesheet" href="../shared/speaking-topics.css?v=202612hd1" />
+  <link rel="stylesheet" href="../shared/voice-engine.css?v=202612hd1" />
   <link rel="stylesheet" href="../shared/academic-guard.css?v=202612ag2" />
   <script src="../shared/theme-toggle.js?v=202606ui1"></script>
   <style>
@@ -47,7 +48,9 @@
   <script src="../shared/payment-proof.js?v=202606proof1"></script>
   <script src="../shared/order-notify.js?v=202606sec1"></script>
   <script src="../shared/speaking-paywall.js?v=202612autovip1"></script>
-  <script src="../shared/speaking-app.js?v=202606sec1"></script>
+  <script src="./audio/index.js?v=202612hd1"></script>
+  <script src="../shared/voice-engine.js?v=202612hd1"></script>
+  <script src="../shared/speaking-app.js?v=202612hd1"></script>
   <script src="../shared/academic-guard.js?v=202612pomo1"></script>
   <script src="../shared/pomodoro-companion.js?v=202612pomo1"></script>
 </body>

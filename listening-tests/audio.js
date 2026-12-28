@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  var AUDIO_VER = "202606v2";
+  var AUDIO_VER = "202612hd1";
   var _rate = 1.0;
   var _audioEl = null;
   var _playing = false;
@@ -219,17 +219,27 @@
     speakCurrentLine(_token);
   }
 
+  function effectiveRate() {
+    if (window.KETVoice && typeof window.KETVoice.getEffectiveRate === "function") {
+      return window.KETVoice.getEffectiveRate(_rate);
+    }
+    return _rate;
+  }
+
   function attachMp3Element(url, opts, isStudio, fallbackFn) {
     var myToken = _token;
     if (!_audioEl) _audioEl = new Audio();
     setPreservesPitch(_audioEl);
+    if (window.KETVoice && typeof window.KETVoice.attachMediaElement === "function") {
+      window.KETVoice.attachMediaElement(_audioEl);
+    }
 
     var sameSrc = _audioEl.getAttribute("data-src-key") === url;
     if (!sameSrc) {
       _audioEl.setAttribute("data-src-key", url);
       _audioEl.src = url;
     }
-    _audioEl.playbackRate = _rate;
+    _audioEl.playbackRate = effectiveRate();
 
     function finishPlayback(endedNaturally) {
       if (myToken !== _token) return;
@@ -295,16 +305,17 @@
 
     function startAtTarget() {
       if (myToken !== _token) return;
+      var playRate = effectiveRate();
       if (_clipRange) {
         try { _audioEl.currentTime = Math.max(0, _clipRange[0]); } catch (_e) {}
-        var sliceDur = Math.max(0.2, (_clipRange[1] - _clipRange[0]) / _rate);
+        var sliceDur = Math.max(0.2, (_clipRange[1] - _clipRange[0]) / playRate);
         _clipEndTimer = setTimeout(function () {
           finishPlayback(true);
         }, Math.ceil(sliceDur * 1000) + 450);
       } else {
         try { _audioEl.currentTime = 0; } catch (_e) {}
       }
-      _audioEl.playbackRate = _rate;
+      _audioEl.playbackRate = playRate;
       _playing = true;
       _paused = false;
       if (typeof _callbacks.onState === "function") {
@@ -504,10 +515,19 @@
     if (_audioEl) {
       try {
         setPreservesPitch(_audioEl);
-        _audioEl.playbackRate = _rate;
+        _audioEl.playbackRate = effectiveRate();
       } catch (_e) {}
     }
   }
+
+  document.addEventListener("ket-voice-settings-changed", function () {
+    if (_audioEl) {
+      try {
+        setPreservesPitch(_audioEl);
+        _audioEl.playbackRate = effectiveRate();
+      } catch (_e) {}
+    }
+  });
 
   function seek(seconds) {
     if ((_mode === "mp3" || _mode === "studio") && _audioEl && isFinite(seconds)) {

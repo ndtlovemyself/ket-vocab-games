@@ -31,12 +31,12 @@
 
 .kv-modal {
   width: 100%;
-  max-width: 560px;
+  max-width: 580px;
   max-height: calc(100vh - 32px);
   overflow-y: auto;
   border-radius: 20px;
   background: linear-gradient(180deg, #162033, #0F172A);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.38);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58);
   padding: 1.25rem 1.35rem 1.3rem;
 }
@@ -88,12 +88,12 @@
   justify-content: space-between;
   gap: 0.6rem;
   flex-wrap: wrap;
-  padding: 0.58rem 0.82rem;
+  padding: 0.58rem 0.85rem;
   border-radius: 12px;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   font-weight: 700;
   background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.38);
+  border: 1px solid rgba(56, 189, 248, 0.42);
   color: #BAE6FD;
   margin-bottom: 1rem;
 }
@@ -110,12 +110,60 @@
 
 .kv-label {
   display: block;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.45px;
   color: #CBD5E1;
   margin-bottom: 0.42rem;
+}
+
+.kv-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.45rem;
+}
+
+.kv-preset-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 0.56rem 0.72rem;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(30, 41, 59, 0.85);
+  color: #CBD5E1;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.kv-preset-grid button strong {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #F8FAFC;
+}
+
+.kv-preset-grid button small {
+  font-size: 0.7rem;
+  color: #94A3B8;
+  line-height: 1.25;
+}
+
+.kv-preset-grid button:hover {
+  border-color: rgba(56, 189, 248, 0.58);
+}
+
+.kv-preset-grid button.active {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(16, 185, 129, 0.2));
+  border-color: #38BDF8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+}
+
+.kv-preset-grid button.active small {
+  color: #BAE6FD;
 }
 
 .kv-seg {
@@ -125,6 +173,11 @@
 }
 
 .kv-seg button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   padding: 0.52rem 0.48rem;
   border-radius: 10px;
   border: 1px solid rgba(148, 163, 184, 0.28);
@@ -137,6 +190,12 @@
   transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
+.kv-seg button small {
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: #94A3B8;
+}
+
 .kv-seg button:hover {
   border-color: rgba(56, 189, 248, 0.55);
   color: #F8FAFC;
@@ -146,6 +205,10 @@
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(59, 130, 246, 0.28));
   border-color: #38BDF8;
   color: #FFFFFF;
+}
+
+.kv-seg button.active small {
+  color: #BAE6FD;
 }
 
 .kv-select,
@@ -204,7 +267,7 @@
   border: 1px solid rgba(148, 163, 184, 0.24);
   background: rgba(15, 23, 42, 0.65);
   padding: 0.65rem 0.8rem;
-  margin-bottom: 0.95rem;
+  margin-bottom: 0;
 }
 
 .kv-details summary {
@@ -305,9 +368,8 @@
 }
 
 @media (max-width: 520px) {
-  .kv-seg {
-    grid-template-columns: 1fr;
-  }
+  .kv-seg,
+  .kv-preset-grid,
   .kv-preview-grid {
     grid-template-columns: 1fr;
   }

@@ -65,9 +65,13 @@
     selectedId: (DATA.topics && DATA.topics[0] ? DATA.topics[0].id : ""),
     maskMode: "full",      // "full" | "hide-en" | "keywords" | "hide-vi"
     revealedMap: {},       // { [key]: true }
-    ttsRate: 0.9,
-    ttsAccent: "en-GB",
+    ttsRate: 0.95,
+    ttsAccent: (window.KETVoice && window.KETVoice.getSettings && window.KETVoice.getSettings().accent === "en-GB") ? "en-GB" : "en-US",
     speakingKey: "",
+    audioPlaying: false,
+    audioPaused: false,
+    audioCur: 0,
+    audioDur: 0,
     ttsToken: 0,
     fcIdx: 0,
     fcFlipped: false,
@@ -103,23 +107,106 @@
     saveStore();
   }
 
-  /* ==================== WEB SPEECH TTS ==================== */
-  function pickVoice(lang) {
-    if (!window.speechSynthesis) return null;
-    var voices = window.speechSynthesis.getVoices() || [];
-    var exact = voices.find(function (v) { return String(v.lang || "").toLowerCase() === lang.toLowerCase(); });
-    if (exact) return exact;
-    var prefix = lang.slice(0, 2).toLowerCase();
-    return voices.find(function (v) { return String(v.lang || "").toLowerCase().indexOf(prefix) === 0; }) || null;
+  /* ==================== STUDIO HD AUDIO & NEURAL TTS ==================== */
+  var _audioEl = null;
+  var _clipEndTimer = null;
+  var _clipRange = null; // [startSec, endSec]
+  var _activeCues = null;
+
+  function studioAccentKey() {
+    return state.ttsAccent === "en-GB" ? "uk" : "us";
+  }
+
+  function studioModeAllowed() {
+    return !(window.KETVoice && typeof window.KETVoice.getMode === "function" && window.KETVoice.getMode() === "browser");
+  }
+
+  function getStudioEntry(itemId) {
+    if (!itemId || !window.SP_STUDIO_AUDIO || !window.SP_STUDIO_AUDIO.items) return null;
+    var row = window.SP_STUDIO_AUDIO.items[itemId];
+    if (!row) return null;
+    var acc = studioAccentKey();
+    if (row[acc]) return { acc: acc, data: row[acc], ver: window.SP_STUDIO_AUDIO.version || "202612hd1" };
+    if (row.us) return { acc: "us", data: row.us, ver: window.SP_STUDIO_AUDIO.version || "202612hd1" };
+    if (row.uk) return { acc: "uk", data: row.uk, ver: window.SP_STUDIO_AUDIO.version || "202612hd1" };
+    return null;
+  }
+
+  function formatSec(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" + r : String(r));
+  }
+
+  function effectiveSpeakRate() {
+    if (window.KETVoice && typeof window.KETVoice.getEffectiveRate === "function") {
+      return window.KETVoice.getEffectiveRate(state.ttsRate);
+    }
+    return state.ttsRate;
+  }
+
+  function setPreservesPitch(el) {
+    try {
+      el.preservesPitch = true;
+      el.mozPreservesPitch = true;
+      el.webkitPreservesPitch = true;
+    } catch (_e) {}
+  }
+
+  function updateAudioUi() {
+    var seek = root.querySelector("#sp-audio-seek");
+    var timeEl = root.querySelector("#sp-audio-time");
+    var pauseBtn = root.querySelector("#sp-tts-pause");
+    if (seek) {
+      seek.max = String(Math.max(1, Math.round(state.audioDur || 1)));
+      seek.value = String(Math.round(state.audioCur || 0));
+    }
+    if (timeEl) {
+      timeEl.textContent = formatSec(state.audioCur) + " / " + formatSec(state.audioDur);
+    }
+    if (pauseBtn) {
+      pauseBtn.disabled = !state.audioPlaying;
+      pauseBtn.textContent = state.audioPaused ? "▶ Tiếp tục" : "⏸ Tạm dừng";
+    }
   }
 
   function stopSpeech() {
     state.ttsToken += 1;
     state.speakingKey = "";
-    try {
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-    } catch (_e) {}
+    state.audioPlaying = false;
+    state.audioPaused = false;
+    _clipRange = null;
+    _activeCues = null;
+    if (_clipEndTimer) { clearTimeout(_clipEndTimer); _clipEndTimer = null; }
+    if (_audioEl) {
+      try {
+        _audioEl.pause();
+        _audioEl.ontimeupdate = null;
+        _audioEl.onended = null;
+        _audioEl.onerror = null;
+      } catch (_e) {}
+    }
+    if (window.KETVoice && typeof window.KETVoice.stop === "function") {
+      try { window.KETVoice.stop(); } catch (_e) {}
+    } else if (window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (_e) {}
+    }
     updateSpeakingHighlight();
+    updateAudioUi();
+  }
+
+  function togglePauseSpeech() {
+    if (!state.audioPlaying || !_audioEl) return;
+    if (state.audioPaused) {
+      state.audioPaused = false;
+      var p = _audioEl.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    } else {
+      state.audioPaused = true;
+      try { _audioEl.pause(); } catch (_e) {}
+    }
+    updateAudioUi();
   }
 
   function updateSpeakingHighlight() {
@@ -128,12 +215,7 @@
     });
   }
 
-  function speakQueue(entries) {
-    stopSpeech();
-    if (!window.speechSynthesis) {
-      showToast("Trình duyệt này chưa hỗ trợ đọc AI (SpeechSynthesis).");
-      return;
-    }
+  function speakFallbackQueue(entries) {
     if (!entries || !entries.length) return;
     var myToken = state.ttsToken;
     var idx = 0;
@@ -142,27 +224,176 @@
       if (myToken !== state.ttsToken) return;
       if (idx >= entries.length) {
         state.speakingKey = "";
+        state.audioPlaying = false;
+        state.audioPaused = false;
         updateSpeakingHighlight();
+        updateAudioUi();
         return;
       }
       var cur = entries[idx++];
       state.speakingKey = cur.key || "";
+      state.audioPlaying = true;
+      state.audioPaused = false;
       updateSpeakingHighlight();
+      updateAudioUi();
+
+      if (window.KETVoice && typeof window.KETVoice.speak === "function") {
+        window.KETVoice.speak(cur.text, {
+          lang: state.ttsAccent,
+          rate: state.ttsRate,
+          skipSprite: true,
+          onEnd: function () { setTimeout(next, 140); }
+        });
+        return;
+      }
+      if (!window.speechSynthesis) {
+        showToast("Trình duyệt này chưa hỗ trợ đọc AI.");
+        stopSpeech();
+        return;
+      }
       var u = new SpeechSynthesisUtterance(cur.text);
       u.lang = state.ttsAccent;
-      u.rate = state.ttsRate;
-      var v = pickVoice(state.ttsAccent);
-      if (v) u.voice = v;
+      u.rate = effectiveSpeakRate();
       u.onend = function () { setTimeout(next, 140); };
       u.onerror = function () {
-        if (myToken === state.ttsToken) {
-          state.speakingKey = "";
-          updateSpeakingHighlight();
-        }
+        if (myToken === state.ttsToken) stopSpeech();
       };
       window.speechSynthesis.speak(u);
     }
     next();
+  }
+
+  function playStudioItem(item, opts) {
+    opts = opts || {};
+    if (!item || !isItemOpen(item)) return;
+    var fallbackEntries = opts.fallbackEntries || [];
+    stopSpeech();
+
+    var entry = studioModeAllowed() ? getStudioEntry(item.id) : null;
+    if (!entry || !entry.data || !Array.isArray(entry.data.cues) || !entry.data.cues.length) {
+      speakFallbackQueue(fallbackEntries);
+      return;
+    }
+
+    var cues = entry.data.cues;
+    var range = null;
+    if (opts.onlyKey) {
+      var hit = cues.find(function (c) { return c[0] === opts.onlyKey; });
+      if (!hit) {
+        speakFallbackQueue(fallbackEntries);
+        return;
+      }
+      range = [Math.max(0, Number(hit[1]) - 0.03), Number(hit[2]) + 0.08];
+    } else if (opts.excludePart3) {
+      var mainCues = cues.filter(function (c) { return String(c[0]).slice(-3) !== "-p3"; });
+      if (mainCues.length && mainCues.length < cues.length) {
+        range = [0, Number(mainCues[mainCues.length - 1][2]) + 0.12];
+      }
+    }
+
+    var myToken = state.ttsToken;
+    var url = "./audio/" + entry.acc + "/" + encodeURIComponent(item.id) + ".mp3?v=" + entry.ver;
+    if (!_audioEl) _audioEl = new Audio();
+    setPreservesPitch(_audioEl);
+    if (window.KETVoice && typeof window.KETVoice.attachMediaElement === "function") {
+      window.KETVoice.attachMediaElement(_audioEl);
+    }
+
+    _activeCues = cues;
+    _clipRange = range;
+    state.audioDur = Number(entry.data.dur) || 0;
+    state.audioCur = range ? range[0] : 0;
+
+    function finish() {
+      if (myToken !== state.ttsToken) return;
+      if (_clipEndTimer) { clearTimeout(_clipEndTimer); _clipEndTimer = null; }
+      state.speakingKey = "";
+      state.audioPlaying = false;
+      state.audioPaused = false;
+      _clipRange = null;
+      try { _audioEl.pause(); } catch (_e) {}
+      _audioEl.ontimeupdate = null;
+      _audioEl.onended = null;
+      _audioEl.onerror = null;
+      updateSpeakingHighlight();
+      updateAudioUi();
+    }
+
+    _audioEl.ontimeupdate = function () {
+      if (myToken !== state.ttsToken) return;
+      var cur = _audioEl.currentTime || 0;
+      state.audioCur = cur;
+      if (isFinite(_audioEl.duration) && _audioEl.duration > 0) state.audioDur = _audioEl.duration;
+      if (_activeCues) {
+        var foundKey = "";
+        for (var i = 0; i < _activeCues.length; i++) {
+          var c = _activeCues[i];
+          if (cur >= Number(c[1]) - 0.05 && cur <= Number(c[2]) + 0.14) {
+            foundKey = c[0];
+            break;
+          }
+        }
+        if (foundKey !== state.speakingKey) {
+          state.speakingKey = foundKey;
+          updateSpeakingHighlight();
+        }
+      }
+      updateAudioUi();
+      if (_clipRange && cur >= _clipRange[1] - 0.01) {
+        finish();
+      }
+    };
+
+    _audioEl.onended = finish;
+    _audioEl.onerror = function () {
+      if (myToken !== state.ttsToken) return;
+      if (_clipEndTimer) { clearTimeout(_clipEndTimer); _clipEndTimer = null; }
+      speakFallbackQueue(fallbackEntries);
+    };
+
+    function startPlay() {
+      if (myToken !== state.ttsToken) return;
+      var rate = effectiveSpeakRate();
+      _audioEl.playbackRate = rate;
+      var startAt = _clipRange ? _clipRange[0] : 0;
+      try { _audioEl.currentTime = Math.max(0, startAt); } catch (_e) {}
+      state.audioPlaying = true;
+      state.audioPaused = false;
+      if (opts.onlyKey) state.speakingKey = opts.onlyKey;
+      else if (_activeCues && _activeCues[0]) state.speakingKey = _activeCues[0][0];
+      updateSpeakingHighlight();
+      updateAudioUi();
+
+      if (_clipRange) {
+        var sliceDur = Math.max(0.25, (_clipRange[1] - _clipRange[0]) / rate);
+        _clipEndTimer = setTimeout(finish, Math.ceil(sliceDur * 1000) + 500);
+      }
+      var p = _audioEl.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () {
+          if (myToken !== state.ttsToken) return;
+          speakFallbackQueue(fallbackEntries);
+        });
+      }
+    }
+
+    var sameSrc = _audioEl.getAttribute("data-sp-src") === url;
+    if (sameSrc && _audioEl.readyState >= 1) {
+      startPlay();
+    } else {
+      _audioEl.setAttribute("data-sp-src", url);
+      _audioEl.src = url;
+      _audioEl.onloadedmetadata = function () {
+        _audioEl.onloadedmetadata = null;
+        startPlay();
+      };
+      _audioEl.load();
+    }
+  }
+
+  function speakQueue(entries) {
+    stopSpeech();
+    speakFallbackQueue(entries);
   }
 
   /* ==================== KEYWORD MASKING ==================== */
@@ -286,6 +517,7 @@
       '<div class="sp-actions">' +
         '<a class="sp-btn sm" href="../index.html">← LMS Của NDT</a>' +
         '<button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>' +
+        '<button type="button" class="sp-btn sm" id="btn-voice-studio" title="Phòng thu giọng AI Multilingual HD">🎙 Giọng AI</button>' +
         '<a class="sp-btn sm" href="' + esc(DATA.otherSubjectUrl) + '">' + esc(DATA.otherSubjectLabel) + '</a>' +
         simBtn +
         upBtn +
@@ -330,21 +562,35 @@
   }
 
   /* ==================== READER VIEW ==================== */
-  function renderReaderControls() {
+  function renderReaderControls(item) {
+    var stEntry = item && studioModeAllowed() ? getStudioEntry(item.id) : null;
+    var studioLabel = stEntry
+      ? (stEntry.acc === "uk" ? "✨ Studio HD · Hollie & Oliver (UK)" : "✨ Studio HD · Ava & Andrew (US)")
+      : "🌐 Browser Neural TTS";
+    var durInit = stEntry && stEntry.data ? Number(stEntry.data.dur) || 0 : 0;
     return '<div class="sp-ctrl-box">' +
       '<div class="sp-ctrl-row">' +
-        '<span class="sp-ctrl-lbl">🔊 Nghe AI:</span>' +
+        '<span class="sp-ctrl-lbl">🎙 Nghe AI:</span>' +
         '<button type="button" class="sp-btn xs primary" id="sp-tts-all">' + (state.tab === "conversations" ? "▶ Nghe cả nhóm (3 câu)" : "▶ Nghe cả bài") + '</button>' +
+        '<button type="button" class="sp-btn xs" id="sp-tts-pause" ' + (!state.audioPlaying ? "disabled" : "") + '>' + (state.audioPaused ? "▶ Tiếp tục" : "⏸ Tạm dừng") + '</button>' +
         '<button type="button" class="sp-btn xs red" id="sp-tts-stop">⏹ Dừng</button>' +
         '<select id="sp-tts-rate" class="sp-select" aria-label="Tốc độ đọc">' +
           '<option value="0.75" ' + (state.ttsRate === 0.75 ? "selected" : "") + '>0.75x</option>' +
-          '<option value="0.9" ' + (state.ttsRate === 0.9 ? "selected" : "") + '>0.9x</option>' +
+          '<option value="0.85" ' + (state.ttsRate === 0.85 ? "selected" : "") + '>0.85x</option>' +
+          '<option value="0.95" ' + (state.ttsRate === 0.95 ? "selected" : "") + '>0.95x</option>' +
           '<option value="1" ' + (state.ttsRate === 1 ? "selected" : "") + '>1.0x</option>' +
-          '<option value="1.15" ' + (state.ttsRate === 1.15 ? "selected" : "") + '>1.15x</option>' +
+          '<option value="1.1" ' + (state.ttsRate === 1.1 ? "selected" : "") + '>1.1x</option>' +
         '</select>' +
-        '<button type="button" class="sp-btn xs ' + (state.ttsAccent === "en-GB" ? "active" : "") + '" data-accent="en-GB">🇬🇧 Anh–Anh</button>' +
-        '<button type="button" class="sp-btn xs ' + (state.ttsAccent === "en-US" ? "active" : "") + '" data-accent="en-US">🇺🇸 Anh–Mỹ</button>' +
+        '<button type="button" class="sp-btn xs ' + (state.ttsAccent === "en-US" ? "active" : "") + '" data-accent="en-US">🇺🇸 Anh–Mỹ HD</button>' +
+        '<button type="button" class="sp-btn xs ' + (state.ttsAccent === "en-GB" ? "active" : "") + '" data-accent="en-GB">🇬🇧 Anh–Anh HD</button>' +
       '</div>' +
+      (stEntry
+        ? '<div class="sp-audio-meta">' +
+            '<span class="sp-studio-pill">' + studioLabel + '</span>' +
+            '<input type="range" id="sp-audio-seek" class="sp-audio-seek" min="0" max="' + Math.max(1, Math.round(state.audioDur || durInit || 1)) + '" value="' + Math.round(state.audioCur || 0) + '" aria-label="Tua đoạn nghe mẫu" />' +
+            '<span class="sp-audio-time" id="sp-audio-time">' + formatSec(state.audioCur) + ' / ' + formatSec(state.audioDur || durInit) + '</span>' +
+          '</div>'
+        : '') +
       '<div class="sp-ctrl-row">' +
         '<span class="sp-ctrl-lbl">👁 Chế độ xem:</span>' +
         '<button type="button" class="sp-btn xs ' + (state.maskMode === "full" ? "active" : "") + '" data-mask="full">Hiện đủ</button>' +
@@ -459,7 +705,7 @@
         '</div>' +
         '<h1 class="sp-r-title">' + esc(item.title) + '</h1>' +
       '</div>' +
-      renderReaderControls() +
+      renderReaderControls(item) +
       bodyHtml +
       '<div class="sp-foot-row">' +
         '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
@@ -600,6 +846,9 @@
       window.LMSTheme.sync();
       thBtn.addEventListener("click", function () { window.LMSTheme.toggle(); });
     }
+    if (window.KETVoice && typeof window.KETVoice.bindTriggerButton === "function") {
+      window.KETVoice.bindTriggerButton();
+    }
     var sim = root.querySelector("#sp-sim-free");
     if (sim) sim.addEventListener("click", function () { stopSpeech(); PW.setSimulateFree(!PW.isSimulateFree()); });
     var upTop = root.querySelector("#sp-up-top");
@@ -659,7 +908,16 @@
       });
       var spkBtn = root.querySelector("#fc-speak");
       if (spkBtn && curCard) spkBtn.addEventListener("click", function () {
-        speakQueue(curCard.sentences.map(function (t, i) { return { key: "fc-" + i, text: t }; }));
+        var parentItem = getTabItems(state.tab).find(function (x) { return x.id === curCard.parentId; });
+        var fb = curCard.sentences.map(function (t, i) { return { key: "fc-" + i, text: t }; });
+        if (parentItem && state.tab === "conversations") {
+          var qIdx = (parentItem.qa || []).findIndex(function (q) { return q.id === curCard.id; });
+          playStudioItem(parentItem, { onlyKey: qIdx >= 0 ? (parentItem.id + "-q" + qIdx) : "", fallbackEntries: fb });
+        } else if (parentItem) {
+          playStudioItem(parentItem, { excludePart3: true, fallbackEntries: fb });
+        } else {
+          speakQueue(fb);
+        }
       });
       var stopBtn = root.querySelector("#fc-stop");
       if (stopBtn) stopBtn.addEventListener("click", stopSpeech);
@@ -733,15 +991,36 @@
       var q = state.tab === "conversations"
         ? (curItem.qa || []).map(function (qa, i) { return { key: curItem.id + "-q" + i, text: qa.en }; })
         : (curItem.sentences || []).map(function (s, i) { return { key: curItem.id + "-s" + i, text: s }; });
-      speakQueue(q);
+      playStudioItem(curItem, { excludePart3: state.tab !== "conversations", fallbackEntries: q });
     });
+    var ttsPause = root.querySelector("#sp-tts-pause");
+    if (ttsPause) ttsPause.addEventListener("click", togglePauseSpeech);
     var ttsStop = root.querySelector("#sp-tts-stop");
     if (ttsStop) ttsStop.addEventListener("click", stopSpeech);
     var rateEl = root.querySelector("#sp-tts-rate");
-    if (rateEl) rateEl.addEventListener("change", function () { state.ttsRate = Number(this.value) || 0.9; });
+    if (rateEl) rateEl.addEventListener("change", function () {
+      state.ttsRate = Number(this.value) || 0.95;
+      if (_audioEl) {
+        try { _audioEl.playbackRate = effectiveSpeakRate(); } catch (_e) {}
+      }
+    });
+    var seekEl = root.querySelector("#sp-audio-seek");
+    if (seekEl) seekEl.addEventListener("input", function () {
+      var sec = Number(this.value);
+      if (_audioEl && isFinite(sec)) {
+        try { _audioEl.currentTime = Math.max(0, sec); state.audioCur = sec; updateAudioUi(); } catch (_e) {}
+      }
+    });
 
     root.querySelectorAll("[data-accent]").forEach(function (b) {
-      b.addEventListener("click", function () { state.ttsAccent = b.getAttribute("data-accent"); render(); });
+      b.addEventListener("click", function () {
+        stopSpeech();
+        state.ttsAccent = b.getAttribute("data-accent");
+        if (window.KETVoice && typeof window.KETVoice.setAccent === "function") {
+          window.KETVoice.setAccent(state.ttsAccent);
+        }
+        render();
+      });
     });
     root.querySelectorAll("[data-mask]").forEach(function (b) {
       b.addEventListener("click", function () { state.maskMode = b.getAttribute("data-mask"); state.revealedMap = {}; render(); });
@@ -751,16 +1030,16 @@
         var i = Number(b.getAttribute("data-spk-one"));
         if (state.tab === "conversations") {
           var qa = (curItem.qa || [])[i];
-          if (qa) speakQueue([{ key: curItem.id + "-q" + i, text: qa.en }]);
+          if (qa) playStudioItem(curItem, { onlyKey: curItem.id + "-q" + i, fallbackEntries: [{ key: curItem.id + "-q" + i, text: qa.en }] });
         } else {
           var s = (curItem.sentences || [])[i];
-          if (s) speakQueue([{ key: curItem.id + "-s" + i, text: s }]);
+          if (s) playStudioItem(curItem, { onlyKey: curItem.id + "-s" + i, fallbackEntries: [{ key: curItem.id + "-s" + i, text: s }] });
         }
       });
     });
     var spkP3 = root.querySelector("#sp-spk-p3");
     if (spkP3 && curItem.part3) spkP3.addEventListener("click", function () {
-      speakQueue([{ key: curItem.id + "-p3", text: curItem.part3.en }]);
+      playStudioItem(curItem, { onlyKey: curItem.id + "-p3", fallbackEntries: [{ key: curItem.id + "-p3", text: curItem.part3.en }] });
     });
 
     root.querySelectorAll("[data-rev]").forEach(function (el) {
@@ -798,6 +1077,21 @@
     PW.refresh();
   });
   document.addEventListener("ket-auth-ready", function () { PW.refresh(); });
+  document.addEventListener("ket-voice-settings-changed", function (ev) {
+    var d = ev && ev.detail;
+    if (!d) return;
+    if (d.accent === "en-GB" || d.accent === "en-US") {
+      if (state.ttsAccent !== d.accent) {
+        stopSpeech();
+        state.ttsAccent = d.accent;
+        render();
+        return;
+      }
+    }
+    if (_audioEl) {
+      try { _audioEl.playbackRate = effectiveSpeakRate(); } catch (_e) {}
+    }
+  });
 
   window.SPApp = {
     getState: function () { return state; },
