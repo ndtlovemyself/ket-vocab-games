@@ -205,12 +205,18 @@
     .vp-btn.on.s34 { background: rgba(236,72,153,0.22); border-color: rgba(244,114,182,0.65); color: #FBCFE8; }
     .vp-btn.on.csvh { background: rgba(190,18,60,0.25); border-color: rgba(251,113,133,0.65); color: #FECDD3; }
     .vp-btn.on.toeic { background: rgba(14,165,233,0.25); border-color: rgba(56,189,248,0.65); color: #BAE6FD; }
+    .vp-btn.on.qth { background: rgba(15,118,110,0.26); border-color: rgba(45,212,191,0.65); color: #99F6E4; }
+    .vp-btn.on.ktcb { background: rgba(109,40,217,0.26); border-color: rgba(196,181,253,0.65); color: #DDD6FE; }
+    .vp-btn.on.ctdl { background: rgba(29,78,216,0.26); border-color: rgba(96,165,250,0.65); color: #BFDBFE; }
     .badge.ktdl { background: rgba(20,184,166,0.2); border: 1px solid rgba(45,212,191,0.55); color: #99F6E4; }
     .badge.dldl { background: rgba(245,158,11,0.2); border: 1px solid rgba(251,191,36,0.55); color: #FDE68A; }
     .badge.sp12 { background: rgba(16,185,129,0.22); border: 1px solid rgba(52,211,153,0.55); color: #A7F3D0; }
     .badge.sp34 { background: rgba(236,72,153,0.22); border: 1px solid rgba(244,114,182,0.55); color: #FBCFE8; }
     .badge.csvh { background: rgba(190,18,60,0.25); border: 1px solid rgba(251,113,133,0.6); color: #FECDD3; }
     .badge.toeic { background: rgba(14,165,233,0.22); border: 1px solid rgba(56,189,248,0.6); color: #BAE6FD; }
+    .badge.qth { background: rgba(15,118,110,0.24); border: 1px solid rgba(45,212,191,0.6); color: #99F6E4; }
+    .badge.ktcb { background: rgba(109,40,217,0.24); border: 1px solid rgba(196,181,253,0.6); color: #DDD6FE; }
+    .badge.ctdl { background: rgba(29,78,216,0.24); border: 1px solid rgba(96,165,250,0.6); color: #BFDBFE; }
     .badge.combo { background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.55); color: #FECACA; }
     .badge.ref-tag { background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7DD3FC; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.64rem; }
     .ref-scopes { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; padding: 0.45rem 0; }
@@ -308,6 +314,9 @@
         <a class="btn" href="./quiz-dia-ly-du-lich/">🗺 Địa lý DL</a>
         <a class="btn" href="./speaking-ta-12/">🗣 Speaking 1–2</a>
         <a class="btn" href="./speaking-ta-34/">🎙 Speaking 3–4</a>
+        <a class="btn" href="./quiz-quan-tri-hoc/">📊 Quản trị học</a>
+        <a class="btn" href="./quiz-kiem-toan/">📑 Kiểm toán CB</a>
+        <a class="btn" href="./quiz-ctdl-gt/">💻 CTDL&amp;GT</a>
         <a class="btn" href="./ctv.html">🤝 Trang CTV</a>
         <a class="btn amber" href="./payroll.html">💸 Tổng lương CTV</a>
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
@@ -389,61 +398,118 @@ service cloud.firestore {
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
           &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
           &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false))
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
         || (prod == 'quiz_ktdl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
           &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
           &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false))
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
         || (prod == 'quiz_dldl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
           &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
           &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false))
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
         || (prod == 'quiz_tourism_combo'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
           &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
           &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false))
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
         || (prod == 'speaking_ta12'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
           &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
           &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false))
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
         || (prod == 'speaking_ta34'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
           &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false))
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
         || (prod == 'speaking_ta_combo'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
           &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false))
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
         || (prod == 'quiz_csvh'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
           &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false))
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
         || (prod == 'toeic_300'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
           &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
-          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false));
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
+        || (prod == 'quiz_qth'
+          &amp;&amp; (!('active' in data) || data.active == false)
+          &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
+          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
+          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
+        || (prod == 'quiz_ktcb'
+          &amp;&amp; (!('active' in data) || data.active == false)
+          &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
+          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
+          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false))
+        || (prod == 'quiz_ctdl'
+          &amp;&amp; (!('active' in data) || data.active == false)
+          &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
+          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
+          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false));
     }
 
     match /ctv_staff/{email} {
@@ -506,7 +572,8 @@ service cloud.firestore {
           &amp;&amp; uid != '_referral_admin'
           &amp;&amp; request.resource.data.keys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
-            'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'requestId',
+            'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300',
+            'quizQth', 'quizKtcb', 'quizCtdl', 'requestId',
             'grantedBy', 'grantedAt', 'updatedAt'
           ])
           &amp;&amp; request.resource.data.grantedBy == request.auth.token.email.lower()
@@ -523,7 +590,8 @@ service cloud.firestore {
           &amp;&amp; uid != '_referral_admin'
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
-            'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'requestId',
+            'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300',
+            'quizQth', 'quizKtcb', 'quizCtdl', 'requestId',
             'grantedBy', 'grantedAt', 'updatedAt'
           ])
           &amp;&amp; request.resource.data.grantedBy == request.auth.token.email.lower()
@@ -531,14 +599,17 @@ service cloud.firestore {
           &amp;&amp; reqDoc(request.resource.data.requestId).uid == uid
           &amp;&amp; reqDoc(request.resource.data.requestId).status == 'pending'
           &amp;&amp; ctvCanHandleOrder(reqDoc(request.resource.data.requestId))
-          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh','toeic300']) ? request.resource.data : {})
+          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh','toeic300','quizQth','quizKtcb','quizCtdl']) ? request.resource.data : {})
           &amp;&amp; noRevoke('active')
           &amp;&amp; noRevoke('quizKtdl')
           &amp;&amp; noRevoke('quizDldl')
           &amp;&amp; noRevoke('speakingTa12')
           &amp;&amp; noRevoke('speakingTa34')
           &amp;&amp; noRevoke('quizCsvh')
-          &amp;&amp; noRevoke('toeic300'));
+          &amp;&amp; noRevoke('toeic300')
+          &amp;&amp; noRevoke('quizQth')
+          &amp;&amp; noRevoke('quizKtcb')
+          &amp;&amp; noRevoke('quizCtdl'));
       allow delete: if isAdmin();
     }
 
@@ -563,7 +634,8 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.amount &lt;= 500000
         &amp;&amp; (!('product' in request.resource.data) || request.resource.data.product in [
           'listening_vip', 'quiz_ktdl', 'quiz_dldl', 'quiz_tourism_combo',
-          'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo', 'quiz_csvh', 'toeic_300'
+          'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo', 'quiz_csvh', 'toeic_300',
+          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl'
         ])
         &amp;&amp; (!('referralCode' in request.resource.data) || request.resource.data.referralCode == '' || request.resource.data.referralCode.matches('^[A-Za-z0-9_-]{3,32}$'))
         &amp;&amp; (!('note' in request.resource.data) || request.resource.data.note.size() &lt;= 200)
@@ -819,7 +891,7 @@ service cloud.firestore {
       <!-- PAYMENT APPROVALS -->
       <section class="panel" id="payments-section" aria-label="Duyệt thanh toán VietQR">
         <div class="sec-head">
-          <h2>💳 Duyệt thanh toán (TOEIC 60k · CSVH 35k · Listening 20k · Du lịch &amp; Speaking 10k / Combo 15k)</h2>
+          <h2>💳 Duyệt thanh toán (TOEIC 60k · CSVH 35k · KTCB 30k · QTH 25k · CTDL&amp;GT 20k · Listening 20k · Du lịch &amp; Speaking 10k / Combo 15k)</h2>
           <small id="pay-count-lbl">0 yêu cầu</small>
         </div>
         <div id="pay-msg" class="banner hidden"></div>
@@ -852,6 +924,9 @@ service cloud.firestore {
             <option value="speaking_ta_combo">🔥 Combo Speaking 1–4 (15k)</option>
             <option value="quiz_csvh">🏛️ Cơ sở VH VN (35k)</option>
             <option value="toeic_300">🎯 TOEIC 0–300+ (60k)</option>
+            <option value="quiz_qth">📊 Quản trị học (25k)</option>
+            <option value="quiz_ktcb">📑 Kiểm toán CB (30k)</option>
+            <option value="quiz_ctdl">💻 CTDL&amp;GT (20k)</option>
             <option value="vip_all_lifetime">👑 VIP Toàn Web Vĩnh Viễn (Tự mở cả môn mới)</option>
           </select>
           <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
@@ -914,7 +989,7 @@ service cloud.firestore {
       <section class="panel" id="vietqr-section" aria-label="Cấu hình Ví MoMo nhận tiền học viên">
         <div class="sec-head">
           <h2>📱 Cấu hình Ví MoMo nhận tiền học viên</h2>
-          <small>Học viên trên toàn bộ 7 môn học chỉ thanh toán qua mã QR Ví MoMo này</small>
+          <small>Học viên trên toàn bộ 10 môn học có trả phí chỉ thanh toán qua mã QR Ví MoMo này</small>
         </div>
         <div id="qr-msg" class="banner hidden"></div>
         <div class="qr-admin-grid">
@@ -983,7 +1058,7 @@ service cloud.firestore {
         </div>
         <div class="ref-scopes" style="margin-bottom:0.75rem;">
           <strong style="font-size:0.76rem;color:#94A3B8;">Phạm vi áp dụng:</strong>
-          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (7 mục)</label>
+          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (10 mục)</label>
           <label><input type="checkbox" data-ref-scope="listening" /> Listening A1–C2</label>
           <label><input type="checkbox" data-ref-scope="ktdl" /> Kinh tế DL</label>
           <label><input type="checkbox" data-ref-scope="dldl" /> Địa lý DL VN</label>
@@ -991,6 +1066,9 @@ service cloud.firestore {
           <label><input type="checkbox" data-ref-scope="ta34" /> Speaking TA 3–4</label>
           <label><input type="checkbox" data-ref-scope="csvh" /> Cơ sở VH VN (35k)</label>
           <label><input type="checkbox" data-ref-scope="toeic300" /> TOEIC 0–300+ (60k)</label>
+          <label><input type="checkbox" data-ref-scope="qth" /> Quản trị học (25k)</label>
+          <label><input type="checkbox" data-ref-scope="ktcb" /> Kiểm toán CB (30k)</label>
+          <label><input type="checkbox" data-ref-scope="ctdl" /> CTDL&amp;GT (20k)</label>
           <button type="button" class="btn primary" id="btn-add-ref-code" style="margin-left:auto;">➕ Thêm / Lưu mã giới thiệu</button>
         </div>
         <div class="tbl-scroll">
@@ -1213,6 +1291,9 @@ service cloud.firestore {
           <select id="lb-top1-plan" class="input" aria-label="Chọn gói tài liệu tặng Top 1">
             <option value="toeic_300">🎯 TOEIC 0–300+ (60k)</option>
             <option value="quiz_csvh">🏛️ Cơ sở VH VN (35k)</option>
+            <option value="quiz_ktcb">📑 Kiểm toán CB (30k)</option>
+            <option value="quiz_qth">📊 Quản trị học (25k)</option>
+            <option value="quiz_ctdl">💻 CTDL&amp;GT (20k)</option>
             <option value="listening_vip">🎧 Listening VIP (20k)</option>
             <option value="quiz_tourism_combo">🔥 Combo 2 môn Du lịch (15k)</option>
             <option value="speaking_ta_combo">🔥 Combo Speaking TA 1–4 (15k)</option>
@@ -1331,11 +1412,11 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=202612gh2"></script>
-  <script src="./shared/referral.js?v=202612gh2"></script>
+  <script src="./shared/auth-sync.js?v=202612c3"></script>
+  <script src="./shared/referral.js?v=202612c3"></script>
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
   <script src="./shared/order-notify.js?v=202612gh2"></script>
-  <script src="./shared/admin-page.js?v=202612gh2"></script>
+  <script src="./shared/admin-page.js?v=202612c3"></script>
 </body>
 </html>

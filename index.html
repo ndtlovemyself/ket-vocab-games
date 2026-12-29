@@ -409,6 +409,9 @@
     .card-sp12 { --card-accent: #059669; --card-tint: #D1FAE5; --card-ink: #065F46; }
     .card-sp34 { --card-accent: #6D28D9; --card-tint: #F3E8FF; --card-ink: #5B21B6; }
     .card-toeic { --card-accent: #0369A1; --card-tint: #E0F2FE; --card-ink: #075985; }
+    .card-quiz-qth { --card-accent: #0F766E; --card-tint: #CCFBF1; --card-ink: #115E59; }
+    .card-quiz-ktcb { --card-accent: #6D28D9; --card-tint: #EDE9FE; --card-ink: #5B21B6; }
+    .card-quiz-ctdl { --card-accent: #1D4ED8; --card-tint: #DBEAFE; --card-ink: #1E40AF; }
 
     :root[data-theme="dark"] .card-play { --card-tint: #132C3C; --card-ink: #7DD3FC; }
     :root[data-theme="dark"] .card-fire { --card-tint: #322414; --card-ink: #FCD34D; }
@@ -420,6 +423,9 @@
     :root[data-theme="dark"] .card-sp12 { --card-tint: #143227; --card-ink: #6EE7B7; }
     :root[data-theme="dark"] .card-sp34 { --card-tint: #281D3D; --card-ink: #D8B4FE; }
     :root[data-theme="dark"] .card-toeic { --card-accent: #38BDF8; --card-tint: #102A3A; --card-ink: #7DD3FC; }
+    :root[data-theme="dark"] .card-quiz-qth { --card-accent: #2DD4BF; --card-tint: #13312E; --card-ink: #5EEAD4; }
+    :root[data-theme="dark"] .card-quiz-ktcb { --card-accent: #A78BFA; --card-tint: #261C3B; --card-ink: #C4B5FD; }
+    :root[data-theme="dark"] .card-quiz-ctdl { --card-accent: #60A5FA; --card-tint: #142847; --card-ink: #93C5FD; }
 
     .banner {
       padding: 1.2rem 1.35rem 0.65rem;
@@ -553,7 +559,7 @@
       .body { padding: 0.55rem 1rem 1rem; }
     }
   </style>
-  <link rel="stylesheet" href="./shared/pomodoro-companion.css?v=202612gh2" />
+  <link rel="stylesheet" href="./shared/pomodoro-companion.css?v=202612c3" />
 </head>
 <body>
   <a class="skip-link" href="#main-courses">Bỏ qua tới danh sách học phần</a>
@@ -568,7 +574,7 @@
         </span>
       </a>
       <div class="lms-top-actions">
-        <span class="lms-pill">🎓 10 Học phần</span>
+        <span class="lms-pill">🎓 13 Học phần</span>
         <a class="lms-zalo-top-btn" href="https://zalo.me/g/nk7upmyfxtf8oxzushj1" target="_blank" rel="noopener noreferrer">💬 Nhóm Zalo</a>
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <a class="lms-admin-btn" href="./admin.html">📊 Quản trị</a>
@@ -581,13 +587,13 @@
       <div>
         <span class="kicker">HỆ THỐNG QUẢN LÝ HỌC TẬP · LMS</span>
         <h1>LMS Của <span>NDT</span></h1>
-        <p class="sub"><strong>Lộ trình TOEIC 0–300+ (40 chủ đề · 1.034 từ)</strong> · <strong>3.698 từ vựng CEFR A1–C2</strong> · <strong>40 đề Listening A1–C2</strong> · <strong>Cơ sở Văn hóa VN (1.180 câu + Tài liệu 5 chương)</strong> · 2 bộ <strong>Quiz Du lịch 2025</strong> · 2 bộ <strong>Speaking TA 1–2 &amp; 3–4</strong>.</p>
+        <p class="sub"><strong>Quản trị học (1.050 câu TN)</strong> · <strong>Kiểm toán CB (382 TN + 28 Đ/S + 11 TL + 24 BCTC)</strong> · <strong>CTDL&amp;GT (225 câu TN)</strong> · <strong>Lộ trình TOEIC 0–300+ (40 chủ đề · 1.034 từ)</strong> · <strong>3.698 từ vựng CEFR A1–C2</strong> · <strong>40 đề Listening A1–C2</strong> · <strong>Cơ sở Văn hóa VN (1.180 câu)</strong> · <strong>Quiz Du lịch 2025</strong> &amp; <strong>Speaking TA 1–4</strong>. Tự động nhắc nghỉ mắt mỗi <strong>30 phút</strong> học.</p>
       </div>
       <div class="lms-stats" aria-label="Thống kê nhanh LMS Của NDT">
-        <div class="lms-stat"><strong>10</strong><span>Học phần đang mở</span></div>
+        <div class="lms-stat"><strong>13</strong><span>Học phần đang mở</span></div>
         <div class="lms-stat"><strong>4.732</strong><span>Từ vựng CEFR &amp; TOEIC</span></div>
         <div class="lms-stat"><strong>40 Đề</strong><span>Listening A1–C2</span></div>
-        <div class="lms-stat"><strong>1.465+</strong><span>Câu CSVH, Du lịch &amp; 98 đề Nói</span></div>
+        <div class="lms-stat"><strong>3.122+</strong><span>Câu TN Đại học, Du lịch &amp; 98 đề Nói</span></div>
       </div>
     </header>
 
@@ -656,7 +662,8 @@
           <div class="lms-flow-title">Chọn học phần để bắt đầu</div>
         </div>
         <div class="lms-filter-bar" role="tablist" aria-label="Lọc học phần">
-          <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (10)</button>
+          <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (13)</button>
+          <button type="button" class="lms-filter-btn" data-filter="uni" role="tab" aria-selected="false">🎓 Kinh tế &amp; CNTT (3)</button>
           <button type="button" class="lms-filter-btn" data-filter="eng" role="tab" aria-selected="false">🎧 Tiếng Anh &amp; TOEIC (4)</button>
           <button type="button" class="lms-filter-btn" data-filter="tourism" role="tab" aria-selected="false">📘 Du lịch &amp; Văn hóa (3)</button>
           <button type="button" class="lms-filter-btn" data-filter="games" role="tab" aria-selected="false">🎮 Game Từ vựng (3)</button>
@@ -667,6 +674,72 @@
       <div id="hub-ctv-banner" class="mv-hub-banner ctv-banner" style="display:none;" aria-live="polite"></div>
 
       <main id="main-courses" class="grid">
+        <a class="card card-quiz-qth" data-cat="uni" href="./quiz-quan-tri-hoc/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Mới · Free Chương 1 · 25.000đ</span>
+                <h2>QUẢN TRỊ <span>HỌC</span></h2>
+                <small>1.050 câu TN · 7 chương · Tài liệu &amp; 7 sơ đồ · 25k</small>
+              </div>
+              <span class="ico" aria-hidden="true">📊</span>
+            </div>
+          </div>
+          <div class="body">
+            <ul class="features">
+              <li>📚 <strong>Đủ 7 chương × 150 câu (1.050 câu TN):</strong> Bám sát 100% Giáo trình Quản trị học, giải thích rõ từng mục</li>
+              <li>🖼️ <strong>Tài liệu ôn tập 7 chương kèm 7 sơ đồ trực quan:</strong> Bảng so sánh, câu hỏi tự nhớ (Active Recall) &amp; nhắc nghỉ mắt 30p</li>
+              <li>⏱ <strong>Thi thử bấm giờ 40 câu / 40 phút:</strong> Luyện theo đợt 15/25 câu, tự gom câu sai &amp; tìm nhanh theo từ khóa</li>
+              <li>🎁 <strong>Học thử miễn phí Chương 1 (150 câu + Tài liệu):</strong> Mở trọn đời 7 chương chỉ <strong>25.000đ</strong> qua Ví MoMo</li>
+            </ul>
+            <span class="cta"><span>Vào học Quản trị học (25k)</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="card card-quiz-ktcb" data-cat="uni" href="./quiz-kiem-toan/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Mới · Free Chương 1 · 30.000đ</span>
+                <h2>KIỂM TOÁN <span>CĂN BẢN</span></h2>
+                <small>382 TN · 28 Đ/S · 11 TL · 24 BCTC · 30k</small>
+              </div>
+              <span class="ico" aria-hidden="true">📑</span>
+            </div>
+          </div>
+          <div class="body">
+            <ul class="features">
+              <li>📝 <strong>Trọn bộ 382 câu TN đã hiệu đính chuẩn:</strong> 301 câu Phần I (7 chương) + 81 câu Phần III bám sát ngân hàng đề</li>
+              <li>⚖️ <strong>28 câu Đúng/Sai + 11 Tự luận + 24 bài Thực hành BCTC:</strong> Có lời giải, bảng điều chỉnh sai sót &amp; bút toán chi tiết</li>
+              <li>🖼️ <strong>Tài liệu học 7 chương kèm 7 sơ đồ trực quan:</strong> Chuẩn mực, bằng chứng, rủi ro kiểm toán &amp; nhắc nghỉ mắt 30p</li>
+              <li>🎁 <strong>Học thử miễn phí Chương 1 (74 câu + Tài liệu + mẫu Đ/S, TL, BCTC):</strong> Mở trọn đời chỉ <strong>30.000đ</strong> qua Ví MoMo</li>
+            </ul>
+            <span class="cta"><span>Vào học Kiểm toán căn bản (30k)</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
+        <a class="card card-quiz-ctdl" data-cat="uni" href="./quiz-ctdl-gt/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Mới · Free Chuyên đề 1 · 20.000đ</span>
+                <h2>CẤU TRÚC DỮ LIỆU <span>&amp; GIẢI THUẬT</span></h2>
+                <small>225 câu TN · 5 chuyên đề · Code C/C++ · 20k</small>
+              </div>
+              <span class="ico" aria-hidden="true">💻</span>
+            </div>
+          </div>
+          <div class="body">
+            <ul class="features">
+              <li>🧮 <strong>225 câu TN (45 câu × 5 chuyên đề):</strong> Sắp xếp, DSLK đơn, Stack/Queue, Cây BST, Đồ thị &amp; Kruskal MST</li>
+              <li>💻 <strong>Code C/C++, trace từng vòng lặp &amp; 5 sơ đồ chuẩn:</strong> Bám sát trọn bộ 61 slide tổng ôn &amp; bài tập DOCX</li>
+              <li>⏱ <strong>Thi thử 30 câu / 35 phút + Nhắc nghỉ mắt 30p:</strong> Tự lưu tiến độ Google, chống sai sót khi đọc code</li>
+              <li>🎁 <strong>Học thử miễn phí Chuyên đề 1 (45 câu + Tài liệu):</strong> Mở trọn đời 5 chuyên đề chỉ <strong>20.000đ</strong> qua Ví MoMo</li>
+            </ul>
+            <span class="cta"><span>Vào học CTDL&amp;GT (20k)</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
         <a class="card card-toeic" data-cat="eng" href="./toeic-300/">
           <div class="banner">
             <div class="banner-top">
@@ -895,13 +968,13 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=202612gh2"></script>
-  <script src="./shared/referral.js?v=202612gh2"></script>
+  <script src="./shared/auth-sync.js?v=202612c3"></script>
+  <script src="./shared/referral.js?v=202612c3"></script>
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/hub-page.js?v=202612gh2"></script>
-  <script src="./shared/leaderboards.js?v=202612gh2"></script>
+  <script src="./shared/leaderboards.js?v=202612c3"></script>
   <script src="./shared/security-manifest.js?v=20261229r3"></script>
   <script src="./shared/academic-guard.js?v=202612gh2"></script>
-  <script src="./shared/pomodoro-companion.js?v=202612gh2"></script>
+  <script src="./shared/pomodoro-companion.js?v=202612c3"></script>
 </body>
 </html>

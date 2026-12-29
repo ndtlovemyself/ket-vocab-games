@@ -16,11 +16,150 @@
   var RING_CIRC = 2 * Math.PI * 50; // r=50
 
   function getSharedBase() {
+    var scripts = document.querySelectorAll('script[src*="pomodoro-companion.js"]');
+    if (scripts.length) {
+      var src = scripts[scripts.length - 1].getAttribute("src") || "";
+      var idx = src.lastIndexOf("pomodoro-companion.js");
+      if (idx > 0) return src.slice(0, idx);
+    }
     var p = (location.pathname || "").toLowerCase();
-    if (/\/(quiz-co-so-van-hoa|listening-tests|quiz-kinh-te-du-lich|quiz-dia-ly-du-lich|speaking-ta-12|speaking-ta-34|ket-play|ket-fire|ket-krunker|web-game)\b/.test(p)) {
+    if (/\/(quiz-co-so-van-hoa|listening-tests|quiz-kinh-te-du-lich|quiz-dia-ly-du-lich|speaking-ta-12|speaking-ta-34|toeic-300|quiz-quan-tri-hoc|quiz-kiem-toan|quiz-ctdl-gt|ket-play|ket-fire|ket-krunker|web-game)\b/.test(p)) {
       return "../shared/";
     }
     return "./shared/";
+  }
+
+  // ===== 30-Minute Eye-Care & Stand-Up Break Reminder (Active on ALL study pages) =====
+  var EYECARE_KEY = "lms_ndt_eyecare_v1";
+  var EYECARE_INTERVAL_SEC = 30 * 60; // 30 minutes
+  var EYECARE_SNOOZE_SEC = 5 * 60;    // 5 minutes
+  var EYECARE_REST_SEC = 30;          // 30s guided eye break
+  var isStudyPage = (pageAttr !== "hub" && pageAttr !== "admin" && pageAttr !== "ctv" && pageAttr !== "payroll" && pageAttr !== "");
+
+  function defaultEyeCare() {
+    return {
+      day: todayStr(),
+      enabled: true,
+      elapsedSec: 0,
+      targetSec: EYECARE_INTERVAL_SEC,
+      breaksTaken: 0
+    };
+  }
+
+  function loadEyeCare() {
+    var def = defaultEyeCare();
+    try {
+      var raw = JSON.parse(localStorage.getItem(EYECARE_KEY) || "null");
+      if (!raw || typeof raw !== "object") return def;
+      if (raw.day !== todayStr()) {
+        def.enabled = raw.enabled !== false;
+        return def;
+      }
+      return {
+        day: todayStr(),
+        enabled: raw.enabled !== false,
+        elapsedSec: Math.max(0, Number(raw.elapsedSec) || 0),
+        targetSec: Math.max(60, Number(raw.targetSec) || EYECARE_INTERVAL_SEC),
+        breaksTaken: Math.max(0, Number(raw.breaksTaken) || 0)
+      };
+    } catch (_e) {
+      return def;
+    }
+  }
+
+  var eyeCare = loadEyeCare();
+  var eyeRestTimer = null;
+  var eyeRestLeft = 0;
+
+  function saveEyeCare() {
+    try { localStorage.setItem(EYECARE_KEY, JSON.stringify(eyeCare)); } catch (_e) {}
+  }
+
+  function eyeCareRemainingSec() {
+    return Math.max(0, (eyeCare.targetSec || EYECARE_INTERVAL_SEC) - (eyeCare.elapsedSec || 0));
+  }
+
+  function stopEyeRestCountdown() {
+    if (eyeRestTimer) { clearInterval(eyeRestTimer); eyeRestTimer = null; }
+    eyeRestLeft = 0;
+  }
+
+  function renderEyeCareUi() {
+    var row = document.getElementById("ndt-eyecare-status");
+    var chk = document.getElementById("ndt-chk-eyecare");
+    if (chk) chk.checked = Boolean(eyeCare.enabled);
+    if (row) {
+      if (!isStudyPage) {
+        row.textContent = "👁 Tự đếm khi vào trang học phần (nhắc mỗi 30p)";
+      } else if (!eyeCare.enabled) {
+        row.textContent = "👁 Nhắc nghỉ mắt 30p: đang tắt";
+      } else {
+        row.textContent = "👁 Nhắc nghỉ mắt 30p: còn " + fmtMMSS(eyeCareRemainingSec()) + " · Đã nghỉ: " + eyeCare.breaksTaken + " lần";
+      }
+    }
+  }
+
+  function showEyeCareModal() {
+    var ov = document.getElementById("ndt-eyecare-overlay");
+    if (!ov) return false;
+    stopEyeRestCountdown();
+    var cdEl = document.getElementById("ndt-eyecare-countdown");
+    if (cdEl) cdEl.textContent = "Nhìn xa 6 mét, chớp mắt nhẹ và vươn vai đi lại quanh phòng nhé!";
+    var restBtn = document.getElementById("ndt-eyecare-rest-btn");
+    if (restBtn) {
+      restBtn.disabled = false;
+      restBtn.textContent = "🚶 Nghỉ mắt 30 giây cùng Thịnh";
+    }
+    try { audioEngine.playChime(); } catch (_e) {}
+    ov.classList.add("open");
+    return true;
+  }
+
+  function hideEyeCareModal() {
+    stopEyeRestCountdown();
+    var ov = document.getElementById("ndt-eyecare-overlay");
+    if (ov) ov.classList.remove("open");
+  }
+
+  function resetEyeCare(incrementBreak) {
+    eyeCare.day = todayStr();
+    eyeCare.elapsedSec = 0;
+    eyeCare.targetSec = EYECARE_INTERVAL_SEC;
+    if (incrementBreak) eyeCare.breaksTaken = (Number(eyeCare.breaksTaken) || 0) + 1;
+    saveEyeCare();
+    renderEyeCareUi();
+  }
+
+  function snoozeEyeCare() {
+    eyeCare.day = todayStr();
+    eyeCare.elapsedSec = 0;
+    eyeCare.targetSec = EYECARE_SNOOZE_SEC;
+    saveEyeCare();
+    hideEyeCareModal();
+    renderEyeCareUi();
+    showPeeker("⏰ Thịnh sẽ nhắc lại sau 5 phút nữa — nhớ nghỉ mắt kẻo cận nha!", 3600);
+  }
+
+  function startEyeRestCountdown() {
+    stopEyeRestCountdown();
+    eyeRestLeft = EYECARE_REST_SEC;
+    var restBtn = document.getElementById("ndt-eyecare-rest-btn");
+    var cdEl = document.getElementById("ndt-eyecare-countdown");
+    if (restBtn) { restBtn.disabled = true; restBtn.textContent = "⏳ Đang nghỉ mắt... (" + eyeRestLeft + "s)"; }
+    if (cdEl) cdEl.textContent = "Đứng dậy vươn vai, nhìn ra xa ngoài cửa sổ: còn " + eyeRestLeft + " giây...";
+    eyeRestTimer = setInterval(function () {
+      eyeRestLeft -= 1;
+      if (eyeRestLeft <= 0) {
+        stopEyeRestCountdown();
+        hideEyeCareModal();
+        resetEyeCare(true);
+        try { audioEngine.playChime(); } catch (_e) {}
+        showPeeker("💚 Tuyệt vời! Mắt đã được thư giãn rồi, tiếp tục học cùng Thịnh nhé!", 4500);
+        return;
+      }
+      if (restBtn) restBtn.textContent = "⏳ Đang nghỉ mắt... (" + eyeRestLeft + "s)";
+      if (cdEl) cdEl.textContent = "Đứng dậy vươn vai, nhìn ra xa ngoài cửa sổ: còn " + eyeRestLeft + " giây...";
+    }, 1000);
   }
 
   var SHARED = getSharedBase();
@@ -886,6 +1025,7 @@
 
     renderPlaylist();
     renderEmbedPlayer();
+    renderEyeCareUi();
   }
 
   function startTimer(withMusic) {
@@ -953,11 +1093,45 @@
     renderAllUi();
   }
 
+  var eyeCareLastTickMs = Date.now();
   function startClockLoop() {
     if (tickInterval) return;
+    eyeCareLastTickMs = Date.now();
     tickInterval = setInterval(function () {
+      var now = Date.now();
+      var dtSec = Math.min(5, Math.max(0, (now - eyeCareLastTickMs) / 1000));
+      eyeCareLastTickMs = now;
+
+      // Eye-care active study clock (runs only on study pages while tab visible)
+      if (isStudyPage && eyeCare.enabled && document.visibilityState === "visible") {
+        var eyeOv = document.getElementById("ndt-eyecare-overlay");
+        var eyeOpen = eyeOv && eyeOv.classList.contains("open");
+        var gateOpen = Boolean(document.querySelector(".ka-gate-overlay"));
+        if (!eyeOpen && !gateOpen && dtSec > 0) {
+          if (eyeCare.day !== todayStr()) {
+            eyeCare.day = todayStr();
+            eyeCare.elapsedSec = 0;
+            eyeCare.targetSec = EYECARE_INTERVAL_SEC;
+            eyeCare.breaksTaken = 0;
+          }
+          var prevWhole = Math.floor(eyeCare.elapsedSec);
+          eyeCare.elapsedSec += dtSec;
+          var curWhole = Math.floor(eyeCare.elapsedSec);
+          if (curWhole !== prevWhole) {
+            renderEyeCareUi();
+            if (curWhole % 15 === 0) saveEyeCare();
+          }
+          if (eyeCare.elapsedSec >= (eyeCare.targetSec || EYECARE_INTERVAL_SEC)) {
+            eyeCare.elapsedSec = 0;
+            eyeCare.targetSec = EYECARE_INTERVAL_SEC;
+            saveEyeCare();
+            showEyeCareModal();
+          }
+        }
+      }
+
       if (!state.running) return;
-      var rem = Math.ceil((state.endAt - Date.now()) / 1000);
+      var rem = Math.ceil((state.endAt - now) / 1000);
       if (rem <= 0) {
         state.remainingSec = 0;
         onSessionComplete();
@@ -1112,6 +1286,14 @@
               '<button type="button" id="ndt-btn-reset" class="ndt-btn-soft" title="Đặt lại đồng hồ">↺</button>' +
             '</div>' +
 
+            '<div class="ndt-eyecare-box">' +
+              '<div class="ndt-eyecare-head">' +
+                '<span id="ndt-eyecare-status">👁 Nhắc nghỉ mắt 30p: còn 30:00</span>' +
+                '<button type="button" id="ndt-btn-eyecare-now" class="ndt-icon-btn" title="Mở nhắc nghỉ mắt ngay">🚶 Nghỉ ngay</button>' +
+              '</div>' +
+              '<label class="ndt-eyecare-toggle"><input type="checkbox" id="ndt-chk-eyecare" checked /> Nhắc đứng dậy đi lại mỗi 30 phút (bảo vệ mắt)</label>' +
+            '</div>' +
+
             '<div class="ndt-music-box">' +
               '<div class="ndt-music-head">' +
                 '<span>🎵 Nhạc tập trung êm dịu</span>' +
@@ -1181,6 +1363,49 @@
         '</div>' +
       '</div>';
     document.body.appendChild(stay);
+
+    // 30-Minute Eye-Care & Stand-Up Break Modal
+    var eyeModal = document.createElement("div");
+    eyeModal.id = "ndt-eyecare-overlay";
+    eyeModal.className = "ndt-stay-overlay ndt-eyecare-overlay";
+    eyeModal.setAttribute("role", "dialog");
+    eyeModal.setAttribute("aria-modal", "true");
+    eyeModal.setAttribute("aria-labelledby", "ndt-eyecare-title");
+    eyeModal.innerHTML =
+      '<div class="ndt-stay-card">' +
+        '<img class="ndt-stay-avatar" src="' + esc(MASCOT.cheer) + '" alt="Chibi Thịnh nhắc bạn đứng dậy nghỉ mắt" />' +
+        '<span class="ndt-stay-tag ndt-eye-tag">👁️ BẢO VỆ MẮT · ĐỦ 30 PHÚT RỒI</span>' +
+        '<h2 id="ndt-eyecare-title" class="ndt-stay-title">Đứng dậy đi lại xíu kẻo hỏng mắt nha!</h2>' +
+        '<div class="ndt-stay-quote">Bạn đã tập trung học liền <strong>30 phút</strong> rồi! Hãy đứng dậy vươn vai đi lại, uống ngụm nước và nhìn ra xa 6m để thư giãn mắt kẻo cận &amp; mỏi mắt nhé~ 👀🚶‍♂️💚</div>' +
+        '<p id="ndt-eyecare-countdown" class="ndt-eye-cd">Nhìn xa 6 mét, chớp mắt nhẹ và vươn vai đi lại quanh phòng nhé!</p>' +
+        '<div class="ndt-stay-actions">' +
+          '<button type="button" id="ndt-eyecare-rest-btn" class="ndt-stay-btn-main">🚶 Nghỉ mắt 30 giây cùng Thịnh</button>' +
+          '<button type="button" id="ndt-eyecare-done-btn" class="ndt-stay-btn-sub">✅ Đã đứng dậy nghỉ rồi</button>' +
+        '</div>' +
+        '<div class="ndt-stay-foot-row" style="justify-content:center;">' +
+          '<button type="button" id="ndt-eyecare-snooze-btn" class="ndt-stay-link">⏰ Nhắc lại sau 5 phút</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(eyeModal);
+
+    document.getElementById("ndt-chk-eyecare").addEventListener("change", function () {
+      eyeCare.enabled = Boolean(this.checked);
+      saveEyeCare();
+      renderEyeCareUi();
+    });
+    document.getElementById("ndt-btn-eyecare-now").addEventListener("click", function () {
+      showEyeCareModal();
+    });
+    document.getElementById("ndt-eyecare-rest-btn").addEventListener("click", startEyeRestCountdown);
+    document.getElementById("ndt-eyecare-done-btn").addEventListener("click", function () {
+      hideEyeCareModal();
+      resetEyeCare(true);
+      showPeeker("💪 Giỏi quá! Đã reset mốc 30 phút bảo vệ mắt cho bạn nhé!", 3200);
+    });
+    document.getElementById("ndt-eyecare-snooze-btn").addEventListener("click", snoozeEyeCare);
+    eyeModal.addEventListener("click", function (e) {
+      if (e.target === eyeModal) snoozeEyeCare();
+    });
 
     // Wire dock & panel events
     document.getElementById("ndt-dock-btn").addEventListener("click", function () {
@@ -1351,6 +1576,20 @@
     getPleasCount: function () { return STAY_PLEAS.length; },
     showStayModal: function () { return showStayModal(true); },
     hideStayModal: hideStayModal,
+    getEyeCareState: function () {
+      return Object.assign({}, eyeCare, {
+        isStudyPage: isStudyPage,
+        remainingSec: eyeCareRemainingSec()
+      });
+    },
+    triggerEyeCareReminder: function () { return showEyeCareModal(); },
+    resetEyeCareTimer: function () { resetEyeCare(false); return true; },
+    setEyeCareEnabled: function (flag) {
+      eyeCare.enabled = Boolean(flag);
+      saveEyeCare();
+      renderEyeCareUi();
+      return eyeCare.enabled;
+    },
     start: function () { startTimer(true); },
     pause: pauseTimer,
     reset: resetTimer,

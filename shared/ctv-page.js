@@ -62,7 +62,10 @@
         speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
         speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } },
         quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } },
-        toeic_300: { label: "🎯 TOEIC 0–300+ 60k", short: "TOEIC 0–300+", cls: "toeic", patch: { toeic300: true } }
+        toeic_300: { label: "🎯 TOEIC 0–300+ 60k", short: "TOEIC 0–300+", cls: "toeic", patch: { toeic300: true } },
+        quiz_qth: { label: "📊 Quản trị học 25k", short: "Quản trị học", cls: "qth", patch: { quizQth: true } },
+        quiz_ktcb: { label: "📑 Kiểm toán CB 30k", short: "Kiểm toán CB", cls: "ktcb", patch: { quizKtcb: true } },
+        quiz_ctdl: { label: "💻 CTDL&GT 20k", short: "CTDL&GT", cls: "ctdl", patch: { quizCtdl: true } }
       };
 
       var state = {

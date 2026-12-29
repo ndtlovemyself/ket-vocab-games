@@ -1,0 +1,544 @@
+/*
+ * LMS Của NDT — Shared Academic Course Paywall Factory (MoMo-only)
+ * Supports Quản trị học (25k), Kiểm toán căn bản (30k), CTDL&GT (20k) and future courses.
+ * Auto-VIP cascade: Admin -> Active CTV -> Monthly/Permanent VIP -> vipAll -> entitlementFlag -> Referral scope.
+ */
+(function () {
+  "use strict";
+
+  var DEFAULT_MOMO = {
+    momoPhone: "0876526310",
+    momoName: "NGUYEN DUC THINH",
+    momoEnabled: true,
+    contactZalo: "0876526310"
+  };
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function createCoursePaywall(cfg) {
+    var PRICE_VND = Number(cfg.priceVnd) || 20000;
+    var PRODUCT_ID = String(cfg.productKey || "");
+    var ENT_FLAG = String(cfg.entitlementFlag || "");
+    var SCOPE_KEY = String(cfg.refScope || "");
+    var TX_PREFIX = String(cfg.txPrefix || "COURSE").toUpperCase();
+    var PRODUCT_LABEL = String(cfg.productLabel || cfg.title || PRODUCT_ID);
+    var COURSE_TITLE = String(cfg.title || PRODUCT_LABEL);
+    var REASON_HTML = String(cfg.priceReasonHtml || ("Trọn bộ tài liệu ôn tập có hình minh họa và toàn bộ câu hỏi môn <strong>" + esc(COURSE_TITLE) + "</strong>."));
+    var MODAL_ID = "acpw-overlay-" + SCOPE_KEY;
+
+    var _ent = { vipAll: false, loaded: false };
+    _ent[ENT_FLAG] = false;
+    var _bankCfg = Object.assign({}, DEFAULT_MOMO);
+    var _requests = [];
+    var _simulateFree = false;
+    var _listeners = [];
+    var _activeProofState = null;
+
+    function formatVnd(n) {
+      return (Number(n) || PRICE_VND).toLocaleString("vi-VN") + "đ";
+    }
+
+    function getAuth() { return window.KETAuth || null; }
+    function getFb() { var a = getAuth(); return a && a._fb ? a._fb : null; }
+    function getUser() { var a = getAuth(); return a && typeof a.getUser === "function" ? a.getUser() : null; }
+
+    function isAdminReal() {
+      var a = getAuth();
+      var u = getUser();
+      return Boolean(a && typeof a.isAdmin === "function" && u && a.isAdmin(u));
+    }
+
+    function isCtvReal() {
+      var a = getAuth();
+      var u = getUser();
+      return Boolean(a && typeof a.isCtv === "function" && u && a.isCtv(u));
+    }
+
+    function isMonthlyVip() {
+      if (!window.KETMonthlyVip) return false;
+      if (typeof window.KETMonthlyVip.isCurrentUserVip === "function") return Boolean(window.KETMonthlyVip.isCurrentUserVip());
+      if (typeof window.KETMonthlyVip.isCurrentUserActive === "function") return Boolean(window.KETMonthlyVip.isCurrentUserActive());
+      return false;
+    }
+
+    function isUnlocked() {
+      if (_simulateFree) return false;
+      if (window.LMSAutoVip && typeof window.LMSAutoVip.isUnlocked === "function" && window.LMSAutoVip.isUnlocked(_ent)) return true;
+      if (isAdminReal() || isCtvReal()) return true;
+      if (isMonthlyVip()) return true;
+      if (Boolean(_ent.vipAll)) return true;
+      if (Boolean(_ent[ENT_FLAG])) return true;
+      return Boolean(window.KETReferral && window.KETReferral.isFreeUnlocked(SCOPE_KEY));
+    }
+
+    function getUnlockReason() {
+      if (_simulateFree) return "locked";
+      if (window.LMSAutoVip && typeof window.LMSAutoVip.getReason === "function") {
+        var r = window.LMSAutoVip.getReason(_ent);
+        if (r) return r;
+      }
+      if (isAdminReal()) return "admin";
+      if (isCtvReal()) return "ctv";
+      if (isMonthlyVip()) return "monthly_vip";
+      if (_ent.vipAll) return "vip_all";
+      if (_ent[ENT_FLAG]) return "purchased";
+      if (window.KETReferral && window.KETReferral.isFreeUnlocked(SCOPE_KEY)) return "referral";
+      return "locked";
+    }
+
+    function getTxCode() {
+      var u = getUser();
+      var suffix = u && u.uid ? u.uid.replace(/[^a-zA-Z0-9]/g, "").slice(0, 6).toUpperCase() : "GUEST";
+      return TX_PREFIX + " " + suffix;
+    }
+
+    function buildMomoQrUrl(amount, txCode) {
+      if (window.KETProof && typeof window.KETProof.buildMomoQrUrl === "function") {
+        return window.KETProof.buildMomoQrUrl(_bankCfg, amount, txCode);
+      }
+      var p = String(_bankCfg.momoPhone || "").replace(/\D+/g, "");
+      if (p.length < 9 || p.length > 12) return "";
+      var name = String(_bankCfg.momoName || "").trim();
+      return "https://img.vietqr.io/image/MOMO-" + encodeURIComponent(p) +
+        "-compact2.png?amount=" + encodeURIComponent(String(amount)) +
+        "&addInfo=" + encodeURIComponent(txCode) +
+        (name ? "&accountName=" + encodeURIComponent(name) : "");
+    }
+
+    function emit() {
+      _listeners.forEach(function (fn) { try { fn(); } catch (_e) {} });
+    }
+
+    function onChange(fn) {
+      if (typeof fn === "function") _listeners.push(fn);
+    }
+
+    function setSimulateFree(val) {
+      _simulateFree = Boolean(val);
+      emit();
+    }
+
+    function getPendingRequest() {
+      return _requests.find(function (r) {
+        return r.status === "pending" && r.product === PRODUCT_ID;
+      }) || null;
+    }
+
+    function getRejectedRequest() {
+      return _requests.find(function (r) {
+        return r.status === "rejected" && r.product === PRODUCT_ID;
+      }) || null;
+    }
+
+    function applyPaymentConfig(d) {
+      if (!d || typeof d !== "object") return;
+      if (d.contactZalo !== undefined) _bankCfg.contactZalo = d.contactZalo;
+      if (d.momoPhone !== undefined) {
+        var clean = window.KETProof && window.KETProof.cleanMomoPhone
+          ? window.KETProof.cleanMomoPhone(d.momoPhone)
+          : String(d.momoPhone || "").replace(/\D+/g, "");
+        if (clean.length >= 9 && clean.length <= 12) _bankCfg.momoPhone = clean;
+      }
+      if (d.momoName !== undefined && String(d.momoName || "").trim()) {
+        _bankCfg.momoName = String(d.momoName).trim();
+      } else if (!String(_bankCfg.momoName || "").trim() && d.accountName) {
+        _bankCfg.momoName = String(d.accountName).trim();
+      }
+      _bankCfg.momoEnabled = true;
+    }
+
+    async function refresh() {
+      var fb = getFb();
+      if (!fb) {
+        _ent.loaded = true;
+        emit();
+        return;
+      }
+      var fs = fb.fsMod;
+      var db = fb.db;
+      var user = getUser();
+      var jobs = [
+        fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
+          if (snap.exists()) {
+            var d = snap.data() || {};
+            applyPaymentConfig(d);
+            if (window.KETReferral && Array.isArray(d.referralCodes)) {
+              window.KETReferral.setCodesFromConfig(d.referralCodes);
+            }
+            if (window.KETMonthlyVip && Array.isArray(d.monthlyVipHashes)) {
+              window.KETMonthlyVip.setHashesFromConfig(d.monthlyVipHashes);
+            }
+            if (window.KETOrderNotify && typeof window.KETOrderNotify.setConfigFromPayment === "function") {
+              window.KETOrderNotify.setConfigFromPayment(d);
+            }
+          }
+        }).catch(function () {})
+      ];
+
+      if (user && user.uid) {
+        if (getAuth() && typeof getAuth().refreshCtvStatus === "function") {
+          jobs.push(getAuth().refreshCtvStatus(user).catch(function () {}));
+        }
+        jobs.push(
+          fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
+            var next = { vipAll: false, loaded: true };
+            next[ENT_FLAG] = false;
+            if (snap.exists()) {
+              var d = snap.data() || {};
+              next[ENT_FLAG] = Boolean(d[ENT_FLAG]);
+              next.vipAll = Boolean(d.vipAll);
+            }
+            _ent = next;
+          }).catch(function () { _ent.loaded = true; })
+        );
+        jobs.push(
+          fs.getDocs(fs.query(fs.collection(db, "payment_requests"), fs.where("uid", "==", user.uid))).then(function (qs) {
+            var list = [];
+            qs.forEach(function (docSnap) {
+              var row = docSnap.data() || {};
+              row.id = docSnap.id;
+              list.push(row);
+            });
+            list.sort(function (a, b) {
+              var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+              var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+              return tb - ta;
+            });
+            _requests = list;
+          }).catch(function () {})
+        );
+      } else {
+        _ent = { vipAll: false, loaded: true };
+        _ent[ENT_FLAG] = false;
+        _requests = [];
+      }
+
+      await Promise.all(jobs);
+      emit();
+    }
+
+    async function submitRequest(txCode, noteText, finalAmount, referralCode, proof) {
+      var proofApi = window.KETProof;
+      if (!proofApi || !proofApi.isSafeDataUrl(proof && proof.dataUrl)) {
+        return { ok: false, message: "⚠ Bạn bắt buộc phải đính kèm ảnh chụp minh chứng chuyển khoản MoMo trước khi gửi duyệt." };
+      }
+      var fb = getFb();
+      var user = getUser();
+      if (!fb || !user) {
+        return { ok: false, message: "Bạn cần đăng nhập Google trước khi gửi yêu cầu duyệt thanh toán." };
+      }
+      try {
+        var fs = fb.fsMod;
+        var payload = {
+          uid: user.uid,
+          email: user.email || "",
+          displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên"),
+          amount: Number(finalAmount) || PRICE_VND,
+          txCode: txCode,
+          referralCode: String(referralCode || ""),
+          product: PRODUCT_ID,
+          productLabel: PRODUCT_LABEL,
+          note: String(noteText || "").trim().slice(0, 200),
+          proofImage: proof.dataUrl,
+          proofMeta: {
+            width: Number(proof.width) || 0,
+            height: Number(proof.height) || 0,
+            sizeKb: Number(proof.sizeKb) || 0
+          },
+          status: "pending",
+          createdAt: fs.serverTimestamp()
+        };
+        var ref = await fs.addDoc(fs.collection(fb.db, "payment_requests"), payload);
+        if (window.KETOrderNotify && typeof window.KETOrderNotify.notifyNewOrder === "function") {
+          window.KETOrderNotify.notifyNewOrder({
+            reqId: ref.id,
+            displayName: payload.displayName,
+            email: payload.email,
+            product: payload.product,
+            productLabel: payload.productLabel,
+            amount: payload.amount,
+            txCode: payload.txCode,
+            referralCode: payload.referralCode,
+            note: payload.note,
+            proofImage: payload.proofImage
+          }).catch(function () {});
+        }
+        payload.id = ref.id;
+        payload.createdAt = { seconds: Math.floor(Date.now() / 1000) };
+        _requests.unshift(payload);
+        emit();
+        return { ok: true, id: ref.id };
+      } catch (e) {
+        return { ok: false, message: "Gửi yêu cầu chưa thành công: " + (e && e.message ? e.message : String(e)) };
+      }
+    }
+
+    function copyText(text, btn) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          var prev = btn.textContent;
+          btn.textContent = "Đã copy!";
+          setTimeout(function () { btn.textContent = prev; }, 1200);
+        }).catch(function () {});
+      }
+    }
+
+    function closeModal() {
+      if (_activeProofState && typeof _activeProofState._cleanupPaste === "function") {
+        _activeProofState._cleanupPaste();
+        _activeProofState._cleanupPaste = null;
+      }
+      _activeProofState = null;
+      var el = document.getElementById(MODAL_ID);
+      if (el) el.remove();
+    }
+
+    function openUpgradeModal() {
+      closeModal();
+      var overlay = document.createElement("div");
+      overlay.id = MODAL_ID;
+      overlay.className = "ac-modal-overlay";
+      overlay.setAttribute("role", "dialog");
+      overlay.setAttribute("aria-modal", "true");
+      overlay.setAttribute("data-allow-select", "1");
+      document.body.appendChild(overlay);
+
+      var draftNote = "";
+      var refMsgText = "";
+      var refMsgKind = "";
+      var proofState = { dataUrl: "", width: 0, height: 0, sizeKb: 0, error: "", busy: false, _cleanupPaste: null };
+      _activeProofState = proofState;
+
+      function draw() {
+        var user = getUser();
+        var pending = getPendingRequest();
+        var rejected = !pending ? getRejectedRequest() : null;
+        var refApi = window.KETReferral;
+        var priceInfo = refApi && typeof refApi.getPriceInfo === "function"
+          ? refApi.getPriceInfo(PRICE_VND, SCOPE_KEY)
+          : { originalAmount: PRICE_VND, finalAmount: PRICE_VND, savedAmount: 0, discountPct: 0, code: "", applied: false };
+        var finalAmount = priceInfo.finalAmount;
+        var refObj = refApi && typeof refApi.getActiveCodeObj === "function" ? refApi.getActiveCodeObj() : null;
+        var activeCode = (refObj && refApi && refApi.matchesScope(refObj, SCOPE_KEY)) ? refObj.code : "";
+        var baseTxCode = getTxCode();
+        var displayTxCode = activeCode ? (baseTxCode + " " + activeCode) : baseTxCode;
+        var qrUrl = buildMomoQrUrl(finalAmount, displayTxCode);
+
+        var priceHtml = priceInfo.applied
+          ? ('<s style="opacity:.6;font-weight:500;margin-right:6px;">' + esc(formatVnd(priceInfo.originalAmount)) + '</s>' + esc(formatVnd(finalAmount)) + ' <span class="ac-ref-disc">-' + priceInfo.discountPct + '%</span>')
+          : esc(formatVnd(finalAmount));
+
+        var statusHtml = "";
+        if (pending) {
+          statusHtml = '<div class="ac-pw-banner info">⏳ Bạn đang có yêu cầu chờ duyệt (<strong>' + esc(pending.txCode) + '</strong> · ' + esc(formatVnd(pending.amount)) + '). ' +
+            (pending.proofImage ? '<button type="button" class="ac-btn sm" id="ac-view-sent-proof">Xem bill đã gửi</button>' : '') + '</div>';
+        } else if (rejected) {
+          statusHtml = '<div class="ac-pw-banner warn">⚠ Yêu cầu gần nhất bị từ chối: ' + esc(rejected.rejectReason || "Vui lòng kiểm tra lại ảnh bill chuyển tiền MoMo.") + '</div>';
+        }
+
+        var loginWarn = (!user && getAuth() && getAuth().configured)
+          ? '<div class="ac-pw-banner warn">⚠ Hãy đăng nhập Google trước để hệ thống gắn quyền mở khóa vào đúng tài khoản của bạn.</div>'
+          : '';
+
+        var refBannerText = refMsgText;
+        var refBannerKind = refMsgKind;
+        if (!refBannerText && activeCode && refObj) {
+          refBannerText = refObj.type === "discount"
+            ? ("✓ Đang áp dụng mã " + activeCode + " (giảm " + (Number(refObj.discountPct) || 0) + "%).")
+            : ("✓ Đang áp dụng mã giới thiệu " + activeCode + (refObj.ownerEmail ? " — Đơn hàng sẽ gửi thông báo trực tiếp tới CTV phụ trách." : "."));
+          refBannerKind = "ok";
+        }
+
+        overlay.innerHTML =
+          '<div class="ac-modal-card">' +
+            '<div class="ac-modal-head">' +
+              '<div>' +
+                '<span class="ac-pw-kicker">MỞ KHÓA TRỌN ĐỜI · VÍ MOMO</span>' +
+                '<h2>🔓 Mở Full ' + esc(COURSE_TITLE) + ' (' + esc(formatVnd(PRICE_VND)) + ')</h2>' +
+              '</div>' +
+              '<button type="button" class="ac-btn sm" id="ac-pw-close" aria-label="Đóng">✕</button>' +
+            '</div>' +
+            '<div class="ac-pw-reason">' + REASON_HTML + '</div>' +
+            loginWarn +
+            statusHtml +
+            '<div class="ac-ref-box">' +
+              '<label for="ac-ref-input">🎟 Mã giới thiệu / mã CTV (nếu có):</label>' +
+              '<div class="ac-ref-row">' +
+                '<input type="text" id="ac-ref-input" class="ac-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu / mã CTV..." />' +
+                '<button type="button" class="ac-btn sm primary" id="ac-ref-apply">Áp dụng</button>' +
+              '</div>' +
+              (refBannerText ? '<div class="ac-pw-banner ' + esc(refBannerKind) + '" style="margin-top:.45rem;">' + esc(refBannerText) + '</div>' : '') +
+            '</div>' +
+            '<div class="ac-pw-qr-grid">' +
+              '<div class="ac-pw-qr-box">' +
+                '<img src="' + esc(qrUrl) + '" alt="Mã QR Ví MoMo ' + esc(formatVnd(finalAmount)) + '" width="192" height="220" />' +
+                '<small>Quét bằng ứng dụng Ví MoMo</small>' +
+              '</div>' +
+              '<div class="ac-pw-info">' +
+                '<div class="ac-pw-row"><span>Thanh toán</span><strong><span class="kp-momo-badge">MoMo</span> Ví điện tử MoMo</strong></div>' +
+                '<div class="ac-pw-row"><span>SĐT MoMo</span><strong class="ac-mono" data-allow-select>' + esc(_bankCfg.momoPhone) + '</strong><button type="button" class="ac-btn sm" data-copy="' + esc(_bankCfg.momoPhone) + '">Copy</button></div>' +
+                '<div class="ac-pw-row"><span>Chủ ví MoMo</span><strong>' + esc(_bankCfg.momoName) + '</strong></div>' +
+                '<div class="ac-pw-row"><span>Số tiền</span><strong class="ac-pw-price">' + priceHtml + '</strong><button type="button" class="ac-btn sm" data-copy="' + esc(String(finalAmount)) + '">Copy</button></div>' +
+                '<div class="ac-pw-row"><span>Nội dung CK</span><strong class="ac-pw-code" data-allow-select>' + esc(displayTxCode) + '</strong><button type="button" class="ac-btn sm" data-copy="' + esc(displayTxCode) + '">Copy</button></div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="ac-pw-form">' +
+              '<div id="ac-proof-slot"></div>' +
+              '<label for="ac-pw-note">Ghi chú chuyển tiền MoMo (tùy chọn):</label>' +
+              '<input type="text" id="ac-pw-note" class="ac-input" maxlength="200" value="' + esc(draftNote) + '" placeholder="VD: Tên người chuyển MoMo, giờ chuyển" />' +
+              '<div class="ac-pw-actions">' +
+                '<button type="button" class="ac-btn amber" id="ac-pw-submit">✅ Tôi đã chuyển MoMo ' + esc(formatVnd(finalAmount)) + ' — Gửi duyệt</button>' +
+                '<button type="button" class="ac-btn primary" id="ac-pw-recheck">↻ Kiểm tra mở khóa</button>' +
+              '</div>' +
+              '<small class="ac-pw-zalo">Hỗ trợ duyệt nhanh Zalo Nguyễn Đức Thịnh: <strong>' + esc(_bankCfg.contactZalo || "0876526310") + '</strong></small>' +
+              '<div id="ac-pw-fb"></div>' +
+            '</div>' +
+          '</div>';
+
+        overlay.querySelector("#ac-pw-close").addEventListener("click", closeModal);
+        overlay.querySelector("#ac-pw-note").addEventListener("input", function () { draftNote = this.value; });
+        overlay.querySelectorAll("[data-copy]").forEach(function (b) {
+          b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });
+        });
+
+        var refApply = overlay.querySelector("#ac-ref-apply");
+        var refInput = overlay.querySelector("#ac-ref-input");
+        refApply.addEventListener("click", function () {
+          if (!window.KETReferral) return;
+          var res = window.KETReferral.applyCode(refInput.value, SCOPE_KEY);
+          refMsgText = res.message;
+          refMsgKind = res.ok ? "ok" : "err";
+          if (res.ok && res.codeObj && res.codeObj.type === "free") {
+            draw();
+            setTimeout(closeModal, 900);
+          } else {
+            draw();
+          }
+        });
+
+        var fbBox = overlay.querySelector("#ac-pw-fb");
+        var proofSlot = overlay.querySelector("#ac-proof-slot");
+        if (window.KETProof && proofSlot) {
+          window.KETProof.mountUploader(proofSlot, proofState, {
+            idPrefix: "ac_" + SCOPE_KEY,
+            pasteTarget: overlay,
+            onChange: function (st) {
+              if (st && st.dataUrl && fbBox && fbBox.className.indexOf("warn") >= 0) {
+                fbBox.className = "";
+                fbBox.textContent = "";
+              }
+            }
+          });
+        }
+        var viewSentBtn = overlay.querySelector("#ac-view-sent-proof");
+        if (viewSentBtn && pending && window.KETProof) {
+          viewSentBtn.addEventListener("click", function () {
+            window.KETProof.openLightbox(pending.proofImage, {
+              title: "Ảnh minh chứng CK đã gửi",
+              txCode: pending.txCode,
+              amount: pending.amount
+            });
+          });
+        }
+
+        overlay.querySelector("#ac-pw-submit").addEventListener("click", async function () {
+          if (!window.KETProof || !window.KETProof.isSafeDataUrl(proofState.dataUrl)) {
+            if (window.KETProof && proofSlot) {
+              window.KETProof.highlightError(proofSlot, "Bạn bắt buộc phải tải ảnh minh chứng chuyển khoản trước khi gửi duyệt.");
+            }
+            fbBox.className = "ac-pw-banner warn";
+            fbBox.textContent = "⚠ Vui lòng đính kèm ảnh chụp bill chuyển khoản MoMo trước khi gửi duyệt.";
+            return;
+          }
+          var btn = this;
+          btn.disabled = true;
+          var submitCode = activeCode;
+          var submitTxCode = displayTxCode;
+        if (!submitCode && refInput && refInput.value.trim() && refApi && typeof refApi.findCodeObj === "function") {
+          var typedObj = refApi.findCodeObj(refInput.value);
+          if (typedObj && typedObj.active !== false && typedObj.type === "track" && refApi.matchesScope(typedObj, SCOPE_KEY)) {
+            refApi.applyCode(typedObj.code, SCOPE_KEY);
+            submitCode = typedObj.code;
+            submitTxCode = baseTxCode + " " + submitCode;
+          }
+        }
+          var rawNote = overlay.querySelector("#ac-pw-note").value;
+          var finalNote = window.KETProof && window.KETProof.formatOrderNote
+            ? window.KETProof.formatOrderNote(rawNote, "momo")
+            : ("[MoMo] " + String(rawNote || "").trim()).slice(0, 200);
+          var res = await submitRequest(submitTxCode, finalNote, finalAmount, submitCode, proofState);
+          if (res.ok) {
+            fbBox.className = "ac-pw-banner ok";
+            fbBox.textContent = "✓ Đã gửi yêu cầu duyệt! Admin/CTV sẽ mở khóa trong vài phút.";
+            btn.textContent = "✓ Đã gửi yêu cầu";
+          } else {
+            btn.disabled = false;
+            fbBox.className = "ac-pw-banner warn";
+            fbBox.textContent = res.message;
+          }
+        });
+
+        overlay.querySelector("#ac-pw-recheck").addEventListener("click", async function () {
+          var btn = this;
+          btn.disabled = true;
+          btn.textContent = "Đang kiểm tra...";
+          await refresh();
+          btn.disabled = false;
+          btn.textContent = "↻ Kiểm tra mở khóa";
+          if (isUnlocked()) {
+            fbBox.className = "ac-pw-banner ok";
+            fbBox.textContent = "🎉 Đã mở khóa trọn bộ " + COURSE_TITLE + "! Đang tải dữ liệu...";
+            setTimeout(closeModal, 700);
+          } else {
+            fbBox.className = "ac-pw-banner info";
+            fbBox.textContent = "Tài khoản chưa được mở khóa " + COURSE_TITLE + " (" + formatVnd(PRICE_VND) + "). Nếu vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.";
+          }
+        });
+      }
+
+      overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
+      function onEsc(e) { if (e.key === "Escape") { closeModal(); window.removeEventListener("keydown", onEsc); } }
+      window.addEventListener("keydown", onEsc);
+      draw();
+    }
+
+    if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
+      window.KETReferral.onChange(emit);
+    }
+    if (window.KETMonthlyVip && typeof window.KETMonthlyVip.onChange === "function") {
+      window.KETMonthlyVip.onChange(emit);
+    }
+    document.addEventListener("ket-auth-ready", function () { refresh(); });
+    document.addEventListener("ket-auth-user", function () { refresh(); });
+
+    return {
+      PRICE_VND: PRICE_VND,
+      PRODUCT_ID: PRODUCT_ID,
+      ENT_FLAG: ENT_FLAG,
+      SCOPE_KEY: SCOPE_KEY,
+      formatVnd: formatVnd,
+      getBankConfig: function () { return _bankCfg; },
+      applyPaymentConfig: applyPaymentConfig,
+      isAdminReal: isAdminReal,
+      isCtvReal: isCtvReal,
+      isSimulateFree: function () { return _simulateFree; },
+      setSimulateFree: setSimulateFree,
+      isUnlocked: isUnlocked,
+      getUnlockReason: getUnlockReason,
+      getPendingRequest: getPendingRequest,
+      refresh: refresh,
+      onChange: onChange,
+      openUpgradeModal: openUpgradeModal,
+      closeModal: closeModal
+    };
+  }
+
+  window.LMSCoursePaywall = { create: createCoursePaywall };
+})();
