@@ -3,10 +3,11 @@
  * Multi-layer defense on academic pages (Listening, TOEIC, Tourism Quizzes, Speaking, CSVHVN):
  *  - Daily rotating shield token (Manifest + Vietnam UTC+7 midnight rotation)
  *  - Total window.print() kill-switch + matchMedia('print') + @media print DOM suppression
- *  - Anti-screenshot (PrintScreen, Alt+PrtSc, Win+Shift+S, Cmd+Shift+3/4/5, 3-finger touch)
+ *  - 100% pure-white (#FFFFFF) blankout on screenshot, blur, visibility, pagehide, freeze, print, tamper
+ *  - Pre-emptive Windows/Linux Meta key whiteout + Zalo PC Ctrl+Alt+A/S + Edge/Firefox capture shortcuts
+ *  - Mobile 3-finger & Samsung palm-swipe whiteout trap
  *  - Anti-screen-recording (getDisplayMedia + legacy getDisplayMedia lock)
- *  - App-switcher/background blackout (blur, visibilitychange, pagehide, freeze)
- *  - Anti-tamper self-healing MutationObserver (runtime <style>, curtain, print notice, html attr)
+ *  - Anti-tamper self-healing MutationObserver (runtime <style>, whiteout, curtain, print notice, html attr)
  *  - Escalating strike cooldown lockout starting at Strike 4 (Strikes 1–3 stay dismissible)
  *  - ZERO visible diagonal watermark tiles during normal reading
  */
@@ -52,8 +53,16 @@
   var _updatedDate = (MANIFEST && MANIFEST.updatedDate ? String(MANIFEST.updatedDate) : _vnDate);
 
   var isGuardEnabled = document.documentElement.getAttribute("data-academic-guard") === "1";
+  var IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
   var _toastTimer = null;
   var _curtainTimer = null;
+  var _whiteoutTimer = null;
+  var _whiteoutHoldUntil = 0;
+  var _preemptiveMetaTimer = null;
+  var _preemptiveMetaActive = false;
+  var _lastPrintScreenMs = 0;
+  var _lastTouchStrikeMs = 0;
+  var _curtainActive = false;
   var _cooldownTimer = null;
   var _cooldownUntil = 0;
   var _filePickerGraceUntil = 0;
@@ -144,9 +153,13 @@
       var st = document.createElement("style");
       st.setAttribute("data-ag-shield", _activeToken);
       st.textContent = [
-        "body.lms-ag-obscured > *:not(#lms-ag-curtain):not(#lms-ag-toast):not(#lms-ag-print-notice):not(." + _shieldClass + "){filter:blur(28px) brightness(0.1)!important;opacity:0.06!important;pointer-events:none!important;}",
-        "body.lms-ag-print-locked > *:not(#lms-ag-print-notice):not(#lms-ag-curtain):not(." + _shieldClass + "){display:none!important;visibility:hidden!important;}",
-        "." + _shieldClass + ".show{display:flex!important;visibility:visible!important;opacity:1!important;z-index:2147483640!important;}",
+        "#lms-ag-whiteout.active,." + _shieldClass + "-wo.active{display:block!important;visibility:visible!important;opacity:1!important;background:#FFFFFF!important;z-index:2147483647!important;pointer-events:auto!important;}",
+        "html.lms-ag-whiteout,html.lms-ag-whiteout body{background:#FFFFFF!important;background-color:#FFFFFF!important;background-image:none!important;scrollbar-width:none!important;}",
+        "html.lms-ag-whiteout::-webkit-scrollbar,html.lms-ag-whiteout body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important;}",
+        "body.lms-ag-whiteout > *:not(#lms-ag-whiteout):not(#lms-ag-curtain):not(#lms-ag-print-notice):not(." + _shieldClass + "),body.lms-ag-obscured > *:not(#lms-ag-whiteout):not(#lms-ag-curtain):not(#lms-ag-print-notice):not(." + _shieldClass + "){visibility:hidden!important;opacity:0!important;color:transparent!important;filter:brightness(100) contrast(0)!important;pointer-events:none!important;}",
+        "body.lms-ag-whiteout #lms-ag-toast{opacity:0!important;visibility:hidden!important;}",
+        "body.lms-ag-print-locked > *:not(#lms-ag-print-notice):not(#lms-ag-curtain):not(#lms-ag-whiteout):not(." + _shieldClass + "){display:none!important;visibility:hidden!important;}",
+        "." + _shieldClass + ".show{display:flex!important;visibility:visible!important;opacity:1!important;background:#FFFFFF!important;z-index:2147483640!important;}",
         "@media print{@page{size:auto;margin:0;}html[data-academic-guard='1'] body > *:not(#lms-ag-print-notice){display:none!important;visibility:hidden!important;opacity:0!important;height:0!important;overflow:hidden!important;}html[data-academic-guard='1'] #lms-ag-print-notice{display:block!important;visibility:visible!important;opacity:1!important;color:#0F172A!important;background:#FFFFFF!important;}}"
       ].join("\n");
       document.head.appendChild(st);
@@ -271,8 +284,119 @@
     return el;
   }
 
-  function showCurtain(reason, autoHideMs) {
+  function isWhiteoutActive() {
+    var wo = document.getElementById("lms-ag-whiteout");
+    return Boolean(wo && wo.classList.contains("active"));
+  }
+
+  function watchWhiteoutElement(el) {
+    if (!window.MutationObserver || !el) return;
+    var ob = new MutationObserver(function (mutations) {
+      if (_internalMutating) return;
+      for (var i = 0; i < mutations.length; i++) {
+        if (mutations[i].type === "attributes" && mutations[i].attributeName === "style") {
+          var st = String(el.getAttribute("style") || "").toLowerCase();
+          var hiddenAttempt = /display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:\D|$)/.test(st);
+          var nonWhiteBg = st.indexOf("background") >= 0 &&
+            !/background(?:-color)?\s*:\s*(#fff(?:fff)?|white|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))(?:\s*!important)?(?:\s*;|\s*$)/i.test(st);
+          if (hiddenAttempt || nonWhiteBg) {
+            withInternalMutation(function () { el.removeAttribute("style"); });
+            handleTamper("Phát hiện can thiệp lớp trắng xóa chống chụp màn hình. Lá chắn đã tự khôi phục.");
+            break;
+          }
+        }
+      }
+    });
+    ob.observe(el, { attributes: true, attributeFilter: ["style"] });
+    _observers.push(ob);
+  }
+
+  function ensureWhiteout() {
+    var el = document.getElementById("lms-ag-whiteout");
+    var woClass = _shieldClass + "-wo";
+    if (el) {
+      if (!el.classList.contains(woClass)) {
+        withInternalMutation(function () { el.classList.add(woClass); });
+      }
+      return el;
+    }
+    withInternalMutation(function () {
+      el = document.createElement("div");
+      el.id = "lms-ag-whiteout";
+      el.className = woClass;
+      el.setAttribute("aria-hidden", "true");
+      document.body.appendChild(el);
+      el.addEventListener("click", function () {
+        if (_preemptiveMetaActive || Date.now() < _whiteoutHoldUntil) return;
+        if (Date.now() < _cooldownUntil) {
+          if (!document.hidden && document.hasFocus()) releaseWhiteout(true);
+          return;
+        }
+        if (!_curtainActive) {
+          releaseWhiteout(false);
+        } else {
+          hideCurtain();
+        }
+      });
+    });
+    watchWhiteoutElement(el);
+    return el;
+  }
+
+  function engageWhiteout(holdMs) {
     if (!isGuardEnabled || !document.body) return;
+    var el = ensureWhiteout();
+    withInternalMutation(function () {
+      el.removeAttribute("style");
+      document.documentElement.classList.add("lms-ag-whiteout");
+      document.body.classList.add("lms-ag-whiteout");
+      document.body.classList.add("lms-ag-obscured");
+      el.classList.add("active");
+    });
+    void el.offsetHeight;
+    if (_whiteoutTimer) {
+      clearTimeout(_whiteoutTimer);
+      _whiteoutTimer = null;
+    }
+    if (holdMs && holdMs > 0) {
+      _whiteoutHoldUntil = Date.now() + holdMs;
+      _whiteoutTimer = setTimeout(function () {
+        _whiteoutTimer = null;
+        _whiteoutHoldUntil = 0;
+        if (!document.hidden && document.hasFocus() && !_preemptiveMetaActive) {
+          releaseWhiteout(false);
+        }
+      }, holdMs);
+    } else {
+      _whiteoutHoldUntil = 0;
+    }
+  }
+
+  function releaseWhiteout(force) {
+    if (_whiteoutTimer) {
+      clearTimeout(_whiteoutTimer);
+      _whiteoutTimer = null;
+    }
+    _whiteoutHoldUntil = 0;
+    if (!force && (document.hidden || !document.hasFocus() || _preemptiveMetaActive)) {
+      return;
+    }
+    var el = document.getElementById("lms-ag-whiteout");
+    withInternalMutation(function () {
+      if (el) el.classList.remove("active");
+      document.documentElement.classList.remove("lms-ag-whiteout");
+      if (document.body) {
+        document.body.classList.remove("lms-ag-whiteout");
+        if (!_curtainActive && !_printLocked) {
+          document.body.classList.remove("lms-ag-obscured");
+        }
+      }
+    });
+  }
+
+  function showCurtain(reason, autoHideMs, whiteoutHoldMs) {
+    if (!isGuardEnabled || !document.body) return;
+    _curtainActive = true;
     var el = ensureCurtain();
     withInternalMutation(function () {
       var desc = el.querySelector("#lms-ag-curtain-desc");
@@ -282,6 +406,7 @@
       el.classList.add("show");
     });
     updateCooldownUi();
+    engageWhiteout(typeof whiteoutHoldMs === "number" ? whiteoutHoldMs : 1600);
     if (_curtainTimer) {
       clearTimeout(_curtainTimer);
       _curtainTimer = null;
@@ -298,13 +423,23 @@
   function hideCurtain() {
     if (Date.now() < _cooldownUntil) {
       updateCooldownUi();
+      if (!document.hidden && document.hasFocus() && !_preemptiveMetaActive) {
+        releaseWhiteout(true);
+      }
       return;
+    }
+    _curtainActive = false;
+    _preemptiveMetaActive = false;
+    if (_preemptiveMetaTimer) {
+      clearTimeout(_preemptiveMetaTimer);
+      _preemptiveMetaTimer = null;
     }
     var el = document.getElementById("lms-ag-curtain");
     withInternalMutation(function () {
       if (el) el.classList.remove("show");
       if (document.body) document.body.classList.remove("lms-ag-obscured");
     });
+    releaseWhiteout(true);
     if (_curtainTimer) {
       clearTimeout(_curtainTimer);
       _curtainTimer = null;
@@ -351,7 +486,7 @@
     if (document.body) {
       withInternalMutation(function () { document.body.classList.add("lms-ag-print-locked"); });
     }
-    showCurtain(reason || "LMS Của NDT khóa hoàn toàn tính năng in hoặc xuất PDF tài liệu học thuật.", 3500);
+    showCurtain(reason || "LMS Của NDT khóa hoàn toàn tính năng in hoặc xuất PDF tài liệu học thuật.", 3500, 1600);
   }
 
   function deactivatePrintLock() {
@@ -403,7 +538,7 @@
     if (!isGuardEnabled) return;
     var blockedFn = function () {
       incrementStrike("screen_record");
-      showCurtain("Phát hiện yêu cầu quay / chia sẻ màn hình. Nội dung học thuật trên LMS Của NDT không cho phép ghi hình.", 4500);
+      showCurtain("Phát hiện yêu cầu quay / chia sẻ màn hình. Toàn bộ nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 4500, 2500);
       showToast("🛡️ Không cho phép quay hoặc chia sẻ màn hình nội dung học thuật.");
       return Promise.reject(new DOMException("Screen capture is disabled on LMS Của NDT academic pages.", "NotAllowedError"));
     };
@@ -447,8 +582,9 @@
     incrementStrike("save_source");
     injectRuntimeShieldStyle();
     restoreGuardCssLinkIfNeeded();
+    ensureWhiteout();
     ensurePrintNotice();
-    showCurtain(reason || "Phát hiện thao tác can thiệp lớp bảo vệ trang học thuật. Hệ thống đã tự khôi phục lá chắn.", 4000);
+    showCurtain(reason || "Phát hiện thao tác can thiệp lớp bảo vệ trang học thuật. Hệ thống đã tự khôi phục lá chắn.", 4000, 1600);
     showToast("🛡️ Phát hiện can thiệp bảo mật — đã tự khôi phục lá chắn!");
   }
 
@@ -521,13 +657,14 @@
       _observers.push(headOb);
     }
 
-    // Watch <body> for removal of curtain or print notice
+    // Watch <body> for removal of whiteout, curtain or print notice
     if (document.body) {
       var bodyOb = new MutationObserver(function () {
         if (_internalMutating) return;
+        var missingWhiteout = !document.getElementById("lms-ag-whiteout");
         var missingCurtain = !document.getElementById("lms-ag-curtain");
         var missingPrint = !document.getElementById("lms-ag-print-notice");
-        if (missingCurtain || missingPrint) {
+        if (missingWhiteout || missingCurtain || missingPrint) {
           handleTamper("Phát hiện xóa màn chắn bảo mật hoặc thông báo chặn in. Hệ thống đã tự khôi phục.");
         }
       });
@@ -603,37 +740,86 @@
       e.preventDefault();
     });
 
-    // Mobile 3-finger screenshot gesture trap
-    document.addEventListener("touchstart", function (e) {
-      if (e.touches && e.touches.length >= 3) {
-        incrementStrike("shortcut");
-        showCurtain("Phát hiện thao tác 3 ngón chụp màn hình trên thiết bị di động. Nội dung học thuật đã được ẩn ngay.", 3500);
-        showToast("🛡️ Không cho phép chụp màn hình nội dung học thuật.");
+    function isPalmSwipeTouch(touches) {
+      if (!touches || touches.length < 2) return false;
+      for (var i = 0; i < touches.length; i++) {
+        var t = touches[i];
+        if (Number(t.radiusX) >= 45 || Number(t.radiusY) >= 45) return true;
       }
-    }, { passive: true });
+      return false;
+    }
+
+    function handleMobileCaptureGesture(e) {
+      if (!e.touches || (e.touches.length < 3 && !isPalmSwipeTouch(e.touches))) return;
+      engageWhiteout(1800);
+      var now = Date.now();
+      if (now - _lastTouchStrikeMs >= 450) {
+        _lastTouchStrikeMs = now;
+        incrementStrike("shortcut");
+      }
+      showCurtain("Phát hiện thao tác chụp màn hình trên điện thoại. Nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 3500, 1800);
+      showToast("🛡️ Không cho phép chụp màn hình nội dung học thuật.");
+    }
+
+    // Mobile 3-finger & Samsung palm-swipe screenshot gesture trap
+    document.addEventListener("touchstart", handleMobileCaptureGesture, { passive: true });
+    document.addEventListener("touchmove", handleMobileCaptureGesture, { passive: true });
+
+    function clearPreemptiveMeta() {
+      _preemptiveMetaActive = false;
+      if (_preemptiveMetaTimer) {
+        clearTimeout(_preemptiveMetaTimer);
+        _preemptiveMetaTimer = null;
+      }
+    }
 
     function onBlockedKey(e) {
       var key = String(e.key || "").toLowerCase();
+      var codeStr = String(e.code || "");
       var code = e.keyCode || 0;
       var ctrl = Boolean(e.ctrlKey || e.metaKey);
       var shift = Boolean(e.shiftKey);
 
-      // PrintScreen / Alt+PrintScreen (Windows/Linux)
-      if (key === "printscreen" || code === 44) {
+      // Pre-emptive Windows/Linux Meta/OS key whiteout (0 strikes) so Win+Shift+S / Win+PrtSc catch blank white
+      if (!IS_MAC && (key === "meta" || key === "os" || codeStr === "MetaLeft" || codeStr === "MetaRight") && !shift && !e.ctrlKey && !e.altKey) {
+        _preemptiveMetaActive = true;
+        engageWhiteout(0);
+        if (_preemptiveMetaTimer) clearTimeout(_preemptiveMetaTimer);
+        _preemptiveMetaTimer = setTimeout(function () {
+          clearPreemptiveMeta();
+          if (!_curtainActive && !_printLocked && !document.hidden && document.hasFocus() && Date.now() >= _cooldownUntil) {
+            releaseWhiteout(true);
+          }
+        }, 4000);
+        return;
+      }
+
+      // PrintScreen / Alt+PrintScreen (Windows/Linux) — dedupe rapid keydown+keyup pair within 180ms
+      if (key === "printscreen" || code === 44 || codeStr === "PrintScreen") {
         e.preventDefault();
-        incrementStrike("printscreen");
+        clearPreemptiveMeta();
+        engageWhiteout(1600);
+        var nowPrt = Date.now();
+        if (nowPrt - _lastPrintScreenMs >= 180) {
+          _lastPrintScreenMs = nowPrt;
+          incrementStrike("printscreen");
+        }
         overwriteClipboardWarning("Nội dung học thuật LMS Của NDT không cho phép chụp màn hình.");
-        showCurtain("Phát hiện phím chụp màn hình (PrintScreen). Nội dung học thuật trên LMS Của NDT được bảo vệ.", 3500);
+        showCurtain("Phát hiện phím chụp màn hình (PrintScreen). Toàn bộ nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 3500, 1600);
         showToast("🛡️ Không cho phép chụp màn hình nội dung học thuật.");
         return;
       }
 
-      // Immediate Meta+Shift block (Win+Shift+S, Cmd+Shift+3/4/5) + Ctrl+Shift+S
-      if ((e.metaKey && shift) || (ctrl && shift && key === "s")) {
+      // Zalo PC (Ctrl+Alt+A/S/P/D/PrtSc), Edge/Firefox Capture (Ctrl+Shift+S/X), Win+Shift+S, Cmd+Shift+3/4/5
+      if ((e.metaKey && shift) ||
+          (ctrl && shift && (key === "s" || key === "x")) ||
+          (e.ctrlKey && e.altKey && (key === "a" || key === "s" || key === "p" || key === "d" || key === "printscreen"))) {
         e.preventDefault();
+        clearPreemptiveMeta();
+        engageWhiteout(1600);
         incrementStrike("shortcut");
         overwriteClipboardWarning("Nội dung học thuật LMS Của NDT không cho phép chụp hoặc quay màn hình.");
-        showCurtain("Phát hiện phím tắt chụp hoặc quay màn hình. Nội dung học thuật đã được ẩn tức thì.", 3500);
+        showCurtain("Phát hiện phím tắt chụp màn hình. Toàn bộ nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 3500, 1600);
         showToast("🛡️ Không cho phép chụp / quay màn hình nội dung học thuật.");
         return;
       }
@@ -642,6 +828,7 @@
       if (ctrl && key === "p") {
         e.preventDefault();
         e.stopPropagation();
+        clearPreemptiveMeta();
         incrementStrike("print_pdf");
         activatePrintLock("Phát hiện phím tắt in trang (Ctrl/Cmd + P). Tài liệu học thuật LMS Của NDT cấm in ấn và xuất PDF.");
         showToast("🛡️ Chặn in trang & xuất PDF trên khu vực học thuật.");
@@ -653,8 +840,9 @@
           key === "f12" ||
           (ctrl && shift && (key === "i" || key === "j" || key === "c" || key === "m" || key === "e"))) {
         e.preventDefault();
+        clearPreemptiveMeta();
         incrementStrike("save_source");
-        showCurtain("Tính năng lưu trang, xem mã nguồn và DevTools bị khóa trên khu vực học thuật LMS Của NDT.", 3000);
+        showCurtain("Tính năng lưu trang, xem mã nguồn và DevTools bị khóa trên khu vực học thuật LMS Của NDT.", 3000, 1600);
         showToast("🛡️ Thao tác bị chặn để bảo vệ tài liệu học thuật.");
         return;
       }
@@ -668,8 +856,17 @@
 
     document.addEventListener("keydown", onBlockedKey, true);
     document.addEventListener("keyup", function (e) {
-      if (String(e.key || "").toLowerCase() === "printscreen" || (e.keyCode || 0) === 44) {
+      var key = String(e.key || "").toLowerCase();
+      var codeStr = String(e.code || "");
+      if (key === "printscreen" || (e.keyCode || 0) === 44 || codeStr === "PrintScreen") {
         onBlockedKey(e);
+        return;
+      }
+      if (!IS_MAC && (key === "meta" || key === "os" || codeStr === "MetaLeft" || codeStr === "MetaRight")) {
+        clearPreemptiveMeta();
+        if (!_curtainActive && !_printLocked && !document.hidden && document.hasFocus() && Date.now() >= _cooldownUntil) {
+          releaseWhiteout(true);
+        }
       }
     }, true);
 
@@ -685,20 +882,24 @@
     document.addEventListener("visibilitychange", function () {
       if (Date.now() < _filePickerGraceUntil) return;
       if (document.hidden) {
-        showCurtain("Nội dung học thuật tạm ẩn khi bạn rời tab hoặc mở công cụ chụp / quay màn hình.");
-      } else if (document.hasFocus() && Date.now() >= _cooldownUntil && !_printLocked) {
-        hideCurtain();
+        showCurtain("Nội dung học thuật tạm chuyển trắng xóa khi bạn rời tab hoặc mở công cụ chụp / quay màn hình.", 0, 0);
+      } else if (document.hasFocus()) {
+        if (Date.now() < _cooldownUntil) {
+          if (!_whiteoutTimer) releaseWhiteout(true);
+        } else if (!_printLocked && !_whiteoutTimer) {
+          hideCurtain();
+        }
       }
     });
 
     window.addEventListener("pagehide", function () {
       if (Date.now() < _filePickerGraceUntil) return;
-      showCurtain("Nội dung học thuật tạm ẩn để bảo vệ bản quyền khi rời ứng dụng.");
+      showCurtain("Nội dung học thuật tạm chuyển trắng xóa để bảo vệ bản quyền khi rời ứng dụng.", 0, 0);
     });
 
     document.addEventListener("freeze", function () {
       if (Date.now() < _filePickerGraceUntil) return;
-      showCurtain("Nội dung học thuật tạm ẩn để tránh chụp ảnh nền thiết bị.");
+      showCurtain("Nội dung học thuật tạm chuyển trắng xóa để tránh chụp ảnh nền thiết bị.", 0, 0);
     });
 
     window.addEventListener("pointerdown", function () { _hadFocus = true; }, true);
@@ -711,12 +912,19 @@
       // Do not falsely obscure when focus enters embedded music iframe inside Pomodoro widget
       var ae = document.activeElement;
       if (ae && ae.closest && ae.closest("#ndt-pomo-root")) return;
-      showCurtain("Cửa sổ học tập vừa mất tiêu điểm (có thể do mở công cụ chụp/quay màn hình). Bấm vào trang để tiếp tục học.");
+      showCurtain("Cửa sổ học tập vừa mất tiêu điểm (có thể do mở công cụ chụp/quay màn hình). Bấm vào trang để tiếp tục học.", 0, 0);
     });
 
     window.addEventListener("focus", function () {
       _hadFocus = true;
-      if (!document.hidden && Date.now() >= _cooldownUntil && !_printLocked) hideCurtain();
+      clearPreemptiveMeta();
+      if (!document.hidden) {
+        if (Date.now() < _cooldownUntil) {
+          if (!_whiteoutTimer) releaseWhiteout(true);
+        } else if (!_printLocked && !_whiteoutTimer) {
+          hideCurtain();
+        }
+      }
     });
   }
 
@@ -734,7 +942,7 @@
       bar.innerHTML =
         '<div class="lms-support-left">' +
           (isGuardEnabled
-            ? '<span class="lms-support-shield">🛡️ Siêu bảo vệ chống chụp / quay màn hình &amp; chống in · <span class="lms-ag-daily-tag">Tự nâng cấp ' + _shieldVersion + '</span></span>'
+            ? '<span class="lms-support-shield">🛡️ Trắng xóa chống chụp / quay màn hình &amp; chống in · <span class="lms-ag-daily-tag">Tự nâng cấp ' + _shieldVersion + '</span></span>'
             : '<span class="lms-support-shield">🎓 Cộng đồng hỗ trợ học viên LMS Của NDT</span>') +
           '<div class="lms-support-feedback">' +
             'Có phản hồi hay ý kiến gì xin nhắn cho Zalo của <strong>' + ZALO_OWNER + '</strong>: ' +
@@ -776,7 +984,12 @@
       strikes: _strikeCount,
       lockAfterStrikes: LOCK_AFTER_STRIKES,
       printLocked: _printLocked,
+      whiteoutActive: isWhiteoutActive(),
       features: {
+        pureWhiteoutOnCapture: true,
+        preemptiveMetaWhiteout: true,
+        blockZaloCaptureShortcuts: true,
+        blockPalmSwipeTouch: true,
         strictPrintDomPurge: true,
         lockWindowPrint: true,
         blockScreenRecord: true,
@@ -794,6 +1007,7 @@
     installDisplayMediaBlock();
     if (isGuardEnabled) {
       injectRuntimeShieldStyle();
+      ensureWhiteout();
       ensureCurtain();
       ensurePrintNotice();
       installPrintKillSwitch();
@@ -821,6 +1035,9 @@
     isProtected: function () { return isGuardEnabled; },
     showCurtain: showCurtain,
     hideCurtain: hideCurtain,
+    engageWhiteout: engageWhiteout,
+    releaseWhiteout: releaseWhiteout,
+    isWhiteoutActive: isWhiteoutActive,
     getSecurityStatus: getSecurityStatus,
     getStrikeCount: function () { return _strikeCount; }
   };

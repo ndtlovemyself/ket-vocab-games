@@ -7,6 +7,10 @@
   "use strict";
 
   var policy = Object.freeze({
+    pureWhiteoutOnCapture: true,
+    preemptiveMetaWhiteout: true,
+    blockZaloCaptureShortcuts: true,
+    blockPalmSwipeTouch: true,
     blockPrint: true,
     strictPrintDomPurge: true,
     blockScreenRecord: true,
@@ -19,20 +23,12 @@
   });
 
   window.LMS_SECURITY_MANIFEST = Object.freeze({
-    version: "2026.12.29-r1",
+    version: "2026.12.29-r2",
     updatedDate: "2026-12-29",
-    shieldToken: "ag2912f4",
+    shieldToken: "a537afd6",
     autoUpgradeDaily: true,
     policy: policy,
-    protectedPages: Object.freeze([
-      "listening-tests",
-      "toeic-300",
-      "quiz-co-so-van-hoa",
-      "quiz-kinh-te-du-lich",
-      "quiz-dia-ly-du-lich",
-      "speaking-ta-12",
-      "speaking-ta-34"
-    ]),
+    protectedPages: Object.freeze(["listening-tests","quiz-co-so-van-hoa","quiz-dia-ly-du-lich","quiz-kinh-te-du-lich","speaking-ta-12","speaking-ta-34","toeic-300"]),
     auditSummary: Object.freeze({
       htmlChecked: 14,
       protectedCount: 7,
