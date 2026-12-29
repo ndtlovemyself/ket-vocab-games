@@ -23,9 +23,9 @@
   });
 
   window.LMS_SECURITY_MANIFEST = Object.freeze({
-    version: "2026.12.29-r2",
+    version: "2026.12.29-r3",
     updatedDate: "2026-12-29",
-    shieldToken: "a537afd6",
+    shieldToken: "2425f66c",
     autoUpgradeDaily: true,
     policy: policy,
     protectedPages: Object.freeze(["listening-tests","quiz-co-so-van-hoa","quiz-dia-ly-du-lich","quiz-kinh-te-du-lich","speaking-ta-12","speaking-ta-34","toeic-300"]),
