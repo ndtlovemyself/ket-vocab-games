@@ -7,7 +7,7 @@
 
   var ZALO_GROUP = "https://zalo.me/g/nk7upmyfxtf8oxzushj1";
   var SUPPORT_TEXT = "Nguyễn Đức Thịnh · 0876526310";
-  var LETTERS = ["A", "B", "C", "D"];
+  var LETTERS = ["A", "B", "C", "D", "E"];
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -79,7 +79,9 @@
       searchQuery: "",
       session: null,     // { items, idx, answers, revealed, title, isExam, startMs, durationSec, done }
       examTimer: null,
-      practiceSub: "tf"  // tf | essay | cases
+      practiceSub: cfg.defaultPracticeSub || "tf",  // tf | essay | cases
+      essayCh: "all",
+      essayQuery: ""
     };
 
     function loadStore() {
@@ -278,9 +280,10 @@
     }
 
     function renderLockCard(label) {
+      var extra = cfg.hasPracticeTab ? " &amp; Tự luận" : "";
       return '<div class="ac-lock-card">' +
         '<h3>🔒 ' + esc(label) + ' đã khóa (Gói VIP ' + esc(pw.formatVnd(cfg.priceVnd)) + ')</h3>' +
-        '<p>Học thử miễn phí <strong>Chương 1</strong> (cả Tài liệu có hình minh họa và Trắc nghiệm). Mở khóa trọn đời qua Ví MoMo để học toàn bộ chương còn lại.</p>' +
+        '<p>Học thử miễn phí <strong>Chương 1</strong> (cả Tài liệu có hình minh họa, Trắc nghiệm' + extra + '). Mở khóa trọn đời qua Ví MoMo để học toàn bộ chương còn lại.</p>' +
         '<button type="button" class="ac-btn amber" data-open-paywall="1">🔓 Mở Full ' + esc(cfg.shortTitle || cfg.title) + ' — ' + esc(pw.formatVnd(cfg.priceVnd)) + '</button>' +
       '</div>';
     }
@@ -452,17 +455,27 @@
       var tf = getAccessibleTf();
       var essays = getAccessibleEssays();
       var cases = getAccessibleCases();
-      var totalTf = FREE.meta && FREE.meta.totalTf ? FREE.meta.totalTf : tf.length;
-      var totalEssay = FREE.meta && FREE.meta.totalEssays ? FREE.meta.totalEssays : essays.length;
-      var totalCases = FREE.meta && FREE.meta.totalCases ? FREE.meta.totalCases : cases.length;
+      var totalTf = FREE.meta && typeof FREE.meta.totalTf === "number" ? FREE.meta.totalTf : tf.length;
+      var totalEssay = FREE.meta && typeof FREE.meta.totalEssays === "number" ? FREE.meta.totalEssays : essays.length;
+      var totalCases = FREE.meta && typeof FREE.meta.totalCases === "number" ? FREE.meta.totalCases : cases.length;
 
-      var subBar = '<div class="ac-quiz-bar">' +
-        '<button type="button" class="ac-btn ' + (state.practiceSub === "tf" ? "primary" : "") + '" data-prac-sub="tf">✓/✕ Đúng – Sai (' + tf.length + '/' + totalTf + ')</button>' +
-        '<button type="button" class="ac-btn ' + (state.practiceSub === "essay" ? "primary" : "") + '" data-prac-sub="essay">📝 Tự luận tình huống (' + essays.length + '/' + totalEssay + ')</button>' +
-        '<button type="button" class="ac-btn ' + (state.practiceSub === "cases" ? "primary" : "") + '" data-prac-sub="cases">📊 Thực hành BCTC (' + cases.length + '/' + totalCases + ')</button>' +
-      '</div>';
+      var availSubs = [];
+      if (totalTf > 0) availSubs.push({ id: "tf", label: "✓/✕ Đúng – Sai (" + tf.length + "/" + totalTf + ")" });
+      if (totalEssay > 0) availSubs.push({ id: "essay", label: "📝 Tự luận (" + essays.length + "/" + totalEssay + ")" });
+      if (totalCases > 0) availSubs.push({ id: "cases", label: "📊 Thực hành BCTC (" + cases.length + "/" + totalCases + ")" });
+
+      if (availSubs.length && !availSubs.some(function (s) { return s.id === state.practiceSub; })) {
+        state.practiceSub = availSubs[0].id;
+      }
+
+      var subBar = availSubs.length > 1
+        ? '<div class="ac-quiz-bar">' + availSubs.map(function (s) {
+            return '<button type="button" class="ac-btn ' + (state.practiceSub === s.id ? "primary" : "") + '" data-prac-sub="' + s.id + '">' + s.label + '</button>';
+          }).join("") + '</div>'
+        : "";
 
       var body = "";
+      var lockNotice = "";
       if (state.practiceSub === "tf") {
         body = tf.map(function (it, i) {
           return '<div class="ac-acc-item" data-tf-row="' + i + '">' +
@@ -475,17 +488,56 @@
               '<div id="ac-tf-fb-' + i + '"></div>' +
             '</div></div>';
         }).join("");
+        if (!isUnlocked()) lockNotice = '<div style="margin-top:14px;">' + renderLockCard("Toàn bộ phần Đúng/Sai, Tự luận & Thực hành") + '</div>';
       } else if (state.practiceSub === "essay") {
-        body = essays.map(function (it) {
-          return '<details class="ac-acc-item"><summary class="ac-acc-head"><span>' + esc(it.title) + '</span><span class="ac-pill vip">Xem đáp án</span></summary><div class="ac-acc-body">' + esc(it.content) + '</div></details>';
-        }).join("");
+        var hasCh = essays.some(function (it) { return it.ch != null; });
+        var metas = getChaptersMeta();
+        if (hasCh && metas.length > 1) {
+          var chBtns = '<button type="button" class="ac-btn sm ' + (state.essayCh === "all" ? "primary" : "") + '" data-essay-ch="all">Tất cả (' + essays.length + '/' + totalEssay + ')</button>' +
+            metas.map(function (m) {
+              var acc = isChapterAccessible(m.num);
+              var cls = "ac-btn sm " + (String(state.essayCh) === String(m.num) ? "primary" : "");
+              return '<button type="button" class="' + cls + '" data-essay-ch="' + m.num + '">' + (acc ? "" : "🔒 ") + 'Chương ' + m.num + (m.num <= FREE_CH ? " · Free" : (acc ? "" : " · VIP")) + '</button>';
+            }).join("");
+          var searchBar = '<div class="ac-quiz-bar">' +
+            '<input type="search" id="ac-essay-search" class="ac-input" value="' + esc(state.essayQuery) + '" placeholder="Tìm đề tự luận (VD: vật chất, lượng chất, LLSX, con người)..." />' +
+            '<button type="button" class="ac-btn sm" id="ac-essay-search-btn">🔍 Tìm</button>' +
+          '</div>';
+          body += '<div class="ac-quiz-bar">' + chBtns + '</div>' + searchBar;
+        }
+        var selectedLocked = state.essayCh !== "all" && !isChapterAccessible(Number(state.essayCh));
+        if (selectedLocked) {
+          body += renderLockCard("Tự luận Chương " + state.essayCh);
+        } else {
+          var qE = state.essayQuery.trim().toLowerCase();
+          var filtered = essays.filter(function (it) {
+            if (state.essayCh !== "all" && Number(it.ch) !== Number(state.essayCh)) return false;
+            if (qE) {
+              var hay = (String(it.title || "") + " " + String(it.tag || "") + " " + String(it.content || "")).toLowerCase();
+              return hay.indexOf(qE) >= 0;
+            }
+            return true;
+          });
+          if (!filtered.length) {
+            body += '<p style="color:var(--ac-muted);">Không tìm thấy câu tự luận phù hợp.</p>';
+          } else {
+            body += filtered.map(function (it) {
+              var badge = (it.ch != null ? '<span class="ac-pill free">Chương ' + esc(it.ch) + '</span> ' : "") +
+                (it.tag ? '<span class="ac-pill vip">' + esc(it.tag) + '</span> ' : "");
+              return '<details class="ac-acc-item"><summary class="ac-acc-head"><span>' + badge + esc(it.title) + '</span><span class="ac-pill vip">Xem đáp án</span></summary><div class="ac-acc-body">' + esc(it.content) + '</div></details>';
+            }).join("");
+          }
+          if (!isUnlocked() && essays.length < totalEssay) {
+            lockNotice = '<div style="margin-top:14px;">' + renderLockCard("Toàn bộ Tự luận Chương 2–" + metas.length + " (" + (totalEssay - essays.length) + " bài VIP)") + '</div>';
+          }
+        }
       } else {
         body = cases.map(function (it) {
           return '<details class="ac-acc-item"><summary class="ac-acc-head"><span>[' + esc(it.section || "TH") + '] ' + esc(it.title) + '</span><span class="ac-pill vip">Xem lời giải</span></summary><div class="ac-acc-body">' + esc(it.content) + '</div></details>';
         }).join("");
+        if (!isUnlocked()) lockNotice = '<div style="margin-top:14px;">' + renderLockCard("Toàn bộ phần Thực hành BCTC") + '</div>';
       }
 
-      var lockNotice = !isUnlocked() ? '<div style="margin-top:14px;">' + renderLockCard("Toàn bộ phần Đúng/Sai, Tự luận & Thực hành BCTC") + '</div>' : '';
       return '<div class="ac-card">' + subBar + body + lockNotice + '</div>';
     }
 
@@ -505,7 +557,7 @@
         '<button type="button" class="ac-tab' + (state.tab === "study" ? " active" : "") + '" data-tab="study">📚 Tài liệu ôn tập</button>' +
         '<button type="button" class="ac-tab' + (state.tab === "quiz" ? " active" : "") + '" data-tab="quiz">📝 Trắc nghiệm theo chương</button>' +
         '<button type="button" class="ac-tab' + (state.tab === "exam" ? " active" : "") + '" data-tab="exam">⏱ Thi thử bấm giờ</button>' +
-        (cfg.hasPracticeTab ? '<button type="button" class="ac-tab' + (state.tab === "practice" ? " active" : "") + '" data-tab="practice">📊 Đúng/Sai &amp; Tự luận</button>' : '');
+        (cfg.hasPracticeTab ? '<button type="button" class="ac-tab' + (state.tab === "practice" ? " active" : "") + '" data-tab="practice">' + esc(cfg.practiceTabLabel || "📊 Đúng/Sai & Tự luận") + '</button>' : '');
 
       var panel = state.tab === "study" ? renderStudyTab()
         : state.tab === "quiz" ? renderQuizTab()
@@ -589,6 +641,17 @@
           render();
         });
       });
+      root.querySelectorAll("[data-essay-ch]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.essayCh = b.getAttribute("data-essay-ch");
+          render();
+        });
+      });
+      var eSearch = document.getElementById("ac-essay-search");
+      if (eSearch) eSearch.addEventListener("input", function () { state.essayQuery = this.value; });
+      if (eSearch) eSearch.addEventListener("keydown", function (e) { if (e.key === "Enter") render(); });
+      var eSearchBtn = document.getElementById("ac-essay-search-btn");
+      if (eSearchBtn) eSearchBtn.addEventListener("click", function () { render(); });
       root.querySelectorAll("[data-tf-pick]").forEach(function (b) {
         b.addEventListener("click", function () {
           var parts = b.getAttribute("data-tf-pick").split(":");

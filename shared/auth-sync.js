@@ -22,6 +22,7 @@
     "lms_qth_v1",
     "lms_ktcb_v1",
     "lms_ctdl_v1",
+    "lms_triet_v1",
     "lms_study_activity_v1",
     "ket_referral_v1"
   ];
@@ -38,7 +39,8 @@
     "lms_toeic300_v1",
     "lms_qth_v1",
     "lms_ktcb_v1",
-    "lms_ctdl_v1"
+    "lms_ctdl_v1",
+    "lms_triet_v1"
   ];
   var ACTIVITY_KEY = "lms_study_activity_v1";
   var CAPTURE_LOG_KEY = "lms_capture_log_v1";
@@ -126,6 +128,7 @@
     if (p.indexOf("/quiz-quan-tri-hoc") >= 0) return "quiz-qth";
     if (p.indexOf("/quiz-kiem-toan") >= 0) return "quiz-ktcb";
     if (p.indexOf("/quiz-ctdl-gt") >= 0) return "quiz-ctdl";
+    if (p.indexOf("/quiz-triet-hoc") >= 0) return "quiz-triet";
     if (p.indexOf("/toeic-300") >= 0) return "toeic-300";
     return "hub";
   }
@@ -552,7 +555,7 @@
       out.examHistory = Object.keys(exMap).map(function (ek) { return exMap[ek]; })
         .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
         .slice(-40);
-    } else if (key === "lms_qth_v1" || key === "lms_ktcb_v1" || key === "lms_ctdl_v1") {
+    } else if (key === "lms_qth_v1" || key === "lms_ktcb_v1" || key === "lms_ctdl_v1" || key === "lms_triet_v1") {
       delete out.mastered;
       out.masteredIds = unionStrings(localObj.masteredIds, cloudObj.masteredIds);
       out.wrongIds = unionStrings(localObj.wrongIds, cloudObj.wrongIds);
@@ -939,10 +942,12 @@
     var ktcbEx = Number(s.quizKtcb && s.quizKtcb.exams) || 0;
     var ctdlM = Number(s.quizCtdl && s.quizCtdl.mastered) || 0;
     var ctdlEx = Number(s.quizCtdl && s.quizCtdl.exams) || 0;
+    var trietM = Number(s.quizTriet && s.quizTriet.mastered) || 0;
+    var trietEx = Number(s.quizTriet && s.quizTriet.exams) || 0;
     var toeicM = Number(s.toeic300 && s.toeic300.mastered) || 0;
     var toeicQ = Number(s.toeic300 && s.toeic300.quizzes) || 0;
     var toeicEx = Number(s.toeic300 && s.toeic300.examsDone) || 0;
-    var quizTotal = ktdlM + dldlM + csvhM + qthM + ktcbM + ctdlM;
+    var quizTotal = ktdlM + dldlM + csvhM + qthM + ktcbM + ctdlM + trietM;
     var speakingTotal = sp12L + sp34L;
     var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests + toeicM + toeicEx;
 
@@ -962,7 +967,7 @@
     var lastSeenMs = Number(u.lastSeenMs) || nowMs;
     var lastStudyMs = Number(act.lastStudyMs) || (totalMastered > 0 ? lastSeenMs : 0);
     var firstSeenMs = Number(act.firstSeenMs) || Number(u.firstSeenMs) || lastSeenMs || nowMs;
-    var histAttempts = ltAttempts + krMatches + ktdlAtt + dldlAtt + csvhEx + qthEx + ktcbEx + ctdlEx + toeicQ;
+    var histAttempts = ltAttempts + krMatches + ktdlAtt + dldlAtt + csvhEx + qthEx + ktcbEx + ctdlEx + trietEx + toeicQ;
     var visitCount = Math.min(100000, Math.max(
       1,
       Number(act.visitCount) || 0,
@@ -1066,7 +1071,7 @@
           if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
         });
       }
-      ["lms_qth_v1", "lms_ktcb_v1", "lms_ctdl_v1"].forEach(function (ak) {
+      ["lms_qth_v1", "lms_ktcb_v1", "lms_ctdl_v1", "lms_triet_v1"].forEach(function (ak) {
         var ar = safeParse(rawJson[ak]);
         if (ar && Array.isArray(ar.examHistory)) {
           ar.examHistory.forEach(function (h) {
@@ -1127,8 +1132,8 @@
       dldlM * 3 +
       csvhM * 2 +
       csvhEx * 30 +
-      (qthM + ktcbM + ctdlM) * 2 +
-      (qthEx + ktcbEx + ctdlEx) * 30 +
+      (qthM + ktcbM + ctdlM + trietM) * 2 +
+      (qthEx + ktcbEx + ctdlEx + trietEx) * 30 +
       toeicM * 2 +
       toeicQ * 15 +
       toeicEx * 40 +
@@ -1237,6 +1242,7 @@
     var qQth = safeParse(localStorage.getItem("lms_qth_v1")) || {};
     var qKtcb = safeParse(localStorage.getItem("lms_ktcb_v1")) || {};
     var qCtdl = safeParse(localStorage.getItem("lms_ctdl_v1")) || {};
+    var qTriet = safeParse(localStorage.getItem("lms_triet_v1")) || {};
     var t300 = safeParse(localStorage.getItem("lms_toeic300_v1")) || {};
     var actObj = readLocalActivity();
     var refObj = safeParse(localStorage.getItem("ket_referral_v1")) || {};
@@ -1334,6 +1340,7 @@
       quizQth: summarizeAcademicCourse(qQth),
       quizKtcb: summarizeAcademicCourse(qKtcb),
       quizCtdl: summarizeAcademicCourse(qCtdl),
+      quizTriet: summarizeAcademicCourse(qTriet),
       toeic300: summarizeToeic300(t300),
       studyActivity: actObj,
       referralCode: String(refObj.code || "").trim().toUpperCase(),
@@ -1732,6 +1739,7 @@
         quizQth: snap.quizQth,
         quizKtcb: snap.quizKtcb,
         quizCtdl: snap.quizCtdl,
+        quizTriet: snap.quizTriet,
         toeic300: snap.toeic300,
         studyActivity: snap.studyActivity,
         referralCode: snap.referralCode,
