@@ -1,4 +1,4 @@
-/* LMS Của NDT — Clickjacking / iframe guard for Admin & CTV portals */
+/* LMS Của NDT — Clickjacking / iframe guard for Academic, Admin & CTV pages */
 (function () {
   "use strict";
   try {
@@ -9,7 +9,7 @@
       } catch (_e) {
         document.addEventListener("DOMContentLoaded", function () {
           document.documentElement.style.display = "";
-          document.body.textContent = "Trang quản trị LMS Của NDT không cho phép nhúng trong khung (iframe).";
+          document.body.textContent = "Nội dung LMS Của NDT không cho phép nhúng trong khung (iframe) để bảo vệ bản quyền học thuật.";
         });
       }
     }
