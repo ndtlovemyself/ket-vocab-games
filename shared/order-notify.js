@@ -9,9 +9,19 @@
 
   var WEBHOOK_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec(\?.*)?$/i;
   var EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+  function getSiteBaseUrl() {
+    try {
+      if (window.location && /\.github\.io$/i.test(window.location.hostname || "")) {
+        var seg = (window.location.pathname || "/").split("/").filter(Boolean)[0] || "";
+        return window.location.origin + (seg ? "/" + seg + "/" : "/");
+      }
+    } catch (_e) {}
+    return "https://lmsndt.ap.vn/";
+  }
+
   var DEFAULT_ADMIN_EMAIL = "nguyenducthinh1128@gmail.com";
-  var ADMIN_PORTAL_URL = "https://lmsndt.ap.vn/admin.html";
-  var CTV_PORTAL_URL = "https://lmsndt.ap.vn/ctv.html";
+  var ADMIN_PORTAL_URL = getSiteBaseUrl() + "admin.html";
+  var CTV_PORTAL_URL = getSiteBaseUrl() + "ctv.html";
 
   var _cfg = { enabled: false, webhookUrl: "" };
 

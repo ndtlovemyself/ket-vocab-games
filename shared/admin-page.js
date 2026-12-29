@@ -3,6 +3,16 @@
 
       var TOTAL_VOCAB = 3698;
       var CTV_COMMISSION_PCT = 25;
+
+      function getSiteBaseUrl() {
+        try {
+          if (window.location && /\.github\.io$/i.test(window.location.hostname || "")) {
+            var seg = (window.location.pathname || "/").split("/").filter(Boolean)[0] || "";
+            return window.location.origin + (seg ? "/" + seg + "/" : "/");
+          }
+        } catch (_e) {}
+        return "https://lmsndt.ap.vn/";
+      }
       var BANK_NAMES = {
         MB: "MBBank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",
         BIDV: "BIDV", ICB: "VietinBank", VPB: "VPBank", TPB: "TPBank",
@@ -1530,7 +1540,7 @@
         $("ref-tbody").querySelectorAll("[data-ref-copy]").forEach(function (b) {
           b.addEventListener("click", function () {
             var code = b.getAttribute("data-ref-copy");
-            var link = "https://lmsndt.ap.vn/?ref=" + encodeURIComponent(code);
+            var link = getSiteBaseUrl() + "?ref=" + encodeURIComponent(code);
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
             b.textContent = "✓ Đã copy";
             setTimeout(function () { b.textContent = "🔗 Copy link"; }, 1800);
@@ -2761,7 +2771,7 @@
         });
       });
       $("btn-copy-ctv-link").addEventListener("click", function () {
-        var link = "https://lmsndt.ap.vn/ctv.html";
+        var link = getSiteBaseUrl() + "ctv.html";
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
         var b = this;
         b.textContent = "✓ Đã copy link";

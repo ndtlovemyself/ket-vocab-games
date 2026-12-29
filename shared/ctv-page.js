@@ -3,6 +3,16 @@
 
       var CTV_COMMISSION_PCT = 25;
       var REF_CODE_RE = /^[A-Z0-9_-]{3,20}$/;
+
+      function getSiteBaseUrl() {
+        try {
+          if (window.location && /\.github\.io$/i.test(window.location.hostname || "")) {
+            var seg = (window.location.pathname || "/").split("/").filter(Boolean)[0] || "";
+            return window.location.origin + (seg ? "/" + seg + "/" : "/");
+          }
+        } catch (_e) {}
+        return "https://lmsndt.ap.vn/";
+      }
       var BANK_NAMES = {
         MB: "MBBank", VCB: "Vietcombank", TCB: "Techcombank", ACB: "ACB",
         BIDV: "BIDV", ICB: "VietinBank", VPB: "VPBank", TPB: "TPBank",
@@ -400,7 +410,7 @@
         var out = $("ctv-ref-preview-url");
         if (!inp || !out) return;
         var norm = normalizeRefCode(inp.value);
-        out.textContent = "https://lmsndt.ap.vn/?ref=" + (norm || "MACTV");
+        out.textContent = getSiteBaseUrl() + "?ref=" + (norm || "MACTV");
       }
 
       function renderPersonalRef() {
@@ -430,7 +440,7 @@
           badge.textContent = isActive ? "✓ Đã tạo (1/1 mã)" : "⏸ Đang tạm khóa";
         }
         if ($("ctv-my-ref-code")) $("ctv-my-ref-code").textContent = myRef.code;
-        var shareUrl = "https://lmsndt.ap.vn/?ref=" + encodeURIComponent(myRef.code);
+        var shareUrl = getSiteBaseUrl() + "?ref=" + encodeURIComponent(myRef.code);
         if ($("ctv-my-ref-link")) $("ctv-my-ref-link").textContent = shareUrl;
         if ($("ctv-my-ref-active-badge")) {
           $("ctv-my-ref-active-badge").className = "badge " + (isActive ? "approved" : "rejected");
@@ -928,7 +938,7 @@
         $("btn-ctv-copy-ref-link").addEventListener("click", function () {
           var myRef = getMyRefCodeObj();
           if (!myRef) return;
-          var link = "https://lmsndt.ap.vn/?ref=" + encodeURIComponent(myRef.code);
+          var link = getSiteBaseUrl() + "?ref=" + encodeURIComponent(myRef.code);
           var btn = this;
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
           btn.textContent = "✓ Đã copy link";
