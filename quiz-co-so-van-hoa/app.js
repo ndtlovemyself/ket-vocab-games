@@ -2,18 +2,27 @@
  * LMS Của NDT — Cơ Sở Văn Hóa Việt Nam (3 TC - 2026) Interactive Engine
  * Tabs:
  *   1. exam2026  — Thi thử chuẩn đề 2026 (10đ: 15 câu TN 3,0đ + Câu 1 TL 3,0đ + Câu 2 TL 4,0đ)
- *   2. bank      — Ngân hàng toàn bộ câu hỏi trắc nghiệm (4 Chương + 10 Bộ đề gốc + Ôn sai + Tìm kiếm)
- *   3. study     — Tài liệu ôn tập chi tiết 5 chương (18 hình + 11 bảng + Active Recall + Bẫy TN + Đề cương 2026)
- *   4. essays    — 8 Dàn ý Tự luận trọng tâm (Chế độ che/hiện tự nhớ)
+ *   2. mindmaps  — 9 Mind Map minh họa (1 bản Tổng hợp + 8 Chủ đề cốt lõi, zoom Lightbox)
+ *   3. bank      — Ngân hàng toàn bộ câu hỏi trắc nghiệm (4 Chương + 10 Bộ đề gốc + Ôn sai + Tìm kiếm)
+ *   4. study     — Tài liệu ôn tập chi tiết 5 chương (18 hình + 11 bảng + Active Recall + Bẫy TN + Đề cương 2026)
+ *   5. essays    — 8 Dàn ý Tự luận trọng tâm (Chế độ che/hiện tự nhớ)
  */
 (function () {
   "use strict";
 
   var STUDY = window.CSVH_STUDY_DATA;
   var BANK = window.CSVH_QUIZ_DATA;
+  var MINDMAPS = Array.isArray(window.CSVH_MINDMAPS) ? window.CSVH_MINDMAPS : [];
   var PW = window.CSVHPaywall || null;
   var root = document.getElementById("csvh-root");
   if (!STUDY || !BANK || !root) return;
+
+  var VALID_TABS = ["exam2026", "mindmaps", "bank", "study", "essays"];
+  var initialTab = "exam2026";
+  try {
+    var qsTab = new URLSearchParams(window.location.search).get("tab");
+    if (qsTab && VALID_TABS.indexOf(qsTab) >= 0) initialTab = qsTab;
+  } catch (_e) {}
 
   function isCsvhUnlocked() {
     return PW ? PW.isUnlocked() : true;
@@ -134,8 +143,12 @@
   }
 
   var state = {
-    tab: "exam2026",     // "exam2026" | "bank" | "study" | "essays"
+    tab: initialTab,     // "exam2026" | "mindmaps" | "bank" | "study" | "essays"
     shuffleOpts: true,
+    // Mind Maps
+    mmFilter: "all",     // "all" | "overview" | "ch12" | "ch34"
+    mmLightboxIdx: -1,   // -1 closed, else index in MINDMAPS
+    mmZoom: 100,         // 100..200
     // 2026 Official Exam Simulator
     exam2026: null,      // { items, curIdx, answers, essay1, essay2, essay1Text, essay2Text, rubric1, rubric2, submitted, remainSec }
     selEssay1: 0,        // 0 = random
@@ -195,7 +208,7 @@
         '<div class="csvh-logo-ico" aria-hidden="true">🏛️</div>' +
         '<div>' +
           '<div class="csvh-logo-txt">Cơ Sở Văn Hóa Việt Nam</div>' +
-          '<div class="csvh-brand-sub">LMS Của NDT · 3 Tín chỉ (2026) · ' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu TN + 8 Tự luận + Tài liệu chi tiết</div>' +
+          '<div class="csvh-brand-sub">LMS Của NDT · 3 Tín chỉ (2026) · ' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu TN + 8 Tự luận + 9 Mind Map + Tài liệu chi tiết</div>' +
         '</div>' +
       '</div>' +
       '<div class="csvh-top-actions">' +
@@ -232,7 +245,7 @@
       '</div>' +
 
       '<div class="csvh-lock-reason" id="csvh-lock-reason">' +
-        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong> và <strong>tài liệu ôn tập chi tiết 5 chương kèm 18 hình minh họa</strong>.' +
+        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>tài liệu ôn tập chi tiết 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản Tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
       '</div>' +
 
       pendingHtml +
@@ -250,8 +263,8 @@
         '</button>' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
           '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
-          '<strong>✍️ 8 Dàn ý Tự luận trọng tâm (Câu 1 &amp; Câu 2)</strong>' +
-          '<p>Đủ 4 chủ đề Chương 1–2 (3,0đ) &amp; 4 chủ đề Chương 3–4 (4,0đ) chuẩn Mở – Thân – Kết kèm dẫn chứng, có chế độ che nội dung để tự kiểm tra trí nhớ.</p>' +
+          '<strong>✍️ 8 Dàn ý Tự luận + 9 Mind Map minh họa</strong>' +
+          '<p>Đủ 4 chủ đề Chương 1–2 (3,0đ) &amp; 4 chủ đề Chương 3–4 (4,0đ) chuẩn Mở – Thân – Kết, kèm 9 sơ đồ tư duy minh họa vẽ tay màu nước phóng to sắc nét.</p>' +
         '</button>' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
           '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
@@ -272,6 +285,7 @@
   function renderNavTabs() {
     var tabs = [
       { id: "exam2026", title: "📝 Thi thử chuẩn đề 2026", sub: "15 câu TN (3đ) + 2 câu TL (7đ)" },
+      { id: "mindmaps", title: "🗺️ Mind Map (" + MINDMAPS.length + " sơ đồ)", sub: "1 Tổng hợp + 8 Chủ đề cốt lõi" },
       { id: "bank", title: "🎯 Ngân hàng " + BANK.totalQuestions.toLocaleString("vi-VN") + " câu", sub: "4 Chương · 10 Bộ đề · Ôn câu sai" },
       { id: "study", title: "📖 Tài liệu ôn tập chi tiết", sub: "5 Chương · 18 Hình · 11 Bảng · Bẫy TN" },
       { id: "essays", title: "✍️ 8 Dàn ý Tự luận", sub: "Câu 1 (3đ) · Câu 2 (4đ) · Che tự nhớ" }
@@ -440,6 +454,7 @@
         '</div>' +
         '<div class="csvh-toolbar" style="margin-bottom:0;">' +
           '<button type="button" class="csvh-btn primary" id="btn-start-exam2026">🚀 Bắt đầu làm Đề thi chuẩn 2026 (60 phút)</button>' +
+          '<button type="button" class="csvh-btn" id="btn-go-mindmaps">🗺️ Xem ' + MINDMAPS.length + ' Mind Map cốt lõi</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-bank">🎯 Vào luyện toàn bộ ' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-study">📖 Đọc tài liệu ôn tập trước</button>' +
         '</div>' +
@@ -974,6 +989,121 @@
     return '<div class="csvh-pill-row">' + pills + '</div><div class="csvh-panel">' + bodyHtml + '</div>';
   }
 
+  /* ==================== TAB 5: BỘ 9 MIND MAP MINH HỌA ==================== */
+  function openMindmapLightbox(idx) {
+    if (idx < 0 || idx >= MINDMAPS.length) return;
+    state.mmLightboxIdx = idx;
+    state.mmZoom = 100;
+    render();
+  }
+
+  function closeMindmapLightbox() {
+    if (state.mmLightboxIdx < 0) return;
+    state.mmLightboxIdx = -1;
+    state.mmZoom = 100;
+    render();
+  }
+
+  function setMindmapZoom(nextZoom) {
+    state.mmZoom = Math.max(100, Math.min(200, nextZoom));
+    render();
+  }
+
+  function renderMindmapCard(mm, mmIdx, featured) {
+    var tagsHtml = (mm.keywords || []).map(function (kw) {
+      return '<span class="csvh-mm-tag">' + esc(kw) + '</span>';
+    }).join("");
+    var actions = '<button type="button" class="csvh-btn sm primary" data-mm-open="' + mmIdx + '">🔍 Phóng to' + (featured ? " toàn màn hình" : "") + '</button>';
+    if (mm.essayNum) {
+      actions += '<button type="button" class="csvh-btn sm" data-mm-essay="' + mm.essayNum + '">✍️ Dàn ý Tự luận</button>';
+    }
+    if (mm.chapter > 0) {
+      actions += '<button type="button" class="csvh-btn sm" data-drill-ch="' + mm.chapter + '" data-drill-n="25">🎯 Luyện TN Chương ' + mm.chapter + '</button>';
+    }
+    return '<article class="' + (featured ? "csvh-mm-featured" : "csvh-mm-card") + '" data-mm-id="' + esc(mm.id) + '">' +
+      '<div class="csvh-card-head">' +
+        '<span class="csvh-chip ' + (featured ? "teal" : "gold") + '">' + esc(mm.groupLabel) + '</span>' +
+        '<span class="csvh-chip">' + (mm.num === 0 ? "Tổng quan" : "Chủ đề " + mm.num + "/8") + '</span>' +
+      '</div>' +
+      '<h3>' + esc(mm.title) + '</h3>' +
+      '<p class="csvh-card-sub">' + esc(mm.subtitle) + '</p>' +
+      '<button type="button" class="csvh-mm-thumb" data-mm-open="' + mmIdx + '" aria-label="Phóng to ' + esc(mm.title) + '">' +
+        '<img class="csvh-mm-img" src="' + esc(mm.src) + '" alt="' + esc(mm.title) + '" draggable="false" loading="eager" />' +
+        '<span class="csvh-mm-zoom-badge">🔍 Phóng to</span>' +
+      '</button>' +
+      '<div class="csvh-mm-req"><strong>Yêu cầu cần đạt:</strong> ' + esc(mm.requirement) + '</div>' +
+      '<div class="csvh-mm-tags">' + tagsHtml + '</div>' +
+      '<div class="csvh-btn-row">' + actions + '</div>' +
+    '</article>';
+  }
+
+  function renderMindmapsTab() {
+    var filter = state.mmFilter;
+    var filtered = MINDMAPS.map(function (mm, idx) { return { mm: mm, idx: idx }; }).filter(function (item) {
+      if (filter === "all") return true;
+      return item.mm.group === filter;
+    });
+    var ovCount = MINDMAPS.filter(function (m) { return m.group === "overview"; }).length;
+    var ch12Count = MINDMAPS.filter(function (m) { return m.group === "ch12"; }).length;
+    var ch34Count = MINDMAPS.filter(function (m) { return m.group === "ch34"; }).length;
+    var overviewItems = filtered.filter(function (it) { return it.mm.group === "overview"; });
+    var topicItems = filtered.filter(function (it) { return it.mm.group !== "overview"; });
+
+    return '<div class="csvh-panel">' +
+      '<div class="csvh-mm-intro">' +
+        '<div>' +
+          '<h2>🗺️ Bộ Mind Map Cốt Lõi Cơ Sở Văn Hóa Việt Nam</h2>' +
+          '<p class="csvh-card-sub">Bám sát bảng <strong>II. Nội dung ôn tập trọng tâm</strong> (8 chủ đề) &amp; giáo trình chuẩn — bấm vào từng sơ đồ để phóng to tới 200%, xem phím tắt ← / → / Esc.</p>' +
+        '</div>' +
+        '<span class="csvh-chip teal">🛡️ Nội dung học thuật có bảo vệ bản quyền</span>' +
+      '</div>' +
+      '<div class="csvh-toolbar" style="margin-bottom:0;">' +
+        '<button type="button" class="csvh-pill-btn ' + (filter === "all" ? "active" : "") + '" data-mm-filter="all">Tất cả (' + MINDMAPS.length + ')</button>' +
+        '<button type="button" class="csvh-pill-btn ' + (filter === "overview" ? "active" : "") + '" data-mm-filter="overview">🌟 Tổng hợp (' + ovCount + ')</button>' +
+        '<button type="button" class="csvh-pill-btn ' + (filter === "ch12" ? "active" : "") + '" data-mm-filter="ch12">📘 Câu 1 · Ch.1–2 (' + ch12Count + ')</button>' +
+        '<button type="button" class="csvh-pill-btn ' + (filter === "ch34" ? "active" : "") + '" data-mm-filter="ch34">📙 Câu 2 · Ch.3–4 (' + ch34Count + ')</button>' +
+      '</div>' +
+    '</div>' +
+    overviewItems.map(function (it) { return renderMindmapCard(it.mm, it.idx, true); }).join("") +
+    (topicItems.length ? '<div class="csvh-mm-grid">' + topicItems.map(function (it) { return renderMindmapCard(it.mm, it.idx, false); }).join("") + '</div>' : '');
+  }
+
+  function renderMindmapLightbox() {
+    var idx = state.mmLightboxIdx;
+    if (idx < 0 || idx >= MINDMAPS.length) return "";
+    var mm = MINDMAPS[idx];
+    var zoom = state.mmZoom;
+    var zoomedCls = zoom > 100 ? " zoomed" : "";
+    var imgStyle = zoom === 100 ? "" : "width:" + zoom + "%;min-width:" + (zoom * 11) + "px;";
+    return '<div class="csvh-mm-lightbox" id="csvh-mm-lightbox" role="dialog" aria-modal="true" aria-label="' + esc(mm.title) + '">' +
+      '<div class="csvh-mm-lb-dialog">' +
+        '<div class="csvh-mm-lb-head">' +
+          '<div class="csvh-mm-lb-title">' +
+            '<strong>' + esc(mm.title) + '</strong>' +
+            '<span>' + esc(mm.groupLabel) + ' · Sơ đồ ' + (idx + 1) + ' / ' + MINDMAPS.length + ' · Phóng to: ' + zoom + '%</span>' +
+          '</div>' +
+          '<div class="csvh-mm-lb-controls">' +
+            '<button type="button" class="csvh-mm-lb-btn" id="mm-zoom-out"' + (zoom <= 100 ? " disabled" : "") + '>−</button>' +
+            '<button type="button" class="csvh-mm-lb-btn ' + (zoom === 100 ? "active" : "") + '" data-mm-zoom="100">100%</button>' +
+            '<button type="button" class="csvh-mm-lb-btn ' + (zoom === 150 ? "active" : "") + '" data-mm-zoom="150">150%</button>' +
+            '<button type="button" class="csvh-mm-lb-btn ' + (zoom === 200 ? "active" : "") + '" data-mm-zoom="200">200%</button>' +
+            '<button type="button" class="csvh-mm-lb-btn" id="mm-zoom-in"' + (zoom >= 200 ? " disabled" : "") + '>+</button>' +
+            '<button type="button" class="csvh-mm-lb-btn" id="mm-prev"' + (idx === 0 ? " disabled" : "") + '>← Trước</button>' +
+            '<button type="button" class="csvh-mm-lb-btn" id="mm-next"' + (idx >= MINDMAPS.length - 1 ? " disabled" : "") + '>Sau →</button>' +
+            '<button type="button" class="csvh-mm-lb-btn" id="mm-close">✕ Đóng</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="csvh-mm-lb-stage' + zoomedCls + '">' +
+          '<img class="csvh-mm-lb-img" src="' + esc(mm.src) + '" alt="' + esc(mm.title) + '" draggable="false" style="' + imgStyle + '" />' +
+        '</div>' +
+        '<div class="csvh-mm-lb-foot">' +
+          '<span><strong>Yêu cầu:</strong> ' + esc(mm.requirement) + '</span>' +
+          '<span>Phím tắt: ← / → chuyển sơ đồ · + / − phóng to · Esc đóng</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   /* ==================== TAB 4: 8 DÀN Ý TỰ LUẬN TRỌNG TÂM ==================== */
   function renderEssaysTab() {
     var list = STUDY.essayTopics.filter(function (e) {
@@ -993,10 +1123,14 @@
     '</div>' +
     list.map(function (e) {
       var mCls = state.essayMaskMode ? " masked" : "";
-      return '<article class="csvh-essay-card">' +
+      var hasMm = MINDMAPS.some(function (m) { return m.essayNum === e.num; });
+      return '<article class="csvh-essay-card" id="csvh-essay-card-' + e.num + '">' +
         '<div class="csvh-card-head">' +
           '<span class="csvh-chip gold">' + esc(e.groupLabel) + '</span>' +
-          '<button type="button" class="csvh-btn sm" data-practice-essay="' + e.num + '" data-essay-group="' + e.group + '">📝 Thi thử với câu này</button>' +
+          '<div class="csvh-top-actions">' +
+            (hasMm ? '<button type="button" class="csvh-btn sm primary" data-open-mm-topic="' + e.num + '">🗺️ Xem Mind Map</button>' : '') +
+            '<button type="button" class="csvh-btn sm" data-practice-essay="' + e.num + '" data-essay-group="' + e.group + '">📝 Thi thử với câu này</button>' +
+          '</div>' +
         '</div>' +
         '<h3 style="margin-top:0.45rem;font-size:1.06rem;">Chủ đề ' + e.num + ': ' + esc(e.title) + '</h3>' +
         (e.requirement ? '<p class="csvh-card-sub" style="margin-top:0.25rem;"><strong>Yêu cầu cần đạt:</strong> ' + esc(e.requirement) + '</p>' : '') +
@@ -1013,17 +1147,22 @@
   function render() {
     if (!isCsvhUnlocked()) {
       stopTimer();
+      state.mmLightboxIdx = -1;
+      document.body.style.overflow = "";
       root.innerHTML = renderTopbar() + renderLockedGate();
       bindEvents();
       return;
     }
     var content = "";
     if (state.tab === "exam2026") content = renderExam2026Tab();
+    else if (state.tab === "mindmaps") content = renderMindmapsTab();
     else if (state.tab === "bank") content = renderBankTab();
     else if (state.tab === "study") content = renderStudyTab();
     else content = renderEssaysTab();
 
-    root.innerHTML = renderTopbar() + renderNavTabs() + content;
+    var lbHtml = state.mmLightboxIdx >= 0 ? renderMindmapLightbox() : "";
+    document.body.style.overflow = state.mmLightboxIdx >= 0 ? "hidden" : "";
+    root.innerHTML = renderTopbar() + renderNavTabs() + content + lbHtml;
     bindEvents();
   }
 
@@ -1080,6 +1219,8 @@
     if (btnStart26) btnStart26.addEventListener("click", startOfficialExam2026);
     var btnNew26 = root.querySelector("#btn-new-exam2026");
     if (btnNew26) btnNew26.addEventListener("click", startOfficialExam2026);
+    var btnGoMindmaps = root.querySelector("#btn-go-mindmaps");
+    if (btnGoMindmaps) btnGoMindmaps.addEventListener("click", function () { state.tab = "mindmaps"; render(); });
     var btnGoBank = root.querySelector("#btn-go-bank");
     if (btnGoBank) btnGoBank.addEventListener("click", function () { state.tab = "bank"; render(); });
     var btnGoStudy = root.querySelector("#btn-go-study");
@@ -1258,6 +1399,48 @@
       });
     });
 
+    // Mind Map tab & Lightbox events
+    root.querySelectorAll("[data-mm-filter]").forEach(function (b) {
+      b.addEventListener("click", function () { state.mmFilter = b.getAttribute("data-mm-filter"); render(); });
+    });
+    root.querySelectorAll("[data-mm-open]").forEach(function (b) {
+      b.addEventListener("click", function () { openMindmapLightbox(Number(b.getAttribute("data-mm-open"))); });
+    });
+    root.querySelectorAll("[data-mm-essay]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var num = Number(b.getAttribute("data-mm-essay"));
+        state.tab = "essays";
+        state.essayFilter = "all";
+        render();
+        var card = document.getElementById("csvh-essay-card-" + num);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    root.querySelectorAll("[data-open-mm-topic]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var topicNum = Number(b.getAttribute("data-open-mm-topic"));
+        var idx = MINDMAPS.findIndex(function (m) { return m.essayNum === topicNum; });
+        if (idx >= 0) openMindmapLightbox(idx);
+      });
+    });
+    var mmLb = root.querySelector("#csvh-mm-lightbox");
+    if (mmLb) {
+      mmLb.addEventListener("click", function (ev) { if (ev.target === mmLb) closeMindmapLightbox(); });
+    }
+    var mmClose = root.querySelector("#mm-close");
+    if (mmClose) mmClose.addEventListener("click", closeMindmapLightbox);
+    var mmPrev = root.querySelector("#mm-prev");
+    if (mmPrev) mmPrev.addEventListener("click", function () { if (state.mmLightboxIdx > 0) openMindmapLightbox(state.mmLightboxIdx - 1); });
+    var mmNext = root.querySelector("#mm-next");
+    if (mmNext) mmNext.addEventListener("click", function () { if (state.mmLightboxIdx < MINDMAPS.length - 1) openMindmapLightbox(state.mmLightboxIdx + 1); });
+    var mmZoomIn = root.querySelector("#mm-zoom-in");
+    if (mmZoomIn) mmZoomIn.addEventListener("click", function () { setMindmapZoom(state.mmZoom + 25); });
+    var mmZoomOut = root.querySelector("#mm-zoom-out");
+    if (mmZoomOut) mmZoomOut.addEventListener("click", function () { setMindmapZoom(state.mmZoom - 25); });
+    root.querySelectorAll("[data-mm-zoom]").forEach(function (b) {
+      b.addEventListener("click", function () { setMindmapZoom(Number(b.getAttribute("data-mm-zoom")) || 100); });
+    });
+
     // Essay tab events
     root.querySelectorAll("[data-ef]").forEach(function (b) {
       b.addEventListener("click", function () { state.essayFilter = b.getAttribute("data-ef"); render(); });
@@ -1278,11 +1461,20 @@
     });
   }
 
-  // Keyboard shortcuts for fast quiz navigation (disabled while locked or typing inside input/textarea)
+  // Keyboard shortcuts for fast quiz & mindmap navigation (disabled while locked or typing inside input/textarea)
   document.addEventListener("keydown", function (e) {
     if (!isCsvhUnlocked()) return;
     var tag = (e.target && e.target.tagName || "").toUpperCase();
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (state.mmLightboxIdx >= 0) {
+      if (e.key === "Escape") { e.preventDefault(); closeMindmapLightbox(); }
+      else if (e.key === "ArrowLeft" && state.mmLightboxIdx > 0) { e.preventDefault(); openMindmapLightbox(state.mmLightboxIdx - 1); }
+      else if (e.key === "ArrowRight" && state.mmLightboxIdx < MINDMAPS.length - 1) { e.preventDefault(); openMindmapLightbox(state.mmLightboxIdx + 1); }
+      else if (e.key === "+" || e.key === "=") { e.preventDefault(); setMindmapZoom(state.mmZoom + 25); }
+      else if (e.key === "-") { e.preventDefault(); setMindmapZoom(state.mmZoom - 25); }
+      else if (e.key === "0") { e.preventDefault(); setMindmapZoom(100); }
+      return;
+    }
     if (state.tab === "bank" && state.bankSub === "session" && state.session) {
       var s = state.session;
       var cur = s.items[s.curIdx];
