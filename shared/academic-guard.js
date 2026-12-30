@@ -63,7 +63,8 @@
   var _preemptiveMetaActive = false;
   var _lastPrintScreenMs = 0;
   var _lastTouchStrikeMs = 0;
-  var _recentMultiTouchAt = 0;
+  var _recentThreeFingerAt = 0;
+  var _initialDpr = Number(window.devicePixelRatio) || 1;
   var _lastVolDownAt = 0;
   var _lastVolUpAt = 0;
   var _lastMobileWidth = window.innerWidth || 0;
@@ -696,13 +697,30 @@
     }
   }
 
+  function isViewportZoomed() {
+    try {
+      if (window.visualViewport && Number(window.visualViewport.scale) > 1.02) return true;
+    } catch (_e) {}
+    return false;
+  }
+
   function startDevToolsWatchdog() {
     if (!isGuardEnabled || _devToolsTimer) return;
     _devToolsTimer = setInterval(function () {
       if (isAdminUser()) return;
-      if (window.innerWidth < 768 || window.outerWidth <= 0) return;
-      var wDiff = window.outerWidth - window.innerWidth;
-      var hDiff = window.outerHeight - window.innerHeight;
+      if (isViewportZoomed()) return;
+      if (Math.abs((Number(window.devicePixelRatio) || 1) - _initialDpr) > 0.05) return;
+      var iw = window.innerWidth || 0;
+      var ih = window.innerHeight || 0;
+      var ow = window.outerWidth || 0;
+      var oh = window.outerHeight || 0;
+      if (iw < 768 || ow <= 0 || ih <= 0 || oh <= 0) return;
+      var wRatio = ow / iw;
+      var hRatio = oh / ih;
+      // Browser zoom shrinks BOTH width & height proportionally; docked DevTools shrinks only one axis
+      if (wRatio > 1.06 && hRatio > 1.06 && Math.abs(wRatio - hRatio) <= 0.30) return;
+      var wDiff = ow - iw;
+      var hDiff = oh - ih;
       if (wDiff > 190 || hDiff > 190) {
         var now = Date.now();
         if (now - _lastDevToolsLogMs >= 15000) {
@@ -767,7 +785,7 @@
       if (!touches || touches.length < 2) return false;
       for (var i = 0; i < touches.length; i++) {
         var t = touches[i];
-        if (Number(t.radiusX) >= 38 || Number(t.radiusY) >= 38) return true;
+        if (Number(t.radiusX) >= 50 || Number(t.radiusY) >= 50) return true;
       }
       return false;
     }
@@ -785,19 +803,23 @@
 
     function handleMobileCaptureGesture(e) {
       _hadFocus = true;
-      if (e.touches && e.touches.length >= 2) {
-        _recentMultiTouchAt = Date.now();
+      var isThreeOrMore = Boolean(e.touches && e.touches.length >= 3);
+      if (isViewportZoomed() && !isThreeOrMore) return;
+      var isPalm = isPalmSwipeTouch(e.touches);
+      if (isThreeOrMore || isPalm) {
+        _recentThreeFingerAt = Date.now();
       }
-      if (!e.touches || (e.touches.length < 3 && !isPalmSwipeTouch(e.touches))) return;
+      if (!e.touches || (!isThreeOrMore && !isPalm)) return;
       triggerMobileCaptureWhiteout("Phát hiện thao tác chụp màn hình trên điện thoại. Nội dung đã chuyển trắng xóa để bảo vệ bản quyền.");
     }
 
     function handleMobileTouchCancel(e) {
-      var multi = (Date.now() - _recentMultiTouchAt <= 900) ||
-        Boolean(e.touches && e.touches.length >= 2) ||
+      if (isViewportZoomed()) return;
+      var captureGesture = (Date.now() - _recentThreeFingerAt <= 900) ||
+        Boolean(e.touches && e.touches.length >= 3) ||
         isPalmSwipeTouch(e.touches);
-      if (!multi) return;
-      _recentMultiTouchAt = 0;
+      if (!captureGesture) return;
+      _recentThreeFingerAt = 0;
       triggerMobileCaptureWhiteout("Phát hiện cử chỉ chụp màn hình trên điện thoại (vuốt 3 ngón / quét lòng bàn tay). Nội dung đã chuyển trắng xóa.");
     }
 
@@ -874,8 +896,9 @@
         return;
       }
 
-      // Zalo PC (Ctrl+Alt+A/S/P/D/PrtSc), Edge/Firefox Capture (Ctrl+Shift+S/X), Win+Shift+S, Cmd+Shift+3/4/5
-      if ((e.metaKey && shift) ||
+      // Zalo PC (Ctrl+Alt+A/S/P/D/PrtSc), Edge/Firefox Capture (Ctrl+Shift+S/X), Win+Shift+S, Cmd+Shift+3/4/5 (allow Mac zoom shortcuts)
+      var isZoomKey = key === "+" || key === "=" || key === "-" || key === "_" || key === "0";
+      if ((e.metaKey && shift && !isZoomKey) ||
           (ctrl && shift && (key === "s" || key === "x")) ||
           (e.ctrlKey && e.altKey && (key === "a" || key === "s" || key === "p" || key === "d" || key === "printscreen"))) {
         e.preventDefault();
@@ -987,6 +1010,7 @@
 
     window.addEventListener("resize", function () {
       if (!IS_TOUCH_MOBILE) return;
+      if (isViewportZoomed()) return;
       var w = window.innerWidth || 0;
       if (Date.now() <= _orientationGraceUntil || isEditableTarget(document.activeElement)) {
         if (w > 0) _lastMobileWidth = w;

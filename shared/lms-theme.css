@@ -116,6 +116,105 @@
   color: var(--green);
 }
 
+/* Text Size (Font Scale) Control — Fixed px sizing so controls stay compact at 150% */
+html[data-font-scale] .lms-theme-btn {
+  font-size: 12px;
+  padding: 6px 11px;
+  min-height: 30px;
+}
+
+.lms-font-ctrl {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.lms-font-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--ff-body);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  min-height: 30px;
+  padding: 0 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.lms-font-btn + .lms-font-btn {
+  border-left: 1px solid var(--line);
+}
+
+.lms-font-btn:hover:not(:disabled) {
+  background: var(--mint-soft);
+  color: var(--green);
+}
+
+.lms-font-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.lms-font-val {
+  min-width: 44px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-size: 11.5px;
+  padding: 0 7px;
+}
+
+.lms-font-ctrl.is-scaled {
+  border-color: var(--mint);
+}
+
+.lms-font-ctrl.is-scaled .lms-font-val {
+  background: var(--mint-soft);
+  color: var(--green);
+}
+
+html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) body {
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 520px) {
+  html[data-font-scale] .lms-theme-btn {
+    font-size: 11.5px;
+    padding: 5px 9px;
+    min-height: 28px;
+  }
+  .lms-font-btn {
+    font-size: 11.5px;
+    min-height: 28px;
+    padding: 0 6px;
+  }
+  .lms-font-val {
+    min-width: 39px;
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .csvh-btn,
+  html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .ac-btn,
+  html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .tr-btn,
+  html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .lt-btn,
+  html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .sp-btn,
+  html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .tq-btn,
+  html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .csvh-tab {
+    white-space: normal;
+    text-align: center;
+    max-width: 100%;
+  }
+}
+
 /* ===== Shared Editorial Overrides for Learning Apps, Admin & CTV ===== */
 html[data-lms-editorial="1"] {
   --bg: var(--page);
