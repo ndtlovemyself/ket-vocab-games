@@ -1330,6 +1330,71 @@ body {
   flex-shrink: 0;
 }
 
+/* Syllabus 2026-2027 Detailed View */
+.csvh-syl-banner {
+  padding: 1rem 1.15rem;
+  border-radius: 15px;
+  border: 1px solid rgba(13, 148, 136, 0.38);
+  background: linear-gradient(135deg, rgba(0, 70, 70, 0.07), rgba(13, 148, 136, 0.09));
+  margin-bottom: 1rem;
+}
+:root[data-theme="dark"] .csvh-syl-banner {
+  border-color: rgba(94, 234, 212, 0.32);
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.16), rgba(0, 70, 70, 0.22));
+}
+.csvh-syl-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+.csvh-syl-notes {
+  margin: 0.45rem 0 0 1.1rem;
+  display: grid;
+  gap: 0.28rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-soft, #1E293B);
+}
+:root[data-theme="dark"] .csvh-syl-notes { color: #D8E6E4; }
+
+.csvh-syl-chapter {
+  border: 1px solid var(--line, #D7E0DE);
+  border-radius: 15px;
+  padding: 0.95rem 1.1rem;
+  margin-bottom: 0.95rem;
+  background: var(--page, #F7F5EF);
+}
+.csvh-syl-ch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1.5px solid rgba(13, 148, 136, 0.25);
+}
+.csvh-syl-ch-head h3 {
+  margin: 0;
+}
+.csvh-syl-num {
+  font-weight: 700;
+  color: var(--ink, #0F172A);
+  margin: 0.4rem 0 0.22rem;
+}
+:root[data-theme="dark"] .csvh-syl-num { color: #EAF2F1; }
+.csvh-syl-dash {
+  margin-left: 0.85rem;
+  padding-left: 0.55rem;
+  border-left: 2px solid rgba(13, 148, 136, 0.28);
+}
+.csvh-syl-plus {
+  margin-left: 1.65rem;
+  font-size: 0.87rem;
+}
+
 @media (max-width: 960px) {
   .csvh-nav-tabs { grid-template-columns: repeat(2, 1fr); }
   .csvh-nav-tab:last-child:nth-child(odd) { grid-column: 1 / -1; }

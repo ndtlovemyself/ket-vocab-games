@@ -18,10 +18,15 @@
   if (!STUDY || !BANK || !root) return;
 
   var VALID_TABS = ["exam2026", "mindmaps", "bank", "study", "essays"];
+  var VALID_STUDY_CH = ["study-ch1", "study-ch2", "study-ch3", "study-ch4", "study-ch5", "traps", "syllabus2026"];
   var initialTab = "exam2026";
+  var initialStudyCh = "study-ch1";
   try {
-    var qsTab = new URLSearchParams(window.location.search).get("tab");
+    var qs = new URLSearchParams(window.location.search);
+    var qsTab = qs.get("tab");
+    var qsCh = qs.get("ch");
     if (qsTab && VALID_TABS.indexOf(qsTab) >= 0) initialTab = qsTab;
+    if (qsCh && VALID_STUDY_CH.indexOf(qsCh) >= 0) initialStudyCh = qsCh;
   } catch (_e) {}
 
   function isCsvhUnlocked() {
@@ -162,8 +167,9 @@
     searchShowAns: true,
     searchPage: 1,
     // Study Reader
-    studyCh: "study-ch1", // "study-ch1".."study-ch5" | "traps" | "syllabus2026"
+    studyCh: initialStudyCh, // "study-ch1".."study-ch5" | "traps" | "syllabus2026"
     studySearch: "",
+    sylSearch: "",
     // Essays
     essayFilter: "all",
     essayMaskMode: false,
@@ -245,7 +251,7 @@
       '</div>' +
 
       '<div class="csvh-lock-reason" id="csvh-lock-reason">' +
-        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>tài liệu ôn tập chi tiết 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản Tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
+        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản Tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
       '</div>' +
 
       pendingHtml +
@@ -455,6 +461,7 @@
         '<div class="csvh-toolbar" style="margin-bottom:0;">' +
           '<button type="button" class="csvh-btn primary" id="btn-start-exam2026">🚀 Bắt đầu làm Đề thi chuẩn 2026 (60 phút)</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-mindmaps">🗺️ Xem ' + MINDMAPS.length + ' Mind Map cốt lõi</button>' +
+          '<button type="button" class="csvh-btn" id="btn-go-syllabus2026">📑 Đề cương 2026–2027 (Mới)</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-bank">🎯 Vào luyện toàn bộ ' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-study">📖 Đọc tài liệu ôn tập trước</button>' +
         '</div>' +
@@ -907,7 +914,7 @@
       return '<button type="button" class="csvh-pill-btn ' + (state.studyCh === c.id ? "active" : "") + '" data-study-ch="' + c.id + '">Phần ' + c.num + ': ' + esc(c.title.replace(/^\d+\.\s*/, "")) + '</button>';
     }).join("") +
       '<button type="button" class="csvh-pill-btn ' + (state.studyCh === "traps" ? "active" : "") + '" data-study-ch="traps">⚠️ Bẫy trắc nghiệm &amp; Mẹo thi</button>' +
-      '<button type="button" class="csvh-pill-btn ' + (state.studyCh === "syllabus2026" ? "active" : "") + '" data-study-ch="syllabus2026">📑 Đề cương 3 TC (2026)</button>';
+      '<button type="button" class="csvh-pill-btn ' + (state.studyCh === "syllabus2026" ? "active" : "") + '" data-study-ch="syllabus2026">📑 Đề cương 2026–2027 (Mới)</button>';
 
     var bodyHtml = "";
     if (state.studyCh === "traps") {
@@ -922,16 +929,65 @@
         STUDY.essayPrinciples.map(function (p) { return '<p>• ' + renderRuns(p.runs) + '</p>'; }).join("") +
       '</article>';
     } else if (state.studyCh === "syllabus2026") {
+      var meta = STUDY.syllabus2026Meta || {};
+      var sylKw = state.sylSearch.trim().toLowerCase();
+      var notesHtml = Array.isArray(meta.scopeNotes) && meta.scopeNotes.length
+        ? '<ul class="csvh-syl-notes">' + meta.scopeNotes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("") + '</ul>'
+        : "";
+      var chaptersHtml = STUDY.syllabus2026.map(function (sc) {
+        var visibleItems = sc.items.filter(function (it) {
+          if (!sylKw) return true;
+          return it.toLowerCase().indexOf(sylKw) >= 0 || sc.title.toLowerCase().indexOf(sylKw) >= 0;
+        });
+        if (sylKw && !visibleItems.length) return "";
+        var itemsHtml = visibleItems.map(function (it) {
+          if (/^Nội dung/i.test(it)) return '<h4>' + esc(it) + '</h4>';
+          if (/^\+\s*/.test(it)) return '<p class="csvh-syl-plus">' + esc(it) + '</p>';
+          if (/^-\s*/.test(it)) return '<p class="csvh-syl-dash">' + esc(it) + '</p>';
+          if (/^\d+(\.\d+)*\./.test(it)) return '<p class="csvh-syl-num">' + esc(it) + '</p>';
+          return '<p style="margin-left:0.5rem;">' + esc(it) + '</p>';
+        }).join("");
+        return '<section class="csvh-syl-chapter">' +
+          '<div class="csvh-syl-ch-head">' +
+            '<h3>' + esc(sc.title) + '</h3>' +
+            '<button type="button" class="csvh-btn sm primary" data-drill-ch="' + Math.min(4, sc.num) + '" data-drill-n="25">🎯 Luyện TN Chương ' + sc.num + '</button>' +
+          '</div>' +
+          itemsHtml +
+        '</section>';
+      }).join("");
+      var tablesHtml = Array.isArray(meta.tables)
+        ? meta.tables.map(function (tb) {
+            if (sylKw) {
+              var tbText = (tb.title + " " + tb.rows.map(function (r) { return r.join(" "); }).join(" ")).toLowerCase();
+              if (tbText.indexOf(sylKw) < 0) return "";
+            }
+            var head = tb.rows[0] || [];
+            var rows = tb.rows.slice(1);
+            return '<h3>' + esc(tb.title) + '</h3>' +
+              '<div class="csvh-table-wrap"><table class="csvh-table"><thead><tr>' +
+              head.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join("") +
+              '</tr></thead><tbody>' +
+              rows.map(function (r) {
+                return '<tr>' + r.map(function (c, ci) { return '<td>' + (ci === 0 ? '<strong>' + esc(c) + '</strong>' : esc(c)) + '</td>'; }).join("") + '</tr>';
+              }).join("") +
+              '</tbody></table></div>';
+          }).join("")
+        : "";
       bodyHtml = '<article class="csvh-study-article">' +
-        '<h2>📑 Đề cương ôn tập Học phần Cơ Sở Văn Hóa Việt Nam (3 Tín chỉ — 2026)</h2>' +
-        '<p><strong>Cấu trúc đề thi:</strong> (1) Trắc nghiệm <strong>3,0 điểm</strong> (15 câu × 0,2đ); (2) Tự luận: <strong>Câu 1 (3,0đ)</strong> nội dung Chương 1 &amp; 2, <strong>Câu 2 (4,0đ)</strong> nội dung Chương 3 &amp; 4.</p>' +
-        STUDY.syllabus2026.map(function (sc) {
-          return '<h3>' + esc(sc.title) + '</h3>' +
-            sc.items.map(function (it) {
-              var isHeading = /^Nội dung/i.test(it);
-              return isHeading ? '<h4>' + esc(it) + '</h4>' : '<p style="margin-left:0.8rem;">• ' + esc(it) + '</p>';
-            }).join("");
-        }).join("") +
+        '<div class="csvh-syl-banner">' +
+          '<div class="csvh-syl-banner-head">' +
+            '<span class="csvh-chip teal">' + esc(meta.year || "Năm học 2026 – 2027") + '</span>' +
+            '<span class="csvh-chip gold">' + esc(meta.badge || "Mới cập nhật") + '</span>' +
+          '</div>' +
+          '<p style="margin-bottom:0.25rem;"><strong>Cấu trúc đề thi (3 TC):</strong> (1) Trắc nghiệm <strong>3,0 điểm</strong> (15 câu × 0,2đ); (2) Tự luận: <strong>Câu 1 (3,0đ)</strong> nội dung Chương 1 &amp; 2, <strong>Câu 2 (4,0đ)</strong> nội dung Chương 3 &amp; 4.</p>' +
+          notesHtml +
+        '</div>' +
+        '<div class="csvh-toolbar">' +
+          '<input type="search" id="inp-syl-search" class="csvh-input" style="flex:1;min-width:220px;" value="' + esc(state.sylSearch) + '" placeholder="Tìm nhanh trong đề cương 2026–2027 (vd: 365,25, Luy Lâu, I-nê-khu, Can Chi, 9 ngày lễ...)" />' +
+        '</div>' +
+        '<h2>📑 Đề cương ôn tập Học phần Cơ Sở Văn Hóa Việt Nam (' + esc(meta.year || "2026 – 2027") + ')</h2>' +
+        (chaptersHtml || '<p class="csvh-card-sub">Không tìm thấy mục đề cương khớp từ khóa.</p>') +
+        tablesHtml +
         '<h3>Tài liệu học tập chính thức</h3>' +
         STUDY.examFormat2026.textbooks.map(function (tb) { return '<p>• ' + esc(tb) + '</p>'; }).join("") +
       '</article>';
@@ -1221,6 +1277,8 @@
     if (btnNew26) btnNew26.addEventListener("click", startOfficialExam2026);
     var btnGoMindmaps = root.querySelector("#btn-go-mindmaps");
     if (btnGoMindmaps) btnGoMindmaps.addEventListener("click", function () { state.tab = "mindmaps"; render(); });
+    var btnGoSyl = root.querySelector("#btn-go-syllabus2026");
+    if (btnGoSyl) btnGoSyl.addEventListener("click", function () { state.tab = "study"; state.studyCh = "syllabus2026"; state.sylSearch = ""; render(); });
     var btnGoBank = root.querySelector("#btn-go-bank");
     if (btnGoBank) btnGoBank.addEventListener("click", function () { state.tab = "bank"; render(); });
     var btnGoStudy = root.querySelector("#btn-go-study");
@@ -1392,6 +1450,8 @@
     });
     var inpSt = root.querySelector("#inp-study-search");
     if (inpSt) inpSt.addEventListener("input", function () { state.studySearch = inpSt.value; render(); var n = document.getElementById("inp-study-search"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+    var inpSyl = root.querySelector("#inp-syl-search");
+    if (inpSyl) inpSyl.addEventListener("input", function () { state.sylSearch = inpSyl.value; render(); var n = document.getElementById("inp-syl-search"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
     root.querySelectorAll("[data-recall-key]").forEach(function (cb) {
       cb.addEventListener("change", function () {
         store.recallDone[cb.getAttribute("data-recall-key")] = cb.checked;
