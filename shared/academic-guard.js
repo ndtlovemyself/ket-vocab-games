@@ -54,6 +54,7 @@
 
   var isGuardEnabled = document.documentElement.getAttribute("data-academic-guard") === "1";
   var IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+  var IS_TOUCH_MOBILE = Boolean(("ontouchstart" in window) || (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "")));
   var _toastTimer = null;
   var _curtainTimer = null;
   var _whiteoutTimer = null;
@@ -62,6 +63,11 @@
   var _preemptiveMetaActive = false;
   var _lastPrintScreenMs = 0;
   var _lastTouchStrikeMs = 0;
+  var _recentMultiTouchAt = 0;
+  var _lastVolDownAt = 0;
+  var _lastVolUpAt = 0;
+  var _lastMobileWidth = window.innerWidth || 0;
+  var _orientationGraceUntil = 0;
   var _curtainActive = false;
   var _cooldownTimer = null;
   var _cooldownUntil = 0;
@@ -565,6 +571,23 @@
           navigator.getDisplayMedia = blockedFn;
         }
       }
+      if (typeof HTMLCanvasElement !== "undefined" && HTMLCanvasElement.prototype && typeof HTMLCanvasElement.prototype.captureStream === "function") {
+        var blockedCanvasCapture = function () {
+          incrementStrike("screen_record");
+          showCurtain("Phát hiện yêu cầu ghi hình canvas. Nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 4500, 2500);
+          showToast("🛡️ Không cho phép ghi hình nội dung học thuật.");
+          throw new DOMException("Canvas capture is disabled on LMS Của NDT academic pages.", "NotAllowedError");
+        };
+        try {
+          Object.defineProperty(HTMLCanvasElement.prototype, "captureStream", {
+            value: blockedCanvasCapture,
+            configurable: false,
+            writable: false
+          });
+        } catch (_e3) {
+          HTMLCanvasElement.prototype.captureStream = blockedCanvasCapture;
+        }
+      }
     } catch (_e) {}
   }
 
@@ -744,26 +767,44 @@
       if (!touches || touches.length < 2) return false;
       for (var i = 0; i < touches.length; i++) {
         var t = touches[i];
-        if (Number(t.radiusX) >= 45 || Number(t.radiusY) >= 45) return true;
+        if (Number(t.radiusX) >= 38 || Number(t.radiusY) >= 38) return true;
       }
       return false;
     }
 
-    function handleMobileCaptureGesture(e) {
-      if (!e.touches || (e.touches.length < 3 && !isPalmSwipeTouch(e.touches))) return;
+    function triggerMobileCaptureWhiteout(msg) {
       engageWhiteout(1800);
       var now = Date.now();
       if (now - _lastTouchStrikeMs >= 450) {
         _lastTouchStrikeMs = now;
         incrementStrike("shortcut");
       }
-      showCurtain("Phát hiện thao tác chụp màn hình trên điện thoại. Nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 3500, 1800);
+      showCurtain(msg || "Phát hiện thao tác chụp màn hình trên điện thoại. Nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 3500, 1800);
       showToast("🛡️ Không cho phép chụp màn hình nội dung học thuật.");
     }
 
-    // Mobile 3-finger & Samsung palm-swipe screenshot gesture trap
+    function handleMobileCaptureGesture(e) {
+      _hadFocus = true;
+      if (e.touches && e.touches.length >= 2) {
+        _recentMultiTouchAt = Date.now();
+      }
+      if (!e.touches || (e.touches.length < 3 && !isPalmSwipeTouch(e.touches))) return;
+      triggerMobileCaptureWhiteout("Phát hiện thao tác chụp màn hình trên điện thoại. Nội dung đã chuyển trắng xóa để bảo vệ bản quyền.");
+    }
+
+    function handleMobileTouchCancel(e) {
+      var multi = (Date.now() - _recentMultiTouchAt <= 900) ||
+        Boolean(e.touches && e.touches.length >= 2) ||
+        isPalmSwipeTouch(e.touches);
+      if (!multi) return;
+      _recentMultiTouchAt = 0;
+      triggerMobileCaptureWhiteout("Phát hiện cử chỉ chụp màn hình trên điện thoại (vuốt 3 ngón / quét lòng bàn tay). Nội dung đã chuyển trắng xóa.");
+    }
+
+    // Mobile 3-finger, palm-swipe & OS-preempted touchcancel screenshot trap
     document.addEventListener("touchstart", handleMobileCaptureGesture, { passive: true });
     document.addEventListener("touchmove", handleMobileCaptureGesture, { passive: true });
+    document.addEventListener("touchcancel", handleMobileTouchCancel, { passive: true });
 
     function clearPreemptiveMeta() {
       _preemptiveMetaActive = false;
@@ -794,19 +835,42 @@
         return;
       }
 
-      // PrintScreen / Alt+PrintScreen (Windows/Linux) — dedupe rapid keydown+keyup pair within 180ms
-      if (key === "printscreen" || code === 44 || codeStr === "PrintScreen") {
+      // PrintScreen / Alt+PrintScreen / Android WebView Snapshot / Print keys — dedupe rapid keydown+keyup pair within 180ms
+      if (key === "printscreen" || code === 44 || codeStr === "PrintScreen" ||
+          key === "snapshot" || codeStr === "Snapshot" || key === "print" || codeStr === "Print") {
         e.preventDefault();
         clearPreemptiveMeta();
-        engageWhiteout(1600);
+        engageWhiteout(1800);
         var nowPrt = Date.now();
         if (nowPrt - _lastPrintScreenMs >= 180) {
           _lastPrintScreenMs = nowPrt;
           incrementStrike("printscreen");
         }
         overwriteClipboardWarning("Nội dung học thuật LMS Của NDT không cho phép chụp màn hình.");
-        showCurtain("Phát hiện phím chụp màn hình (PrintScreen). Toàn bộ nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 3500, 1600);
+        showCurtain("Phát hiện phím chụp màn hình (PrintScreen / Snapshot). Toàn bộ nội dung đã chuyển trắng xóa để bảo vệ bản quyền.", 3500, 1800);
         showToast("🛡️ Không cho phép chụp màn hình nội dung học thuật.");
+        return;
+      }
+
+      // Android WebView hardware VolumeDown + VolumeUp combo within 400ms (single volume press still works for Listening)
+      if (IS_TOUCH_MOBILE && (key === "audiovolumedown" || codeStr === "VolumeDown")) {
+        var nowVd = Date.now();
+        _lastVolDownAt = nowVd;
+        if (nowVd - _lastVolUpAt <= 400) {
+          _lastVolUpAt = 0;
+          _lastVolDownAt = 0;
+          triggerMobileCaptureWhiteout("Phát hiện tổ hợp phím chụp màn hình trên thiết bị di động. Nội dung đã chuyển trắng xóa.");
+        }
+        return;
+      }
+      if (IS_TOUCH_MOBILE && (key === "audiovolumeup" || codeStr === "VolumeUp")) {
+        var nowVu = Date.now();
+        _lastVolUpAt = nowVu;
+        if (nowVu - _lastVolDownAt <= 400) {
+          _lastVolUpAt = 0;
+          _lastVolDownAt = 0;
+          triggerMobileCaptureWhiteout("Phát hiện tổ hợp phím chụp màn hình trên thiết bị di động. Nội dung đã chuyển trắng xóa.");
+        }
         return;
       }
 
@@ -908,11 +972,31 @@
     window.addEventListener("blur", function () {
       if (Date.now() < _filePickerGraceUntil) return;
       if (window.__LMS_GUARD_ALLOW_BLUR) return;
-      if (!_hadFocus && !window.__LMS_GUARD_FORCE_BLUR) return;
+      if (!IS_TOUCH_MOBILE && !_hadFocus && !window.__LMS_GUARD_FORCE_BLUR) return;
       // Do not falsely obscure when focus enters embedded music iframe inside Pomodoro widget
       var ae = document.activeElement;
       if (ae && ae.closest && ae.closest("#ndt-pomo-root")) return;
-      showCurtain("Cửa sổ học tập vừa mất tiêu điểm (có thể do mở công cụ chụp/quay màn hình). Bấm vào trang để tiếp tục học.", 0, 0);
+      showCurtain("Cửa sổ học tập vừa mất tiêu điểm (có thể do mở công cụ chụp/quay màn hình hoặc kéo thanh thông báo). Bấm vào trang để tiếp tục học.", 0, 0);
+    });
+
+    // Mobile split-screen / floating window whiteout guard (0 strikes, respects orientation rotation & keyboard)
+    window.addEventListener("orientationchange", function () {
+      _orientationGraceUntil = Date.now() + 1000;
+      setTimeout(function () { _lastMobileWidth = window.innerWidth || _lastMobileWidth; }, 450);
+    });
+
+    window.addEventListener("resize", function () {
+      if (!IS_TOUCH_MOBILE) return;
+      var w = window.innerWidth || 0;
+      if (Date.now() <= _orientationGraceUntil || isEditableTarget(document.activeElement)) {
+        if (w > 0) _lastMobileWidth = w;
+        return;
+      }
+      if (_lastMobileWidth >= 320 && w > 0 && w <= _lastMobileWidth * 0.75) {
+        showCurtain("Phát hiện chế độ chia đôi màn hình hoặc cửa sổ nổi. Hãy quay lại toàn màn hình để tiếp tục học.", 0, 1200);
+        return;
+      }
+      if (w > _lastMobileWidth) _lastMobileWidth = w;
     });
 
     window.addEventListener("focus", function () {
@@ -996,6 +1080,10 @@
         blockPrintScreen: true,
         blockMetaShift: true,
         blockThreeFingerTouch: true,
+        blockMobileTouchCancel: true,
+        blockIosImageCallout: true,
+        blockMobileSplitScreen: true,
+        blockHardwareSnapshotKey: true,
         blockDevToolsDock: true,
         antiTamperSelfHeal: true
       }

@@ -17,21 +17,25 @@
     blockPrintScreen: true,
     blockMetaShift: true,
     blockThreeFingerTouch: true,
+    blockMobileTouchCancel: true,
+    blockIosImageCallout: true,
+    blockMobileSplitScreen: true,
+    blockHardwareSnapshotKey: true,
     blockDevToolsDock: true,
     antiTamperSelfHeal: true,
     lockAfterStrikes: 4
   });
 
   window.LMS_SECURITY_MANIFEST = Object.freeze({
-    version: "2026.12.29-r3",
-    updatedDate: "2026-12-29",
-    shieldToken: "2425f66c",
+    version: "2026.12.30-m1",
+    updatedDate: "2026-12-30",
+    shieldToken: "30m1a9f4",
     autoUpgradeDaily: true,
     policy: policy,
-    protectedPages: Object.freeze(["listening-tests","quiz-co-so-van-hoa","quiz-dia-ly-du-lich","quiz-kinh-te-du-lich","speaking-ta-12","speaking-ta-34","toeic-300"]),
+    protectedPages: Object.freeze(["listening-tests","quiz-co-so-van-hoa","quiz-ctdl-gt","quiz-dia-ly-du-lich","quiz-kiem-toan","quiz-kinh-te-du-lich","quiz-quan-tri-hoc","quiz-tam-ly-giao-tiep","quiz-tam-ly-hoc-dai-cuong","quiz-triet-hoc","speaking-ta-12","speaking-ta-34","toeic-300"]),
     auditSummary: Object.freeze({
-      htmlChecked: 14,
-      protectedCount: 7,
+      htmlChecked: 20,
+      protectedCount: 13,
       cspStrict: true,
       inlineScripts: 0
     })

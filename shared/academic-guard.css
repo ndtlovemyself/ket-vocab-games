@@ -32,12 +32,25 @@ html[data-academic-guard="1"] img {
   user-drag: none;
 }
 
+/* Lock long-press save / iOS Live Text / Copy Subject on academic diagrams & Mind Maps */
+html[data-academic-guard="1"] figure img,
+html[data-academic-guard="1"] .csvh-mm-img,
+html[data-academic-guard="1"] .csvh-mm-lb-img,
+html[data-academic-guard="1"] [data-ag-protect-img] {
+  pointer-events: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-user-drag: none !important;
+}
+
 /* Full-viewport pure whiteout layer — zero text, zero ghost blur */
 #lms-ag-whiteout {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   z-index: 2147483647;
   display: none;
   background: #FFFFFF !important;
@@ -93,6 +106,8 @@ body.lms-ag-whiteout #lms-ag-toast {
 #lms-ag-curtain {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100dvh;
   z-index: 2147483640;
   display: none;
   align-items: center;
