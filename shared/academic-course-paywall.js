@@ -22,7 +22,7 @@
   }
 
   function createCoursePaywall(cfg) {
-    var PRICE_VND = Number(cfg.priceVnd) || 20000;
+    var DEFAULT_PRICE_VND = Number(cfg.priceVnd) || 20000;
     var PRODUCT_ID = String(cfg.productKey || "");
     var ENT_FLAG = String(cfg.entitlementFlag || "");
     var SCOPE_KEY = String(cfg.refScope || "");
@@ -31,6 +31,19 @@
     var COURSE_TITLE = String(cfg.title || PRODUCT_LABEL);
     var REASON_HTML = String(cfg.priceReasonHtml || ("Trọn bộ tài liệu ôn tập có hình minh họa và toàn bộ câu hỏi môn <strong>" + esc(COURSE_TITLE) + "</strong>."));
     var MODAL_ID = "acpw-overlay-" + SCOPE_KEY;
+
+    function getPrice() {
+      return (window.LMSCoursePrices && PRODUCT_ID)
+        ? window.LMSCoursePrices.get(PRODUCT_ID, DEFAULT_PRICE_VND)
+        : DEFAULT_PRICE_VND;
+    }
+
+    function formatShort(n) {
+      var v = n == null ? getPrice() : n;
+      if (window.LMSCoursePrices) return window.LMSCoursePrices.formatShort(v);
+      var r = Math.round(Number(v) || 0);
+      return (r >= 1000 && r % 1000 === 0) ? ((r / 1000) + "k") : formatVnd(r);
+    }
 
     var _ent = { vipAll: false, loaded: false };
     _ent[ENT_FLAG] = false;
@@ -41,7 +54,8 @@
     var _activeProofState = null;
 
     function formatVnd(n) {
-      return (Number(n) || PRICE_VND).toLocaleString("vi-VN") + "đ";
+      var v = (n === undefined || n === null || n === "") ? getPrice() : (Number(n) || getPrice());
+      return Math.round(v).toLocaleString("vi-VN") + "đ";
     }
 
     function getAuth() { return window.KETAuth || null; }
@@ -151,6 +165,7 @@
         _bankCfg.momoName = String(d.accountName).trim();
       }
       _bankCfg.momoEnabled = true;
+      if (window.LMSCoursePrices) window.LMSCoursePrices.applyPaymentConfig(d);
     }
 
     async function refresh() {
@@ -239,7 +254,7 @@
           uid: user.uid,
           email: user.email || "",
           displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên"),
-          amount: Number(finalAmount) || PRICE_VND,
+          amount: Number(finalAmount) || getPrice(),
           txCode: txCode,
           referralCode: String(referralCode || ""),
           product: PRODUCT_ID,
@@ -321,9 +336,10 @@
         var pending = getPendingRequest();
         var rejected = !pending ? getRejectedRequest() : null;
         var refApi = window.KETReferral;
+        var curPrice = getPrice();
         var priceInfo = refApi && typeof refApi.getPriceInfo === "function"
-          ? refApi.getPriceInfo(PRICE_VND, SCOPE_KEY)
-          : { originalAmount: PRICE_VND, finalAmount: PRICE_VND, savedAmount: 0, discountPct: 0, code: "", applied: false };
+          ? refApi.getPriceInfo(curPrice, SCOPE_KEY)
+          : { originalAmount: curPrice, finalAmount: curPrice, savedAmount: 0, discountPct: 0, code: "", applied: false };
         var finalAmount = priceInfo.finalAmount;
         var refObj = refApi && typeof refApi.getActiveCodeObj === "function" ? refApi.getActiveCodeObj() : null;
         var activeCode = (refObj && refApi && refApi.matchesScope(refObj, SCOPE_KEY)) ? refObj.code : "";
@@ -361,7 +377,7 @@
             '<div class="ac-modal-head">' +
               '<div>' +
                 '<span class="ac-pw-kicker">MỞ KHÓA TRỌN ĐỜI · VÍ MOMO</span>' +
-                '<h2>🔓 Mở Full ' + esc(COURSE_TITLE) + ' (' + esc(formatVnd(PRICE_VND)) + ')</h2>' +
+                '<h2>🔓 Mở Full ' + esc(COURSE_TITLE) + ' (' + esc(formatVnd(curPrice)) + ')</h2>' +
               '</div>' +
               '<button type="button" class="ac-btn sm" id="ac-pw-close" aria-label="Đóng">✕</button>' +
             '</div>' +
@@ -498,7 +514,7 @@
             setTimeout(closeModal, 700);
           } else {
             fbBox.className = "ac-pw-banner info";
-            fbBox.textContent = "Tài khoản chưa được mở khóa " + COURSE_TITLE + " (" + formatVnd(PRICE_VND) + "). Nếu vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.";
+            fbBox.textContent = "Tài khoản chưa được mở khóa " + COURSE_TITLE + " (" + formatVnd(getPrice()) + "). Nếu vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.";
           }
         });
       }
@@ -509,6 +525,9 @@
       draw();
     }
 
+    if (window.LMSCoursePrices && typeof window.LMSCoursePrices.onChange === "function") {
+      window.LMSCoursePrices.onChange(emit);
+    }
     if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
       window.KETReferral.onChange(emit);
     }
@@ -518,12 +537,13 @@
     document.addEventListener("ket-auth-ready", function () { refresh(); });
     document.addEventListener("ket-auth-user", function () { refresh(); });
 
-    return {
-      PRICE_VND: PRICE_VND,
+    var api = {
       PRODUCT_ID: PRODUCT_ID,
       ENT_FLAG: ENT_FLAG,
       SCOPE_KEY: SCOPE_KEY,
+      getPrice: getPrice,
       formatVnd: formatVnd,
+      formatShort: formatShort,
       getBankConfig: function () { return _bankCfg; },
       applyPaymentConfig: applyPaymentConfig,
       isAdminReal: isAdminReal,
@@ -538,6 +558,8 @@
       openUpgradeModal: openUpgradeModal,
       closeModal: closeModal
     };
+    Object.defineProperty(api, "PRICE_VND", { enumerable: true, get: getPrice });
+    return api;
   }
 
   window.LMSCoursePaywall = { create: createCoursePaywall };

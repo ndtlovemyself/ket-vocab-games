@@ -141,6 +141,7 @@
         entitlements: {},     // { [uid]: { active, plan, grantedAt } }
         paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
         payCfg: { momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
+        coursePrices: window.LMSCoursePrices ? window.LMSCoursePrices.getAll() : {},
         referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
         ctvPromoCodes: [],
         ctvStaff: [],
@@ -190,8 +191,121 @@
         vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true } }
       };
 
+      function getCoursePrice(key) {
+        if (state.coursePrices && Object.prototype.hasOwnProperty.call(state.coursePrices, key)) {
+          var v = Number(state.coursePrices[key]);
+          if (isFinite(v) && v >= 1000 && v <= 500000) return Math.round(v);
+        }
+        if (window.LMSCoursePrices) return window.LMSCoursePrices.get(key);
+        return 20000;
+      }
+
+      function formatShortPrice(n) {
+        if (window.LMSCoursePrices) return window.LMSCoursePrices.formatShort(n);
+        var v = Math.round(Number(n) || 0);
+        return (v >= 1000 && v % 1000 === 0) ? ((v / 1000) + "k") : formatVnd(v);
+      }
+
+      var PRODUCT_BADGE_BASE = {
+        listening_vip: "🎧 Listening",
+        quiz_ktdl: "📘 Kinh tế DL",
+        quiz_dldl: "🗺 Địa lý DL",
+        quiz_tourism_combo: "🔥 Combo 2 môn",
+        speaking_ta12: "🗣 Speaking 1–2",
+        speaking_ta34: "🎙 Speaking 3–4",
+        speaking_ta_combo: "🔥 Combo Speaking",
+        quiz_csvh: "🏛️ Cơ sở VH VN",
+        toeic_300: "🎯 TOEIC 0–300+",
+        quiz_qth: "📊 Quản trị học",
+        quiz_ktcb: "📑 Kiểm toán CB",
+        quiz_ctdl: "💻 CTDL&GT",
+        quiz_triet: "📕 Triết học MLN",
+        quiz_tlgt: "🎭 Tâm lý & GT DL"
+      };
+
       function getProductMeta(product) {
-        return PRODUCT_META[product] || PRODUCT_META.listening_vip;
+        var key = PRODUCT_META[product] ? product : "listening_vip";
+        var base = PRODUCT_META[key];
+        if (key === "vip_all_lifetime") return base;
+        var priceStr = formatShortPrice(getCoursePrice(key));
+        return Object.assign({}, base, {
+          label: (PRODUCT_BADGE_BASE[key] || base.short) + " " + priceStr
+        });
+      }
+
+      var SELECT_OPT_BASE = {
+        listening_vip: "🎧 Listening VIP",
+        quiz_ktdl: "📘 Kinh tế DL",
+        quiz_dldl: "🗺 Địa lý DL",
+        quiz_tourism_combo: "🔥 Combo 2 môn DL",
+        speaking_ta12: "🗣 Speaking TA 1–2",
+        speaking_ta34: "🎙 Speaking TA 3–4",
+        speaking_ta_combo: "🔥 Combo Speaking 1–4",
+        quiz_csvh: "🏛️ Cơ sở VH VN",
+        toeic_300: "🎯 TOEIC 0–300+",
+        quiz_qth: "📊 Quản trị học",
+        quiz_ktcb: "📑 Kiểm toán CB",
+        quiz_ctdl: "💻 CTDL&GT",
+        quiz_triet: "📕 Triết học MLN",
+        quiz_tlgt: "🎭 Tâm lý & GT DL"
+      };
+
+      var REF_SCOPE_MAP = {
+        listening: { name: "Listening A1–C2", key: "listening_vip" },
+        ktdl: { name: "Kinh tế DL", key: "quiz_ktdl" },
+        dldl: { name: "Địa lý DL VN", key: "quiz_dldl" },
+        ta12: { name: "Speaking TA 1–2", key: "speaking_ta12" },
+        ta34: { name: "Speaking TA 3–4", key: "speaking_ta34" },
+        csvh: { name: "Cơ sở VH VN", key: "quiz_csvh" },
+        toeic300: { name: "TOEIC 0–300+", key: "toeic_300" },
+        qth: { name: "Quản trị học", key: "quiz_qth" },
+        ktcb: { name: "Kiểm toán CB", key: "quiz_ktcb" },
+        ctdl: { name: "CTDL&GT", key: "quiz_ctdl" },
+        triet: { name: "Triết học MLN", key: "quiz_triet" },
+        tlgt: { name: "Tâm lý & GT DL", key: "quiz_tlgt" }
+      };
+
+      function syncDynamicPriceLabels() {
+        ["manual-vip-plan", "lb-top1-plan"].forEach(function (selId) {
+          var sel = $(selId);
+          if (!sel) return;
+          Array.from(sel.options).forEach(function (opt) {
+            var baseTxt = SELECT_OPT_BASE[opt.value];
+            if (!baseTxt) return;
+            opt.textContent = baseTxt + " (" + formatShortPrice(getCoursePrice(opt.value)) + ")";
+          });
+        });
+
+        document.querySelectorAll("[data-ref-scope]").forEach(function (cb) {
+          var sc = cb.getAttribute("data-ref-scope");
+          var info = REF_SCOPE_MAP[sc];
+          if (!info || !cb.parentElement) return;
+          var lbl = cb.parentElement;
+          var txt = " " + info.name + " (" + formatShortPrice(getCoursePrice(info.key)) + ")";
+          var updated = false;
+          for (var i = lbl.childNodes.length - 1; i >= 0; i--) {
+            if (lbl.childNodes[i].nodeType === 3) {
+              lbl.childNodes[i].nodeValue = txt;
+              updated = true;
+              break;
+            }
+          }
+          if (!updated) lbl.appendChild(document.createTextNode(txt));
+        });
+
+        var payHead = document.querySelector("#payments-section .sec-head h2");
+        if (payHead) {
+          payHead.textContent = "💳 Duyệt thanh toán (TOEIC " + formatShortPrice(getCoursePrice("toeic_300")) +
+            " · CSVH " + formatShortPrice(getCoursePrice("quiz_csvh")) +
+            " · KTCB " + formatShortPrice(getCoursePrice("quiz_ktcb")) +
+            " · QTH " + formatShortPrice(getCoursePrice("quiz_qth")) +
+            " · Tâm lý GT " + formatShortPrice(getCoursePrice("quiz_tlgt")) +
+            " · CTDL&GT " + formatShortPrice(getCoursePrice("quiz_ctdl")) +
+            " · Triết " + formatShortPrice(getCoursePrice("quiz_triet")) +
+            " · Listening " + formatShortPrice(getCoursePrice("listening_vip")) +
+            " · Du lịch " + formatShortPrice(getCoursePrice("quiz_ktdl")) + "/" + formatShortPrice(getCoursePrice("quiz_tourism_combo")) +
+            " · Speaking " + formatShortPrice(getCoursePrice("speaking_ta12")) + "/" + formatShortPrice(getCoursePrice("speaking_ta_combo")) + ")";
+        }
       }
 
       function formatVnd(n) {
@@ -421,9 +535,11 @@
         $("kpi-avg-sub").textContent = "TB từ thuộc: " + avg + " (" + ((avg / TOTAL_VOCAB) * 100).toFixed(1) + "%)";
 
         renderChart(todayKey);
+        syncDynamicPriceLabels();
         renderRevenue();
         renderPayments();
         renderMonthlyVip();
+        if (!isSilent) renderCoursePrices();
         if (!isSilent) fillQrForm();
         renderReferrals();
         renderCtvStaff();
@@ -1901,13 +2017,119 @@
           : String(raw || "").replace(/\D+/g, "");
       }
 
+      function updatePriceRowUi(key, rawVal) {
+        var cp = window.LMSCoursePrices;
+        if (!cp) return;
+        var def = cp.getDefault(key);
+        var val = cp.normalizePrice(rawVal);
+        var shortEl = document.querySelector('[data-price-short="' + key + '"]');
+        var diffEl = document.querySelector('[data-price-diff="' + key + '"]');
+        if (shortEl) {
+          shortEl.textContent = val !== null ? formatShortPrice(val) : "Sai";
+        }
+        if (diffEl) {
+          if (val === null) {
+            diffEl.className = "price-diff up";
+            diffEl.textContent = "1k–500k";
+          } else if (val === def) {
+            diffEl.className = "price-diff same";
+            diffEl.textContent = "Mặc định";
+          } else {
+            var pct = Math.round(((val - def) / def) * 100);
+            diffEl.className = "price-diff " + (val > def ? "up" : "down");
+            diffEl.textContent = (val > def ? "Tăng " : "Giảm ") + Math.abs(pct) + "%";
+          }
+        }
+      }
+
+      function refreshPricesSummary() {
+        var cp = window.LMSCoursePrices;
+        var lbl = $("prices-summary-lbl");
+        if (!cp || !lbl) return;
+        var cat = cp.getCatalog();
+        var changed = 0;
+        cat.forEach(function (it) {
+          var inp = document.querySelector('[data-price-input="' + it.key + '"]');
+          var v = inp ? cp.normalizePrice(inp.value) : getCoursePrice(it.key);
+          if (v !== null && v !== it.defaultPrice) changed++;
+        });
+        lbl.textContent = cat.length + " gói · " + (changed ? (changed + " gói đang đổi giá") : "tất cả đang ở giá mặc định");
+      }
+
+      function renderCoursePrices() {
+        var tbody = $("course-prices-tbody");
+        var cp = window.LMSCoursePrices;
+        if (!tbody || !cp) return;
+        var cat = cp.getCatalog();
+        tbody.innerHTML = cat.map(function (it) {
+          var cur = getCoursePrice(it.key);
+          var diffPct = Math.round(((cur - it.defaultPrice) / it.defaultPrice) * 100);
+          var diffCls = cur === it.defaultPrice ? "same" : (cur > it.defaultPrice ? "up" : "down");
+          var diffTxt = cur === it.defaultPrice ? "Mặc định" : ((cur > it.defaultPrice ? "Tăng " : "Giảm ") + Math.abs(diffPct) + "%");
+          return '<tr>' +
+            '<td><span class="badge ' + esc(it.cls) + '">' + esc(it.icon) + ' ' + esc(it.short) + '</span><br><small style="color:var(--muted);">' + esc(it.name) + ' · ' + esc(it.category) + '</small></td>' +
+            '<td><strong>' + esc(formatVnd(it.defaultPrice)) + '</strong></td>' +
+            '<td><div class="price-edit-cell">' +
+              '<input type="number" class="input price-inp" data-price-input="' + esc(it.key) + '" min="1000" max="500000" step="1000" value="' + esc(String(cur)) + '" aria-label="Giá tiền ' + esc(it.name) + '" />' +
+              '<span class="price-short-lbl" data-price-short="' + esc(it.key) + '">' + esc(formatShortPrice(cur)) + '</span>' +
+              '<span class="price-diff ' + diffCls + '" data-price-diff="' + esc(it.key) + '">' + esc(diffTxt) + '</span>' +
+            '</div></td>' +
+            '<td><div class="price-quick-row">' +
+              '<button type="button" class="btn xs" data-price-step="-5000" data-price-key-btn="' + esc(it.key) + '" title="Giảm 5.000đ">-5k</button>' +
+              '<button type="button" class="btn xs" data-price-step="5000" data-price-key-btn="' + esc(it.key) + '" title="Tăng 5.000đ">+5k</button>' +
+              '<button type="button" class="btn xs" data-price-reset="' + esc(it.key) + '" title="Đặt về mặc định ' + esc(formatVnd(it.defaultPrice)) + '">↺</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join("");
+
+        tbody.querySelectorAll("[data-price-input]").forEach(function (inp) {
+          inp.addEventListener("input", function () {
+            var key = inp.getAttribute("data-price-input");
+            updatePriceRowUi(key, inp.value);
+            refreshPricesSummary();
+            if (key === "listening_vip" && $("cfg-amount")) {
+              var n = cp.normalizePrice(inp.value);
+              if (n !== null) {
+                $("cfg-amount").value = String(n);
+                updateQrPreview();
+              }
+            }
+          });
+        });
+
+        tbody.querySelectorAll("[data-price-step]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-price-key-btn");
+            var delta = Number(btn.getAttribute("data-price-step")) || 0;
+            var inp = tbody.querySelector('[data-price-input="' + key + '"]');
+            if (!inp) return;
+            var base = Number(inp.value) || cp.getDefault(key);
+            var next = Math.min(cp.MAX_PRICE, Math.max(cp.MIN_PRICE, Math.round(base + delta)));
+            inp.value = String(next);
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+        });
+
+        tbody.querySelectorAll("[data-price-reset]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute("data-price-reset");
+            var inp = tbody.querySelector('[data-price-input="' + key + '"]');
+            if (!inp) return;
+            inp.value = String(cp.getDefault(key));
+            inp.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+        });
+
+        refreshPricesSummary();
+      }
+
       function fillQrForm() {
         var c = state.payCfg || {};
         var momoPhone = getCleanMomoDigits(c.momoPhone || "");
         if (momoPhone.length < 9 || momoPhone.length > 12) momoPhone = "0876526310";
         $("cfg-momo-phone").value = momoPhone;
         $("cfg-momo-name").value = String(c.momoName || c.accountName || "NGUYEN DUC THINH").trim();
-        $("cfg-amount").value = c.amount || 20000;
+        $("cfg-amount").value = getCoursePrice("listening_vip");
         $("cfg-prefix").value = c.notePrefix || "KETVIP";
         $("cfg-zalo").value = c.contactZalo || "";
         updateQrPreview();
@@ -2405,6 +2627,10 @@
             state.payCfg.momoEnabled = true;
             state.notifyCfg.enabled = Boolean(pCfg.notifyEnabled);
             state.notifyCfg.webhookUrl = String(pCfg.notifyWebhookUrl || "").trim();
+            if (window.LMSCoursePrices) {
+              window.LMSCoursePrices.applyPaymentConfig(pCfg);
+              state.coursePrices = window.LMSCoursePrices.getAll();
+            }
             if (window.KETOrderNotify) window.KETOrderNotify.setConfigFromPayment(pCfg);
             if (refAdminDoc && Array.isArray(refAdminDoc.codes)) {
               state.referralCodes = refAdminDoc.codes;
@@ -2786,10 +3012,96 @@
       });
 
       ["cfg-momo-phone", "cfg-momo-name", "cfg-amount", "cfg-prefix"].forEach(function (id) {
-        $(id).addEventListener("input", updateQrPreview);
+        $(id).addEventListener("input", function () {
+          if (id === "cfg-amount" && window.LMSCoursePrices) {
+            var ltInp = document.querySelector('[data-price-input="listening_vip"]');
+            var n = window.LMSCoursePrices.normalizePrice($(id).value);
+            if (ltInp && ltInp.value !== $(id).value) {
+              ltInp.value = $(id).value;
+              updatePriceRowUi("listening_vip", $(id).value);
+              refreshPricesSummary();
+            } else if (n !== null && ltInp) {
+              updatePriceRowUi("listening_vip", n);
+              refreshPricesSummary();
+            }
+          }
+          updateQrPreview();
+        });
         $(id).addEventListener("change", updateQrPreview);
       });
       $("btn-preview-qr").addEventListener("click", updateQrPreview);
+
+      if ($("btn-reset-prices")) {
+        $("btn-reset-prices").addEventListener("click", function () {
+          var cp = window.LMSCoursePrices;
+          if (!cp) return;
+          cp.getCatalog().forEach(function (it) {
+            var inp = document.querySelector('[data-price-input="' + it.key + '"]');
+            if (inp) {
+              inp.value = String(it.defaultPrice);
+              updatePriceRowUi(it.key, it.defaultPrice);
+            }
+          });
+          if ($("cfg-amount")) {
+            $("cfg-amount").value = String(cp.getDefault("listening_vip"));
+            updateQrPreview();
+          }
+          refreshPricesSummary();
+          showBoxMsg("prices-msg", "info", "Đã điền lại giá mặc định cho cả 14 gói — bấm '💾 Lưu tất cả giá mới' để áp dụng lên web.");
+        });
+      }
+
+      if ($("btn-save-prices")) {
+        $("btn-save-prices").addEventListener("click", async function () {
+          var cp = window.LMSCoursePrices;
+          if (!cp) return;
+          var nextPrices = {};
+          var cat = cp.getCatalog();
+          for (var i = 0; i < cat.length; i++) {
+            var it = cat[i];
+            var inp = document.querySelector('[data-price-input="' + it.key + '"]');
+            var v = cp.normalizePrice(inp ? inp.value : getCoursePrice(it.key));
+            if (v === null) {
+              showBoxMsg("prices-msg", "err", "Giá của \"" + it.name + "\" phải là số từ 1.000đ đến 500.000đ (khớp Firestore Rules).");
+              if (inp) inp.focus();
+              return;
+            }
+            nextPrices[it.key] = v;
+          }
+          state.coursePrices = Object.assign({}, nextPrices);
+          state.payCfg = Object.assign({}, state.payCfg, { amount: nextPrices.listening_vip, coursePrices: Object.assign({}, nextPrices) });
+          if ($("cfg-amount")) $("cfg-amount").value = String(nextPrices.listening_vip);
+
+          if (state.demo) {
+            cp.applyPaymentConfig({ coursePrices: nextPrices, amount: nextPrices.listening_vip }, { persist: false });
+            syncDynamicPriceLabels();
+            renderRevenue();
+            renderPayments();
+            updateQrPreview();
+            refreshPricesSummary();
+            showBoxMsg("prices-msg", "ok", "✓ (Demo) Đã lưu bảng giá 14 gói! Toàn bộ nhãn Admin, dropdown & QR MoMo đã cập nhật.");
+            return;
+          }
+          try {
+            var api = window.KETAuth;
+            var fs = api._fb.fsMod;
+            await fs.setDoc(fs.doc(api._fb.db, "config", "payment"), {
+              coursePrices: nextPrices,
+              amount: nextPrices.listening_vip,
+              pricesUpdatedAt: fs.serverTimestamp()
+            }, { merge: true });
+            cp.applyPaymentConfig({ coursePrices: nextPrices, amount: nextPrices.listening_vip });
+            syncDynamicPriceLabels();
+            renderRevenue();
+            renderPayments();
+            updateQrPreview();
+            refreshPricesSummary();
+            showBoxMsg("prices-msg", "ok", "✓ Đã lưu bảng giá mới lên Firestore! Toàn bộ Hub, 12 trang học phần & mã QR MoMo đã tự đồng bộ.");
+          } catch (err) {
+            handleFirestoreErr("prices-msg", "Lỗi lưu bảng giá", err);
+          }
+        });
+      }
 
       $("ref-type-select").addEventListener("change", function () {
         $("ref-pct-input").disabled = this.value !== "discount";
@@ -3071,16 +3383,26 @@
           showBoxMsg("qr-msg", "warn", "Vui lòng nhập SĐT Ví MoMo hợp lệ (9–12 chữ số).");
           return;
         }
+        var listeningAmt = Math.max(1000, Math.min(500000, Math.round(Number($("cfg-amount").value) || 20000)));
+        var mergedPrices = Object.assign({}, state.coursePrices, { listening_vip: listeningAmt });
         var cfgObj = {
           momoPhone: momoDigits,
           momoName: $("cfg-momo-name").value.trim().toUpperCase(),
           momoEnabled: true,
-          amount: Math.max(1000, Number($("cfg-amount").value) || 20000),
+          amount: listeningAmt,
+          coursePrices: mergedPrices,
           notePrefix: ($("cfg-prefix").value.trim() || "KETVIP").toUpperCase(),
           contactZalo: $("cfg-zalo").value.trim()
         };
+        state.coursePrices = mergedPrices;
         state.payCfg = Object.assign({}, state.payCfg, cfgObj);
         $("cfg-momo-phone").value = momoDigits;
+        if (window.LMSCoursePrices) {
+          window.LMSCoursePrices.applyPaymentConfig(cfgObj, { persist: !state.demo });
+        }
+        syncDynamicPriceLabels();
+        updatePriceRowUi("listening_vip", listeningAmt);
+        refreshPricesSummary();
         updateQrPreview();
         if (state.demo) {
           showBoxMsg("qr-msg", "ok", "✓ (Demo) Đã lưu cấu hình Ví MoMo · " + cfgObj.momoPhone + " · " + formatVnd(cfgObj.amount));

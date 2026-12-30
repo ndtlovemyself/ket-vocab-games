@@ -513,10 +513,33 @@ html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.combo {
   border-color: rgba(217, 56, 56, 0.35);
   color: #991B1B;
 }
-html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.sp34 {
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.sp34,
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.ktcb {
   background: var(--purple-soft);
-  border-color: rgba(109, 40, 217, 0.3);
+  border-color: rgba(109, 40, 217, 0.35);
   color: #5B21B6;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.toeic,
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.ctdl {
+  background: #E0F2FE;
+  border-color: rgba(2, 132, 199, 0.4);
+  color: #075985;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.csvh,
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.triet {
+  background: #FEE2E2;
+  border-color: rgba(185, 28, 28, 0.35);
+  color: #991B1B;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.qth {
+  background: #CCFBF1;
+  border-color: rgba(15, 118, 110, 0.38);
+  color: #115E59;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.tlgt {
+  background: #FCE7F3;
+  border-color: rgba(190, 24, 93, 0.35);
+  color: #9D174D;
 }
 html[data-lms-editorial="1"]:not([data-theme="dark"]) .vp-btn {
   background: #EEF2F3;

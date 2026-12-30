@@ -7,11 +7,22 @@
 (function () {
   "use strict";
 
-  var PRICE_VND = 35000;
+  var DEFAULT_PRICE_VND = 35000;
   var PRODUCT_ID = "quiz_csvh";
   var SCOPE_KEY = "csvh";
   var TX_PREFIX = "CSVH";
   var PRODUCT_LABEL = "Mở Full Cơ Sở Văn Hóa VN (1.180 câu TN + 8 Dàn ý Tự luận + Tài liệu 5 chương)";
+
+  function getPrice() {
+    return window.LMSCoursePrices ? window.LMSCoursePrices.get(PRODUCT_ID, DEFAULT_PRICE_VND) : DEFAULT_PRICE_VND;
+  }
+
+  function formatShort(n) {
+    var v = n == null ? getPrice() : n;
+    if (window.LMSCoursePrices) return window.LMSCoursePrices.formatShort(v);
+    var r = Math.round(Number(v) || 0);
+    return (r >= 1000 && r % 1000 === 0) ? ((r / 1000) + "k") : formatVnd(r);
+  }
 
   var DEFAULT_BANK = {
     momoPhone: "0876526310",
@@ -36,7 +47,8 @@
   }
 
   function formatVnd(n) {
-    return (Number(n) || PRICE_VND).toLocaleString("vi-VN") + "đ";
+    var v = (n === undefined || n === null || n === "") ? getPrice() : (Number(n) || getPrice());
+    return Math.round(v).toLocaleString("vi-VN") + "đ";
   }
 
   function getAuth() { return window.KETAuth || null; }
@@ -125,7 +137,8 @@
 
   function applyPaymentConfig(d) {
     if (!d || typeof d !== "object") return;
-    // Keep ONLY MoMo account details; CSVH price is fixed at 35.000đ!
+    // Keep ONLY MoMo account details; CSVH price comes from coursePrices.quiz_csvh (default 35.000đ)
+    if (window.LMSCoursePrices) window.LMSCoursePrices.applyPaymentConfig(d);
     if (d.contactZalo !== undefined) _bankCfg.contactZalo = d.contactZalo;
     if (d.momoPhone !== undefined) {
       var clean = window.KETProof && window.KETProof.cleanMomoPhone
@@ -226,7 +239,7 @@
         uid: user.uid,
         email: user.email || "",
         displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên"),
-        amount: Number(finalAmount) || PRICE_VND,
+        amount: Number(finalAmount) || getPrice(),
         txCode: txCode,
         referralCode: String(referralCode || ""),
         product: PRODUCT_ID,
@@ -318,9 +331,10 @@
     function draw() {
       var baseTxCode = getTxCode();
       var refApi = window.KETReferral;
+      var curPrice = getPrice();
       var priceInfo = refApi
-        ? refApi.getPriceInfo(PRICE_VND, SCOPE_KEY)
-        : { originalAmount: PRICE_VND, finalAmount: PRICE_VND, savedAmount: 0, discountPct: 0, code: "", applied: false };
+        ? refApi.getPriceInfo(curPrice, SCOPE_KEY)
+        : { originalAmount: curPrice, finalAmount: curPrice, savedAmount: 0, discountPct: 0, code: "", applied: false };
       var finalAmount = priceInfo.finalAmount;
       var activeObj = refApi ? refApi.getActiveCodeObj() : null;
       var activeCode = (activeObj && refApi.matchesScope(activeObj, SCOPE_KEY)) ? activeObj.code : "";
@@ -358,12 +372,12 @@
           '<div class="csvh-modal-head">' +
             '<div>' +
               '<span class="csvh-pw-kicker">MỞ KHÓA TRỌN ĐỜI · VÍ MOMO TỰ ĐỘNG</span>' +
-              '<h2 id="csvh-pw-title">🔓 Mở Full Cơ Sở Văn Hóa Việt Nam (35.000đ)</h2>' +
+              '<h2 id="csvh-pw-title">🔓 Mở Full Cơ Sở Văn Hóa Việt Nam (' + esc(formatVnd(curPrice)) + ')</h2>' +
             '</div>' +
             '<button type="button" class="csvh-btn sm" id="csvh-pw-close" aria-label="Đóng">✕</button>' +
           '</div>' +
           '<div class="csvh-pw-reason">' +
-            '<strong>💡 Vì sao học phí học phần này là 35.000đ?</strong><br>' +
+            '<strong>💡 Vì sao học phí học phần này là ' + esc(formatVnd(curPrice)) + '?</strong><br>' +
             'Học phần <strong>Cơ Sở Văn Hóa Việt Nam (3 TC — 2026)</strong> có khối lượng ôn thi cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong>: trọn bộ <strong>1.180 câu trắc nghiệm</strong> có đáp án &amp; giải thích chi tiết (10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong> và <strong>tài liệu ôn tập 5 chương + 18 hình minh họa</strong>.' +
           '</div>' +
           loginWarn +
@@ -503,7 +517,7 @@
           setTimeout(closeModal, 700);
         } else {
           fbBox.className = "csvh-pw-banner info";
-          fbBox.textContent = "Tài khoản chưa được mở khóa CSVH (35.000đ). Nếu bạn vừa chuyển khoản, vui lòng chờ Admin/CTV bấm duyệt.";
+          fbBox.textContent = "Tài khoản chưa được mở khóa CSVH (" + formatVnd(getPrice()) + "). Nếu bạn vừa chuyển khoản, vui lòng chờ Admin/CTV bấm duyệt.";
         }
       });
     }
@@ -514,6 +528,9 @@
     draw();
   }
 
+  if (window.LMSCoursePrices && typeof window.LMSCoursePrices.onChange === "function") {
+    window.LMSCoursePrices.onChange(emit);
+  }
   if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
     window.KETReferral.onChange(emit);
   }
@@ -523,11 +540,12 @@
   document.addEventListener("ket-auth-ready", function () { refresh(); });
   document.addEventListener("ket-auth-user", function () { refresh(); });
 
-  window.CSVHPaywall = {
-    PRICE_VND: PRICE_VND,
+  var csvhApi = {
     PRODUCT_ID: PRODUCT_ID,
     SCOPE_KEY: SCOPE_KEY,
+    getPrice: getPrice,
     formatVnd: formatVnd,
+    formatShort: formatShort,
     getBankConfig: function () { return _bankCfg; },
     applyPaymentConfig: applyPaymentConfig,
     isAdminReal: isAdminReal,
@@ -542,4 +560,6 @@
     openUpgradeModal: openUpgradeModal,
     closeModal: closeModal
   };
+  Object.defineProperty(csvhApi, "PRICE_VND", { enumerable: true, get: getPrice });
+  window.CSVHPaywall = csvhApi;
 })();

@@ -173,17 +173,22 @@
     return (Math.round(Number(n || 0) * 100) / 100).toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1").replace(".", ",");
   }
 
+  function csvhPriceVnd() { return PW ? PW.formatVnd(PW.getPrice ? PW.getPrice() : 35000) : "35.000đ"; }
+  function csvhPriceShort() { return (PW && PW.formatShort) ? PW.formatShort(PW.getPrice ? PW.getPrice() : 35000) : "35k"; }
+
   function renderTopbar() {
     var unlocked = isCsvhUnlocked();
     var reason = PW ? PW.getUnlockReason() : "purchased";
+    var pVnd = csvhPriceVnd();
+    var pShort = csvhPriceShort();
     var pct = store.attempts ? Math.round((store.correctAttempts / store.attempts) * 100) : 0;
     var planChip = unlocked
       ? (reason === "admin" || reason === "ctv"
           ? '<span class="csvh-chip gold">👑 ' + (reason === "admin" ? "Admin" : "CTV") + ' · Mở Full</span>'
-          : '<span class="csvh-chip teal">👑 Đã mở Full · 35k</span>')
-      : '<button type="button" class="csvh-btn sm amber" id="btn-csvh-open-paywall-top">🔒 Mở khóa 35.000đ</button>';
+          : '<span class="csvh-chip teal">👑 Đã mở Full · ' + esc(pShort) + '</span>')
+      : '<button type="button" class="csvh-btn sm amber" id="btn-csvh-open-paywall-top">🔒 Mở khóa ' + esc(pVnd) + '</button>';
     var adminSimBtn = (PW && PW.isAdminReal())
-      ? '<button type="button" class="csvh-btn sm" id="btn-csvh-sim-lock">' + (PW.isSimulateFree() ? "🔓 Thoát xem thử khóa" : "👁 Xem thử khóa 35k") + '</button>'
+      ? '<button type="button" class="csvh-btn sm" id="btn-csvh-sim-lock">' + (PW.isSimulateFree() ? "🔓 Thoát xem thử khóa" : "👁 Xem thử khóa " + esc(pShort)) + '</button>'
       : '';
     return '<header class="csvh-topbar">' +
       '<div class="csvh-brand">' +
@@ -206,55 +211,57 @@
   }
 
   function renderLockedGate() {
+    var pVnd = csvhPriceVnd();
+    var pShort = csvhPriceShort();
     var pending = PW ? PW.getPendingRequest() : null;
     var pendingHtml = pending
-      ? '<div class="csvh-pw-banner info" style="background:rgba(14,165,233,0.12);color:inherit;margin-bottom:1rem;">⏳ <strong>Đơn mở khóa 35.000đ của bạn đang chờ duyệt!</strong> Mã CK: <code>' + esc(pending.txCode) + '</code>. Bấm <strong>Kiểm tra mở khóa</strong> sau khi Admin/CTV duyệt.</div>'
+      ? '<div class="csvh-pw-banner info" style="background:rgba(14,165,233,0.12);color:inherit;margin-bottom:1rem;">⏳ <strong>Đơn mở khóa ' + esc(pVnd) + ' của bạn đang chờ duyệt!</strong> Mã CK: <code>' + esc(pending.txCode) + '</code>. Bấm <strong>Kiểm tra mở khóa</strong> sau khi Admin/CTV duyệt.</div>'
       : '';
     return '<section class="csvh-lock-wall" aria-label="Mở khóa học phần Cơ Sở Văn Hóa Việt Nam">' +
       '<div class="csvh-lock-top">' +
         '<div style="flex:1;min-width:250px;">' +
           '<span class="csvh-lock-kicker">🔒 Học phần trả phí · Mở khóa trọn đời</span>' +
           '<h1>Cơ Sở Văn Hóa Việt Nam (3 TC — 2026)</h1>' +
-          '<p class="csvh-card-sub">Muốn xem tài liệu ôn tập, ngân hàng câu hỏi và làm đề thi thử Cơ Sở Văn Hóa Việt Nam, bạn cần mở khóa gói trọn đời <strong>35.000đ</strong> (hoặc có VIP Full theo tháng / tài khoản CTV).</p>' +
+          '<p class="csvh-card-sub">Muốn xem tài liệu ôn tập, ngân hàng câu hỏi và làm đề thi thử Cơ Sở Văn Hóa Việt Nam, bạn cần mở khóa gói trọn đời <strong>' + esc(pVnd) + '</strong> (hoặc có VIP Full theo tháng / tài khoản CTV).</p>' +
         '</div>' +
         '<div class="csvh-lock-price-box">' +
           '<small>Mở khóa trọn đời</small>' +
-          '<strong>35.000đ</strong>' +
+          '<strong>' + esc(pVnd) + '</strong>' +
           '<span>Thanh toán 1 lần · Học không giới hạn</span>' +
         '</div>' +
       '</div>' +
 
       '<div class="csvh-lock-reason" id="csvh-lock-reason">' +
-        '<strong>📌 Lý do mức phí 35.000đ:</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong> và <strong>tài liệu ôn tập chi tiết 5 chương kèm 18 hình minh họa</strong>.' +
+        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong> và <strong>tài liệu ôn tập chi tiết 5 chương kèm 18 hình minh họa</strong>.' +
       '</div>' +
 
       pendingHtml +
 
       '<div class="csvh-lock-grid">' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
-          '<span class="csvh-lock-badge">🔒 Cần nạp 35k</span>' +
+          '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
           '<strong>📝 Thi thử chuẩn cấu trúc đề 2026 (10 điểm)</strong>' +
           '<p>Đề trộn chuẩn 15 câu TN cân bằng 4 chương (3,0đ) + Câu 1 Tự luận Chương 1–2 (3,0đ) + Câu 2 Tự luận Chương 3–4 (4,0đ) kèm đáp án &amp; bảng điểm tự chấm.</p>' +
         '</button>' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
-          '<span class="csvh-lock-badge">🔒 Cần nạp 35k</span>' +
+          '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
           '<strong>🎯 Ngân hàng 1.180 câu Trắc nghiệm đầy đủ</strong>' +
           '<p>Lọc sạch từ 1.495 câu gốc (10 bộ đề), đủ đáp án &amp; giải thích chuẩn giáo trình Trần Ngọc Thêm &amp; Trần Quốc Vượng; luyện theo 4 chương, 10 đề gốc, ôn câu sai và tìm kiếm.</p>' +
         '</button>' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
-          '<span class="csvh-lock-badge">🔒 Cần nạp 35k</span>' +
+          '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
           '<strong>✍️ 8 Dàn ý Tự luận trọng tâm (Câu 1 &amp; Câu 2)</strong>' +
           '<p>Đủ 4 chủ đề Chương 1–2 (3,0đ) &amp; 4 chủ đề Chương 3–4 (4,0đ) chuẩn Mở – Thân – Kết kèm dẫn chứng, có chế độ che nội dung để tự kiểm tra trí nhớ.</p>' +
         '</button>' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
-          '<span class="csvh-lock-badge">🔒 Cần nạp 35k</span>' +
+          '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
           '<strong>📖 Tài liệu ôn tập chi tiết 5 chương + 18 hình</strong>' +
           '<p>Đầy đủ 10 bảng so sánh, 18 hình minh họa sắc nét, 25 phiếu Active Recall, 8 bẫy trắc nghiệm thường gặp và đề cương 3 TC năm 2026.</p>' +
         '</button>' +
       '</div>' +
 
       '<div class="csvh-lock-actions">' +
-        '<button type="button" class="csvh-btn amber" id="btn-csvh-unlock-35k">🔓 Nạp 35.000đ mở khóa trọn bộ CSVH</button>' +
+        '<button type="button" class="csvh-btn amber" id="btn-csvh-unlock-35k">🔓 Nạp ' + esc(pVnd) + ' mở khóa trọn bộ CSVH</button>' +
         '<button type="button" class="csvh-btn primary" id="btn-csvh-recheck-lock">↻ Tôi đã nạp — Kiểm tra mở khóa</button>' +
       '</div>' +
       '<div id="csvh-lock-fb" style="margin-top:0.65rem;font-size:0.84rem;font-weight:600;"></div>' +
@@ -1050,7 +1057,7 @@
         await PW.refresh();
         if (!isCsvhUnlocked()) {
           var fb = document.getElementById("csvh-lock-fb");
-          if (fb) fb.textContent = "Tài khoản chưa được mở khóa CSVH (35.000đ). Nếu bạn vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.";
+          if (fb) fb.textContent = "Tài khoản chưa được mở khóa CSVH (" + csvhPriceVnd() + "). Nếu bạn vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.";
           var btnNow = document.getElementById("btn-csvh-recheck-lock");
           if (btnNow) { btnNow.disabled = false; btnNow.textContent = "↻ Tôi đã nạp — Kiểm tra mở khóa"; }
         }

@@ -54,20 +54,20 @@
       }
 
       var PRODUCT_META = {
-        listening_vip: { label: "🎧 Listening 20k", short: "Listening VIP", cls: "vip", patch: { active: true, plan: "vip_20k" } },
-        quiz_ktdl: { label: "📘 Kinh tế DL 10k", short: "Kinh tế DL", cls: "ktdl", patch: { quizKtdl: true } },
-        quiz_dldl: { label: "🗺 Địa lý DL 10k", short: "Địa lý DL", cls: "dldl", patch: { quizDldl: true } },
-        quiz_tourism_combo: { label: "🔥 Combo 2 môn 15k", short: "Combo 2 môn DL", cls: "combo", patch: { quizKtdl: true, quizDldl: true } },
-        speaking_ta12: { label: "🗣 Speaking 1–2 10k", short: "Speaking TA 1–2", cls: "sp12", patch: { speakingTa12: true } },
-        speaking_ta34: { label: "🎙 Speaking 3–4 10k", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
-        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } },
-        quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } },
-        toeic_300: { label: "🎯 TOEIC 0–300+ 60k", short: "TOEIC 0–300+", cls: "toeic", patch: { toeic300: true } },
-        quiz_qth: { label: "📊 Quản trị học 25k", short: "Quản trị học", cls: "qth", patch: { quizQth: true } },
-        quiz_ktcb: { label: "📑 Kiểm toán CB 30k", short: "Kiểm toán CB", cls: "ktcb", patch: { quizKtcb: true } },
-        quiz_ctdl: { label: "💻 CTDL&GT 20k", short: "CTDL&GT", cls: "ctdl", patch: { quizCtdl: true } },
-        quiz_triet: { label: "📕 Triết học MLN 20k", short: "Triết học MLN", cls: "triet", patch: { quizTriet: true } },
-        quiz_tlgt: { label: "🎭 Tâm lý & GT DL 25k", short: "Tâm lý & GT DL", cls: "tlgt", patch: { quizTlgt: true } }
+        listening_vip: { label: "🎧 Listening 20k", labelBase: "🎧 Listening", short: "Listening VIP", cls: "vip", patch: { active: true, plan: "vip_20k" } },
+        quiz_ktdl: { label: "📘 Kinh tế DL 10k", labelBase: "📘 Kinh tế DL", short: "Kinh tế DL", cls: "ktdl", patch: { quizKtdl: true } },
+        quiz_dldl: { label: "🗺 Địa lý DL 10k", labelBase: "🗺 Địa lý DL", short: "Địa lý DL", cls: "dldl", patch: { quizDldl: true } },
+        quiz_tourism_combo: { label: "🔥 Combo 2 môn 15k", labelBase: "🔥 Combo 2 môn", short: "Combo 2 môn DL", cls: "combo", patch: { quizKtdl: true, quizDldl: true } },
+        speaking_ta12: { label: "🗣 Speaking 1–2 10k", labelBase: "🗣 Speaking 1–2", short: "Speaking TA 1–2", cls: "sp12", patch: { speakingTa12: true } },
+        speaking_ta34: { label: "🎙 Speaking 3–4 10k", labelBase: "🎙 Speaking 3–4", short: "Speaking TA 3–4", cls: "sp34", patch: { speakingTa34: true } },
+        speaking_ta_combo: { label: "🔥 Combo Speaking 15k", labelBase: "🔥 Combo Speaking", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } },
+        quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", labelBase: "🏛️ Cơ sở VH VN", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } },
+        toeic_300: { label: "🎯 TOEIC 0–300+ 60k", labelBase: "🎯 TOEIC 0–300+", short: "TOEIC 0–300+", cls: "toeic", patch: { toeic300: true } },
+        quiz_qth: { label: "📊 Quản trị học 25k", labelBase: "📊 Quản trị học", short: "Quản trị học", cls: "qth", patch: { quizQth: true } },
+        quiz_ktcb: { label: "📑 Kiểm toán CB 30k", labelBase: "📑 Kiểm toán CB", short: "Kiểm toán CB", cls: "ktcb", patch: { quizKtcb: true } },
+        quiz_ctdl: { label: "💻 CTDL&GT 20k", labelBase: "💻 CTDL&GT", short: "CTDL&GT", cls: "ctdl", patch: { quizCtdl: true } },
+        quiz_triet: { label: "📕 Triết học MLN 20k", labelBase: "📕 Triết học MLN", short: "Triết học MLN", cls: "triet", patch: { quizTriet: true } },
+        quiz_tlgt: { label: "🎭 Tâm lý & GT DL 25k", labelBase: "🎭 Tâm lý & GT DL", short: "Tâm lý & GT DL", cls: "tlgt", patch: { quizTlgt: true } }
       };
 
       var state = {
@@ -92,7 +92,16 @@
       }
 
       function getProductMeta(prod) {
-        return PRODUCT_META[prod] || PRODUCT_META.listening_vip;
+        var key = PRODUCT_META[prod] ? prod : "listening_vip";
+        var base = PRODUCT_META[key];
+        if (window.LMSCoursePrices && typeof window.LMSCoursePrices.get === "function") {
+          var p = window.LMSCoursePrices.get(key);
+          var s = typeof window.LMSCoursePrices.formatShort === "function"
+            ? window.LMSCoursePrices.formatShort(p)
+            : (Math.round(p / 1000) + "k");
+          return Object.assign({}, base, { label: (base.labelBase || base.short) + " " + s });
+        }
+        return base;
       }
 
       function showMsg(id, kind, text) {
@@ -859,6 +868,9 @@
           state.adminReservedHashes = [];
           if (results[2].exists()) {
             var pCfg = results[2].data() || {};
+            if (window.LMSCoursePrices && typeof window.LMSCoursePrices.applyPaymentConfig === "function") {
+              window.LMSCoursePrices.applyPaymentConfig(pCfg);
+            }
             var rawRefs = Array.isArray(pCfg.referralCodes) ? pCfg.referralCodes : [];
             rawRefs.forEach(function (c) {
               if (!c || typeof c !== "object") return;
@@ -1327,6 +1339,14 @@
           return canCurrentCtvHandleOrder(o);
         }
       };
+
+      if (window.LMSCoursePrices && typeof window.LMSCoursePrices.onChange === "function") {
+        window.LMSCoursePrices.onChange(function () {
+          if ($("ctv-dashboard") && !$("ctv-dashboard").classList.contains("hidden")) {
+            renderPayments();
+          }
+        });
+      }
 
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", bootCtvAuth);

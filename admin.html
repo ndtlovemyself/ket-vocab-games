@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=202612gh2" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=202612p1" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202612gh2" />
   <script src="./shared/theme-toggle.js?v=202612gh2"></script>
   <style>
@@ -284,6 +284,19 @@
     .nf-details summary { cursor: pointer; font-size: 0.82rem; font-weight: 800; color: #7DD3FC; }
     .nf-details ol { margin: 0.55rem 0 0.55rem 1.25rem; font-size: 0.78rem; line-height: 1.55; color: #CBD5E1; }
     .nf-details .rules-pre { max-width: 100%; max-height: 300px; overflow: auto; white-space: pre; }
+    .price-edit-cell { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .price-inp { width: 120px; text-align: right; font-variant-numeric: tabular-nums; font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-weight: 700; padding: 0.4rem 0.6rem; }
+    .price-short-lbl { font-size: 0.74rem; font-weight: 700; color: var(--muted); min-width: 44px; font-variant-numeric: tabular-nums; }
+    .price-quick-row { display: inline-flex; align-items: center; gap: 0.3rem; flex-wrap: nowrap; }
+    .price-diff { display: inline-flex; align-items: center; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .price-diff.same { background: rgba(148, 163, 184, 0.16); color: #CBD5E1; border: 1px solid rgba(148, 163, 184, 0.28); }
+    .price-diff.up { background: rgba(245, 158, 11, 0.2); color: #FDE68A; border: 1px solid rgba(251, 191, 36, 0.5); }
+    .price-diff.down { background: rgba(34, 197, 94, 0.2); color: #86EFAC; border: 1px solid rgba(74, 222, 128, 0.5); }
+    .price-tbl { min-width: 680px; }
+    html[data-lms-editorial="1"][data-theme="light"] .price-diff.same { background: #EFECE4; color: #4B5563; border-color: #D5D0C3; }
+    html[data-lms-editorial="1"][data-theme="light"] .price-diff.up { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+    html[data-lms-editorial="1"][data-theme="light"] .price-diff.down { background: #DCFCE7; color: #166534; border-color: #22C55E; }
+    html[data-lms-editorial="1"][data-theme="light"] .price-short-lbl { color: #52605E; }
     @media (max-width: 1024px) {
       .kpi-grid, .rev-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .rev-split-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1043,6 +1056,37 @@ service cloud.firestore {
         </div>
       </section>
 
+      <!-- DYNAMIC COURSE PRICING MANAGER -->
+      <section class="panel" id="course-prices-section" aria-label="Quản lý giá tiền các môn học và combo">
+        <div class="sec-head">
+          <div>
+            <h2>🏷️ Quản lý Giá Tiền Các Môn &amp; Gói Combo</h2>
+            <small id="prices-summary-lbl">14 gói · đồng bộ toàn hệ thống</small>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button type="button" class="btn xs" id="btn-reset-prices">↺ Giá mặc định</button>
+            <button type="button" class="btn primary" id="btn-save-prices">💾 Lưu tất cả giá mới</button>
+          </div>
+        </div>
+        <div id="prices-msg" class="banner hidden"></div>
+        <div class="tbl-scroll">
+          <table class="price-tbl">
+            <thead>
+              <tr>
+                <th>Học phần / Gói mở khóa</th>
+                <th>Giá mặc định</th>
+                <th>Giá áp dụng (VNĐ)</th>
+                <th>Chỉnh nhanh</th>
+              </tr>
+            </thead>
+            <tbody id="course-prices-tbody"></tbody>
+          </table>
+        </div>
+        <div class="mv-note-box">
+          💡 <strong>Đồng bộ tức thì (không cần Publish lại Firestore Rules):</strong> Giới hạn hợp lệ <code>1.000đ – 500.000đ</code> (khớp Firestore Rules). Sau khi bấm <strong>Lưu tất cả giá mới</strong>, toàn bộ <strong>Trang chủ (Hub)</strong>, <strong>12 trang học phần</strong> và <strong>mã QR Ví MoMo</strong> tự cập nhật ngay. Chỉ Admin tổng có quyền đổi giá (<code>ctv.html</code> không sửa được giá); các đơn cũ giữ nguyên số tiền lịch sử. Mã giảm giá <code>%</code> tự tính trên giá mới.
+        </div>
+      </section>
+
       <!-- VIETQR CONFIG (MOMO ONLY) -->
       <section class="panel" id="vietqr-section" aria-label="Cấu hình Ví MoMo nhận tiền học viên">
         <div class="sec-head">
@@ -1476,9 +1520,10 @@ service cloud.firestore {
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
   <script src="./shared/auth-sync.js?v=202612c5"></script>
   <script src="./shared/referral.js?v=202612c5"></script>
+  <script src="./shared/course-prices.js?v=202612p1"></script>
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
   <script src="./shared/order-notify.js?v=202612gh2"></script>
-  <script src="./shared/admin-page.js?v=202612c5"></script>
+  <script src="./shared/admin-page.js?v=202612p1"></script>
 </body>
 </html>

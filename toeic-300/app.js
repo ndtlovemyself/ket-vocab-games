@@ -292,12 +292,15 @@
     }
   }
 
+  function toeicPriceVnd() { return window.TOEICPaywall ? window.TOEICPaywall.formatVnd(window.TOEICPaywall.getPrice ? window.TOEICPaywall.getPrice() : 60000) : "60.000đ"; }
+  function toeicPriceShort() { return (window.TOEICPaywall && window.TOEICPaywall.formatShort) ? window.TOEICPaywall.formatShort(window.TOEICPaywall.getPrice ? window.TOEICPaywall.getPrice() : 60000) : "60k"; }
+
   function renderTopbar() {
     var unlocked = isFullVip();
     var reason = window.TOEICPaywall ? window.TOEICPaywall.getUnlockReason() : "locked";
     var statusBtn = unlocked
       ? '<span class="tr-badge vip" id="tr-vip-status">👑 ' + (reason === "ctv" ? "CTV · VIP Full" : reason === "admin" ? "Admin · VIP Full" : "Đã mở Full 40 chủ đề") + '</span>'
-      : '<button type="button" class="tr-btn amber sm" id="btn-tr-upgrade">🔓 Mở Full 40 chủ đề (60k)</button>';
+      : '<button type="button" class="tr-btn amber sm" id="btn-tr-upgrade">🔓 Mở Full 40 chủ đề (' + esc(toeicPriceShort()) + ')</button>';
 
     var adminSimBtn = (window.TOEICPaywall && (window.TOEICPaywall.isAdminReal() || window.TOEICPaywall.isCtvReal()))
       ? '<button type="button" class="tr-btn xs" id="btn-tr-sim-free">' + (window.TOEICPaywall.isSimulateFree() ? "👁 Đang thử Free" : "👁 Xem thử Free") + '</button>'
@@ -337,7 +340,7 @@
       '<section class="tr-kpi-grid" aria-label="Tiến độ TOEIC 0–300+">' +
         '<article class="tr-kpi"><div class="tr-kpi-lbl">Lộ trình của bạn</div><div class="tr-kpi-val">' + doneDays + '/' + days.length + ' ngày</div><div class="tr-kpi-sub">' + prog.plan.topicsPerDay + ' chủ đề/ngày · Bắt đầu ' + formatShortDate(prog.plan.startDate) + '</div></article>' +
         '<article class="tr-kpi"><div class="tr-kpi-lbl">Từ vựng đã thuộc</div><div class="tr-kpi-val">' + mastered.toLocaleString("vi-VN") + '/' + totalWords.toLocaleString("vi-VN") + '</div><div class="tr-kpi-sub">Đạt ' + pct + '% mục tiêu 300+</div></article>' +
-        '<article class="tr-kpi"><div class="tr-kpi-lbl">Chủ đề hoàn thành</div><div class="tr-kpi-val">' + doneTopics + '/40</div><div class="tr-kpi-sub">' + (isFullVip() ? "Đã mở khóa đủ 40/40 bài" : "Miễn phí Chủ đề 1 & 2 · Full 60k") + '</div></article>' +
+        '<article class="tr-kpi"><div class="tr-kpi-lbl">Chủ đề hoàn thành</div><div class="tr-kpi-val">' + doneTopics + '/40</div><div class="tr-kpi-sub">' + (isFullVip() ? "Đã mở khóa đủ 40/40 bài" : "Miễn phí Chủ đề 1 & 2 · Full " + esc(toeicPriceShort())) + '</div></article>' +
         '<article class="tr-kpi"><div class="tr-kpi-lbl">Từ cần ôn lại</div><div class="tr-kpi-val">' + reviewCnt + '</div><div class="tr-kpi-sub">Tự gom từ sai &amp; đánh dấu</div></article>' +
       '</section>'
     );
@@ -362,7 +365,7 @@
             '<h3>' + (focusDay.isToday ? "🔥 Mục tiêu hôm nay — Ngày " + focusDay.dayNum : "📌 Bài học kế tiếp — Ngày " + focusDay.dayNum) + ' (' + esc(focusDay.dateLabel) + ')</h3>' +
             '<div class="tr-today-meta">' + focusDay.topics.map(function (t) { return "#" + String(t.num).padStart(2, "0") + " " + esc(t.title); }).join(" + ") + ' · <strong>' + focusDay.wordsTotal + ' từ</strong></div>' +
           '</div>' +
-          (firstTopic ? '<button type="button" class="tr-btn primary" data-open-topic="' + esc(firstTopic.id) + '">' + (isTopicUnlocked(firstTopic) ? "▶ Học ngay Chủ đề #" + String(firstTopic.num).padStart(2, "0") : "🔓 Mở khóa Full (60k)") + '</button>' : '') +
+          (firstTopic ? '<button type="button" class="tr-btn primary" data-open-topic="' + esc(firstTopic.id) + '">' + (isTopicUnlocked(firstTopic) ? "▶ Học ngay Chủ đề #" + String(firstTopic.num).padStart(2, "0") : "🔓 Mở khóa Full (" + esc(toeicPriceShort()) + ")") + '</button>' : '') +
         '</div>'
       );
     }
@@ -383,7 +386,7 @@
             ? (t.num <= 2 && !isFullVip()
               ? '<span class="tr-badge free">🎁 FREE · ' + t.words.length + 't</span>'
               : '<span class="tr-badge info">' + mCnt + '/' + t.words.length + ' từ</span>')
-            : '<span class="tr-badge lock">🔒 60k</span>';
+            : '<span class="tr-badge lock">🔒 ' + esc(toeicPriceShort()) + '</span>';
         return (
           '<button type="button" class="tr-day-topic-btn ' + (unl ? "" : "locked") + '" data-open-topic="' + esc(t.id) + '">' +
             '<span class="tr-day-topic-name">#' + String(t.num).padStart(2, "0") + ' ' + esc(t.title) + '</span>' +
@@ -462,13 +465,13 @@
       var best = prog.quizBest[t.id];
       var badge = unl
         ? (t.num <= 2 && !isFullVip() ? '<span class="tr-badge free">🎁 Học thử FREE</span>' : (isTopicDone(t) ? '<span class="tr-badge done">✓ Hoàn thành</span>' : '<span class="tr-badge info">Đã mở</span>'))
-        : '<span class="tr-badge lock">🔒 Mở Full 60k</span>';
+        : '<span class="tr-badge lock">🔒 Mở Full ' + esc(toeicPriceShort()) + '</span>';
       var btns = unl
         ? '<button type="button" class="tr-btn xs primary" data-open-topic="' + esc(t.id) + '" data-open-mode="list">📖 Học ' + t.words.length + ' từ</button>' +
           '<button type="button" class="tr-btn xs" data-open-topic="' + esc(t.id) + '" data-open-mode="flashcard">🃏 Flashcard</button>' +
           '<button type="button" class="tr-btn xs" data-open-topic="' + esc(t.id) + '" data-open-mode="quiz">✅ Quiz</button>' +
           '<button type="button" class="tr-btn xs" data-open-topic="' + esc(t.id) + '" data-open-mode="listen">🎧 Nghe</button>'
-        : '<button type="button" class="tr-btn xs amber" data-open-topic="' + esc(t.id) + '">🔓 Mở khóa trọn bộ 40 chủ đề (60k)</button>';
+        : '<button type="button" class="tr-btn xs amber" data-open-topic="' + esc(t.id) + '">🔓 Mở khóa trọn bộ 40 chủ đề (' + esc(toeicPriceShort()) + ')</button>';
       return (
         '<article class="tr-topic-card ' + (unl ? "" : "locked") + '" data-topic-id="' + esc(t.id) + '">' +
           '<div class="tr-topic-top">' +
@@ -489,7 +492,7 @@
       '<section class="tr-panel">' +
         '<div class="tr-sec-head">' +
           '<h2>📚 Danh Sách 40 Chủ Đề TOEIC 0–300+ (' + filtered.length + ' chủ đề)</h2>' +
-          (!isFullVip() ? '<button type="button" class="tr-btn amber sm" id="btn-tr-upgrade-2">🔓 Mở Full 40 chủ đề (60k)</button>' : '') +
+          (!isFullVip() ? '<button type="button" class="tr-btn amber sm" id="btn-tr-upgrade-2">🔓 Mở Full 40 chủ đề (' + esc(toeicPriceShort()) + ')</button>' : '') +
         '</div>' +
         '<div class="tr-tools">' +
           phaseBtns +
@@ -570,7 +573,7 @@
     }).join("");
 
     var upgradeCard = !isFullVip()
-      ? '<div class="tr-banner warn" style="margin-top:1rem;"><span>🔒 Bạn đang học thử miễn phí <strong>Chủ đề 1 &amp; 2 (62 từ)</strong>. Mở khóa trọn bộ <strong>40 chủ đề (1.034 từ TOEIC 0–300+)</strong> chỉ <strong>60.000đ trọn đời</strong> qua VietQR.</span><button type="button" class="tr-btn amber sm" id="btn-tr-upgrade-3">🔓 Mở khóa ngay (60k)</button></div>'
+      ? '<div class="tr-banner warn" style="margin-top:1rem;"><span>🔒 Bạn đang học thử miễn phí <strong>Chủ đề 1 &amp; 2 (62 từ)</strong>. Mở khóa trọn bộ <strong>40 chủ đề (1.034 từ TOEIC 0–300+)</strong> chỉ <strong>' + esc(toeicPriceVnd()) + ' trọn đời</strong> qua VietQR.</span><button type="button" class="tr-btn amber sm" id="btn-tr-upgrade-3">🔓 Mở khóa ngay (' + esc(toeicPriceShort()) + ')</button></div>'
       : '';
 
     return (
@@ -726,7 +729,7 @@
         bodyHtml +
         '<div class="tr-foot-nav">' +
           (prevT ? '<button type="button" class="tr-btn sm" data-open-topic="' + esc(prevT.id) + '">← #' + String(prevT.num).padStart(2, "0") + ' ' + esc(prevT.title) + '</button>' : '<span></span>') +
-          (nextT ? '<button type="button" class="tr-btn sm primary" data-open-topic="' + esc(nextT.id) + '">' + (isTopicUnlocked(nextT) ? '#' + String(nextT.num).padStart(2, "0") + ' ' + esc(nextT.title) + ' →' : '🔒 Mở khóa #' + String(nextT.num).padStart(2, "0") + ' (60k)') + '</button>' : '') +
+          (nextT ? '<button type="button" class="tr-btn sm primary" data-open-topic="' + esc(nextT.id) + '">' + (isTopicUnlocked(nextT) ? '#' + String(nextT.num).padStart(2, "0") + ' ' + esc(nextT.title) + ' →' : '🔒 Mở khóa #' + String(nextT.num).padStart(2, "0") + ' (' + esc(toeicPriceShort()) + ')') + '</button>' : '') +
         '</div>' +
       '</section>'
     );

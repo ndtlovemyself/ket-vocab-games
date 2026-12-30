@@ -80,4 +80,10 @@
       });
     });
   });
+  if (window.LMSCoursePrices) {
+    window.LMSCoursePrices.applyDom(document);
+    if (typeof window.LMSCoursePrices.onChange === "function") {
+      window.LMSCoursePrices.onChange(function () { window.LMSCoursePrices.applyDom(document); });
+    }
+  }
 })();

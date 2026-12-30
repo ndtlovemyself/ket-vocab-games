@@ -288,18 +288,19 @@
     }
 
     function renderLockCard(label) {
+      var priceTxt = pw.formatVnd(pw.getPrice ? pw.getPrice() : cfg.priceVnd);
       if (cfg.lockNoteHtml) {
         return '<div class="ac-lock-card">' +
-          '<h3>🔒 ' + esc(label) + ' đã khóa (Gói VIP ' + esc(pw.formatVnd(cfg.priceVnd)) + ')</h3>' +
+          '<h3>🔒 ' + esc(label) + ' đã khóa (Gói VIP ' + esc(priceTxt) + ')</h3>' +
           '<p>' + cfg.lockNoteHtml + '</p>' +
-          '<button type="button" class="ac-btn amber" data-open-paywall="1">🔓 Mở Full ' + esc(cfg.shortTitle || cfg.title) + ' — ' + esc(pw.formatVnd(cfg.priceVnd)) + '</button>' +
+          '<button type="button" class="ac-btn amber" data-open-paywall="1">🔓 Mở Full ' + esc(cfg.shortTitle || cfg.title) + ' — ' + esc(priceTxt) + '</button>' +
         '</div>';
       }
       var extra = cfg.hasPracticeTab ? " &amp; Tự luận" : "";
       return '<div class="ac-lock-card">' +
-        '<h3>🔒 ' + esc(label) + ' đã khóa (Gói VIP ' + esc(pw.formatVnd(cfg.priceVnd)) + ')</h3>' +
+        '<h3>🔒 ' + esc(label) + ' đã khóa (Gói VIP ' + esc(priceTxt) + ')</h3>' +
         '<p>Học thử miễn phí <strong>Chương 1</strong> (cả Tài liệu có hình minh họa, Trắc nghiệm' + extra + '). Mở khóa trọn đời qua Ví MoMo để học toàn bộ chương còn lại.</p>' +
-        '<button type="button" class="ac-btn amber" data-open-paywall="1">🔓 Mở Full ' + esc(cfg.shortTitle || cfg.title) + ' — ' + esc(pw.formatVnd(cfg.priceVnd)) + '</button>' +
+        '<button type="button" class="ac-btn amber" data-open-paywall="1">🔓 Mở Full ' + esc(cfg.shortTitle || cfg.title) + ' — ' + esc(priceTxt) + '</button>' +
       '</div>';
     }
 
@@ -579,13 +580,16 @@
       if (isUnlocked() && !vipData && !vipLoading && !vipError) ensureVipLoaded();
 
       var unlocked = isUnlocked();
+      var livePrice = pw.getPrice ? pw.getPrice() : cfg.priceVnd;
+      var liveShort = pw.formatShort ? pw.formatShort(livePrice) : pw.formatVnd(livePrice);
       var stats = (FREE.heroStats || []).map(function (st) {
-        return '<div class="ac-stat"><strong>' + esc(st.value) + '</strong><span>' + esc(st.label) + '</span></div>';
+        var displayVal = (st && st.label && /mở khóa|trọn đời/i.test(String(st.label))) ? liveShort : st.value;
+        return '<div class="ac-stat"><strong>' + esc(displayVal) + '</strong><span>' + esc(st.label) + '</span></div>';
       }).join("");
 
       var statusBtn = unlocked
         ? '<span class="ac-pill free">✓ Đã mở Full VIP</span>'
-        : '<button type="button" class="ac-btn amber sm" data-open-paywall="1">🔓 Mở VIP ' + esc(pw.formatVnd(cfg.priceVnd)) + '</button>';
+        : '<button type="button" class="ac-btn amber sm" data-open-paywall="1">🔓 Mở VIP ' + esc(pw.formatVnd(livePrice)) + '</button>';
 
       if (!hasQuiz && (state.tab === "quiz" || state.tab === "exam")) state.tab = cfg.defaultTab || "study";
 

@@ -99,6 +99,19 @@
     return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
   }
 
+  function singleVnd() { return PW.formatVnd(PW.getSinglePrice ? PW.getSinglePrice(DATA) : 10000); }
+  function singleShort() { return PW.formatShort ? PW.formatShort(PW.getSinglePrice ? PW.getSinglePrice(DATA) : 10000) : "10k"; }
+  function comboVnd() { return PW.formatVnd(PW.getComboPrice ? PW.getComboPrice(DATA) : 15000); }
+  function comboShort() { return PW.formatShort ? PW.formatShort(PW.getComboPrice ? PW.getComboPrice(DATA) : 15000) : "15k"; }
+  function comboSaveNote() {
+    var sAmt = PW.getSinglePrice ? PW.getSinglePrice(DATA) : 10000;
+    var otherPid = DATA.otherSubjectKey === "dldl" ? "quiz_dldl" : "quiz_ktdl";
+    var oAmt = window.LMSCoursePrices ? window.LMSCoursePrices.get(otherPid, 10000) : 10000;
+    var cAmt = PW.getComboPrice ? PW.getComboPrice(DATA) : 15000;
+    var save = (sAmt + oAmt) - cAmt;
+    return save > 0 ? (" (tiết kiệm " + (PW.formatShort ? PW.formatShort(save) : PW.formatVnd(save)) + ")") : "";
+  }
+
   function isUnlocked() {
     return PW.isSubjectUnlocked(DATA.subjectKey);
   }
@@ -116,7 +129,7 @@
       ? '<button type="button" class="tq-btn sm" id="btn-sim-free">' + (PW.isSimulateFree() ? "👑 Về Admin" : "👁 Thử Free 50%") + '</button>'
       : '';
     var upBtn = !unlocked
-      ? '<button type="button" class="tq-btn sm amber" id="btn-up-top">🔓 Mở Full 10k</button>'
+      ? '<button type="button" class="tq-btn sm amber" id="btn-up-top">🔓 Mở Full ' + esc(singleShort()) + '</button>'
       : '';
 
     return '<header class="tq-topbar">' +
@@ -217,7 +230,7 @@
     var otherUnlocked = PW.isSubjectUnlocked(DATA.otherSubjectKey);
     var bannerHtml = unlocked
       ? '<div class="tq-banner ok"><span>👑 <strong>Đã mở khóa trọn bộ ' + DATA.totalQuestions + ' câu ' + esc(DATA.title) + '!</strong> Học và thi thử không giới hạn toàn bộ 6 phần.</span><button type="button" class="tq-btn sm primary" id="ov-fc">📖 Mở đề cương đầy đủ</button></div>'
-      : '<div class="tq-banner warn"><span>🎁 <strong>Miễn phí 50% đầu (' + DATA.freeLimit + '/' + DATA.totalQuestions + ' câu).</strong> Để mở khóa nửa còn lại (câu ' + (DATA.freeLimit + 1) + '–' + DATA.totalQuestions + '), chỉ cần chuyển khoản <strong>10.000đ</strong>' + (!otherUnlocked ? ' hoặc <strong>Combo cả 2 môn 15.000đ (tiết kiệm 5k)</strong>.' : '.') + '</span><div style="display:flex;gap:0.45rem;flex-wrap:wrap;"><button type="button" class="tq-btn sm amber" id="ov-up-single">🔓 Mở Full 10k</button>' + (!otherUnlocked ? '<button type="button" class="tq-btn sm red" id="ov-up-combo">🔥 Combo 2 môn 15k</button>' : '') + '</div></div>';
+      : '<div class="tq-banner warn"><span>🎁 <strong>Miễn phí 50% đầu (' + DATA.freeLimit + '/' + DATA.totalQuestions + ' câu).</strong> Để mở khóa nửa còn lại (câu ' + (DATA.freeLimit + 1) + '–' + DATA.totalQuestions + '), chỉ cần chuyển khoản <strong>' + esc(singleVnd()) + '</strong>' + (!otherUnlocked ? (' hoặc <strong>Combo cả 2 môn ' + esc(comboVnd()) + esc(comboSaveNote()) + '</strong>.') : '.') + '</span><div style="display:flex;gap:0.45rem;flex-wrap:wrap;"><button type="button" class="tq-btn sm amber" id="ov-up-single">🔓 Mở Full ' + esc(singleShort()) + '</button>' + (!otherUnlocked ? '<button type="button" class="tq-btn sm red" id="ov-up-combo">🔥 Combo 2 môn ' + esc(comboShort()) + '</button>' : '') + '</div></div>';
 
     var secCards = DATA.sections.map(function (sec) {
       var qs = DATA.questions.filter(function (q) { return q.sectionId === sec.id; });
@@ -228,7 +241,7 @@
 
       return '<article class="sec-card ' + (secLocked ? "locked" : "") + '">' +
         '<div class="sc-top">' +
-          '<span class="sc-badge ' + (sec.free ? "free" : "vip") + '">' + (sec.free ? "🆓 MIỄN PHÍ" : (unlocked ? "👑 ĐÃ MỞ" : "🔒 VIP 10K")) + '</span>' +
+          '<span class="sc-badge ' + (sec.free ? "free" : "vip") + '">' + (sec.free ? "🆓 MIỄN PHÍ" : (unlocked ? "👑 ĐÃ MỞ" : "🔒 VIP " + esc(singleShort().toUpperCase()))) + '</span>' +
           '<span class="sc-range">Câu ' + sec.start + '–' + sec.end + ' (' + qs.length + ' câu)</span>' +
         '</div>' +
         '<h3 class="sc-title">' + esc(sec.title) + '</h3>' +
@@ -236,7 +249,7 @@
         '<div class="sc-meta"><span>Đã thuộc: ' + mastered + '/' + qs.length + ' (' + pct + '%)</span><span>' + (best ? ('Cao nhất: ' + best.pct + '%') : 'Chưa làm') + '</span></div>' +
         '<div style="display:flex;gap:0.45rem;margin-top:0.2rem;">' +
           '<button type="button" class="tq-btn sm ' + (secLocked ? "amber" : "primary") + '" style="flex:1;" data-start-sec="' + esc(sec.id) + '" data-sec-mode="practice">' +
-            (secLocked ? "🔒 Mở khóa 10k" : "▶ Luyện ngay") +
+            (secLocked ? "🔒 Mở khóa " + esc(singleShort()) : "▶ Luyện ngay") +
           '</button>' +
           '<button type="button" class="tq-btn sm" data-start-sec="' + esc(sec.id) + '" data-sec-mode="exam" title="Thi thử tính giờ">' +
             (secLocked ? "🔒" : "⏱ Thi") +
@@ -284,7 +297,7 @@
         if (!sec) return;
         if (!sec.free && !isUnlocked()) {
           PW.openUpgradeModal(DATA, {
-            reason: "Phần \"" + sec.title + "\" (câu " + sec.start + "–" + sec.end + ") thuộc nửa khóa VIP. Chuyển khoản 10.000đ để mở trọn bộ môn này hoặc 15.000đ cho cả 2 môn!"
+            reason: "Phần \"" + sec.title + "\" (câu " + sec.start + "–" + sec.end + ") thuộc nửa khóa VIP. Chuyển khoản " + singleVnd() + " để mở trọn bộ môn này hoặc " + comboVnd() + " cho cả 2 môn!"
           });
           return;
         }
@@ -486,7 +499,7 @@
     });
 
     var upsell = !isUnlocked()
-      ? '<div class="tq-banner warn"><span>🔓 Bạn đã làm xong phần miễn phí! Mở khóa nửa sau (' + (DATA.totalQuestions - DATA.freeLimit) + ' câu còn lại) chỉ <strong>10.000đ</strong> hoặc <strong>Combo 2 môn 15.000đ</strong>.</span><button type="button" class="tq-btn sm amber" id="sum-up">🔓 Mở khóa ngay</button></div>'
+      ? '<div class="tq-banner warn"><span>🔓 Bạn đã làm xong phần miễn phí! Mở khóa nửa sau (' + (DATA.totalQuestions - DATA.freeLimit) + ' câu còn lại) chỉ <strong>' + esc(singleVnd()) + '</strong> hoặc <strong>Combo 2 môn ' + esc(comboVnd()) + '</strong>.</span><button type="button" class="tq-btn sm amber" id="sum-up">🔓 Mở khóa ngay</button></div>'
       : '';
 
     var reviewHtml = wrongItems.length
@@ -555,10 +568,10 @@
       }).join("");
       if (locked) {
         return '<div class="fc-item locked">' +
-          '<div class="q-meta"><span class="q-num">Câu ' + q.num + '</span><span class="sc-badge vip">🔒 VIP 10k</span>' + tags + '</div>' +
+          '<div class="q-meta"><span class="q-num">Câu ' + q.num + '</span><span class="sc-badge vip">🔒 VIP ' + esc(singleShort()) + '</span>' + tags + '</div>' +
           '<div style="font-weight:700;font-size:0.9rem;">' + esc(q.prompt) + '</div>' +
-          '<div class="fc-ans blurred">Nội dung đáp án được khóa cho gói 10.000đ.</div>' +
-          '<button type="button" class="tq-btn xs amber" data-fc-unlock="1" style="margin-top:0.45rem;">🔓 Mở khóa 10k để xem đáp án</button>' +
+          '<div class="fc-ans blurred">Nội dung đáp án được khóa cho gói ' + esc(singleVnd()) + '.</div>' +
+          '<button type="button" class="tq-btn xs amber" data-fc-unlock="1" style="margin-top:0.45rem;">🔓 Mở khóa ' + esc(singleShort()) + ' để xem đáp án</button>' +
         '</div>';
       }
       return '<div class="fc-item">' +

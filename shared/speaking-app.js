@@ -492,6 +492,19 @@
     return deck;
   }
 
+  function singleVnd() { return PW.formatVnd(PW.getSinglePrice ? PW.getSinglePrice(DATA) : 10000); }
+  function singleShort() { return PW.formatShort ? PW.formatShort(PW.getSinglePrice ? PW.getSinglePrice(DATA) : 10000) : "10k"; }
+  function comboVnd() { return PW.formatVnd(PW.getComboPrice ? PW.getComboPrice(DATA) : 15000); }
+  function comboShort() { return PW.formatShort ? PW.formatShort(PW.getComboPrice ? PW.getComboPrice(DATA) : 15000) : "15k"; }
+  function comboSaveNote() {
+    var sAmt = PW.getSinglePrice ? PW.getSinglePrice(DATA) : 10000;
+    var otherPid = DATA.otherSubjectKey === "ta34" ? "speaking_ta34" : "speaking_ta12";
+    var oAmt = window.LMSCoursePrices ? window.LMSCoursePrices.get(otherPid, 10000) : 10000;
+    var cAmt = PW.getComboPrice ? PW.getComboPrice(DATA) : 15000;
+    var save = (sAmt + oAmt) - cAmt;
+    return save > 0 ? (" (tiết kiệm " + (PW.formatShort ? PW.formatShort(save) : PW.formatVnd(save)) + ")") : "";
+  }
+
   /* ==================== RENDER TOPBAR & BANNER ==================== */
   function renderTopbar() {
     var unlocked = isUnlocked();
@@ -500,7 +513,7 @@
       ? '<button type="button" class="sp-btn sm" id="sp-sim-free">' + (PW.isSimulateFree() ? "👑 Về Admin" : "👁 Thử Free 1/3") + '</button>'
       : '';
     var upBtn = !unlocked
-      ? '<button type="button" class="sp-btn sm amber" id="sp-up-top">🔓 Mở Full 10k</button>'
+      ? '<button type="button" class="sp-btn sm amber" id="sp-up-top">🔓 Mở Full ' + esc(singleShort()) + '</button>'
       : '';
     return '<header class="sp-topbar">' +
       '<div class="sp-brand">' +
@@ -532,10 +545,10 @@
       return '<div class="sp-banner ok"><span>👑 <strong>Đã mở khóa trọn bộ ' + esc(DATA.title) + '!</strong> Học đầy đủ bài mẫu, nghe AI đọc và Flashcard không giới hạn.</span></div>';
     }
     return '<div class="sp-banner warn">' +
-      '<span>🎁 <strong>Miễn phí 1/3 đầu:</strong> ' + esc(DATA.freeSummary) + '. Mở khóa 2/3 còn lại chỉ <strong>10.000đ</strong>' + (!otherUnlocked ? ' hoặc <strong>Combo TA 1–4 chỉ 15.000đ (tiết kiệm 5k)</strong>.' : '.') + '</span>' +
+      '<span>🎁 <strong>Miễn phí 1/3 đầu:</strong> ' + esc(DATA.freeSummary) + '. Mở khóa 2/3 còn lại chỉ <strong>' + esc(singleVnd()) + '</strong>' + (!otherUnlocked ? (' hoặc <strong>Combo TA 1–4 chỉ ' + esc(comboVnd()) + esc(comboSaveNote()) + '</strong>.') : '.') + '</span>' +
       '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
-        '<button type="button" class="sp-btn sm amber" id="sp-bn-single">🔓 Mở Full 10k</button>' +
-        (!otherUnlocked ? '<button type="button" class="sp-btn sm red" id="sp-bn-combo">🔥 Combo 2 bộ 15k</button>' : '') +
+        '<button type="button" class="sp-btn sm amber" id="sp-bn-single">🔓 Mở Full ' + esc(singleShort()) + '</button>' +
+        (!otherUnlocked ? '<button type="button" class="sp-btn sm red" id="sp-bn-combo">🔥 Combo 2 bộ ' + esc(comboShort()) + '</button>' : '') +
       '</div>' +
     '</div>';
   }
@@ -615,17 +628,17 @@
         '<div class="sp-r-head">' +
           '<div class="sp-badge-row">' +
             '<span class="sp-badge num">' + esc(itemBadgeText(item, state.tab)) + '</span>' +
-            '<span class="sp-badge vip">🔒 GÓI FULL 10K</span>' +
+            '<span class="sp-badge vip">🔒 GÓI FULL ' + esc(singleShort().toUpperCase()) + '</span>' +
           '</div>' +
           '<h1 class="sp-r-title">' + esc(item.title) + '</h1>' +
         '</div>' +
         '<div class="sp-locked-panel">' +
           '<div class="sp-locked-ico" aria-hidden="true">🔒</div>' +
           '<h2 style="font-size:1.15rem;">Nội dung này thuộc 2/3 khóa VIP</h2>' +
-          '<p>Bạn đang xem miễn phí 1/3 đầu (' + esc(DATA.freeSummary) + '). Nạp <strong>10.000đ</strong> để mở trọn bộ ' + esc(DATA.shortTitle) + ' hoặc <strong>15.000đ Combo cả TA 1–2 &amp; TA 3–4</strong>.</p>' +
+          '<p>Bạn đang xem miễn phí 1/3 đầu (' + esc(DATA.freeSummary) + '). Nạp <strong>' + esc(singleVnd()) + '</strong> để mở trọn bộ ' + esc(DATA.shortTitle) + ' hoặc <strong>' + esc(comboVnd()) + ' Combo cả TA 1–2 &amp; TA 3–4</strong>.</p>' +
           '<div style="display:flex;gap:0.55rem;flex-wrap:wrap;justify-content:center;">' +
-            '<button type="button" class="sp-btn amber" id="sp-lock-single">🔓 Mở Full 10.000đ</button>' +
-            (!PW.isSubjectUnlocked(DATA.otherSubjectKey) ? '<button type="button" class="sp-btn red" id="sp-lock-combo">🔥 Combo 2 bộ 15.000đ</button>' : '') +
+            '<button type="button" class="sp-btn amber" id="sp-lock-single">🔓 Mở Full ' + esc(singleVnd()) + '</button>' +
+            (!PW.isSubjectUnlocked(DATA.otherSubjectKey) ? '<button type="button" class="sp-btn red" id="sp-lock-combo">🔥 Combo 2 bộ ' + esc(comboVnd()) + '</button>' : '') +
           '</div>' +
         '</div>' +
         '<div class="sp-foot-row">' +
@@ -814,7 +827,7 @@
         '<button type="button" class="sp-btn sm primary" id="fc-next" ' + (state.fcIdx >= deck.length - 1 ? "disabled" : "") + '>Thẻ tiếp →</button>' +
       '</div>' +
       '<div class="sp-fc-hint">Phím tắt: <strong>Space</strong> lật thẻ · <strong>← / →</strong> chuyển thẻ · <strong>P</strong> nghe AI đọc</div>' +
-      (!isUnlocked() ? '<div class="sp-banner warn"><span>🔒 Đang ôn ' + deck.length + ' thẻ miễn phí (1/3 đầu). Nạp <strong>10.000đ</strong> để mở toàn bộ thẻ.</span><button type="button" class="sp-btn sm amber" id="fc-up">🔓 Mở Full 10k</button></div>' : '') +
+      (!isUnlocked() ? '<div class="sp-banner warn"><span>🔒 Đang ôn ' + deck.length + ' thẻ miễn phí (1/3 đầu). Nạp <strong>' + esc(singleVnd()) + '</strong> để mở toàn bộ thẻ.</span><button type="button" class="sp-btn sm amber" id="fc-up">🔓 Mở Full ' + esc(singleShort()) + '</button></div>' : '') +
     '</div>';
   }
 
@@ -835,7 +848,7 @@
     PW.openUpgradeModal(DATA, {
       defaultPlan: defaultPlan || "single",
       reason: item
-        ? ("Bài \"" + item.title + "\" thuộc 2/3 khóa VIP. Chuyển khoản 10.000đ để mở trọn bộ " + DATA.shortTitle + " hoặc 15.000đ Combo cả 2 bộ TA 1–4!")
+        ? ("Bài \"" + item.title + "\" thuộc 2/3 khóa VIP. Chuyển khoản " + singleVnd() + " để mở trọn bộ " + DATA.shortTitle + " hoặc " + comboVnd() + " Combo cả 2 bộ TA 1–4!")
         : ""
     });
   }

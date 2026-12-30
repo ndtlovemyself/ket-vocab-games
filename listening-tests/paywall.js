@@ -33,8 +33,16 @@
       .replace(/"/g, "&quot;");
   }
 
+  function getLivePrice() {
+    if (window.LMSCoursePrices) {
+      return window.LMSCoursePrices.get("listening_vip", _payCfg.amount || DEFAULT_PRICE);
+    }
+    return Number(_payCfg.amount) || DEFAULT_PRICE;
+  }
+
   function formatVnd(n) {
-    return (Number(n) || DEFAULT_PRICE).toLocaleString("vi-VN") + "đ";
+    var v = (n === undefined || n === null || n === "") ? getLivePrice() : (Number(n) || getLivePrice());
+    return Math.round(v).toLocaleString("vi-VN") + "đ";
   }
 
   function getAuth() {
@@ -119,7 +127,12 @@
     if (!d || typeof d !== "object") return;
     if (d.notePrefix !== undefined && d.notePrefix) _payCfg.notePrefix = String(d.notePrefix);
     if (d.contactZalo !== undefined) _payCfg.contactZalo = String(d.contactZalo || "");
-    if (d.amount !== undefined && Number(d.amount) >= 1000) _payCfg.amount = Number(d.amount);
+    if (window.LMSCoursePrices) window.LMSCoursePrices.applyPaymentConfig(d);
+    var cpListening = (d.coursePrices && typeof d.coursePrices === "object" && Number(d.coursePrices.listening_vip) >= 1000)
+      ? Math.round(Number(d.coursePrices.listening_vip))
+      : 0;
+    if (cpListening >= 1000) _payCfg.amount = cpListening;
+    else if (d.amount !== undefined && Number(d.amount) >= 1000) _payCfg.amount = Number(d.amount);
     if (d.momoPhone !== undefined) {
       var clean = window.KETProof && window.KETProof.cleanMomoPhone
         ? window.KETProof.cleanMomoPhone(d.momoPhone)
@@ -134,7 +147,7 @@
       _payCfg.momoName = String(d.accountName).trim();
     }
     _payCfg.momoEnabled = true;
-    if (!Number(_payCfg.amount) || Number(_payCfg.amount) < 1000) _payCfg.amount = DEFAULT_PRICE;
+    _payCfg.amount = getLivePrice();
   }
 
   async function refreshFromCloud() {
@@ -236,11 +249,11 @@
     var fb = getFb();
     var user = getUser();
     if (!fb || !user) {
-      return { ok: false, message: "Bạn cần đăng nhập Google và bật Firebase thật để gửi yêu cầu duyệt 20.000đ." };
+      return { ok: false, message: "Bạn cần đăng nhập Google và bật Firebase thật để gửi yêu cầu duyệt " + formatVnd(getLivePrice()) + "." };
     }
     try {
       var fs = fb.fsMod;
-      var amt = Number(finalAmount) || Number(_payCfg.amount) || DEFAULT_PRICE;
+      var amt = Number(finalAmount) || getLivePrice();
       var payload = {
         uid: user.uid,
         email: user.email || "",
@@ -317,7 +330,6 @@
 
   function openUpgradeModal(triggerTest) {
     closeModal();
-    var basePrice = Number(_payCfg.amount) || DEFAULT_PRICE;
     var draftNote = "";
     var refMsgText = "";
     var refMsgKind = "";
@@ -337,6 +349,7 @@
       : 'Mỗi cấp độ có <strong>2 đề miễn phí</strong> (tổng 12 đề free từ A1 đến C2).';
 
     function draw() {
+      var basePrice = getLivePrice();
       var user = getUser();
       var refApi = window.KETReferral;
       var priceInfo = refApi
@@ -561,6 +574,12 @@
     draw();
   }
 
+  if (window.LMSCoursePrices && typeof window.LMSCoursePrices.onChange === "function") {
+    window.LMSCoursePrices.onChange(function () {
+      _payCfg.amount = getLivePrice();
+      emitChange();
+    });
+  }
   if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
     window.KETReferral.onChange(emitChange);
   }
@@ -571,10 +590,11 @@
   window.LTPaywall = {
     DEFAULT_PRICE: DEFAULT_PRICE,
     FREE_PER_LEVEL: FREE_PER_LEVEL,
+    getPrice: getLivePrice,
     formatVnd: formatVnd,
     buildVietQrUrl: buildVietQrUrl,
     getTxCode: getTxCode,
-    getConfig: function () { return _payCfg; },
+    getConfig: function () { _payCfg.amount = getLivePrice(); return _payCfg; },
     applyPaymentConfig: applyPaymentConfig,
     getEntitlement: function () { return _entitlement; },
     getRequests: function () { return _requests; },

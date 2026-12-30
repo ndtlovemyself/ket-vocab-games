@@ -31,6 +31,24 @@
       .replace(/"/g, "&quot;");
   }
 
+  function getSinglePrice(dataCfg) {
+    var pid = (dataCfg && dataCfg.productId) || "speaking_ta12";
+    var fb = (dataCfg && Number(dataCfg.singlePrice)) || SINGLE_PRICE;
+    return window.LMSCoursePrices ? window.LMSCoursePrices.get(pid, fb) : fb;
+  }
+
+  function getComboPrice(dataCfg) {
+    var pid = (dataCfg && dataCfg.comboProductId) || "speaking_ta_combo";
+    var fb = (dataCfg && Number(dataCfg.comboPrice)) || COMBO_PRICE;
+    return window.LMSCoursePrices ? window.LMSCoursePrices.get(pid, fb) : fb;
+  }
+
+  function formatShort(n) {
+    if (window.LMSCoursePrices) return window.LMSCoursePrices.formatShort(n);
+    var v = Math.round(Number(n) || 0);
+    return (v >= 1000 && v % 1000 === 0) ? ((v / 1000) + "k") : formatVnd(v);
+  }
+
   function formatVnd(n) {
     return (Number(n) || SINGLE_PRICE).toLocaleString("vi-VN") + "đ";
   }
@@ -116,6 +134,7 @@
       _bankCfg.momoName = String(d.accountName).trim();
     }
     _bankCfg.momoEnabled = true;
+    if (window.LMSCoursePrices) window.LMSCoursePrices.applyPaymentConfig(d);
   }
 
   async function refresh() {
@@ -283,16 +302,16 @@
       key: "single",
       productId: dataCfg.productId,
       label: "Mở Full " + dataCfg.title,
-      shortLabel: dataCfg.shortTitle + " — 10.000đ",
-      amount: Number(dataCfg.singlePrice) || SINGLE_PRICE,
+      shortLabel: dataCfg.shortTitle + " — " + formatVnd(getSinglePrice(dataCfg)),
+      amount: getSinglePrice(dataCfg),
       txCode: getTxCode(dataCfg.notePrefix)
     };
     var comboPlan = {
       key: "combo",
       productId: dataCfg.comboProductId || "speaking_ta_combo",
       label: "Combo Full Speaking TA 1–4 (2 bộ)",
-      shortLabel: "Combo TA 1–4 — 15.000đ",
-      amount: Number(dataCfg.comboPrice) || COMBO_PRICE,
+      shortLabel: "Combo TA 1–4 — " + formatVnd(getComboPrice(dataCfg)),
+      amount: getComboPrice(dataCfg),
       txCode: getTxCode(dataCfg.comboPrefix || "COMBOTA")
     };
     var activePlanKey = (!otherUnlocked && opts.defaultPlan === "combo") ? "combo" : "single";
@@ -308,6 +327,16 @@
     document.body.appendChild(overlay);
 
     function draw() {
+      var curSingleAmt = getSinglePrice(dataCfg);
+      var curComboAmt = getComboPrice(dataCfg);
+      var otherPid = dataCfg.otherSubjectKey === "ta34" ? "speaking_ta34" : "speaking_ta12";
+      var otherSingleAmt = window.LMSCoursePrices ? window.LMSCoursePrices.get(otherPid, SINGLE_PRICE) : SINGLE_PRICE;
+      var saveAmt = (curSingleAmt + otherSingleAmt) - curComboAmt;
+      singlePlan.amount = curSingleAmt;
+      singlePlan.shortLabel = dataCfg.shortTitle + " — " + formatVnd(curSingleAmt);
+      comboPlan.amount = curComboAmt;
+      comboPlan.shortLabel = "Combo TA 1–4 — " + formatVnd(curComboAmt);
+
       var plan = activePlanKey === "combo" ? comboPlan : singlePlan;
       var scopeKey = activePlanKey === "combo" ? "speaking_combo" : dataCfg.subjectKey;
       var refApi = window.KETReferral;
@@ -354,7 +383,7 @@
               '<small>Mở trọn bộ ' + esc(dataCfg.shortTitle) + '</small>' +
             '</button>' +
             '<button type="button" class="plan-tab ' + (activePlanKey === "combo" ? "active" : "") + '" data-plan="combo">' +
-              '<span class="plan-save">TIẾT KIỆM 5K</span>' +
+              (saveAmt > 0 ? '<span class="plan-save">TIẾT KIỆM ' + esc(formatShort(saveAmt).toUpperCase()) + '</span>' : '') +
               '<strong>🔥 ' + esc(comboPlan.shortLabel) + '</strong>' +
               '<small>Mở cả TA 1–2 (48 chủ đề + 7 + 30) &amp; TA 3–4 (50 đề)</small>' +
             '</button>' +
@@ -535,6 +564,9 @@
     draw();
   }
 
+  if (window.LMSCoursePrices && typeof window.LMSCoursePrices.onChange === "function") {
+    window.LMSCoursePrices.onChange(emit);
+  }
   if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
     window.KETReferral.onChange(emit);
   }
@@ -545,7 +577,10 @@
   window.SPPaywall = {
     SINGLE_PRICE: SINGLE_PRICE,
     COMBO_PRICE: COMBO_PRICE,
+    getSinglePrice: getSinglePrice,
+    getComboPrice: getComboPrice,
     formatVnd: formatVnd,
+    formatShort: formatShort,
     getBankConfig: function () { return _bankCfg; },
     applyPaymentConfig: applyPaymentConfig,
     isAdminReal: isAdminReal,

@@ -7,12 +7,23 @@
 (function () {
   "use strict";
 
-  var PRICE_VND = 60000;
+  var DEFAULT_PRICE_VND = 60000;
   var FREE_TOPICS = 2;
   var PRODUCT_ID = "toeic_300";
   var PRODUCT_LABEL = "Lộ trình TOEIC 0–300+ Mất gốc (Full 40 chủ đề)";
   var SCOPE_KEY = "toeic300";
   var NOTE_PREFIX = "TOEIC300";
+
+  function getPrice() {
+    return window.LMSCoursePrices ? window.LMSCoursePrices.get(PRODUCT_ID, DEFAULT_PRICE_VND) : DEFAULT_PRICE_VND;
+  }
+
+  function formatShort(n) {
+    var v = n == null ? getPrice() : n;
+    if (window.LMSCoursePrices) return window.LMSCoursePrices.formatShort(v);
+    var r = Math.round(Number(v) || 0);
+    return (r >= 1000 && r % 1000 === 0) ? ((r / 1000) + "k") : formatVnd(r);
+  }
   var DEFAULT_BANK = {
     momoPhone: "0876526310",
     momoName: "NGUYEN DUC THINH",
@@ -113,7 +124,7 @@
     var p = String(_bankCfg.momoPhone || "").replace(/\D+/g, "");
     if (p.length < 9 || p.length > 12) return "";
     var params = [
-      "amount=" + encodeURIComponent(String(Number(amount) || PRICE_VND)),
+      "amount=" + encodeURIComponent(String(Number(amount) || getPrice())),
       "addInfo=" + encodeURIComponent(txCode)
     ];
     if (_bankCfg.momoName) params.push("accountName=" + encodeURIComponent(_bankCfg.momoName));
@@ -145,6 +156,7 @@
       _bankCfg.momoName = String(d.accountName).trim();
     }
     _bankCfg.momoEnabled = true;
+    if (window.LMSCoursePrices) window.LMSCoursePrices.applyPaymentConfig(d);
   }
 
   async function refresh() {
@@ -233,7 +245,7 @@
         uid: user.uid,
         email: user.email || "",
         displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên"),
-        amount: Number(finalAmount) || PRICE_VND,
+        amount: Number(finalAmount) || getPrice(),
         txCode: txCode,
         referralCode: String(referralCode || ""),
         product: PRODUCT_ID,
@@ -329,9 +341,10 @@
     function draw() {
       var baseTxCode = getTxCode();
       var refApi = window.KETReferral;
+      var curPrice = getPrice();
       var priceInfo = refApi
-        ? refApi.getPriceInfo(PRICE_VND, SCOPE_KEY)
-        : { originalAmount: PRICE_VND, finalAmount: PRICE_VND, savedAmount: 0, discountPct: 0, code: "", applied: false };
+        ? refApi.getPriceInfo(curPrice, SCOPE_KEY)
+        : { originalAmount: curPrice, finalAmount: curPrice, savedAmount: 0, discountPct: 0, code: "", applied: false };
       var finalAmount = priceInfo.finalAmount;
       var activeObj = refApi ? refApi.getActiveCodeObj() : null;
       var activeCode = (activeObj && refApi.matchesScope(activeObj, SCOPE_KEY)) ? activeObj.code : "";
@@ -369,12 +382,12 @@
           '<div class="tr-modal-head">' +
             '<div>' +
               '<span class="tr-pw-kicker">MỞ KHÓA TRỌN ĐỜI · VÍ MOMO TỰ ĐỘNG</span>' +
-              '<h2 id="tr-pw-title">🔓 Mở Full Lộ Trình TOEIC 0–300+ (60.000đ)</h2>' +
+              '<h2 id="tr-pw-title">🔓 Mở Full Lộ Trình TOEIC 0–300+ (' + esc(formatVnd(curPrice)) + ')</h2>' +
             '</div>' +
             '<button type="button" class="tr-btn xs" id="tr-pw-close" aria-label="Đóng">✕</button>' +
           '</div>' +
           '<div class="tr-pw-reason">' +
-            triggerReason + ' Mở khóa <strong>trọn bộ 40 chủ đề (1.034 từ TOEIC chia 4 giai đoạn) + Toàn bộ kho Đề thi mẫu chuẩn IIG (100 câu/đề · đủ 7 Parts · tự cập nhật +10 đề mỗi tuần tới đủ 100 đề)</strong> — chỉ <strong>60.000đ trọn đời</strong>.' +
+            triggerReason + ' Mở khóa <strong>trọn bộ 40 chủ đề (1.034 từ TOEIC chia 4 giai đoạn) + Toàn bộ kho Đề thi mẫu chuẩn IIG (100 câu/đề · đủ 7 Parts · tự cập nhật +10 đề mỗi tuần tới đủ 100 đề)</strong> — chỉ <strong>' + esc(formatVnd(curPrice)) + ' trọn đời</strong>.' +
           '</div>' +
           loginWarn +
           statusHtml +
@@ -513,7 +526,7 @@
           setTimeout(closeModal, 700);
         } else {
           fbBox.className = "tr-pw-banner info";
-          fbBox.textContent = "Tài khoản hiện đang ở gói Học thử (2 chủ đề đầu). Nếu vừa chuyển khoản 60.000đ, vui lòng chờ Admin/CTV bấm duyệt.";
+          fbBox.textContent = "Tài khoản hiện đang ở gói Học thử (2 chủ đề đầu). Nếu vừa chuyển khoản " + formatVnd(getPrice()) + ", vui lòng chờ Admin/CTV bấm duyệt.";
         }
       });
     }
@@ -524,6 +537,9 @@
     draw();
   }
 
+  if (window.LMSCoursePrices && typeof window.LMSCoursePrices.onChange === "function") {
+    window.LMSCoursePrices.onChange(emit);
+  }
   if (window.KETReferral && typeof window.KETReferral.onChange === "function") {
     window.KETReferral.onChange(emit);
   }
@@ -533,12 +549,13 @@
   document.addEventListener("ket-auth-ready", function () { refresh(); });
   document.addEventListener("ket-auth-user", function () { refresh(); });
 
-  window.TOEICPaywall = {
-    PRICE_VND: PRICE_VND,
+  var toeicApi = {
     FREE_TOPICS: FREE_TOPICS,
     PRODUCT_ID: PRODUCT_ID,
     SCOPE_KEY: SCOPE_KEY,
+    getPrice: getPrice,
     formatVnd: formatVnd,
+    formatShort: formatShort,
     getBankConfig: function () { return _bankCfg; },
     applyPaymentConfig: applyPaymentConfig,
     isAdminReal: isAdminReal,
@@ -554,4 +571,6 @@
     openUpgradeModal: openUpgradeModal,
     closeModal: closeModal
   };
+  Object.defineProperty(toeicApi, "PRICE_VND", { enumerable: true, get: getPrice });
+  window.TOEICPaywall = toeicApi;
 })();
