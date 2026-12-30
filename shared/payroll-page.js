@@ -36,6 +36,7 @@
     quiz_ktcb: { short: "Kiểm toán CB", cls: "ktcb" },
     quiz_ctdl: { short: "CTDL&GT", cls: "ctdl" },
     quiz_triet: { short: "Triết học MLN", cls: "triet" },
+    quiz_tlgt: { short: "Tâm lý & GT DL", cls: "tlgt" },
     vip_all_lifetime: { short: "VIP Toàn Web VV", cls: "vip" }
   };
 

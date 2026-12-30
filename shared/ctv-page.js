@@ -66,7 +66,8 @@
         quiz_qth: { label: "📊 Quản trị học 25k", short: "Quản trị học", cls: "qth", patch: { quizQth: true } },
         quiz_ktcb: { label: "📑 Kiểm toán CB 30k", short: "Kiểm toán CB", cls: "ktcb", patch: { quizKtcb: true } },
         quiz_ctdl: { label: "💻 CTDL&GT 20k", short: "CTDL&GT", cls: "ctdl", patch: { quizCtdl: true } },
-        quiz_triet: { label: "📕 Triết học MLN 20k", short: "Triết học MLN", cls: "triet", patch: { quizTriet: true } }
+        quiz_triet: { label: "📕 Triết học MLN 20k", short: "Triết học MLN", cls: "triet", patch: { quizTriet: true } },
+        quiz_tlgt: { label: "🎭 Tâm lý & GT DL 25k", short: "Tâm lý & GT DL", cls: "tlgt", patch: { quizTlgt: true } }
       };
 
       var state = {

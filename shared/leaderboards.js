@@ -17,6 +17,7 @@
     "quiz-ktcb": "Kiểm toán CB",
     "quiz-ctdl": "CTDL&GT",
     "quiz-triet": "Triết học MLN",
+    "quiz-tlgt": "Tâm lý & GT DL",
     "toeic-300": "TOEIC 0–300+",
     "listening-tests": "Listening A1–C2",
     "quiz-ktdl": "Kinh tế Du lịch",

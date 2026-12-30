@@ -23,6 +23,7 @@
     "lms_ktcb_v1",
     "lms_ctdl_v1",
     "lms_triet_v1",
+    "lms_tlgt_v1",
     "lms_study_activity_v1",
     "ket_referral_v1"
   ];
@@ -40,7 +41,8 @@
     "lms_qth_v1",
     "lms_ktcb_v1",
     "lms_ctdl_v1",
-    "lms_triet_v1"
+    "lms_triet_v1",
+    "lms_tlgt_v1"
   ];
   var ACTIVITY_KEY = "lms_study_activity_v1";
   var CAPTURE_LOG_KEY = "lms_capture_log_v1";
@@ -129,6 +131,7 @@
     if (p.indexOf("/quiz-kiem-toan") >= 0) return "quiz-ktcb";
     if (p.indexOf("/quiz-ctdl-gt") >= 0) return "quiz-ctdl";
     if (p.indexOf("/quiz-triet-hoc") >= 0) return "quiz-triet";
+    if (p.indexOf("/quiz-tam-ly-giao-tiep") >= 0) return "quiz-tlgt";
     if (p.indexOf("/toeic-300") >= 0) return "toeic-300";
     return "hub";
   }
@@ -555,7 +558,7 @@
       out.examHistory = Object.keys(exMap).map(function (ek) { return exMap[ek]; })
         .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
         .slice(-40);
-    } else if (key === "lms_qth_v1" || key === "lms_ktcb_v1" || key === "lms_ctdl_v1" || key === "lms_triet_v1") {
+    } else if (key === "lms_qth_v1" || key === "lms_ktcb_v1" || key === "lms_ctdl_v1" || key === "lms_triet_v1" || key === "lms_tlgt_v1") {
       delete out.mastered;
       out.masteredIds = unionStrings(localObj.masteredIds, cloudObj.masteredIds);
       out.wrongIds = unionStrings(localObj.wrongIds, cloudObj.wrongIds);
@@ -944,10 +947,11 @@
     var ctdlEx = Number(s.quizCtdl && s.quizCtdl.exams) || 0;
     var trietM = Number(s.quizTriet && s.quizTriet.mastered) || 0;
     var trietEx = Number(s.quizTriet && s.quizTriet.exams) || 0;
+    var tlgtM = Number(s.quizTlgt && s.quizTlgt.mastered) || 0;
     var toeicM = Number(s.toeic300 && s.toeic300.mastered) || 0;
     var toeicQ = Number(s.toeic300 && s.toeic300.quizzes) || 0;
     var toeicEx = Number(s.toeic300 && s.toeic300.examsDone) || 0;
-    var quizTotal = ktdlM + dldlM + csvhM + qthM + ktcbM + ctdlM + trietM;
+    var quizTotal = ktdlM + dldlM + csvhM + qthM + ktcbM + ctdlM + trietM + tlgtM;
     var speakingTotal = sp12L + sp34L;
     var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests + toeicM + toeicEx;
 
@@ -1071,7 +1075,7 @@
           if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
         });
       }
-      ["lms_qth_v1", "lms_ktcb_v1", "lms_ctdl_v1", "lms_triet_v1"].forEach(function (ak) {
+      ["lms_qth_v1", "lms_ktcb_v1", "lms_ctdl_v1", "lms_triet_v1", "lms_tlgt_v1"].forEach(function (ak) {
         var ar = safeParse(rawJson[ak]);
         if (ar && Array.isArray(ar.examHistory)) {
           ar.examHistory.forEach(function (h) {
@@ -1243,6 +1247,7 @@
     var qKtcb = safeParse(localStorage.getItem("lms_ktcb_v1")) || {};
     var qCtdl = safeParse(localStorage.getItem("lms_ctdl_v1")) || {};
     var qTriet = safeParse(localStorage.getItem("lms_triet_v1")) || {};
+    var qTlgt = safeParse(localStorage.getItem("lms_tlgt_v1")) || {};
     var t300 = safeParse(localStorage.getItem("lms_toeic300_v1")) || {};
     var actObj = readLocalActivity();
     var refObj = safeParse(localStorage.getItem("ket_referral_v1")) || {};
@@ -1341,6 +1346,7 @@
       quizKtcb: summarizeAcademicCourse(qKtcb),
       quizCtdl: summarizeAcademicCourse(qCtdl),
       quizTriet: summarizeAcademicCourse(qTriet),
+      quizTlgt: summarizeAcademicCourse(qTlgt),
       toeic300: summarizeToeic300(t300),
       studyActivity: actObj,
       referralCode: String(refObj.code || "").trim().toUpperCase(),
@@ -1740,6 +1746,7 @@
         quizKtcb: snap.quizKtcb,
         quizCtdl: snap.quizCtdl,
         quizTriet: snap.quizTriet,
+        quizTlgt: snap.quizTlgt,
         toeic300: snap.toeic300,
         studyActivity: snap.studyActivity,
         referralCode: snap.referralCode,

@@ -186,7 +186,8 @@
         quiz_ktcb: { label: "📑 Kiểm toán CB 30k", short: "Kiểm toán CB", cls: "ktcb", patch: { quizKtcb: true } },
         quiz_ctdl: { label: "💻 CTDL&GT 20k", short: "CTDL&GT", cls: "ctdl", patch: { quizCtdl: true } },
         quiz_triet: { label: "📕 Triết học MLN 20k", short: "Triết học MLN", cls: "triet", patch: { quizTriet: true } },
-        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true } }
+        quiz_tlgt: { label: "🎭 Tâm lý & GT DL 25k", short: "Tâm lý & GT DL", cls: "tlgt", patch: { quizTlgt: true } },
+        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true } }
       };
 
       function getProductMeta(product) {
@@ -385,7 +386,7 @@
         $("kpi-unique-browsers").textContent = (Number(s.uniqueBrowsers) || 0).toLocaleString("vi-VN");
 
         var pages = s.pages || {};
-        var pageLabels = { hub: "Hub", "toeic-300": "TOEIC 0–300+", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4", "quiz-csvh": "Cơ sở VH", "quiz-qth": "Quản trị học", "quiz-ktcb": "Kiểm toán CB", "quiz-ctdl": "CTDL&GT", "quiz-triet": "Triết học MLN" };
+        var pageLabels = { hub: "Hub", "toeic-300": "TOEIC 0–300+", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4", "quiz-csvh": "Cơ sở VH", "quiz-qth": "Quản trị học", "quiz-ktcb": "Kiểm toán CB", "quiz-ctdl": "CTDL&GT", "quiz-triet": "Triết học MLN", "quiz-tlgt": "Tâm lý & GT DL" };
         $("kpi-page-chips").innerHTML = Object.keys(pageLabels).map(function (k) {
           return '<span class="pchip">' + pageLabels[k] + ": " + (Number(pages[k]) || 0) + "</span>";
         }).join("");
@@ -409,9 +410,10 @@
         var ktcbVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizKtcb; }).length;
         var ctdlVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizCtdl; }).length;
         var trietVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizTriet; }).length;
+        var tlgtVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizTlgt; }).length;
         var mvActiveCount = getActiveMonthlyVipEntries().length;
         $("kpi-learners").textContent = learners.length.toLocaleString("vi-VN");
-        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " VH:" + csvhVip + " T3:" + t3Vip + " QT:" + qthVip + " KT2:" + ktcbVip + " CT:" + ctdlVip + " TR:" + trietVip + " · VIP tháng:" + mvActiveCount;
+        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " VH:" + csvhVip + " T3:" + t3Vip + " QT:" + qthVip + " KT2:" + ktcbVip + " CT:" + ctdlVip + " TR:" + trietVip + " TL:" + tlgtVip + " · VIP tháng:" + mvActiveCount;
 
         var pendingPay = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
         $("kpi-pending-pay").textContent = pendingPay.toLocaleString("vi-VN");
@@ -2005,6 +2007,7 @@
           var qkb = u.quizKtcb || {};
           var qct = u.quizCtdl || {};
           var qtr = u.quizTriet || {};
+          var qtg = u.quizTlgt || {};
           var ent = state.entitlements[u.uid] || {};
           var isLt = Boolean(ent.active);
           var isKt = Boolean(ent.quizKtdl);
@@ -2017,6 +2020,7 @@
           var isKtcb = Boolean(ent.quizKtcb);
           var isCtdl = Boolean(ent.quizCtdl);
           var isTriet = Boolean(ent.quizTriet);
+          var isTlgt = Boolean(ent.quizTlgt);
           var isVipAll = Boolean(ent.vipAll);
           var mvHit = findActiveMonthlyVip(u.email);
           var mvPerm = mvHit ? isMonthlyEntryPermanent(mvHit) : false;
@@ -2050,6 +2054,7 @@
                 '<button type="button" class="vp-btn ktcb ' + (isKtcb ? "on" : "") + '" data-toggle-flag="quizKtcb" data-uid="' + esc(u.uid) + '" data-next="' + (isKtcb ? "0" : "1") + '" title="Bật/tắt Kiểm toán CB 30k">KTCB ' + (isKtcb ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn ctdl ' + (isCtdl ? "on" : "") + '" data-toggle-flag="quizCtdl" data-uid="' + esc(u.uid) + '" data-next="' + (isCtdl ? "0" : "1") + '" title="Bật/tắt CTDL&amp;GT 20k">CTDL ' + (isCtdl ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn triet ' + (isTriet ? "on" : "") + '" data-toggle-flag="quizTriet" data-uid="' + esc(u.uid) + '" data-next="' + (isTriet ? "0" : "1") + '" title="Bật/tắt Triết học MLN 20k">TR ' + (isTriet ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn tlgt ' + (isTlgt ? "on" : "") + '" data-toggle-flag="quizTlgt" data-uid="' + esc(u.uid) + '" data-next="' + (isTlgt ? "0" : "1") + '" title="Bật/tắt Tâm lý &amp; GT DL 25k">TLGT ' + (isTlgt ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn ' + (isVipAll ? "on" : "") + '" data-toggle-flag="vipAll" data-uid="' + esc(u.uid) + '" data-next="' + (isVipAll ? "0" : "1") + '" title="Bật/tắt VIP Toàn Web Vĩnh Viễn (tự mở cả môn mới)">ALL ' + (isVipAll ? "✓" : "×") + '</button>' +
                 mvBadge +
                 ctvBadge +
@@ -2072,6 +2077,7 @@
               '<div class="detail-card"><strong>📑 Kiểm toán CB</strong>Thuộc: ' + (qkb.mastered || 0) + '/382 câu · Sai tồn: ' + (qkb.wrong || 0) + '<br>Thi thử: ' + (qkb.exams || 0) + ' đề · Cao nhất: ' + (qkb.bestPct ? (qkb.bestPct + '%') : '—') + '</div>' +
               '<div class="detail-card"><strong>💻 CTDL&amp;GT</strong>Thuộc: ' + (qct.mastered || 0) + '/225 câu · Sai tồn: ' + (qct.wrong || 0) + '<br>Thi thử: ' + (qct.exams || 0) + ' đề · Cao nhất: ' + (qct.bestPct ? (qct.bestPct + '%') : '—') + '</div>' +
               '<div class="detail-card"><strong>📕 Triết học MLN</strong>Thuộc: ' + (qtr.mastered || 0) + '/749 câu · Sai tồn: ' + (qtr.wrong || 0) + '<br>Thi thử: ' + (qtr.exams || 0) + ' đề · Cao nhất: ' + (qtr.bestPct ? (qtr.bestPct + '%') : '—') + '</div>' +
+              '<div class="detail-card"><strong>🎭 Tâm lý &amp; GT DL</strong>Đã thuộc: ' + (qtg.mastered || 0) + '/24 mục (18 TL + 6 TH)<br>Ghi nhận ôn: ' + (qtg.attempts || 0) + ' lượt</div>' +
             '</div></td></tr>';
           }
         });
@@ -2086,7 +2092,7 @@
             var patch = {};
             patch[flag] = next;
             if (flag === "active") patch.plan = next ? "vip_20k" : "free";
-            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", quizQth: "Quản trị học (25k)", quizKtcb: "Kiểm toán CB (30k)", quizCtdl: "CTDL&GT (20k)", quizTriet: "Triết học MLN (20k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", quizQth: "Quản trị học (25k)", quizKtcb: "Kiểm toán CB (30k)", quizCtdl: "CTDL&GT (20k)", quizTriet: "Triết học MLN (20k)", quizTlgt: "Tâm lý & GT DL (25k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
             setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
               showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
             }).catch(function (err) {
@@ -2132,7 +2138,7 @@
       }
 
       function exportCsv() {
-        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "TOEIC 0-300+", "Quan tri hoc", "Kiem toan CB", "CTDL&GT", "Triet hoc MLN", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "TOEIC tu", "QTH cau", "KTCB cau", "CTDL cau", "Triet cau", "Lan cuoi"];
+        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "TOEIC 0-300+", "Quan tri hoc", "Kiem toan CB", "CTDL&GT", "Triet hoc MLN", "Tam ly GT DL", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "TOEIC tu", "QTH cau", "KTCB cau", "CTDL cau", "Triet cau", "TLGT muc", "Lan cuoi"];
         var lines = [header.join(",")];
         state.learners.forEach(function (u) {
           var ent = state.entitlements[u.uid] || {};
@@ -2146,16 +2152,17 @@
           var qkb = u.quizKtcb || {};
           var qct = u.quizCtdl || {};
           var qtr = u.quizTriet || {};
+          var qtg = u.quizTlgt || {};
           var row = [
             u.displayName || "", u.email || "", u.referralCode || "",
             ent.active ? "VIP" : "FREE", ent.quizKtdl ? "FULL" : "FREE", ent.quizDldl ? "FULL" : "FREE",
             ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE", ent.quizCsvh ? "FULL" : "FREE",
-            ent.toeic300 ? "FULL" : "FREE", ent.quizQth ? "FULL" : "FREE", ent.quizKtcb ? "FULL" : "FREE", ent.quizCtdl ? "FULL" : "FREE", ent.quizTriet ? "FULL" : "FREE",
+            ent.toeic300 ? "FULL" : "FREE", ent.quizQth ? "FULL" : "FREE", ent.quizKtcb ? "FULL" : "FREE", ent.quizCtdl ? "FULL" : "FREE", ent.quizTriet ? "FULL" : "FREE", ent.quizTlgt ? "FULL" : "FREE",
             u.uniqueMastered || 0,
             (u.ketPlay && u.ketPlay.mastered) || 0, (u.ketFire && u.ketFire.mastered) || 0,
             (u.ketKrunker && u.ketKrunker.mastered) || 0, lt.testsCompleted || 0, lt.avgAccuracy || 0,
             qt.mastered || 0, qd.mastered || 0, s12.learned || 0, s34.learned || 0, t3.mastered || 0,
-            qq.mastered || 0, qkb.mastered || 0, qct.mastered || 0, qtr.mastered || 0,
+            qq.mastered || 0, qkb.mastered || 0, qct.mastered || 0, qtr.mastered || 0, qtg.mastered || 0,
             u.lastSeenMs ? new Date(u.lastSeenMs).toLocaleString("vi-VN") : ""
           ].map(function (c) {
             var s = String(c == null ? "" : c);
