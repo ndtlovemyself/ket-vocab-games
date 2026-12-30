@@ -47,10 +47,23 @@
           "-compact2.png" + (params.length ? "?" + params.join("&") : "");
       }
 
+      function normalizeCommPct(v) {
+        if (v === "" || v === null || v === undefined) return CTV_COMMISSION_PCT;
+        var n = Number(v);
+        if (!Number.isFinite(n)) return CTV_COMMISSION_PCT;
+        return Math.min(80, Math.max(0, Math.round(n)));
+      }
+
+      function getOwnCommissionPct() {
+        return normalizeCommPct(state.staff && state.staff.commissionPct);
+      }
+
       function calcOwnOrderCommission(order) {
         if (!order) return 0;
-        if (order.commissionSettled && Number(order.commissionAmount) > 0) return Math.round(Number(order.commissionAmount));
-        return Math.round((Number(order.amount) || 0) * CTV_COMMISSION_PCT / 100);
+        if (order.commissionSettled && (Number(order.commissionAmount) > 0 || order.commissionAmount === 0)) {
+          return Math.round(Number(order.commissionAmount));
+        }
+        return Math.round((Number(order.amount) || 0) * getOwnCommissionPct() / 100);
       }
 
       var PRODUCT_META = {
@@ -651,7 +664,7 @@
           var st = getOwnCommissionStats();
           sumEl.innerHTML =
             "<span>💸 Hoa hồng duyệt đơn của bạn: <strong>" + st.unpaidCount + " đơn chưa tất toán</strong> · " +
-            "Cần nhận: <strong>" + esc(formatVnd(st.unpaidComm)) + "</strong> (" + CTV_COMMISSION_PCT + "%/đơn bạn bấm duyệt) · " +
+            "Cần nhận: <strong>" + esc(formatVnd(st.unpaidComm)) + "</strong> (" + getOwnCommissionPct() + "%/đơn bạn bấm duyệt) · " +
             "Đã tất toán: <strong>" + esc(formatVnd(st.settledComm)) + "</strong> (" + st.settledCount + " đơn).</span>";
         }
         if (fillInputs && state.staff) {

@@ -146,10 +146,29 @@
     return by.indexOf("@") > 0 && !isAdminEmail(by);
   }
 
-  function calcOrderCommission(order) {
+  function normalizeCommPct(v) {
+    if (v === "" || v === null || v === undefined) return CTV_COMMISSION_PCT;
+    var n = Number(v);
+    if (!Number.isFinite(n)) return CTV_COMMISSION_PCT;
+    return Math.min(80, Math.max(0, Math.round(n)));
+  }
+
+  function getCtvCommissionPct(email) {
+    var em = String(email || "").trim().toLowerCase();
+    if (!em) return CTV_COMMISSION_PCT;
+    var hit = (state.ctvStaff || []).find(function (c) {
+      return String(c.email || "").trim().toLowerCase() === em;
+    });
+    return hit ? normalizeCommPct(hit.commissionPct) : CTV_COMMISSION_PCT;
+  }
+
+  function calcOrderCommission(order, overridePct) {
     if (!order) return 0;
-    if (order.commissionSettled && Number(order.commissionAmount) > 0) return Math.round(Number(order.commissionAmount));
-    return Math.round((Number(order.amount) || 0) * CTV_COMMISSION_PCT / 100);
+    if (order.commissionSettled && (Number(order.commissionAmount) > 0 || order.commissionAmount === 0)) {
+      return Math.round(Number(order.commissionAmount));
+    }
+    var pct = overridePct != null ? normalizeCommPct(overridePct) : getCtvCommissionPct(order.reviewedBy);
+    return Math.round((Number(order.amount) || 0) * pct / 100);
   }
 
   function getProductMeta(product) {
@@ -435,15 +454,17 @@
       var unpaidOrders = allApproved.filter(function (o) { return !o.commissionSettled; });
       var settledOrders = allApproved.filter(function (o) { return Boolean(o.commissionSettled); });
       var periodOrders = allApproved.filter(matchesPeriod);
+      var commissionPct = normalizeCommPct(staff.commissionPct);
       var unpaidRev = unpaidOrders.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
-      var unpaidComm = unpaidOrders.reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
-      var settledComm = settledOrders.reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
+      var unpaidComm = unpaidOrders.reduce(function (s, o) { return s + calcOrderCommission(o, commissionPct); }, 0);
+      var settledComm = settledOrders.reduce(function (s, o) { return s + calcOrderCommission(o, commissionPct); }, 0);
       var periodRev = periodOrders.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
-      var periodComm = periodOrders.reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
+      var periodComm = periodOrders.reduce(function (s, o) { return s + calcOrderCommission(o, commissionPct); }, 0);
       var hasBank = Boolean(staff.payoutBankId && staff.payoutAccNo);
       return {
         email: em,
         staff: staff,
+        commissionPct: commissionPct,
         refCode: refCode,
         hasBank: hasBank,
         allApproved: allApproved,
@@ -518,7 +539,7 @@
     var missingQrWithUnpaid = allRows.filter(function (r) { return !r.hasBank && r.unpaidComm > 0; }).length;
 
     $("pr-kpi-unpaid").textContent = formatVnd(totalUnpaid);
-    $("pr-kpi-unpaid-sub").textContent = unpaidOrders.length + " đơn · " + ctvsWithUnpaid + " CTV chờ trả · 25%/đơn";
+    $("pr-kpi-unpaid-sub").textContent = unpaidOrders.length + " đơn · " + ctvsWithUnpaid + " CTV chờ trả · theo % từng CTV";
     $("pr-kpi-paid").textContent = formatVnd(totalPaid);
     $("pr-kpi-paid-sub").textContent = (state.ctvSettlements || []).length + " đợt đã chuyển khoản";
     $("pr-kpi-period").textContent = formatVnd(periodComm);
@@ -565,10 +586,11 @@
 
         html += '<tr data-pr-email="' + esc(row.email) + '">' +
           '<td><strong>' + esc(c.name || row.email) + '</strong>' + statusTag + refTag +
+            ' <span class="badge vip">' + row.commissionPct + '%</span>' +
             '<br><small style="color:var(--muted);">' + esc(row.email) + '</small></td>' +
           '<td>' + bankHtml + '</td>' +
           '<td><strong>' + row.periodOrders.length + ' đơn</strong><br><small style="color:var(--muted);">Doanh thu: ' + esc(formatVnd(row.periodRev)) + ' · HH: ' + esc(formatVnd(row.periodComm)) + '</small></td>' +
-          '<td><strong style="font-size:0.96rem;">' + esc(formatVnd(row.unpaidComm)) + '</strong><br><small style="color:var(--muted);">' + row.unpaidOrders.length + ' đơn · DT ' + esc(formatVnd(row.unpaidRev)) + '</small></td>' +
+          '<td><strong style="font-size:0.96rem;">' + esc(formatVnd(row.unpaidComm)) + '</strong><br><small style="color:var(--muted);">' + row.commissionPct + '% · ' + row.unpaidOrders.length + ' đơn · DT ' + esc(formatVnd(row.unpaidRev)) + '</small></td>' +
           '<td><strong>' + esc(formatVnd(row.settledComm)) + '</strong><br><small style="color:var(--muted);">' + row.settledOrders.length + ' đơn đã trả</small></td>' +
           '<td style="white-space:nowrap;">' +
             '<button type="button" class="btn xs" data-pr-detail="' + esc(row.email) + '">📋 Chi tiết (' + row.periodOrders.length + ')</button> ' +
@@ -599,7 +621,7 @@
             }).join("")
             : '<tr><td colspan="8" class="empty-row">Không có đơn nào trong kỳ đang chọn.</td></tr>';
           html += '<tr class="detail-row"><td colspan="6"><div class="tbl-scroll"><table class="compact comm-detail-tbl">' +
-            '<thead><tr><th>Thời gian duyệt</th><th>Học viên</th><th>Gói</th><th>Mã CK</th><th>Bill CK</th><th>Tiền đơn</th><th>25%</th><th>Trạng thái</th></tr></thead>' +
+            '<thead><tr><th>Thời gian duyệt</th><th>Học viên</th><th>Gói</th><th>Mã CK</th><th>Bill CK</th><th>Tiền đơn</th><th>Hoa hồng</th><th>Trạng thái</th></tr></thead>' +
             '<tbody>' + dRows + '</tbody></table></div></td></tr>';
         }
       });
@@ -682,6 +704,7 @@
           orders: ords,
           orderCount: stl.orderCount || ords.length,
           totalRevenue: stl.totalRevenue || 0,
+          commissionPct: normalizeCommPct(stl.commissionPct),
           commissionAmount: stl.commissionAmount || 0
         });
       });
@@ -708,7 +731,7 @@
 
     $("pr-settle-summary").innerHTML =
       '<div><div style="font-weight:700;">Đã chọn <strong>' + selected.length + '/' + ctx.orders.length + '</strong> đơn chưa tất toán</div>' +
-      '<small>Tổng doanh thu: <strong>' + esc(formatVnd(totalRev)) + '</strong> · Tỷ lệ hoa hồng: <strong>' + CTV_COMMISSION_PCT + '%</strong></small></div>' +
+      '<small>Tổng doanh thu: <strong>' + esc(formatVnd(totalRev)) + '</strong> · Tỷ lệ hoa hồng: <strong>' + ctx.commissionPct + '%</strong></small></div>' +
       '<div style="text-align:right;"><div style="font-size:0.72rem;font-weight:700;opacity:0.8;">CẦN CHUYỂN KHOẢN</div>' +
       '<div class="settle-amount-val" id="pr-settle-amount-val">' + esc(formatVnd(commAmt)) + '</div></div>';
 
@@ -735,7 +758,7 @@
       '<div class="settle-meta-row"><span class="settle-meta-lbl">Ngân hàng</span><strong>' + esc(ctx.bankName || "Chưa thiết lập") + '</strong></div>' +
       '<div class="settle-meta-row"><span class="settle-meta-lbl">Số tài khoản</span><span><code>' + esc(ctx.accNo || "—") + '</code> ' + (ctx.accNo ? '<button type="button" class="btn xs" id="btn-copy-pr-acc">Copy</button>' : "") + '</span></div>' +
       '<div class="settle-meta-row"><span class="settle-meta-lbl">Chủ tài khoản</span><strong>' + esc(ctx.accName || "—") + '</strong></div>' +
-      '<div class="settle-meta-row"><span class="settle-meta-lbl">Số tiền (25%)</span><span><strong>' + esc(formatVnd(commAmt)) + '</strong> ' + (commAmt > 0 ? '<button type="button" class="btn xs" id="btn-copy-pr-amt">Copy</button>' : "") + '</span></div>' +
+      '<div class="settle-meta-row"><span class="settle-meta-lbl">Số tiền (' + ctx.commissionPct + '%)</span><span><strong>' + esc(formatVnd(commAmt)) + '</strong> ' + (commAmt > 0 ? '<button type="button" class="btn xs" id="btn-copy-pr-amt">Copy</button>' : "") + '</span></div>' +
       '<div class="settle-meta-row"><span class="settle-meta-lbl">Nội dung CK</span><span><code style="font-size:0.72rem;">' + esc(ctx.txNote) + '</code> <button type="button" class="btn xs" id="btn-copy-pr-note">Copy</button></span></div>';
 
     if ($("btn-copy-pr-acc")) $("btn-copy-pr-acc").addEventListener("click", function () { copyText(this, ctx.accNo, "Copy"); });
@@ -780,6 +803,7 @@
       email: row.email,
       name: c.name || row.email,
       refCode: row.refCode,
+      commissionPct: row.commissionPct,
       orders: row.unpaidOrders.slice(),
       selectedIds: selectedIds,
       selectedOrders: row.unpaidOrders.slice(),
@@ -816,16 +840,17 @@
       }).join("")
       : '<tr><td colspan="7" style="text-align:center;">(Tất toán ' + (Number(info.orderCount) || 0) + ' đơn — chi tiết lưu trên hệ thống)</td></tr>';
 
+    var pct = info.commissionPct != null ? normalizeCommPct(info.commissionPct) : CTV_COMMISSION_PCT;
     slip.innerHTML =
       '<h1>' + esc(info.title || "PHIẾU TẤT TOÁN LƯƠNG CTV — LMS CỦA NDT") + '</h1>' +
       '<div class="ps-meta">Mã phiếu: <strong>' + esc(info.settlementId || "BAN-NHAP") + '</strong> · Ngày lập: <strong>' + esc(formatDateTimeVi(info.settledMs || Date.now())) + '</strong></div>' +
       '<div class="ps-box">' +
         '<div>Cộng tác viên: <strong>' + esc(info.ctvName) + '</strong> (' + esc(info.ctvEmail) + ')</div>' +
         '<div>Ngân hàng nhận: <strong>' + esc(info.bankName || "—") + '</strong> · STK: <strong>' + esc(info.accNo || "—") + '</strong> · Chủ TK: <strong>' + esc(info.accName || "—") + '</strong></div>' +
-        '<div>Tổng doanh thu duyệt: <strong>' + esc(formatVnd(info.totalRevenue)) + '</strong> · Số đơn: <strong>' + esc(info.orderCount) + '</strong> · <strong>Thực lãnh (25%): ' + esc(formatVnd(info.commissionAmount)) + '</strong></div>' +
+        '<div>Tổng doanh thu duyệt: <strong>' + esc(formatVnd(info.totalRevenue)) + '</strong> · Số đơn: <strong>' + esc(info.orderCount) + '</strong> · <strong>Thực lãnh (' + pct + '%): ' + esc(formatVnd(info.commissionAmount)) + '</strong></div>' +
         '<div>Ghi chú: ' + esc(info.note || "—") + '</div>' +
       '</div>' +
-      '<table><thead><tr><th>#</th><th>Thời gian</th><th>Học viên</th><th>Gói</th><th>Mã CK</th><th>Tiền đơn</th><th>25%</th></tr></thead>' +
+      '<table><thead><tr><th>#</th><th>Thời gian</th><th>Học viên</th><th>Gói</th><th>Mã CK</th><th>Tiền đơn</th><th>' + pct + '%</th></tr></thead>' +
       '<tbody>' + rowsHtml + '</tbody></table>' +
       '<div class="ps-sign"><div><strong>Người lập / Super Admin</strong><br><br><br>(Ký, ghi rõ họ tên)</div><div><strong>Cộng tác viên nhận lương</strong><br><br><br>(Xác nhận đã nhận đủ)</div></div>';
     if (typeof window.print === "function") window.print();
@@ -848,7 +873,7 @@
       orderIds: orderIds,
       orderCount: orderIds.length,
       totalRevenue: ctx.totalRevenue,
-      commissionPct: CTV_COMMISSION_PCT,
+      commissionPct: ctx.commissionPct,
       commissionAmount: ctx.commissionAmount,
       bankId: ctx.bankId,
       bankName: ctx.bankName,

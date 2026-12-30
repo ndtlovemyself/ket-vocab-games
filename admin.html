@@ -1251,7 +1251,7 @@ service cloud.firestore {
           </div>
           <div class="field">
             <label for="ctv-comm-input">Hoa hồng duyệt đơn (%)</label>
-            <input type="number" id="ctv-comm-input" class="input" value="25" min="0" max="80" step="5" />
+            <input type="number" id="ctv-comm-input" class="input" value="25" min="0" max="80" step="1" />
           </div>
           <button type="button" class="btn amber" id="btn-add-ctv">➕ Thêm / Lưu CTV</button>
         </div>
@@ -1275,10 +1275,10 @@ service cloud.firestore {
         </div>
       </section>
 
-      <!-- CTV 25% APPROVAL COMMISSION & PAYROLL SETTLEMENT -->
-      <section class="panel" id="ctv-commission-section" aria-label="Hoa hồng CTV 25% và tất toán lương">
+      <!-- CTV COMMISSION & PAYROLL SETTLEMENT -->
+      <section class="panel" id="ctv-commission-section" aria-label="Hoa hồng CTV theo % từng CTV và tất toán lương">
         <div class="sec-head">
-          <h2>💸 Hoa Hồng CTV (25% / Đơn Duyệt) &amp; Tất Toán Lương</h2>
+          <h2>💸 Hoa Hồng CTV (Theo % Từng CTV) &amp; Tất Toán Lương</h2>
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;min-width:0;">
             <select id="comm-period-select" class="input" style="max-width:100%;" aria-label="Lọc kỳ hoa hồng">
               <option value="unpaid" selected>Đơn chưa tất toán (Mặc định)</option>
@@ -1320,7 +1320,7 @@ service cloud.firestore {
                 <th>Cộng tác viên</th>
                 <th>Tài khoản / VietQR</th>
                 <th>Đơn chưa tất toán</th>
-                <th>Hoa hồng 25% cần trả</th>
+                <th>Hoa hồng cần trả</th>
                 <th>Đã tất toán</th>
                 <th>Thao tác</th>
               </tr>
@@ -1337,7 +1337,7 @@ service cloud.firestore {
                 <th>Cộng tác viên</th>
                 <th>Số đơn</th>
                 <th>Doanh thu duyệt</th>
-                <th>Hoa hồng 25%</th>
+                <th>Hoa hồng</th>
                 <th>Ngân hàng / STK</th>
                 <th>Ghi chú</th>
               </tr>
@@ -1558,6 +1558,6 @@ service cloud.firestore {
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
   <script src="./shared/order-notify.js?v=202612gh2"></script>
-  <script src="./shared/admin-page.js?v=202612c6"></script>
+  <script src="./shared/admin-page.js?v=20261230c1"></script>
 </body>
 </html>

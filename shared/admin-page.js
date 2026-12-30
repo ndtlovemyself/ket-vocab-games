@@ -61,10 +61,29 @@
         return (u && u.email ? String(u.email).trim().toLowerCase() : "") || "nguyenducthinh1128@gmail.com";
       }
 
-      function calcOrderCommission(order) {
+      function normalizeCommPct(v) {
+        if (v === "" || v === null || v === undefined) return CTV_COMMISSION_PCT;
+        var n = Number(v);
+        if (!Number.isFinite(n)) return CTV_COMMISSION_PCT;
+        return Math.min(80, Math.max(0, Math.round(n)));
+      }
+
+      function getCtvCommissionPct(email) {
+        var em = String(email || "").trim().toLowerCase();
+        if (!em) return CTV_COMMISSION_PCT;
+        var hit = (state.ctvStaff || []).find(function (c) {
+          return String(c.email || "").trim().toLowerCase() === em;
+        });
+        return hit ? normalizeCommPct(hit.commissionPct) : CTV_COMMISSION_PCT;
+      }
+
+      function calcOrderCommission(order, overridePct) {
         if (!order) return 0;
-        if (order.commissionSettled && Number(order.commissionAmount) > 0) return Math.round(Number(order.commissionAmount));
-        return Math.round((Number(order.amount) || 0) * CTV_COMMISSION_PCT / 100);
+        if (order.commissionSettled && (Number(order.commissionAmount) > 0 || order.commissionAmount === 0)) {
+          return Math.round(Number(order.commissionAmount));
+        }
+        var pct = overridePct != null ? normalizeCommPct(overridePct) : getCtvCommissionPct(order.reviewedBy);
+        return Math.round((Number(order.amount) || 0) * pct / 100);
       }
 
       function isCtvApprovedOrder(order) {
@@ -1079,10 +1098,17 @@
           var resetBtn = personalRef
             ? '<button type="button" class="btn xs" data-ctvs-reset-ref="' + esc(c.email) + '" title="Xóa mã giới thiệu hiện tại để CTV được tạo lại 1 mã mới">♻ Reset mã</button> '
             : '';
+          var commPct = normalizeCommPct(c.commissionPct);
           return '<tr data-ctv-email="' + esc(c.email) + '">' +
             '<td><strong>' + esc(c.name || "Cộng tác viên") + '</strong><br><small style="color:#94A3B8;">' + esc(c.email) + '</small></td>' +
             '<td>' + codeCell + '</td>' +
-            '<td><strong>' + (Number(c.commissionPct) || CTV_COMMISSION_PCT) + '%</strong></td>' +
+            '<td>' +
+              '<div class="price-quick-row">' +
+                '<input type="number" class="input ctv-comm-inline" data-ctvs-comm-input="' + esc(c.email) + '" value="' + commPct + '" min="0" max="80" step="1" aria-label="Phần trăm hoa hồng của ' + esc(c.name || c.email) + '" style="width:68px;padding:0.28rem 0.45rem;font-size:0.82rem;text-align:center;" />' +
+                '<span style="font-weight:700;font-size:0.82rem;">%</span>' +
+                '<button type="button" class="btn xs primary" data-ctvs-comm-save="' + esc(c.email) + '">💾 Lưu</button>' +
+              '</div>' +
+            '</td>' +
             '<td><strong>' + approvedCnt + '</strong></td>' +
             '<td>' + (active ? '<span class="badge approved">Hoạt động</span> <span class="badge vip" style="margin-top:3px;">👑 VIP Full · Auto môn mới</span>' : '<span class="badge rejected">Tạm khóa</span>') + '</td>' +
             '<td style="white-space:nowrap;">' +
@@ -1092,6 +1118,63 @@
             '</td>' +
           '</tr>';
         }).join("");
+
+        async function saveCtvCommInline(em, btnEl) {
+          var row = state.ctvStaff.find(function (x) { return x.email === em; });
+          if (!row) return;
+          var inp = $("ctv-staff-tbody").querySelector('[data-ctvs-comm-input="' + em.replace(/"/g, '\\"') + '"]');
+          var rawStr = inp ? String(inp.value).trim() : "";
+          var rawNum = Number(rawStr);
+          if (rawStr === "" || !Number.isFinite(rawNum) || rawNum < 0 || rawNum > 80) {
+            showBoxMsg("ctv-staff-msg", "warn", "Vui lòng nhập % hoa hồng hợp lệ từ 0% đến 80%.");
+            if (inp) inp.focus();
+            return;
+          }
+          var pct = Math.round(rawNum);
+          var label = row.name || em;
+          if (state.demo) {
+            state.ctvStaff = state.ctvStaff.map(function (x) {
+              return x.email === em ? Object.assign({}, x, { commissionPct: pct }) : x;
+            });
+            renderCtvStaff();
+            renderCtvCommission();
+            showBoxMsg("ctv-staff-msg", "ok", "✓ (Demo) Đã đổi hoa hồng của " + label + " (" + em + ") thành " + pct + "%.");
+            return;
+          }
+          var origTxt = btnEl ? btnEl.textContent : "💾 Lưu";
+          if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Đang lưu..."; }
+          try {
+            var api = window.KETAuth;
+            var fs = api._fb.fsMod;
+            await fs.setDoc(fs.doc(api._fb.db, "ctv_staff", em), { commissionPct: pct }, { merge: true });
+            state.ctvStaff = state.ctvStaff.map(function (x) {
+              return x.email === em ? Object.assign({}, x, { commissionPct: pct }) : x;
+            });
+            renderCtvStaff();
+            renderCtvCommission();
+            showBoxMsg("ctv-staff-msg", "ok", "✓ Đã cập nhật hoa hồng của " + label + " (" + em + ") thành " + pct + "% (đồng bộ sang Tất toán & Cổng CTV).");
+          } catch (err) {
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt; }
+            handleFirestoreErr("ctv-staff-msg", "Lỗi cập nhật % hoa hồng CTV", err);
+          }
+        }
+
+        $("ctv-staff-tbody").querySelectorAll("[data-ctvs-comm-save]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            saveCtvCommInline(b.getAttribute("data-ctvs-comm-save"), b);
+          });
+        });
+
+        $("ctv-staff-tbody").querySelectorAll("[data-ctvs-comm-input]").forEach(function (inp) {
+          inp.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              var em = inp.getAttribute("data-ctvs-comm-input");
+              var saveBtn = $("ctv-staff-tbody").querySelector('[data-ctvs-comm-save="' + em.replace(/"/g, '\\"') + '"]');
+              saveCtvCommInline(em, saveBtn);
+            }
+          });
+        });
 
         $("ctv-staff-tbody").querySelectorAll("[data-ctvs-reset-ref]").forEach(function (b) {
           b.addEventListener("click", async function () {
@@ -1248,12 +1331,14 @@
           var unpaidOrders = allApproved.filter(function (o) { return !o.commissionSettled; });
           var settledOrders = allApproved.filter(function (o) { return Boolean(o.commissionSettled); });
           var periodOrders = allApproved.filter(commPeriodMatch);
+          var commissionPct = normalizeCommPct(staff.commissionPct);
           var unpaidRev = unpaidOrders.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
-          var unpaidComm = unpaidOrders.reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
-          var settledComm = settledOrders.reduce(function (s, o) { return s + calcOrderCommission(o); }, 0);
+          var unpaidComm = unpaidOrders.reduce(function (s, o) { return s + calcOrderCommission(o, commissionPct); }, 0);
+          var settledComm = settledOrders.reduce(function (s, o) { return s + calcOrderCommission(o, commissionPct); }, 0);
           return {
             email: em,
             staff: staff,
+            commissionPct: commissionPct,
             allApproved: allApproved,
             periodOrders: periodOrders,
             unpaidOrders: unpaidOrders,
@@ -1284,7 +1369,7 @@
         var periodRev = periodOrders.reduce(function (s, o) { return s + (Number(o.amount) || 0); }, 0);
 
         if ($("comm-kpi-unpaid")) $("comm-kpi-unpaid").textContent = formatVnd(totalUnpaidComm);
-        if ($("comm-kpi-unpaid-sub")) $("comm-kpi-unpaid-sub").textContent = totalUnpaidOrders.length + " đơn chờ trả (" + CTV_COMMISSION_PCT + "%/đơn)";
+        if ($("comm-kpi-unpaid-sub")) $("comm-kpi-unpaid-sub").textContent = totalUnpaidOrders.length + " đơn chờ trả (theo % từng CTV)";
         if ($("comm-kpi-paid")) $("comm-kpi-paid").textContent = formatVnd(totalPaidComm);
         if ($("comm-kpi-paid-sub")) $("comm-kpi-paid-sub").textContent = (state.ctvSettlements || []).length + " đợt đã chuyển khoản";
         if ($("comm-kpi-orders")) $("comm-kpi-orders").textContent = String(periodOrders.length);
@@ -1307,10 +1392,10 @@
             var extraTag = c._unlisted ? ' <span class="badge admin-ro">Ngoài DS CTV</span>' : "";
             var disableSettle = row.unpaidComm <= 0 ? " disabled" : "";
             html += '<tr data-comm-email="' + esc(row.email) + '">' +
-              '<td><strong>' + esc(c.name || row.email) + '</strong>' + extraTag + '<br><small style="color:var(--muted);">' + esc(row.email) + '</small></td>' +
+              '<td><strong>' + esc(c.name || row.email) + '</strong>' + extraTag + ' <span class="badge vip">' + row.commissionPct + '%</span><br><small style="color:var(--muted);">' + esc(row.email) + '</small></td>' +
               '<td>' + bankTxt + '</td>' +
               '<td><strong>' + row.unpaidOrders.length + ' đơn</strong><br><small style="color:var(--muted);">Doanh thu: ' + esc(formatVnd(row.unpaidRev)) + '</small></td>' +
-              '<td><strong style="font-size:0.95rem;">' + esc(formatVnd(row.unpaidComm)) + '</strong><br><small style="color:var(--muted);">25% × ' + esc(formatVnd(row.unpaidRev)) + '</small></td>' +
+              '<td><strong style="font-size:0.95rem;">' + esc(formatVnd(row.unpaidComm)) + '</strong><br><small style="color:var(--muted);">' + row.commissionPct + '% × ' + esc(formatVnd(row.unpaidRev)) + '</small></td>' +
               '<td><strong>' + esc(formatVnd(row.settledComm)) + '</strong><br><small style="color:var(--muted);">' + row.settledOrders.length + ' đơn đã trả</small></td>' +
               '<td style="white-space:nowrap;">' +
                 '<button type="button" class="btn xs" data-comm-detail="' + esc(row.email) + '">📋 Chi tiết (' + row.periodOrders.length + ')</button> ' +
@@ -1337,7 +1422,7 @@
                 }).join("")
                 : '<tr><td colspan="7" class="empty-row">Không có đơn nào trong kỳ lọc hiện tại.</td></tr>';
               html += '<tr class="detail-row"><td colspan="6"><div class="tbl-scroll"><table class="compact comm-detail-tbl">' +
-                '<thead><tr><th>Thời gian duyệt</th><th>Học viên</th><th>Gói</th><th>Mã CK</th><th>Tiền đơn</th><th>Hoa hồng 25%</th><th>Trạng thái</th></tr></thead>' +
+                '<thead><tr><th>Thời gian duyệt</th><th>Học viên</th><th>Gói</th><th>Mã CK</th><th>Tiền đơn</th><th>Hoa hồng</th><th>Trạng thái</th></tr></thead>' +
                 '<tbody>' + detailRows + '</tbody></table></div></td></tr>';
             }
           });
@@ -1396,6 +1481,7 @@
           name: c.name || row.email,
           orders: row.unpaidOrders.slice(),
           totalRevenue: totalRev,
+          commissionPct: row.commissionPct,
           commissionAmount: commAmt,
           bankId: String(c.payoutBankId || "").trim().toUpperCase(),
           bankName: String(c.payoutBankName || BANK_NAMES[c.payoutBankId] || c.payoutBankId || "").trim(),
@@ -1408,7 +1494,7 @@
         $("settle-modal-ctv").textContent = ctx.name + " · " + ctx.email;
         $("settle-modal-summary").innerHTML =
           '<div><div style="font-weight:700;">' + ctx.orders.length + ' đơn duyệt chưa tất toán</div>' +
-          '<small>Tổng doanh thu đơn: <strong>' + esc(formatVnd(ctx.totalRevenue)) + '</strong> · Tỷ lệ: <strong>' + CTV_COMMISSION_PCT + '%</strong></small></div>' +
+          '<small>Tổng doanh thu đơn: <strong>' + esc(formatVnd(ctx.totalRevenue)) + '</strong> · Tỷ lệ: <strong>' + ctx.commissionPct + '%</strong></small></div>' +
           '<div style="text-align:right;"><div style="font-size:0.72rem;font-weight:700;opacity:0.8;">CẦN CHUYỂN KHOẢN</div>' +
           '<div class="settle-amount-val">' + esc(formatVnd(ctx.commissionAmount)) + '</div></div>';
 
@@ -1432,7 +1518,7 @@
           '<div class="settle-meta-row"><span class="settle-meta-lbl">Ngân hàng</span><strong>' + esc(ctx.bankName || "Chưa thiết lập") + '</strong></div>' +
           '<div class="settle-meta-row"><span class="settle-meta-lbl">Số tài khoản</span><span><code>' + esc(ctx.accNo || "—") + '</code> ' + (ctx.accNo ? '<button type="button" class="btn xs" id="btn-copy-stl-acc">Copy</button>' : "") + '</span></div>' +
           '<div class="settle-meta-row"><span class="settle-meta-lbl">Chủ tài khoản</span><strong>' + esc(ctx.accName || "—") + '</strong></div>' +
-          '<div class="settle-meta-row"><span class="settle-meta-lbl">Số tiền (25%)</span><strong>' + esc(formatVnd(ctx.commissionAmount)) + '</strong></div>' +
+          '<div class="settle-meta-row"><span class="settle-meta-lbl">Số tiền (' + ctx.commissionPct + '%)</span><strong>' + esc(formatVnd(ctx.commissionAmount)) + '</strong></div>' +
           '<div class="settle-meta-row"><span class="settle-meta-lbl">Nội dung CK</span><span><code style="font-size:0.72rem;">' + esc(ctx.txNote) + '</code> <button type="button" class="btn xs" id="btn-copy-stl-note">Copy</button></span></div>';
 
         if ($("btn-copy-stl-acc")) {
@@ -1480,7 +1566,7 @@
           orderIds: orderIds,
           orderCount: orderIds.length,
           totalRevenue: ctx.totalRevenue,
-          commissionPct: CTV_COMMISSION_PCT,
+          commissionPct: ctx.commissionPct,
           commissionAmount: ctx.commissionAmount,
           bankId: ctx.bankId,
           bankName: ctx.bankName,
@@ -3145,7 +3231,7 @@
         }
         var name = $("ctv-name-input").value.trim().slice(0, 80) || email.split("@")[0];
         var promoCode = window.KETReferral ? window.KETReferral.normalizeCode($("ctv-code-input").value) : $("ctv-code-input").value.trim().toUpperCase();
-        var comm = Math.min(80, Math.max(0, Math.round(Number($("ctv-comm-input").value) || CTV_COMMISSION_PCT)));
+        var comm = normalizeCommPct($("ctv-comm-input").value);
         var existing = state.ctvStaff.find(function (x) { return x.email === email; }) || {};
         var entry = Object.assign({}, existing, { email: email, name: name, promoCode: promoCode, commissionPct: comm, active: true });
         if (state.demo) {
