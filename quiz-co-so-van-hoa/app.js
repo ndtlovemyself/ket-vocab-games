@@ -950,7 +950,11 @@
         return '<section class="csvh-syl-chapter">' +
           '<div class="csvh-syl-ch-head">' +
             '<h3>' + esc(sc.title) + '</h3>' +
-            '<button type="button" class="csvh-btn sm primary" data-drill-ch="' + Math.min(4, sc.num) + '" data-drill-n="25">🎯 Luyện TN Chương ' + sc.num + '</button>' +
+            '<div class="csvh-top-actions">' +
+              '<button type="button" class="csvh-btn sm" data-study-ch="' + esc(sc.studyChId || ("study-ch" + Math.min(5, sc.num))) + '">📖 Đọc bài giảng chi tiết</button>' +
+              (sc.num === 4 ? '<button type="button" class="csvh-btn sm" data-study-ch="study-ch5">📖 Chăm · Phật giáo · Phương Tây</button>' : '') +
+              '<button type="button" class="csvh-btn sm primary" data-drill-ch="' + Math.min(4, sc.num) + '" data-drill-n="25">🎯 Luyện TN Chương ' + sc.num + '</button>' +
+            '</div>' +
           '</div>' +
           itemsHtml +
         '</section>';

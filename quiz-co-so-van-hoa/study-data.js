@@ -22,39 +22,40 @@ window.CSVH_STUDY_DATA = {
       "title": "Chương 1. Văn hóa và Văn hóa Việt Nam",
       "items": [
         "Nội dung 1: Tổng quan về văn hóa",
-        "1. Định nghĩa văn hóa của Trần Ngọc Thêm",
-        "2. Các đặc trưng và chức năng của văn hóa",
-        "3. Một số khái niệm liên quan: văn hiến, văn vật, văn minh",
+        "1. Định nghĩa văn hóa của Trần Ngọc Thêm: hệ thống hữu cơ các giá trị vật chất và tinh thần do con người sáng tạo, tích lũy qua thực tiễn tương tác với môi trường.",
+        "2. Các đặc trưng và chức năng của văn hóa: Tính hệ thống (Tổ chức), Tính giá trị (Điều chỉnh), Tính nhân sinh (Giao tiếp), Tính lịch sử (Giáo dục).",
+        "3. Khái niệm liên quan: Văn hiến (giá trị tinh thần lâu đời), Văn vật (giá trị vật chất/di tích, nhân tài), Văn minh (trình độ kỹ thuật – đô thị, thiên về vật chất).",
         "4. Cấu trúc của hệ thống văn hóa",
         "- Cấu trúc của hệ thống văn hóa theo quan điểm của Trần Ngọc Thêm gồm 3 thành tố: văn hóa nhận thức (nhận thức về vũ trụ, nhận thức về con người), văn hóa tổ chức (tổ chức đời sống tập thể, tổ chức đời sống cá nhân), văn hóa ứng xử (ứng xử với môi trường tự nhiên, ứng xử với môi trường xã hội).",
         "- 3 thành tố có mối quan hệ khăng khít, chi phối lẫn nhau, trong đó thành tố văn hóa nhận thức chi phối, chế ước các thành tố còn lại.",
         "Nội dung 2: Văn hóa Việt Nam",
-        "1. Hai loại hình văn hóa (VH gốc nông nghiệp, VH gốc du mục)",
+        "1. Hai loại hình văn hóa: VH gốc nông nghiệp (phương Đông, trồng trọt, định cư, trọng tĩnh) ↔ VH gốc du mục (phương Tây, chăn nuôi, du cư, trọng động).",
         "2. Định vị văn hóa Việt Nam",
-        "2.1. Loại hình văn hóa gốc nông nghiệp",
-        "2.2. Chủ thể văn hóa",
-        "2.3. Thời gian văn hóa",
-        "2.4. Không gian văn hóa (vùng văn hóa)",
+        "2.1. Loại hình văn hóa gốc nông nghiệp trồng lúa nước (âm tính, trọng tình, linh hoạt).",
+        "2.2. Chủ thể văn hóa: 54 dân tộc Việt Nam (cốt lõi Bách Việt / Nam Á).",
+        "2.3. Thời gian văn hóa: từ thời đại đồ đá (Sơn Vi – Hòa Bình) tới hiện đại.",
+        "2.4. Không gian văn hóa: gốc Đông Nam Á; chia 6 vùng văn hóa (Tây Bắc, Việt Bắc, Châu thổ Bắc Bộ, Trung Bộ, Trường Sơn – Tây Nguyên, Nam Bộ).",
         "3. Đặc trưng của loại hình văn hóa gốc nông nghiệp của Việt Nam",
-        "- Về mặt nhận thức",
-        "- Về mặt tổ chức cộng đồng",
-        "- Trong cách ứng xử với môi trường tự nhiên",
-        "- Trong lối ứng xử với môi trường xã hội",
+        "- Về mặt nhận thức: tư duy tổng hợp – biện chứng, trọng quan hệ, chủ quan, dựa kinh nghiệm.",
+        "- Về mặt tổ chức cộng đồng: trọng tình, đức, văn, phụ nữ; nguyên tắc dân chủ, tập thể, linh hoạt.",
+        "- Ứng xử tự nhiên: định cư, tôn trọng – hòa hợp thiên nhiên (cơm–rau–cá, nhà hướng Nam, mặc thảo mộc).",
+        "- Ứng xử xã hội: dung hợp văn hóa ngoại lai (Tam giáo đồng quy), mềm dẻo, hiếu hòa nhưng kiên cường.",
         "4. Tiến trình văn hóa Việt Nam: gồm 3 lớp, 6 giai đoạn",
         "- Lớp văn hóa bản địa: giai đoạn văn hóa tiền sử; giai đoạn VH Văn Lang – Âu Lạc",
         "- Lớp văn hóa giao lưu với Trung Hoa và khu vực: giai đoạn văn hóa thời kỳ chống Bắc thuộc; giai đoạn văn hóa Đại Việt",
         "- Lớp văn hóa giao lưu với văn hóa phương Tây: giai đoạn văn hóa Đại Nam; giai đoạn văn hóa hiện đại",
         "5. Hoàn cảnh lịch sử – xã hội của văn hóa Việt Nam",
         "- Ảnh hưởng VH Trung Hoa (sâu đậm nhất), VH Ấn Độ, VH phương Tây."
-      ]
+      ],
+      "studyChId": "study-ch1"
     },
     {
       "num": 2,
       "title": "Chương 2. Văn hóa nhận thức",
       "items": [
         "Nội dung 1: Tư tưởng xuất phát về bản chất của vũ trụ: Triết lý âm dương",
-        "- Bản chất",
-        "- Khái niệm của triết lý âm dương",
+        "- Bản chất: nhìn nhận vạn vật trong sự thống nhất của 2 mặt đối lập (nền tảng tư duy lưỡng hợp Mẹ–Cha, Đất–Trời).",
+        "- Khái niệm: Âm (chẵn, vuông, đất, tối, lạnh) và Dương (lẻ, tròn, trời, sáng, nóng) luôn song hành, tương tác.",
         "- Hai quy luật của triết lý âm dương:",
         "+ Quy luật về thành tố: Không có gì hoàn toàn âm hoặc hoàn toàn dương, trong dương có âm và trong âm có dương.",
         "+ Quy luật về quan hệ: Âm – dương luôn gắn bó mật thiết với nhau, chuyển hóa cho nhau: âm cực sinh dương, dương cực sinh âm.",
@@ -62,10 +63,10 @@ window.CSVH_STUDY_DATA = {
         "+ Tư duy lưỡng phân lưỡng hợp bộc lộ qua khuynh hướng cặp đôi: xác định vật tổ, đi đôi từng cặp âm dương hài hòa, Tổ quốc là một khối âm dương, nhân đôi theo cặp, biểu tượng âm dương…",
         "+ Nhận thức rõ về hai quy luật của triết lý âm dương và lối tư duy âm dương tạo ra ở người Việt: triết lý sống quân bình và khả năng thích nghi cao.",
         "Nội dung 2: Triết lý về cấu trúc không gian của vũ trụ: Mô hình tam tài, Ngũ hành",
-        "1. Tam tài",
-        "2. Những đặc trưng khái quát của Ngũ hành",
-        "3. Hà đồ – Cơ sở của Ngũ hành",
-        "4. Ngũ hành theo Hà đồ",
+        "1. Tam tài: 3 yếu tố cơ bản tạo lập vũ trụ — Thiên (Trời) – Địa (Đất) – Nhân (Con người).",
+        "2. Đặc trưng khái quát Ngũ hành: 5 yếu tố vận động (Thủy, Hỏa, Mộc, Kim, Thổ) với 2 quan hệ Tương sinh và Tương khắc.",
+        "3. Hà đồ – Cơ sở Ngũ hành: 5 cặp số Sinh–Thành (1–6 Thủy, 2–7 Hỏa, 3–8 Mộc, 4–9 Kim, 5–10 Thổ); lẻ = Dương (25), chẵn = Âm (30).",
+        "4. Ngũ hành theo Hà đồ: xếp Thủy Bắc (dưới), Hỏa Nam (trên), Mộc Đông (trái), Kim Tây (phải), Thổ Trung ương (giữa).",
         "5. Ứng dụng của Ngũ hành",
         "- Ngũ hành gồm: Thủy – Hỏa – Mộc – Kim – Thổ",
         "- Vật biểu và màu biểu tương ứng:",
@@ -85,7 +86,8 @@ window.CSVH_STUDY_DATA = {
         "+ Hệ Chi: gồm 12 yếu tố (Tý, Sửu, Dần, Mão, Thìn, Tỵ, Ngọ, Mùi, Thân, Dậu, Tuất, Hợi).",
         "+ Hệ can và hệ chi có thể được dùng độc lập như những hệ đếm 10, 12. Hệ chi được dùng phổ biến hơn, để chỉ: 12 giờ trong một ngày (khởi đầu bằng giờ Tý, vào lúc nửa đêm, từ 23h đến 1h, khi dương khí bắt đầu sinh ra); 12 tháng trong một năm (khởi đầu bằng tháng Tý, vào lúc giữa đông, khi dương khí bắt đầu sinh ra).",
         "+ Hệ đếm can chi (lục giáp): Ghép một can với một chi để tạo thành tên gọi chính thức, bắt đầu từ can Giáp và chi Tý tạo ra Giáp Tý và cứ như vậy cho đến hết. Hệ đếm 60 đặc biệt này được tạo ra trên cơ sở triết lý âm dương theo nguyên tắc: Can phải kết hợp với Chi “đồng tính” (Can dương kết hợp với Chi dương và Can âm kết hợp với Chi âm)."
-      ]
+      ],
+      "studyChId": "study-ch2"
     },
     {
       "num": 3,
@@ -111,38 +113,39 @@ window.CSVH_STUDY_DATA = {
         "1. Tín ngưỡng",
         "1.1. Tín ngưỡng phồn thực",
         "- Tín ngưỡng phồn thực là tín ngưỡng cầu mong sự sinh sôi nảy nở của tự nhiên và con người.",
-        "- Cơ sở hình thành tín ngưỡng phồn thực",
+        "- Cơ sở hình thành: ước vọng mùa màng tốt tươi, con người đông đúc của cư dân nông nghiệp.",
         "- Gồm hai hình thức thờ:",
         "+ Thờ sinh thực khí: tục thờ cúng nõ nường và thờ các loại cột đá (tự nhiên hoặc được tạc ra), các loại hốc (hốc cây, hốc đá, kẽ nứt trên đá).",
         "+ Thờ hành vi giao phối: người, động vật.",
         "1.2. Tín ngưỡng sùng bái tự nhiên",
-        "- Cơ sở hình thành tín ngưỡng sùng bái tự nhiên",
-        "- Tín ngưỡng đa thần, thờ Mẫu, thờ Tứ pháp",
+        "- Cơ sở: phụ thuộc vào thiên nhiên nắng mưa gió bão nên tôn thờ các lực lượng tự nhiên.",
+        "- Đa thần, thờ Mẫu (Tam phủ, Tứ phủ) & Tứ Pháp (Pháp Vân, Pháp Vũ, Pháp Lôi, Pháp Điện) — đậm chất âm tính, trọng nữ.",
         "- Tín ngưỡng thờ thần không gian, thần thời gian",
         "- Tín ngưỡng động vật, thực vật",
         "1.3. Tín ngưỡng sùng bái con người",
         "- Cơ sở hình thành tín ngưỡng sùng bái con người",
-        "- Tín ngưỡng thờ cúng tổ tiên",
-        "- Tín ngưỡng thờ Thổ công",
-        "- Tín ngưỡng thờ Thành hoàng",
-        "- Tín ngưỡng thờ vua Tổ",
-        "- Tín ngưỡng thờ Tứ bất tử",
+        "- Thờ cúng tổ tiên (cấp gia đình): đạo lý uống nước nhớ nguồn, cầu tổ tiên phù hộ.",
+        "- Thờ Thổ công (cấp gia đình): vị thần cai quản đất đai, nhà cửa, bếp núc trong nhà.",
+        "- Thờ Thành hoàng (cấp làng xã): vị thần bảo trợ cho cả làng, gắn với sân đình.",
+        "- Thờ vua Tổ (cấp quốc gia): Giỗ Tổ Hùng Vương mùng 10/3 ÂL, cố kết đại gia đình dân tộc.",
+        "- Thờ Tứ bất tử: Tản Viên (chống lụt), Thánh Gióng (chống ngoại xâm), Chử Đồng Tử (tình yêu/làm giàu), Liễu Hạnh (đời sống tinh thần/tự do).",
         "2. Phong tục",
         "2.1. Phong tục hôn nhân",
-        "- Hôn nhân phải đáp ứng các quyền lợi của tập thể gia đình, gia tộc",
-        "- Hôn nhân đáp ứng quyền lợi của làng xã",
-        "- Hôn nhân đáp ứng nhu cầu riêng tư của đôi trai gái",
+        "- Quyền lợi gia đình, gia tộc: duy trì nòi giống, “môn đăng hộ đối”, nối dõi tông đường.",
+        "- Quyền lợi làng xã: nộp cheo làng, ưu tiên lấy người trong làng để giữ ổn định cộng đồng.",
+        "- Nhu cầu riêng tư: sự hòa hợp tình cảm vợ chồng (yêu thương, chung thủy).",
         "2.2. Phong tục tang ma",
-        "- Quan niệm tâm linh xem tang ma như việc đưa tiễn",
-        "- Quan niệm trần tục xem tang ma là việc xót thương",
-        "- Phong tục tang lễ của người Việt Nam thấm nhuần rất sâu sắc tinh thần triết lý Âm dương – Ngũ hành",
+        "- Tâm linh (đưa tiễn): tin người mất sang thế giới bên kia → chọn ngày giờ, đặt tiền ngậm miệng, làm lễ cúng tế.",
+        "- Trần tục (xót thương): nghi thức khóc thương, mặc đồ tang theo thứ bậc huyết thống.",
+        "- Âm dương – Ngũ hành trong tang ma: cha gậy tre (tròn/dương), mẹ gậy vông (vuông/âm); khăn tang trắng (Kim), vàng (Thổ), đỏ (Hỏa); hướng mộ hướng Tây.",
         "2.3. Phong tục lễ tết và lễ hội",
         "- Đặc điểm lễ tết: (1) Phân bố theo thời gian trong năm; (2) Kết hợp uyển chuyển giữa cái linh thiêng (lễ) và cái trần thế (tết); (3) Thiên về vật chất; (4) Tính đóng; (5) Duy trì quan hệ tôn ti.",
         "- Các ngày lễ tết chu kỳ 1 năm: Tết Nguyên đán (1/1 AL), Tết Thượng nguyên (15/1 AL), Tết Hàn thực (3/3 AL), Tết Thanh minh (15/3 AL), Tết Đoan ngọ (5/5 AL), Tết Trung nguyên (15/7 AL), Tết Trung thu (15/8 AL), Tết Hạ nguyên (15/10 AL), Tết Ông Công Ông Táo (23 tháng Chạp) – phân tích rõ các phong tục trong các ngày tết này.",
         "- Đặc điểm lễ hội: (1) Phân bố theo không gian; (2) Kết hợp uyển chuyển giữa cái linh thiêng (lễ) và cái trần thế (hội); (3) Thiên về tinh thần; (4) Tính mở; (5) Duy trì quan hệ dân chủ.",
-        "- Phần lễ",
-        "- Phần hội"
-      ]
+        "- Phần lễ: nghi thức trang nghiêm (rước kiệu, tế thần, dâng hương) tưởng nhớ thần linh, anh hùng.",
+        "- Phần hội: trò chơi dân gian (đua thuyền, đấu vật, đánh đu, ném còn, quan họ) vui khỏe, gắn kết cộng đồng."
+      ],
+      "studyChId": "study-ch3"
     },
     {
       "num": 4,
@@ -209,7 +212,8 @@ window.CSVH_STUDY_DATA = {
         "- Sự giao lưu của văn hóa Việt Nam với phương Tây:",
         "+ Trên bình diện văn hóa vật chất: phát triển đô thị, công nghiệp, giao thông.",
         "+ Dấu ấn về văn hóa tinh thần: văn tự, ngôn ngữ, báo chí, văn hóa – nghệ thuật, giáo dục, khoa học, tư tưởng."
-      ]
+      ],
+      "studyChId": "study-ch4"
     }
   ],
   "studyChapters": [
@@ -223,7 +227,9 @@ window.CSVH_STUDY_DATA = {
         "2. Phân biệt Văn vật – Văn hiến – Văn hóa – Văn minh:",
         "3. Cấu trúc hệ thống văn hóa (3 thành tố × 2 tiểu hệ):",
         "4. Đặc trưng loại hình văn hóa gốc nông nghiệp (4 mặt + 2 đặc trưng dương tính):",
-        "5. Tiến trình văn hóa Việt Nam (3 lớp – 6 giai đoạn – văn tự):"
+        "5. Tiến trình văn hóa Việt Nam (3 lớp – 6 giai đoạn – văn tự):",
+        "Trong 3 thành tố cấu trúc văn hóa, thành tố nào giữ vai trò chi phối, chế ước hai thành tố còn lại?",
+        "Kể tên 6 vùng văn hóa Việt Nam và giải thích vì sao ảnh hưởng văn hóa Trung Hoa lại sâu đậm nhất?"
       ],
       "blocks": [
         {
@@ -1251,6 +1257,291 @@ window.CSVH_STUDY_DATA = {
           "type": "figure",
           "src": "./img/fig06.webp",
           "caption": "Hình 6: Ba lớp tiến trình văn hóa Việt Nam — lớp bản địa (rìu đá, trống đồng), lớp giao lưu Trung Hoa & khu vực (kiến trúc mái cong, thư pháp) và lớp giao lưu phương Tây (kiến trúc Đông Dương, sách in, cầu hiện đại)."
+        },
+        {
+          "type": "h3",
+          "text": "1.7. Định vị văn hóa Việt Nam & Hoàn cảnh lịch sử – xã hội (Bổ sung Đề cương 2026–2027)"
+        },
+        {
+          "type": "h4",
+          "text": "Quan hệ 3 thành tố trong cấu trúc hệ thống văn hóa (Trần Ngọc Thêm)"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "Hệ thống văn hóa gồm 3 thành tố khăng khít, chi phối lẫn nhau: ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "văn hóa nhận thức",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (nhận thức về vũ trụ, con người), ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "văn hóa tổ chức",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (tổ chức đời sống tập thể, cá nhân) và ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "văn hóa ứng xử",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (ứng xử với môi trường tự nhiên, môi trường xã hội). Trong đó, ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "văn hóa nhận thức giữ vai trò nền tảng, chi phối và chế ước hai thành tố còn lại",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": ".",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "Hệ thống văn hóa gồm 3 thành tố khăng khít, chi phối lẫn nhau: văn hóa nhận thức (nhận thức về vũ trụ, con người), văn hóa tổ chức (tổ chức đời sống tập thể, cá nhân) và văn hóa ứng xử (ứng xử với môi trường tự nhiên, môi trường xã hội). Trong đó, văn hóa nhận thức giữ vai trò nền tảng, chi phối và chế ước hai thành tố còn lại."
+        },
+        {
+          "type": "h4",
+          "text": "Định vị văn hóa Việt Nam (4 tiêu chí)"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Loại hình văn hóa:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Thuộc loại hình văn hóa gốc nông nghiệp trồng trọt (lúa nước), thiên về âm tính, trọng tĩnh, trọng tình và linh hoạt.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Loại hình văn hóa: Thuộc loại hình văn hóa gốc nông nghiệp trồng trọt (lúa nước), thiên về âm tính, trọng tĩnh, trọng tình và linh hoạt."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Chủ thể văn hóa:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Cộng đồng 54 dân tộc anh em (cốt lõi là nhóm Bách Việt / Nam Á nói ngôn ngữ Tày–Thái, Môn–Khmer, Việt–Mường…), hình thành qua quá trình hợp chủng Nam Đảo – Nam Á từ thời cổ đại.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Chủ thể văn hóa: Cộng đồng 54 dân tộc anh em (cốt lõi là nhóm Bách Việt / Nam Á nói ngôn ngữ Tày–Thái, Môn–Khmer, Việt–Mường…), hình thành qua quá trình hợp chủng Nam Đảo – Nam Á từ thời cổ đại."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Thời gian văn hóa:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Khởi nguồn từ thời đại đồ đá cũ (văn hóa Sơn Vi, Hòa Bình, Bắc Sơn), phát triển liên tục qua Văn Lang – Âu Lạc, Đại Việt, Đại Nam tới thời đại hiện đại.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Thời gian văn hóa: Khởi nguồn từ thời đại đồ đá cũ (văn hóa Sơn Vi, Hòa Bình, Bắc Sơn), phát triển liên tục qua Văn Lang – Âu Lạc, Đại Việt, Đại Nam tới thời đại hiện đại."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Không gian văn hóa:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Gốc rộng nằm trong khu vực Đông Nam Á (phương Nam sông nước, nhiệt đới gió mùa); không gian hẹp là lãnh thổ Việt Nam chia thành ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "6 vùng văn hóa tiêu biểu",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": ":",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Không gian văn hóa: Gốc rộng nằm trong khu vực Đông Nam Á (phương Nam sông nước, nhiệt đới gió mùa); không gian hẹp là lãnh thổ Việt Nam chia thành 6 vùng văn hóa tiêu biểu:"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Vùng văn hóa",
+              "Phạm vi địa lý chính",
+              "Đặc trưng văn hóa tiêu biểu"
+            ],
+            [
+              "Tây Bắc",
+              "Lào Cai, Điện Biên, Sơn La, Lai Châu…",
+              "Văn hóa Thái – Mường, ruộng bậc thang, mường bản, xòe Thái, khăn piêu"
+            ],
+            [
+              "Việt Bắc",
+              "Cao Bằng, Lạng Sơn, Bắc Kạn, Tuyên Quang…",
+              "Văn hóa Tày – Nùng, nhà sàn, chợ tình, hát then đàn tính"
+            ],
+            [
+              "Châu thổ Bắc Bộ",
+              "Đồng bằng sông Hồng (trung tâm cổ truyền)",
+              "Cái nôi văn minh lúa nước, làng xã khép kín, quan họ, chèo, ca trù, đình chùa dày đặc"
+            ],
+            [
+              "Trung Bộ",
+              "Thanh Hóa – Bình Thuận (duyên hải)",
+              "Giao thoa Việt – Chăm, khí hậu khắc nghiệt, dân ca ví giặm, bài chòi, tháp Chăm"
+            ],
+            [
+              "Trường Sơn – Tây Nguyên",
+              "5 tỉnh Tây Nguyên & miền núi miền Trung",
+              "Văn hóa cồng chiêng, nhà rông, nhà dài, lễ hội bỏ mả, sử thi Đăm Săn"
+            ],
+            [
+              "Nam Bộ",
+              "Đông Nam Bộ & Đồng bằng sông Cửu Long",
+              "Đất mới khai phá, tính cách phóng khoáng, sông nước – chợ nổi, đờn ca tài tử, cải lương, tôn giáo đa dạng"
+            ]
+          ]
+        },
+        {
+          "type": "h4",
+          "text": "Hoàn cảnh lịch sử – xã hội & 3 luồng giao lưu văn hóa lớn"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "Nằm ở ngã tư đường giao lưu Á–Âu và Đông Nam Á, văn hóa Việt Nam chịu tác động sâu sắc của 3 luồng ảnh hưởng lớn:",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "Nằm ở ngã tư đường giao lưu Á–Âu và Đông Nam Á, văn hóa Việt Nam chịu tác động sâu sắc của 3 luồng ảnh hưởng lớn:"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Ảnh hưởng văn hóa Trung Hoa (sâu đậm nhất):",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Diễn ra suốt 1.000 năm Bắc thuộc (cưỡng bức đồng hóa) và gần 1.000 năm Đại Việt (tự nguyện tiếp thu). Dấu ấn mạnh ở thể chế nhà nước, Nho giáo, Đạo giáo, chữ Hán/Nôm, khoa cử và văn học bác học.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Ảnh hưởng văn hóa Trung Hoa (sâu đậm nhất): Diễn ra suốt 1.000 năm Bắc thuộc (cưỡng bức đồng hóa) và gần 1.000 năm Đại Việt (tự nguyện tiếp thu). Dấu ấn mạnh ở thể chế nhà nước, Nho giáo, Đạo giáo, chữ Hán/Nôm, khoa cử và văn học bác học."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Ảnh hưởng văn hóa Ấn Độ:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Du nhập ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "hòa bình theo đường biển",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " từ đầu Công nguyên, mang theo Phật giáo và Bà-la-môn giáo; tác động sâu đậm đến văn hóa Chăm (miền Trung), văn hóa Óc Eo (Nam Bộ) và tín ngưỡng Phật giáo người Việt.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Ảnh hưởng văn hóa Ấn Độ: Du nhập hòa bình theo đường biển từ đầu Công nguyên, mang theo Phật giáo và Bà-la-môn giáo; tác động sâu đậm đến văn hóa Chăm (miền Trung), văn hóa Óc Eo (Nam Bộ) và tín ngưỡng Phật giáo người Việt."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Ảnh hưởng văn hóa phương Tây:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Bắt đầu từ thế kỷ XVI qua thương nhân và giáo sĩ (Kitô giáo), tăng mạnh thời Pháp thuộc (cuối XIX – giữa XX) tạo ra cuộc cách tân toàn diện về chữ Quốc ngữ, đô thị, báo chí, giáo dục và khoa học kỹ thuật.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Ảnh hưởng văn hóa phương Tây: Bắt đầu từ thế kỷ XVI qua thương nhân và giáo sĩ (Kitô giáo), tăng mạnh thời Pháp thuộc (cuối XIX – giữa XX) tạo ra cuộc cách tân toàn diện về chữ Quốc ngữ, đô thị, báo chí, giáo dục và khoa học kỹ thuật."
         }
       ]
     },
@@ -1264,7 +1555,9 @@ window.CSVH_STUDY_DATA = {
         "2. Hai quy luật cơ bản của Triết lý Âm Dương (Tương hiện & Tương hóa + hệ quả):",
         "3. Mô hình Tam tài và bảng 5 hành (Phương vị – Màu sắc – Mùa – Vật biểu):",
         "4. Chu trình Ngũ hành Tương sinh và Tương khắc:",
-        "5. Lịch âm dương (công thức năm nhuận chia 19), Hệ Can Chi, Ngày Sóc & Ngày Vọng:"
+        "5. Lịch âm dương (công thức năm nhuận chia 19), Hệ Can Chi, Ngày Sóc & Ngày Vọng:",
+        "Đọc đúng cặp số Hà Đồ (sinh – thành) và phương vị, màu biểu, vật biểu của 5 hành?",
+        "Giải thích nguyên tắc “đồng tính” của hệ đếm Can Chi 60 và con số chênh lệch 11 ngày/năm trong lịch âm dương?"
       ],
       "blocks": [
         {
@@ -2551,6 +2844,305 @@ window.CSVH_STUDY_DATA = {
           "type": "figure",
           "src": "./img/fig10.webp",
           "caption": "Hình 9: Lịch âm dương kết hợp chu kỳ Mặt Trời – Mặt Trăng và vòng 12 con giáp (Tý, Sửu, Dần, Mão, Thìn, Tỵ, Ngọ, Mùi, Thân, Dậu, Tuất, Hợi)."
+        },
+        {
+          "type": "h3",
+          "text": "2.4. Hà Đồ – Cơ sở Ngũ hành, Các nội dung lưu ý & Chi tiết Lịch – Can Chi (Bổ sung Đề cương 2026–2027)"
+        },
+        {
+          "type": "h4",
+          "text": "Hà Đồ – cơ sở hình thành Ngũ hành"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "Hà Đồ",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " là đồ hình các chấm đen – trắng ghép cặp số 1–10 làm cơ sở toán – triết cho thuyết Ngũ hành. Nguyên tắc cốt lõi: ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "số lẻ (1, 3, 5, 7, 9) là số Trời / Dương",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (tổng = 25); ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "số chẵn (2, 4, 6, 8, 10) là số Đất / Âm",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (tổng = 30). Năm số đầu (1–5) gọi là ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "số sinh",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": ", năm số sau (6–10) gọi là ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "số thành",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": ".",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "Hà Đồ là đồ hình các chấm đen – trắng ghép cặp số 1–10 làm cơ sở toán – triết cho thuyết Ngũ hành. Nguyên tắc cốt lõi: số lẻ (1, 3, 5, 7, 9) là số Trời / Dương (tổng = 25); số chẵn (2, 4, 6, 8, 10) là số Đất / Âm (tổng = 30). Năm số đầu (1–5) gọi là số sinh, năm số sau (6–10) gọi là số thành."
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Hành",
+              "Cặp số Hà Đồ (Sinh – Thành)",
+              "Phương vị",
+              "Mùa",
+              "Màu biểu",
+              "Vật biểu"
+            ],
+            [
+              "Thủy",
+              "1 – 6 (1 sinh Thủy, 6 thành)",
+              "Phương Bắc (dưới)",
+              "Mùa Đông",
+              "Đen",
+              "Rùa (Huyền Vũ)"
+            ],
+            [
+              "Hỏa",
+              "2 – 7 (2 sinh Hỏa, 7 thành)",
+              "Phương Nam (trên)",
+              "Mùa Hạ",
+              "Đỏ",
+              "Chim (Chu Tước)"
+            ],
+            [
+              "Mộc",
+              "3 – 8 (3 sinh Mộc, 8 thành)",
+              "Phương Đông (trái)",
+              "Mùa Xuân",
+              "Xanh",
+              "Rồng (Thanh Long)"
+            ],
+            [
+              "Kim",
+              "4 – 9 (4 sinh Kim, 9 thành)",
+              "Phương Tây (phải)",
+              "Mùa Thu",
+              "Trắng",
+              "Hổ (Bạch Hổ)"
+            ],
+            [
+              "Thổ",
+              "5 – 10 (5 sinh Thổ, 10 thành)",
+              "Trung ương (giữa)",
+              "Chuyển giao mùa",
+              "Vàng",
+              "Người"
+            ]
+          ]
+        },
+        {
+          "type": "h4",
+          "text": "Một số nội dung lưu ý quan trọng của cô (dễ ra trắc nghiệm)"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Số lẻ:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Văn hóa nông nghiệp phương Nam trọng số lẻ (3, 5, 7, 9) vì số lẻ mang tính dương, biểu trưng cho sự sinh sôi, phát triển, chưa trọn vẹn để còn vươn lên (vd: mâm ngũ quả, 3 bát cơm cúng, 5 lễ vật, số bậc thang lẻ).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Số lẻ: Văn hóa nông nghiệp phương Nam trọng số lẻ (3, 5, 7, 9) vì số lẻ mang tính dương, biểu trưng cho sự sinh sôi, phát triển, chưa trọn vẹn để còn vươn lên (vd: mâm ngũ quả, 3 bát cơm cúng, 5 lễ vật, số bậc thang lẻ)."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Phía phải – Phía trái:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Xác định theo hướng ngồi nhìn về phương Nam (hướng dương): tay trái là phương Đông (Mộc/mặt trời mọc, quý hơn), tay phải là phương Tây (Kim/mặt trời lặn). Từ đó có nguyên tắc ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "“nam tả nữ hữu”",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " và truyền thống kính trọng bên trái.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Phía phải – Phía trái: Xác định theo hướng ngồi nhìn về phương Nam (hướng dương): tay trái là phương Đông (Mộc/mặt trời mọc, quý hơn), tay phải là phương Tây (Kim/mặt trời lặn). Từ đó có nguyên tắc “nam tả nữ hữu” và truyền thống kính trọng bên trái."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Bốn phương (Nam – Đông – Tây – Bắc):",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Phương Nam nóng (Hỏa, dương cực) được người Việt đặt ở phía trên bản đồ cổ và chọn làm hướng nhà lý tưởng; phương Bắc lạnh (Thủy, âm) nằm ở dưới.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Bốn phương (Nam – Đông – Tây – Bắc): Phương Nam nóng (Hỏa, dương cực) được người Việt đặt ở phía trên bản đồ cổ và chọn làm hướng nhà lý tưởng; phương Bắc lạnh (Thủy, âm) nằm ở dưới."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Ý nghĩa 4 màu biểu:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Đỏ",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (Hỏa, dương) → may mắn, cưới hỏi, lễ Tết; ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Vàng",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (Thổ, trung tâm) → quyền uy, vua chúa, phật giáo; ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Đen",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (Thủy, phương Bắc) → thâm trầm, bền vững, truyền thống (áo bà ba, răng đen); ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Trắng",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (Kim, phương Tây) → thanh khiết hoặc tang ma, chia ly (khăn tang trắng).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Ý nghĩa 4 màu biểu: Đỏ (Hỏa, dương) → may mắn, cưới hỏi, lễ Tết; Vàng (Thổ, trung tâm) → quyền uy, vua chúa, phật giáo; Đen (Thủy, phương Bắc) → thâm trầm, bền vững, truyền thống (áo bà ba, răng đen); Trắng (Kim, phương Tây) → thanh khiết hoặc tang ma, chia ly (khăn tang trắng)."
+        },
+        {
+          "type": "h4",
+          "text": "So sánh chi tiết 3 loại lịch & Hệ đếm Can Chi lục giáp (60)"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Loại lịch / Hệ đếm",
+              "Nguồn gốc & Nguyên lý",
+              "Số liệu chuẩn cần thuộc"
+            ],
+            [
+              "Lịch thuần dương",
+              "Ai Cập (~3.000 năm TCN), chu kỳ biểu kiến của Mặt Trời",
+              "1 năm = 365,25 ngày"
+            ],
+            [
+              "Lịch thuần âm",
+              "Lưỡng Hà, chu kỳ tuần hoàn của Mặt Trăng",
+              "1 tháng = 29,5 ngày; 1 năm âm = 354 ngày"
+            ],
+            [
+              "Lịch âm dương",
+              "Tư duy tổng hợp kết hợp cả Mặt Trăng & Mặt Trời",
+              "3 bước lập lịch; chênh 11 ngày/năm → gần 3 năm thêm 1 tháng nhuận"
+            ],
+            [
+              "Hệ Can (10)",
+              "Sự vận hành Trái Đất quanh Mặt Trời, biểu trưng bản chất con người",
+              "Giáp, Ất, Bính, Đinh, Mậu, Kỷ, Canh, Tân, Nhâm, Quý"
+            ],
+            [
+              "Hệ Chi (12)",
+              "Dùng chỉ 12 giờ/ngày & 12 tháng/năm",
+              "Khởi đầu bằng Tý (giờ Tý 23h–1h nửa đêm; tháng Tý giữa đông — lúc dương khí sinh)"
+            ],
+            [
+              "Lục giáp (60)",
+              "Ghép 1 Can + 1 Chi theo cơ sở âm dương",
+              "Nguyên tắc “đồng tính”: Can dương + Chi dương, Can âm + Chi âm (vd: Giáp Tý, Ất Sửu…)"
+            ]
+          ]
         }
       ]
     },
@@ -2564,7 +3156,9 @@ window.CSVH_STUDY_DATA = {
         "2. Tính cộng đồng (+) & Tính tự trị (-): biểu tượng, hệ quả tích cực và hạn chế:",
         "3. Tín ngưỡng phồn thực (2 hình thức) & Tín ngưỡng sùng bái tự nhiên:",
         "4. Thờ cúng 3 cấp độ (Gia đình – Làng xã – Quốc gia) và Tứ bất tử:",
-        "5. Phong tục hôn nhân (3 tầng quyền lợi) & Tang ma (màu sắc, khăn tang, cha đưa mẹ đón):"
+        "5. Phong tục hôn nhân (3 tầng quyền lợi) & Tang ma (màu sắc, khăn tang, cha đưa mẹ đón):",
+        "Nêu đủ 5 cặp đặc điểm đối lập giữa Lễ tết và Lễ hội?",
+        "Kể tên và nêu phong tục đặc trưng của 9 ngày lễ tết theo chu kỳ 1 năm âm lịch?"
       ],
       "blocks": [
         {
@@ -4042,6 +4636,164 @@ window.CSVH_STUDY_DATA = {
           "type": "figure",
           "src": "./img/fig15.webp",
           "caption": "Hình 13: Phong tục truyền thống — lễ cưới rước dâu với tráp trầu cau (bên trái) và bàn thờ tang lễ trang nghiêm với khăn tang trắng, gậy tre tròn – gậy vông vuông (bên phải)."
+        },
+        {
+          "type": "h3",
+          "text": "3.5. Phong tục Lễ tết và Lễ hội truyền thống (Bổ sung Đề cương 2026–2027)"
+        },
+        {
+          "type": "h4",
+          "text": "So sánh 5 đặc điểm đối lập giữa Lễ tết và Lễ hội"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Tiêu chí",
+              "Lễ tết (5 đặc điểm)",
+              "Lễ hội (5 đặc điểm)"
+            ],
+            [
+              "(1) Cách phân bố",
+              "Phân bố theo thời gian trong năm",
+              "Phân bố theo không gian (làng, vùng, địa danh)"
+            ],
+            [
+              "(2) Hai thành tố",
+              "Kết hợp uyển chuyển cái linh thiêng (lễ) + cái trần thế (tết)",
+              "Kết hợp uyển chuyển cái linh thiêng (lễ) + cái trần thế (hội)"
+            ],
+            [
+              "(3) Khuynh hướng",
+              "Thiên về vật chất (ăn uống, sum họp, lễ vật)",
+              "Thiên về tinh thần (giải trí, gắn kết cộng đồng)"
+            ],
+            [
+              "(4) Tính chất",
+              "Tính đóng (khép kín trong phạm vi gia đình)",
+              "Tính mở (thu hút đông đảo cộng đồng, du khách)"
+            ],
+            [
+              "(5) Quan hệ xã hội",
+              "Duy trì quan hệ tôn ti (trên dưới, gia trưởng, hiếu đạo)",
+              "Duy trì quan hệ dân chủ (bình đẳng trong trò chơi, ca hát)"
+            ]
+          ]
+        },
+        {
+          "type": "h4",
+          "text": "Phân tích chi tiết 9 ngày Lễ tết theo chu kỳ 1 năm"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "STT",
+              "Ngày Âm lịch",
+              "Tên ngày Tết",
+              "Ý nghĩa & Phong tục đặc trưng"
+            ],
+            [
+              "1",
+              "1/1 ÂL",
+              "Tết Nguyên đán",
+              "Lớn nhất trong năm, mừng năm mới, tạ ơn tổ tiên, đoàn tụ gia đình, bánh chưng – bánh giầy, chúc Tết, lì xì, xông đất"
+            ],
+            [
+              "2",
+              "15/1 ÂL",
+              "Tết Thượng nguyên",
+              "Rằm tháng Giêng (đầu năm), lễ Phật – cúng gia tiên (“Lễ quanh năm không bằng rằm tháng Giêng”)"
+            ],
+            [
+              "3",
+              "3/3 ÂL",
+              "Tết Hàn thực",
+              "Tết đồ ăn nguội (tưởng nhớ Giới Tử Thôi); người Việt biến tấu thành tục làm bánh trôi, bánh chay dâng tổ tiên"
+            ],
+            [
+              "4",
+              "15/3 ÂL (theo đề cương)",
+              "Tết Thanh minh",
+              "Tiết trời trong sáng, dịp tảo mộ (sửa sang, đắp mộ tổ tiên), thể hiện đạo lý uống nước nhớ nguồn"
+            ],
+            [
+              "5",
+              "5/5 ÂL",
+              "Tết Đoan ngọ",
+              "“Tết giết sâu bọ” giữa năm (giờ Ngọ dương khí cực thịnh), ăn rượu nếp, trái cây chua, bánh gio, hái lá thuốc"
+            ],
+            [
+              "6",
+              "15/7 ÂL",
+              "Tết Trung nguyên",
+              "Rằm tháng Bảy — xá tội vong nhân kết hợp lễ Vu Lan báo hiếu cha mẹ; cúng cháo loãng cho cô hồn, phóng sinh"
+            ],
+            [
+              "7",
+              "15/8 ÂL",
+              "Tết Trung thu",
+              "Đoàn viên, mừng mùa màng thu hoạch & dành cho thiếu nhi: phá cỗ, rước đèn ông sao, múa lân, bánh nướng – bánh dẻo"
+            ],
+            [
+              "8",
+              "15/10 ÂL",
+              "Tết Hạ nguyên",
+              "Tết cơm mới / rằm tháng Mười — dâng gạo nếp mới mừng mùa gặt cuối năm, tạ ơn thần nông và tổ tiên"
+            ],
+            [
+              "9",
+              "23 tháng Chạp",
+              "Tết Ông Công Ông Táo",
+              "Tiễn Táo quân cưỡi cá chép lên chầu trời báo cáo chuyện gia đình trong năm; thả cá chép, dọn dẹp bếp núc đón Tết"
+            ]
+          ]
+        },
+        {
+          "type": "h4",
+          "text": "Cấu trúc hai phần của Lễ hội truyền thống"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Phần lễ (linh thiêng):",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Gồm các nghi thức trang nghiêm như rước kiệu, tế thần, dâng hương, đọc chúc văn tưởng nhớ công đức Thành hoàng, anh hùng dân tộc, cầu quốc thái dân an, mưa thuận gió hòa.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Phần lễ (linh thiêng): Gồm các nghi thức trang nghiêm như rước kiệu, tế thần, dâng hương, đọc chúc văn tưởng nhớ công đức Thành hoàng, anh hùng dân tộc, cầu quốc thái dân an, mưa thuận gió hòa."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Phần hội (trần thế):",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Gồm các trò chơi dân gian và sinh hoạt nghệ thuật gắn với ước vọng nông nghiệp — cầu mưa (đua thuyền, bắt chạch trong chum), cầu phồn thực (đánh đu, ném còn, giật cầu), rèn luyện võ nghệ (đấu vật, kéo co) và giao duyên (hát quan họ, hát xoan, hát ghẹo).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Phần hội (trần thế): Gồm các trò chơi dân gian và sinh hoạt nghệ thuật gắn với ước vọng nông nghiệp — cầu mưa (đua thuyền, bắt chạch trong chum), cầu phồn thực (đánh đu, ném còn, giật cầu), rèn luyện võ nghệ (đấu vật, kéo co) và giao duyên (hát quan họ, hát xoan, hát ghẹo)."
         }
       ]
     },
@@ -4055,7 +4807,9 @@ window.CSVH_STUDY_DATA = {
         "2. 3 nhóm đặc trưng ẩm thực (Tổng hợp – Cộng đồng/Mực thước – Biện chứng/Linh hoạt):",
         "3. Sự vận dụng triết lý Âm Dương – Ngũ Hành trong ẩm thực (3 chiều cân bằng + ví dụ):",
         "4. Văn hóa mặc (chất liệu, trang phục nam/nữ và sự thích nghi khí hậu, lao động):",
-        "5. Văn hóa ở (hướng nhà, kỹ thuật mộng–chốt, gian lẻ và ý nghĩa 'nhà cao cửa rộng'):"
+        "5. Văn hóa ở (hướng nhà, kỹ thuật mộng–chốt, gian lẻ và ý nghĩa 'nhà cao cửa rộng'):",
+        "Vì sao giao thông đường bộ cổ truyền của người Việt kém phát triển còn giao thông đường thủy lại cực kỳ phong phú?",
+        "Giải thích ý nghĩa thực tiễn của tục xăm mình, tục nhuộm răng đen và kiến trúc khung gỗ mộng chốt?"
       ],
       "blocks": [
         {
@@ -4990,6 +5744,272 @@ window.CSVH_STUDY_DATA = {
           "type": "figure",
           "src": "./img/fig19.webp",
           "caption": "Hình 16: Nhà gỗ truyền thống 3 gian 2 chái — nền cao, cửa bức bàn rộng, mái hiên đua che nắng mưa."
+        },
+        {
+          "type": "h3",
+          "text": "4.4. Văn hóa đi lại (Giao thông) & Chi tiết bổ sung Ăn – Mặc – Ở (Đề cương 2026–2027)"
+        },
+        {
+          "type": "h4",
+          "text": "Đồ uống – hút truyền thống trong văn hóa ẩm thực"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "Bên cạnh cơ cấu ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "cơm – rau – cá (– thịt)",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " và quan niệm thiết thực lấy “ăn” làm đầu (",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "“Có thực mới vực được đạo”, “Học ăn, học nói…”",
+              "b": false,
+              "i": true
+            },
+            {
+              "t": "), người Việt còn có hệ thống đồ uống – hút giàu tính giao tiếp: ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "trầu cau",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (“Miếng trầu là đầu câu chuyện” — kết nối âm dương vôi/cau/lá trầu), ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "nước chè xanh / trà",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (giải nhiệt, hiếu khách), ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "rượu gạo nếp",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (giao tế, tế lễ) và ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "thuốc lào",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (gắn sinh hoạt cộng đồng nông thôn).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "Bên cạnh cơ cấu cơm – rau – cá (– thịt) và quan niệm thiết thực lấy “ăn” làm đầu (“Có thực mới vực được đạo”, “Học ăn, học nói…”), người Việt còn có hệ thống đồ uống – hút giàu tính giao tiếp: trầu cau (“Miếng trầu là đầu câu chuyện” — kết nối âm dương vôi/cau/lá trầu), nước chè xanh / trà (giải nhiệt, hiếu khách), rượu gạo nếp (giao tế, tế lễ) và thuốc lào (gắn sinh hoạt cộng đồng nông thôn)."
+        },
+        {
+          "type": "h4",
+          "text": "Phụ kiện trang phục & tập tục làm đẹp gắn môi trường"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "Ngoài áo, váy, quần làm từ chất liệu thực vật (tơ tằm, đay, gai, bông) mỏng nhẹ thoáng mát, văn hóa mặc còn thể hiện sự linh hoạt qua các bộ phận phụ như ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "thắt lưng, khăn (khăn mỏ quạ, khăn đóng), nón lá, đồ trang sức",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " và hai cổ tục nổi tiếng: ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "tục xăm mình",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (cư dân sông nước xưa xăm hình thuồng luồng để tránh thủy quái khi lặn bắt cá) và ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "tục nhuộm răng đen",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (bảo vệ men răng, gắn chuẩn thẩm mỹ truyền thống của người Việt cổ).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "Ngoài áo, váy, quần làm từ chất liệu thực vật (tơ tằm, đay, gai, bông) mỏng nhẹ thoáng mát, văn hóa mặc còn thể hiện sự linh hoạt qua các bộ phận phụ như thắt lưng, khăn (khăn mỏ quạ, khăn đóng), nón lá, đồ trang sức và hai cổ tục nổi tiếng: tục xăm mình (cư dân sông nước xưa xăm hình thuồng luồng để tránh thủy quái khi lặn bắt cá) và tục nhuộm răng đen (bảo vệ men răng, gắn chuẩn thẩm mỹ truyền thống của người Việt cổ)."
+        },
+        {
+          "type": "h4",
+          "text": "Văn hóa đi lại (Giao thông truyền thống — ứng phó khoảng cách)"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Bản chất nông nghiệp định cư:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Người Việt sống bám làng, ít nhu cầu di chuyển xa nên ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "giao thông đường bộ kém phát triển",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": "; việc đi lại chủ yếu ở cự ly gần, vận chuyển bằng sức người (gánh, đội, gồng, đẩy xe cút kít).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Bản chất nông nghiệp định cư: Người Việt sống bám làng, ít nhu cầu di chuyển xa nên giao thông đường bộ kém phát triển; việc đi lại chủ yếu ở cự ly gần, vận chuyển bằng sức người (gánh, đội, gồng, đẩy xe cút kít)."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Ưu thế giao thông đường thủy:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Địa hình đồng bằng sông ngòi dày đặc khiến phương tiện phổ biến nhất là ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "thuyền, ghe, xuồng, bè, mảng…",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " kéo theo nét văn hóa sông nước đặc trưng: chợ nổi miền Tây, tục vẽ mắt thuyền, và cách nói ví von quen thuộc (",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "“lên bờ xuống ruộng”, “quá giang”, “đưa đò”",
+              "b": false,
+              "i": true
+            },
+            {
+              "t": ").",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Ưu thế giao thông đường thủy: Địa hình đồng bằng sông ngòi dày đặc khiến phương tiện phổ biến nhất là thuyền, ghe, xuồng, bè, mảng… kéo theo nét văn hóa sông nước đặc trưng: chợ nổi miền Tây, tục vẽ mắt thuyền, và cách nói ví von quen thuộc (“lên bờ xuống ruộng”, “quá giang”, “đưa đò”)."
+        },
+        {
+          "type": "h4",
+          "text": "Bổ sung kiến trúc nhà ở: chọn hướng & tính động – linh hoạt"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Gắn môi trường sông nước & chọn hướng nhà:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Nhà thường xây gần sông, ao; hướng tốt nhất là ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "hướng Nam hoặc Đông Nam",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " để đón gió mát mùa hè và tránh gió lạnh mùa đông (“Lấy vợ hiền hòa, làm nhà hướng Nam”).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Gắn môi trường sông nước & chọn hướng nhà: Nhà thường xây gần sông, ao; hướng tốt nhất là hướng Nam hoặc Đông Nam để đón gió mát mùa hè và tránh gió lạnh mùa đông (“Lấy vợ hiền hòa, làm nhà hướng Nam”)."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Kiến trúc động và linh hoạt:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Sử dụng kết cấu khung gỗ ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "mộng chốt",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " không cần đinh, dễ tháo lắp di dời; không gian mở ít vách cứng giúp linh hoạt biến đổi khi gia đình có việc hiếu, hỉ hoặc thêm thành viên.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Kiến trúc động và linh hoạt: Sử dụng kết cấu khung gỗ mộng chốt không cần đinh, dễ tháo lắp di dời; không gian mở ít vách cứng giúp linh hoạt biến đổi khi gia đình có việc hiếu, hỉ hoặc thêm thành viên."
         }
       ]
     },
@@ -5003,7 +6023,9 @@ window.CSVH_STUDY_DATA = {
         "2. Điêu khắc Chăm (chất liệu, loại hình, đề tài tiêu biểu, nghệ thuật tạo hình):",
         "3. Sự dung hợp tôn giáo ngoại sinh và tín ngưỡng bản địa của người Chăm:",
         "4. Trung tâm Phật giáo Luy Lâu và Thiền phái Trúc Lâm Yên Tử:",
-        "5. 3 đặc điểm bản địa hóa Phật giáo ở Việt Nam & dung hợp tín ngưỡng dân gian (Tứ Pháp):"
+        "5. 3 đặc điểm bản địa hóa Phật giáo ở Việt Nam & dung hợp tín ngưỡng dân gian (Tứ Pháp):",
+        "Nêu tên 3 mốc thời gian thâm nhập Kitô giáo vào Việt Nam (1533, 1658, TK 18) và phân biệt Cựu ước – Tân ước?",
+        "Phân tích dấu ấn giao lưu văn hóa Việt Nam – phương Tây trên 2 bình diện vật chất và tinh thần?"
       ],
       "blocks": [
         {
@@ -6136,6 +7158,330 @@ window.CSVH_STUDY_DATA = {
           "type": "figure",
           "src": "./img/fig22.webp",
           "caption": "Hình 18: Kiến trúc chùa Việt cổ mái cong bên hồ sen và bảo tháp — không gian tâm linh gần gũi, dung hợp Phật giáo với tín ngưỡng dân gian."
+        },
+        {
+          "type": "h4",
+          "text": "Bổ sung nguồn gốc & nội dung cơ bản của Phật giáo (Đề cương 2026–2027)"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Sự hình thành:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Ra đời tại Ấn Độ khoảng ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "thế kỷ VI TCN",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " do ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Thái tử Tất Đạt Đa (624 – 544 TCN)",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " sáng lập, xuất phát từ nỗi bất bình trước chế độ đẳng cấp, kỳ thị màu da và lòng thương cảm nỗi khổ muôn dân.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Sự hình thành: Ra đời tại Ấn Độ khoảng thế kỷ VI TCN do Thái tử Tất Đạt Đa (624 – 544 TCN) sáng lập, xuất phát từ nỗi bất bình trước chế độ đẳng cấp, kỳ thị màu da và lòng thương cảm nỗi khổ muôn dân."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Nội dung & 2 tông phái:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Học thuyết cốt lõi về nỗi khổ và con đường giải thoát là ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Tứ diệu đế",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": ". Gồm 2 tông phái lớn: ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Đại thừa (Bắc Tông)",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " truyền sang Trung Hoa, Nhật Bản, Triều Tiên và Việt Nam; ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Tiểu thừa (Nam Tông)",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " phát triển ở các nước Đông Nam Á.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Nội dung & 2 tông phái: Học thuyết cốt lõi về nỗi khổ và con đường giải thoát là Tứ diệu đế. Gồm 2 tông phái lớn: Đại thừa (Bắc Tông) truyền sang Trung Hoa, Nhật Bản, Triều Tiên và Việt Nam; Tiểu thừa (Nam Tông) phát triển ở các nước Đông Nam Á."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Truyền vào Việt Nam & cải biến linh hoạt:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Du nhập từ ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "đầu Công nguyên trực tiếp từ Ấn Độ qua đường biển",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " một cách hòa bình; ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Luy Lâu",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (trị sở quận Giao Chỉ, Thuận Thành, Bắc Ninh) sớm trở thành trung tâm Phật giáo lớn nhất. Về sau, người Việt dung hợp đạo Phật với đạo ông bà tạo nên ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Phật giáo Hòa Hảo",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " đậm bản sắc dân tộc.",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Truyền vào Việt Nam & cải biến linh hoạt: Du nhập từ đầu Công nguyên trực tiếp từ Ấn Độ qua đường biển một cách hòa bình; Luy Lâu (trị sở quận Giao Chỉ, Thuận Thành, Bắc Ninh) sớm trở thành trung tâm Phật giáo lớn nhất. Về sau, người Việt dung hợp đạo Phật với đạo ông bà tạo nên Phật giáo Hòa Hảo đậm bản sắc dân tộc."
+        },
+        {
+          "type": "h3",
+          "text": "5.3. Phương Tây và Kitô giáo với văn hóa Việt Nam (Bổ sung Đề cương 2026–2027)"
+        },
+        {
+          "type": "h4",
+          "text": "Kitô giáo với văn hóa Việt Nam"
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Nguồn gốc:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Bắt nguồn từ ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Chúa Giêsu",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " tại vùng ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Palestine",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": ".",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Nguồn gốc: Bắt nguồn từ Chúa Giêsu tại vùng Palestine."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Giáo hội chính:",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Gồm hai nhánh lớn trong chương trình: ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Công giáo",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " và ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Chính thống giáo",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": ".",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Giáo hội chính: Gồm hai nhánh lớn trong chương trình: Công giáo và Chính thống giáo."
+        },
+        {
+          "type": "p",
+          "runs": [
+            {
+              "t": "• ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Kinh sách (Kinh Thánh):",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Gồm 2 bộ — ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Cựu ước",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (nói về sự tạo dựng vũ trụ và con người của Chúa Trời) và ",
+              "b": false,
+              "i": false
+            },
+            {
+              "t": "Tân ước",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " (kể về cuộc đời và sự nghiệp của Chúa Giêsu Kitô).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "• Kinh sách (Kinh Thánh): Gồm 2 bộ — Cựu ước (nói về sự tạo dựng vũ trụ và con người của Chúa Trời) và Tân ước (kể về cuộc đời và sự nghiệp của Chúa Giêsu Kitô)."
+        },
+        {
+          "type": "h4",
+          "text": "3 mốc lịch sử thâm nhập Kitô giáo vào Việt Nam (dễ ra trắc nghiệm)"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Mốc thời gian",
+              "Sự kiện chính cần nhớ"
+            ],
+            [
+              "Năm 1533",
+              "Xuất hiện nhà truyền giáo đầu tiên (I-nê-khu) đến truyền đạo ở vùng Nam Định"
+            ],
+            [
+              "Năm 1658",
+              "Pháp giành được quyền truyền đạo ở vùng Viễn Đông"
+            ],
+            [
+              "Thế kỷ 18",
+              "Giám mục Bá-đa-lộc đỡ đầu tích cực cho Nguyễn Ánh, giúp Pháp có chỗ đứng vững chắc tại Việt Nam"
+            ]
+          ]
+        },
+        {
+          "type": "h4",
+          "text": "Giao lưu giữa văn hóa Việt Nam với phương Tây (2 bình diện)"
+        },
+        {
+          "type": "table",
+          "rows": [
+            [
+              "Bình diện",
+              "Thành tựu & Dấu ấn nổi bật"
+            ],
+            [
+              "Văn hóa vật chất",
+              "Phát triển đô thị hiện đại (quy hoạch kiểu Tây, kiến trúc Đông Dương), công nghiệp, giao thông (đường sắt, cầu sắt, cảng biển, bưu chính)"
+            ],
+            [
+              "Văn hóa tinh thần",
+              "Văn tự (chữ Quốc ngữ ký âm Latin thay thế chữ Hán/Nôm), làm giàu ngôn ngữ, báo chí, văn học – nghệ thuật mới (Thơ Mới, tiểu thuyết hiện đại, kịch nói, hội họa sơn dầu), giáo dục hiện đại, khoa học kỹ thuật và tư tưởng dân chủ"
+            ]
+          ]
         }
       ]
     }
