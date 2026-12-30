@@ -884,7 +884,10 @@
 @media (max-width: 600px) {
   #ndt-pomo-root {
     left: 10px;
-    bottom: 78px; /* Safely clear bottom mobile auth pill even when wrapped */
+    bottom: 12px;
+  }
+  body:has(.ka-setup-pill) #ndt-pomo-root {
+    bottom: 84px;
   }
   .ndt-dock-btn {
     padding: 5px 10px 5px 5px;
@@ -965,4 +968,19 @@
 
 :root[data-theme="dark"] .ndt-eye-cd {
   color: #5EEAD4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ndt-dock-btn.running .ndt-dock-ava-box,
+  .ndt-ring-wrap.running .ndt-chibi-frame,
+  .ndt-stay-avatar,
+  .ndt-panel.open,
+  .ndt-stay-overlay.open {
+    animation: none !important;
+  }
+  .ndt-dock-btn,
+  .ndt-peeker-toast,
+  .ndt-ring-fg {
+    transition: none !important;
+  }
 }

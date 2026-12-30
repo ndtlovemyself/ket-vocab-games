@@ -394,7 +394,7 @@
     if (obj.type === "free") {
       msg = "✓ Đã áp dụng mã " + appliedLabel + " — Mở khóa FREE 100% (" + describeScopes(obj.scopes) + ")!";
     } else if (obj.type === "discount") {
-      msg = "✓ Đã áp dụng mã " + appliedLabel + " — Giảm " + obj.discountPct + "% khi chuyển khoản VietQR!";
+      msg = "✓ Đã áp dụng mã " + appliedLabel + " — Giảm " + obj.discountPct + "% khi chuyển khoản Ví MoMo!";
     } else if (obj.ownerEmail) {
       msg = "✓ Đã áp dụng mã giới thiệu " + appliedLabel + " — Đơn hàng sẽ gửi thông báo trực tiếp tới CTV phụ trách!";
     } else {

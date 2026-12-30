@@ -87,6 +87,7 @@
 .lms-boards-refresh {
   display: inline-flex;
   align-items: center;
+  min-height: 36px;
   gap: 5px;
   padding: 0.36rem 0.78rem;
   border-radius: 999px;
@@ -106,6 +107,7 @@
 }
 
 .lms-boards-month-select {
+  min-height: 36px;
   padding: 0.36rem 0.78rem;
   border-radius: 999px;
   border: 1px solid var(--line-strong, #CBD5E1);

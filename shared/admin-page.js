@@ -1508,7 +1508,7 @@
           qrEmpty.classList.add("hidden");
           qrLbl.textContent = ctx.bankName + " · " + ctx.accNo + " · " + formatVnd(ctx.commissionAmount);
         } else {
-          qrImg.src = "";
+          qrImg.removeAttribute("src");
           qrImg.classList.add("hidden");
           qrEmpty.classList.remove("hidden");
           qrLbl.textContent = "Chưa có tài khoản ngân hàng";

@@ -745,7 +745,7 @@
       qrEmpty.classList.add("hidden");
       qrLbl.textContent = ctx.bankName + " · " + ctx.accNo + " · " + formatVnd(commAmt);
     } else {
-      qrImg.src = "";
+      qrImg.removeAttribute("src");
       qrImg.classList.add("hidden");
       qrEmpty.classList.remove("hidden");
       qrEmpty.textContent = selected.length === 0

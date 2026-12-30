@@ -312,15 +312,15 @@
         '<div class="tr-brand">' +
           '<div class="tr-brand-ico" aria-hidden="true">🎯</div>' +
           '<div>' +
-            '<h1>Lộ Trình TOEIC 0–300+ &amp; Đề IIG</h1>' +
-            '<div class="tr-brand-sub">40 Chủ đề (' + getTotalWordCount().toLocaleString("vi-VN") + ' từ) · ' + examManifest.exams.length + '/' + examManifest.targetTotal + ' Đề thi chuẩn IIG · Free 2 bài &amp; 2 đề đầu</div>' +
+            '<h1>Lộ trình TOEIC 0–300+ &amp; Đề IIG</h1>' +
+            '<div class="tr-brand-sub">40 chủ đề (' + getTotalWordCount().toLocaleString("vi-VN") + ' từ) · ' + examManifest.exams.length + '/' + examManifest.targetTotal + ' đề thi chuẩn IIG · Free 2 bài &amp; 2 đề đầu</div>' +
           '</div>' +
         '</div>' +
         '<div class="tr-actions">' +
           '<a class="tr-btn sm" href="../index.html">← LMS Của NDT</a>' +
           statusBtn +
           adminSimBtn +
-          '<button type="button" class="tr-btn xs" id="btn-tr-accent" title="Đổi giọng Anh-Mỹ / Anh-Anh">' + (prog.accent === "en-GB" ? "🇬🇧 UK" : "🇺🇸 US") + '</button>' +
+          '<button type="button" class="tr-btn xs" id="btn-tr-accent" title="Đổi giọng Anh-Mỹ / Anh-Anh">' + (prog.accent === "en-GB" ? "🔊 UK" : "🔊 US") + '</button>' +
           '<button type="button" class="tr-btn xs" id="btn-voice-studio">🎙 Giọng AI</button>' +
           '<button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>' +
         '</div>' +
@@ -573,12 +573,12 @@
     }).join("");
 
     var upgradeCard = !isFullVip()
-      ? '<div class="tr-banner warn" style="margin-top:1rem;"><span>🔒 Bạn đang học thử miễn phí <strong>Chủ đề 1 &amp; 2 (62 từ)</strong>. Mở khóa trọn bộ <strong>40 chủ đề (1.034 từ TOEIC 0–300+)</strong> chỉ <strong>' + esc(toeicPriceVnd()) + ' trọn đời</strong> qua VietQR.</span><button type="button" class="tr-btn amber sm" id="btn-tr-upgrade-3">🔓 Mở khóa ngay (' + esc(toeicPriceShort()) + ')</button></div>'
+      ? '<div class="tr-banner warn" style="margin-top:1rem;"><span>🔒 Bạn đang học thử miễn phí <strong>Chủ đề 1 &amp; 2 (62 từ)</strong>. Mở khóa trọn bộ <strong>40 chủ đề (1.034 từ TOEIC 0–300+)</strong> chỉ <strong>' + esc(toeicPriceVnd()) + ' trọn đời</strong> qua Ví MoMo.</span><button type="button" class="tr-btn amber sm" id="btn-tr-upgrade-3">🔓 Mở khóa ngay (' + esc(toeicPriceShort()) + ')</button></div>'
       : '';
 
     return (
       '<section class="tr-panel">' +
-        '<div class="tr-sec-head"><h2>🏆 Tổng Quan 4 Giai Đoạn Chinh Phục TOEIC 0–300+</h2></div>' +
+        '<div class="tr-sec-head"><h2>🏆 Tổng quan 4 giai đoạn chinh phục TOEIC 0–300+</h2></div>' +
         '<div class="tr-phase-grid">' + phaseCards + '</div>' +
         upgradeCard +
       '</section>'

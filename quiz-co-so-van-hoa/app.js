@@ -315,8 +315,8 @@
       '<div class="csvh-lock-top">' +
         '<div style="flex:1;min-width:250px;">' +
           '<span class="csvh-lock-kicker">🔒 Học phần trả phí · Mở khóa trọn đời</span>' +
-          '<h1>Cơ Sở Văn Hóa Việt Nam (3 TC — 2026)</h1>' +
-          '<p class="csvh-card-sub">Muốn xem tài liệu ôn tập, ngân hàng câu hỏi và làm đề thi thử Cơ Sở Văn Hóa Việt Nam, bạn cần mở khóa gói trọn đời <strong>' + esc(pVnd) + '</strong> (hoặc có VIP Full theo tháng / tài khoản CTV).</p>' +
+          '<h1>Cơ sở văn hóa Việt Nam (3 TC · 2026)</h1>' +
+          '<p class="csvh-card-sub">Muốn xem tài liệu ôn tập, ngân hàng câu hỏi và làm đề thi thử Cơ sở văn hóa Việt Nam, bạn cần mở khóa gói trọn đời <strong>' + esc(pVnd) + '</strong> (hoặc có VIP Full theo tháng / tài khoản CTV).</p>' +
         '</div>' +
         '<div class="csvh-lock-price-box">' +
           '<small>Mở khóa trọn đời</small>' +
@@ -326,7 +326,7 @@
       '</div>' +
 
       '<div class="csvh-lock-reason" id="csvh-lock-reason">' +
-        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước có bấm giờ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản Tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
+        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ sở văn hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu trắc nghiệm và tự luận</strong>: cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước có bấm giờ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
       '</div>' +
 
       pendingHtml +
@@ -350,13 +350,13 @@
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
           '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
           '<strong>📖 Tài liệu ôn tập chi tiết 5 chương + 18 hình</strong>' +
-          '<p>Đầy đủ 10 bảng so sánh, 18 hình minh họa sắc nét, 25 phiếu Active Recall, 8 bẫy trắc nghiệm thường gặp và đề cương 3 TC năm 2026.</p>' +
+          '<p>Đầy đủ 11 bảng so sánh, 18 hình minh họa sắc nét, 35 phiếu Active Recall, 8 bẫy trắc nghiệm thường gặp và đề cương 3 TC năm 2026.</p>' +
         '</button>' +
       '</div>' +
 
       '<div class="csvh-lock-actions">' +
         '<button type="button" class="csvh-btn amber" id="btn-csvh-unlock-35k">🔓 Nạp ' + esc(pVnd) + ' mở khóa trọn bộ CSVH</button>' +
-        '<button type="button" class="csvh-btn primary" id="btn-csvh-recheck-lock">↻ Tôi đã nạp — Kiểm tra mở khóa</button>' +
+        '<button type="button" class="csvh-btn primary" id="btn-csvh-recheck-lock">↻ Tôi đã nạp, kiểm tra mở khóa</button>' +
       '</div>' +
       '<div id="csvh-lock-fb" style="margin-top:0.65rem;font-size:0.84rem;font-weight:600;"></div>' +
       '<p class="csvh-lock-note">💡 Học viên đã có <strong>VIP Full theo tháng</strong> hoặc <strong>Cộng tác viên đang hoạt động</strong> sẽ tự động được mở khóa sau khi đăng nhập Google. Có mã giảm giá CTV có thể nhập trực tiếp trong khung thanh toán.</p>' +
@@ -366,11 +366,11 @@
   function renderNavTabs() {
     var tabs = [
       { id: "exam2026", title: "📝 Thi thử chuẩn đề 2026", sub: "15 câu TN (3đ) + 2 câu TL (7đ)" },
-      { id: "roadmap4h", title: "⚡ Lộ trình 4 tiếng", sub: "4 Giờ · 12 bước · Chinh phục 8,5–10đ" },
-      { id: "mindmaps", title: "🗺️ Mind Map (" + MINDMAPS.length + " sơ đồ)", sub: "1 Tổng hợp + 8 Chủ đề cốt lõi" },
-      { id: "bank", title: "🎯 Ngân hàng " + BANK.totalQuestions.toLocaleString("vi-VN") + " câu", sub: "4 Chương · 10 Bộ đề · Ôn câu sai" },
-      { id: "study", title: "📖 Tài liệu ôn tập chi tiết", sub: "5 Chương · 18 Hình · 11 Bảng · Bẫy TN" },
-      { id: "essays", title: "✍️ 8 Dàn ý Tự luận", sub: "Câu 1 (3đ) · Câu 2 (4đ) · Che tự nhớ" }
+      { id: "roadmap4h", title: "⚡ Lộ trình 4 tiếng", sub: "4 giờ · 12 bước · Chinh phục 8,5–10đ" },
+      { id: "mindmaps", title: "🗺️ Mind Map (" + MINDMAPS.length + " sơ đồ)", sub: "1 tổng hợp + 8 chủ đề cốt lõi" },
+      { id: "bank", title: "🎯 Ngân hàng " + BANK.totalQuestions.toLocaleString("vi-VN") + " câu", sub: "4 chương · 10 bộ đề · Ôn câu sai" },
+      { id: "study", title: "📖 Tài liệu ôn tập chi tiết", sub: "5 chương · 18 hình · 11 bảng · Bẫy TN" },
+      { id: "essays", title: "✍️ 8 dàn ý tự luận", sub: "Câu 1 (3đ) · Câu 2 (4đ) · Che tự nhớ" }
     ];
     return '<nav class="csvh-nav-tabs" role="tablist" aria-label="Chế độ học Cơ sở văn hóa Việt Nam">' +
       tabs.map(function (t) {

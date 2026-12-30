@@ -611,6 +611,12 @@ code {
 }
 @media (max-width: 680px) {
   .lt-shell { padding: 0.65rem 0.65rem 5rem; }
+  .lt-topbar { padding: 0.6rem 0.72rem; gap: 0.45rem; }
+  .lt-logo-ico { width: 34px; height: 34px; font-size: 1.05rem; border-radius: 10px; }
+  .lt-logo-txt { font-size: 1.2rem; }
+  .lt-brand-sub { font-size: 0.69rem; line-height: 1.3; }
+  .lt-banner { padding: 0.6rem 0.75rem; font-size: 0.78rem; margin-bottom: 0.6rem; }
+  .chip-btn { min-height: 36px; display: inline-flex; align-items: center; }
   .level-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tests-grid { grid-template-columns: 1fr; }
   .rev-ans-grid, .rm-skill-grid, .pw-perks, .pw-qr-grid, .match-bank-grid, .dual-banks, .q-opts.tf-opts { grid-template-columns: 1fr; }

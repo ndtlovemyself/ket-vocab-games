@@ -1459,10 +1459,10 @@
       previewTop +
       '<div class="ka-gate-logo" aria-hidden="true">🎓</div>' +
       '<h1 class="ka-gate-title" id="ka-gate-title">Đăng nhập ' + escapeHtml(siteName) + '</h1>' +
-      '<p class="ka-gate-sub">Vào <strong>' + escapeHtml(siteName) + '</strong> bằng tài khoản Google để tự động lưu và đồng bộ tiến độ học tập (Từ vựng, Listening A1–C2, Quiz Du lịch &amp; Speaking) trên mọi thiết bị.</p>' +
+      '<p class="ka-gate-sub">Vào <strong>' + escapeHtml(siteName) + '</strong> bằng tài khoản Google để tự động lưu và đồng bộ tiến độ học tập (các học phần Đại học, TOEIC 0–300+, Listening A1–C2, Văn hóa, Du lịch &amp; Speaking) trên mọi thiết bị.</p>' +
       '<div class="ka-gate-perks">' +
       '<div class="ka-perk"><span>☁️</span>Lưu tiến độ đám mây</div>' +
-      '<div class="ka-perk"><span>📚</span>Đủ 8 học phần</div>' +
+      '<div class="ka-perk"><span>📚</span>Đủ 16 học phần</div>' +
       '<div class="ka-perk"><span>📱</span>Học chéo PC &amp; ĐT</div>' +
       "</div>" +
       '<button type="button" class="ka-google-btn" id="ka-google-signin-btn">' +

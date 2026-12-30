@@ -120,7 +120,7 @@
 html[data-font-scale] .lms-theme-btn {
   font-size: 12px;
   padding: 6px 11px;
-  min-height: 30px;
+  min-height: 34px;
 }
 
 .lms-font-ctrl {
@@ -144,7 +144,7 @@ html[data-font-scale] .lms-theme-btn {
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
-  min-height: 30px;
+  min-height: 34px;
   padding: 0 9px;
   cursor: pointer;
   white-space: nowrap;
@@ -189,18 +189,19 @@ html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) b
 @media (max-width: 520px) {
   html[data-font-scale] .lms-theme-btn {
     font-size: 11.5px;
-    padding: 5px 9px;
-    min-height: 28px;
+    padding: 5px 10px;
+    min-height: 34px;
   }
   .lms-font-btn {
     font-size: 11.5px;
-    min-height: 28px;
-    padding: 0 6px;
+    min-height: 34px;
+    min-width: 32px;
+    padding: 0 7px;
   }
   .lms-font-val {
-    min-width: 39px;
+    min-width: 40px;
     font-size: 11px;
-    padding: 0 5px;
+    padding: 0 6px;
   }
   html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .csvh-btn,
   html[data-font-scale]:not([data-font-scale="100"]):not([data-font-scale="90"]) .ac-btn,
@@ -225,7 +226,6 @@ html[data-lms-editorial="1"] {
   --border-strong: var(--line-strong);
   --text: var(--ink);
   --soft: var(--ink-soft);
-  --muted: var(--muted);
   --accent: #004646;
   --accent-2: #0A7D74;
   --sky: #0284C7;
@@ -855,5 +855,13 @@ html[data-lms-editorial="1"][data-theme="dark"] .settle-bank-meta {
   .lms-theme-btn {
     padding: 0.34rem 0.62rem;
     font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

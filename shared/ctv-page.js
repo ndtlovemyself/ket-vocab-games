@@ -642,7 +642,7 @@
           badge.textContent = savedOk ? "✓ Đã lưu VietQR" : "⚠ Chưa thiết lập";
         }
         if (!qrUrl) {
-          img.src = "";
+          img.removeAttribute("src");
           img.classList.add("hidden");
           if (empty) empty.classList.remove("hidden");
           if (lbl) lbl.textContent = "Chưa có STK";
@@ -675,7 +675,13 @@
         updateCtvQrPreview();
       }
 
+      function hideLoadingCard() {
+        var el = $("ctv-loading-card");
+        if (el) el.classList.add("hidden");
+      }
+
       function renderAll(fillQrInputs) {
+        hideLoadingCard();
         $("ctv-dashboard").classList.remove("hidden");
         $("ctv-demo-banner").classList.toggle("hidden", !state.demo);
         $("btn-go-admin").classList.toggle("hidden", !state.isAdmin);
@@ -1195,6 +1201,7 @@
       });
 
       async function handleAuthDetail(detail) {
+        hideLoadingCard();
         var api = window.KETAuth;
         if (!api || !api.configured) return;
         lastAuthHandled = true;
@@ -1283,6 +1290,7 @@
       });
 
       document.addEventListener("ket-auth-error", function (e) {
+        hideLoadingCard();
         lastAuthHandled = true;
         if (authWatchdogId) { clearTimeout(authWatchdogId); authWatchdogId = null; }
         var err = e.detail;
@@ -1300,6 +1308,7 @@
       function bootCtvAuth() {
         var api = window.KETAuth;
         if (!api || !api.configured) {
+          hideLoadingCard();
           $("ctv-hdr-sub").textContent = "Chế độ xem thử — Chưa kết nối Firebase";
           $("ctv-setup-sec").classList.remove("hidden");
           var params = new URLSearchParams(location.search || "");
@@ -1328,6 +1337,7 @@
         // Watchdog: never stay frozen blank on slow mobile networks
         authWatchdogId = setTimeout(function () {
           if (lastAuthHandled) return;
+          hideLoadingCard();
           $("ctv-hdr-sub").textContent = "Kết nối chậm — bấm đăng nhập hoặc tải lại";
           $("ctv-auth-gate").classList.remove("hidden");
           $("btn-ctv-google").classList.remove("hidden");

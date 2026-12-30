@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261230z1" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261230q1" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202612gh2" />
   <script src="./shared/theme-toggle.js?v=20261230z1"></script>
   <style>
@@ -256,6 +256,11 @@
       </div>
     </header>
 
+    <!-- LOADING STATE -->
+    <section id="ctv-loading-card" class="panel auth-card" aria-live="polite">
+      <p style="margin-bottom:0;">⏳ Đang kiểm tra phiên đăng nhập và tải Cổng CTV...</p>
+    </section>
+
     <!-- SETUP / DEMO BAR -->
     <section id="ctv-setup-sec" class="panel hidden">
       <div class="banner warn" style="margin-bottom:0;">
@@ -395,11 +400,11 @@
       <!-- 3. CTV PERSONAL VIETQR PAYOUT SETUP -->
       <section class="panel" id="ctv-payout-qr-section" aria-label="Tài khoản và mã VietQR nhận hoa hồng">
         <div class="sec-head">
-          <h2>🏦 Tài khoản &amp; Mã VietQR nhận hoa hồng (25% / đơn duyệt)</h2>
+          <h2>🏦 Tài khoản &amp; Mã VietQR nhận hoa hồng (theo % CTV)</h2>
           <span class="badge free" id="ctv-qr-status-badge">⚠ Chưa thiết lập</span>
         </div>
         <div class="banner info" id="ctv-own-comm-summary">
-          <span>💸 Hoa hồng duyệt đơn của bạn: <strong>0 đơn chưa tất toán</strong> · Cần nhận: <strong>0đ</strong> (25% / mỗi đơn bạn bấm duyệt).</span>
+          <span>💸 Hoa hồng duyệt đơn của bạn: <strong>0 đơn chưa tất toán</strong> · Cần nhận: <strong>0đ</strong> (theo % hoa hồng CTV).</span>
         </div>
         <div id="ctv-qr-msg" class="banner hidden"></div>
         <div class="qr-ctv-grid">
@@ -442,11 +447,11 @@
               <button type="button" class="btn" id="btn-ctv-preview-qr">👁 Xem trước QR</button>
             </div>
             <div class="field-full" style="font-size:0.76rem;color:var(--muted);line-height:1.45;">
-              🔒 Thông tin này chỉ hiển thị cho chính bạn và Super Admin để quét QR tất toán hoa hồng 25% nhanh chóng. Các CTV khác không thể xem số tài khoản của bạn.
+              🔒 Thông tin này chỉ hiển thị cho chính bạn và Super Admin để quét QR tất toán hoa hồng nhanh chóng. Các CTV khác không thể xem số tài khoản của bạn.
             </div>
           </div>
           <div class="qr-preview-box">
-            <img id="ctv-qr-preview-img" src="" alt="Mã VietQR nhận hoa hồng CTV" class="hidden" />
+            <img id="ctv-qr-preview-img" alt="Mã VietQR nhận hoa hồng CTV" class="hidden" />
             <div id="ctv-qr-preview-empty" class="qr-empty-note">Chọn ngân hàng, nhập STK và tên chủ tài khoản để tạo mã VietQR nhận hoa hồng tự động.</div>
             <small id="ctv-qr-preview-lbl">Chưa có STK</small>
           </div>
@@ -456,10 +461,10 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=202612c6"></script>
-  <script src="./shared/referral.js?v=202612c6"></script>
+  <script src="./shared/auth-sync.js?v=20261230q1"></script>
+  <script src="./shared/referral.js?v=20261230q1"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
   <script src="./shared/course-prices.js?v=202612c6"></script>
-  <script src="./shared/ctv-page.js?v=20261230c1"></script>
+  <script src="./shared/ctv-page.js?v=20261230q1"></script>
 </body>
 </html>

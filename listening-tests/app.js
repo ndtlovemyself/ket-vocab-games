@@ -277,12 +277,12 @@
     var dailyMan = typeof M.getDailyManifest === "function" ? M.getDailyManifest() : null;
     var latestBatch = dailyMan && Array.isArray(dailyMan.batches) && dailyMan.batches[0];
     var dailyBannerHtml = latestBatch
-      ? '<div class="lt-banner ok"><span>✨ <strong>Đề nghe mới tự động (' + esc(fmtShortDate(latestBatch.date)) + '):</strong> đã cập nhật <strong>+' + (Number(latestBatch.count) || (latestBatch.tests ? latestBatch.tests.length : 60)) + ' đề A1–C2</strong>! Tự động cập nhật khi quota tuần đầy 100%.</span><button type="button" class="lt-btn xs sky" id="lib-filter-latest">🆕 Xem đề mới nhất</button></div>'
+      ? '<div class="lt-banner ok"><span>✨ <strong>Đề nghe mới (' + esc(fmtShortDate(latestBatch.date)) + '):</strong> đã cập nhật <strong>+' + (Number(latestBatch.count) || (latestBatch.tests ? latestBatch.tests.length : 60)) + ' đề A1–C2</strong>. Hệ thống bổ sung đề luyện nghe mới định kỳ hàng tuần.</span><button type="button" class="lt-btn xs sky" id="lib-filter-latest">🆕 Xem đề mới nhất</button></div>'
       : '';
 
     var promoHtml = isVip
       ? '<div class="lt-banner ok"><span>👑 <strong>Bạn đang có quyền FULL VIP!</strong> Đã mở khóa vĩnh viễn toàn bộ ' + catalog.length + ' đề nghe từ A1 đến C2.</span><button type="button" class="lt-btn xs sky" id="lib-open-roadmap">🗺 Xem lộ trình 7 ngày</button></div>'
-      : '<div class="lt-banner info"><span>🎁 <strong>Miễn phí 2 đề đầu mỗi cấp độ (tổng 12 đề free A1–C2).</strong> Sau 2 đề, mở khóa vĩnh viễn toàn bộ <strong>' + catalog.length + ' đề</strong> chỉ <strong>' + esc(priceTxt) + '</strong> qua VietQR.</span><button type="button" class="lt-btn sm amber" id="lib-upgrade-btn">🔓 Mở Full ' + esc(priceTxt) + '</button></div>';
+      : '<div class="lt-banner info"><span>🎁 <strong>Miễn phí 2 đề đầu mỗi cấp độ (tổng 12 đề free A1–C2).</strong> Sau 2 đề, mở khóa vĩnh viễn toàn bộ <strong>' + catalog.length + ' đề</strong> chỉ <strong>' + esc(priceTxt) + '</strong> qua Ví MoMo.</span><button type="button" class="lt-btn sm amber" id="lib-upgrade-btn">🔓 Mở Full ' + esc(priceTxt) + '</button></div>';
 
     var cardsHtml = filtered.length
       ? filtered.map(function (t) {

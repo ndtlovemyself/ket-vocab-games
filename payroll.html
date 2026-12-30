@@ -6,7 +6,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <script src="./shared/frame-guard.js?v=202612gh2"></script>
-  <title>LMS CỦA NDT · Tổng Lương &amp; Tất Toán CTV (25%)</title>
+  <title>LMS CỦA NDT · Tổng lương &amp; tất toán CTV</title>
   <meta name="theme-color" content="#004646" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=202612gh2" />
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=202612gh2" />
@@ -14,12 +14,12 @@
   <link rel="shortcut icon" href="./favicon.ico?v=202612gh2" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=202612gh2" />
   <link rel="manifest" href="./site.webmanifest?v=202612gh2" />
-  <meta name="description" content="LMS CỦA NDT — Trang tổng lương, đối soát hoa hồng 25% và tất toán VietQR riêng cho Super Admin." />
+  <meta name="description" content="LMS CỦA NDT — Trang tổng lương, đối soát hoa hồng theo % từng CTV và tất toán VietQR riêng cho Super Admin." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content="LMS CỦA NDT" />
   <meta property="og:title" content="LMS CỦA NDT · Tổng Lương &amp; Tất Toán CTV" />
-  <meta property="og:description" content="Bảng tổng lương và tất toán VietQR hoa hồng 25% cho cộng tác viên LMS CỦA NDT." />
+  <meta property="og:description" content="Bảng tổng lương và tất toán VietQR hoa hồng theo % từng CTV cho cộng tác viên LMS CỦA NDT." />
   <meta property="og:image" content="https://lmsndt.ap.vn/shared/og-lms-ndt.png?v=202606og1" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261230z1" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261230q1" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202612gh2" />
   <script src="./shared/theme-toggle.js?v=20261230z1"></script>
   <style>
@@ -322,7 +322,7 @@
         <article class="rev-kpi amber">
           <div class="rev-kpi-lbl">Tổng lương chờ tất toán</div>
           <div class="rev-kpi-val" id="pr-kpi-unpaid">0đ</div>
-          <div class="rev-kpi-sub" id="pr-kpi-unpaid-sub">0 đơn · 0 CTV chờ trả · 25%/đơn</div>
+          <div class="rev-kpi-sub" id="pr-kpi-unpaid-sub">0 đơn · 0 CTV chờ trả · theo % từng CTV</div>
         </article>
         <article class="rev-kpi">
           <div class="rev-kpi-lbl">Tổng đã tất toán</div>
@@ -344,7 +344,7 @@
       <!-- 6-MONTH COMMISSION CHART -->
       <section class="panel" aria-label="Biểu đồ hoa hồng CTV 6 tháng gần nhất">
         <div class="sec-head">
-          <h2>📊 Biểu đồ Hoa Hồng CTV (25%) — 6 Tháng Gần Nhất</h2>
+          <h2>📊 Biểu đồ hoa hồng CTV (6 tháng gần nhất)</h2>
           <small id="pr-chart-sub">Chỉ tính đơn do CTV duyệt (không tính đơn Admin tự duyệt)</small>
         </div>
         <div class="rev-chart-wrap" id="pr-chart-6m"></div>
@@ -353,7 +353,7 @@
       <!-- PAYROLL LEDGER -->
       <section class="panel" aria-label="Bảng tổng lương cộng tác viên">
         <div class="sec-head">
-          <h2>🧾 Bảng Tổng Lương Cộng Tác Viên (25% / Đơn Duyệt)</h2>
+          <h2>🧾 Bảng tổng lương cộng tác viên (theo % từng CTV)</h2>
           <small id="pr-ledger-count">0 CTV</small>
         </div>
         <div class="filter-bar">
@@ -377,7 +377,7 @@
                 <th>Cộng tác viên</th>
                 <th>Tài khoản nhận lương (VietQR)</th>
                 <th>Đơn kỳ chọn / Doanh thu</th>
-                <th>Chưa tất toán (25%)</th>
+                <th>Chưa tất toán</th>
                 <th>Đã tất toán</th>
                 <th>Thao tác</th>
               </tr>
@@ -393,7 +393,7 @@
       <!-- SETTLEMENT HISTORY -->
       <section class="panel" aria-label="Lịch sử các đợt đã tất toán">
         <div class="sec-head">
-          <h2>📜 Lịch Sử Các Đợt Đã Tất Toán</h2>
+          <h2>📜 Lịch sử các đợt đã tất toán</h2>
           <input type="search" id="pr-hist-search" class="input" style="min-width:220px;max-width:100%;" placeholder="Tìm trong lịch sử tất toán..." />
         </div>
         <div class="tbl-scroll">
@@ -404,7 +404,7 @@
                 <th>Cộng tác viên</th>
                 <th>Số đơn</th>
                 <th>Doanh thu duyệt</th>
-                <th>Hoa hồng 25%</th>
+                <th>Hoa hồng</th>
                 <th>Ngân hàng / STK</th>
                 <th>Ghi chú</th>
                 <th>Phiếu lương</th>
@@ -422,7 +422,7 @@
     <div class="settle-modal-card">
       <div class="sec-head" style="margin-bottom:0.75rem;">
         <div>
-          <h2 id="pr-settle-title">📱 Quét VietQR &amp; Tất Toán Lương CTV</h2>
+          <h2 id="pr-settle-title">📱 Quét VietQR &amp; tất toán lương CTV</h2>
           <small id="pr-settle-ctv">—</small>
         </div>
         <button type="button" class="btn xs" id="btn-close-settle-x" aria-label="Đóng">✕</button>
@@ -431,7 +431,7 @@
       <div class="settle-grid">
         <div id="pr-settle-bank-meta" class="settle-bank-meta"></div>
         <div class="qr-preview-box">
-          <img id="pr-settle-qr-img" src="" alt="Mã VietQR trả lương CTV" class="hidden" />
+          <img id="pr-settle-qr-img" alt="Mã VietQR trả lương CTV" class="hidden" />
           <div id="pr-settle-qr-empty" class="settle-qr-empty">CTV chưa thiết lập tài khoản ngân hàng / VietQR trên trang ctv.html.</div>
           <small id="pr-settle-qr-lbl">Chưa có VietQR</small>
         </div>
@@ -454,7 +454,7 @@
               <th>Học viên / Gói</th>
               <th>Mã CK</th>
               <th>Tiền đơn</th>
-              <th>25%</th>
+              <th>Hoa hồng</th>
             </tr>
           </thead>
           <tbody id="pr-settle-orders-body"></tbody>
@@ -476,8 +476,8 @@
   <div id="payroll-print-slip" aria-hidden="true"></div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=202612c6"></script>
+  <script src="./shared/auth-sync.js?v=20261230q1"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
-  <script src="./shared/payroll-page.js?v=20261230c1"></script>
+  <script src="./shared/payroll-page.js?v=20261230q1"></script>
 </body>
 </html>
