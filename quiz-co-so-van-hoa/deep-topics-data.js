@@ -22,6 +22,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
       sections: [
         {
           heading: "1. Biểu tượng không gian của Tính cộng đồng (+) & Tính tự trị (−)",
+          figure: {
+            src: "./img/deep/dt1-s1.webp",
+            alt: "Toàn cảnh làng Bắc Bộ với cây đa, bến nước bên ao sen, sân đình cờ ngũ sắc, lũy tre và cổng gạch vòm",
+            caption: "Sân đình, bến nước, cây đa (tính cộng đồng) đặt trong vòng lũy tre xanh và cổng gạch khép kín (tính tự trị)."
+          },
           points: [
             {
               lead: "Sân đình (Tính cộng đồng):",
@@ -43,6 +48,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "2. Phân tích tính cách người Việt từ Tính cộng đồng (+)",
+          figure: {
+            src: "./img/deep/dt1-s2.webp",
+            alt: "Người dân làng Việt mặc áo nâu đội nón lá gặt lúa chung và chung tay dựng khung nhà gỗ",
+            caption: "Tinh thần đoàn kết, tương trợ mùa vụ và giúp nhau dựng nhà trong sinh hoạt tập thể làng Việt."
+          },
           points: [
             {
               lead: "Tích cực — Tinh thần đoàn kết, tương trợ:",
@@ -68,6 +78,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "3. Phân tích tính cách người Việt từ Tính tự trị (−)",
+          figure: {
+            src: "./img/deep/dt1-s3.webp",
+            alt: "Khoảng sân nhà Bắc Bộ khép kín sau bờ rào tre và cổng gạch với vườn rau, ao cá, đan rổ và uống trà",
+            caption: "Nếp sống tự lập, cần cù và tự cung tự túc sau lũy tre: vườn rau, ao cá, chum nước, đan lát."
+          },
           points: [
             {
               lead: "Tích cực — Tinh thần tự lập, chủ động:",
@@ -93,6 +108,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "4. Mối quan hệ biện chứng hai mặt",
+          figure: {
+            src: "./img/deep/dt1-s4.webp",
+            alt: "So sánh làng Bắc Bộ khép kín sau lũy tre đê sông bên trái với làng Nam Bộ mở dọc kênh rạch rợp dừa bên phải",
+            caption: "Đối sánh không gian vùng miền: làng Bắc Bộ khép kín sau lũy tre ↔ làng Nam Bộ trải mở dọc kênh rạch."
+          },
           points: [
             {
               lead: "Thống nhất trong đối lập:",
@@ -151,6 +171,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
       sections: [
         {
           heading: "1. Cơ sở tâm linh của Tín ngưỡng sùng bái con người",
+          figure: {
+            src: "./img/deep/dt2-s1.webp",
+            alt: "Bàn thờ gia tiên gỗ truyền thống lúc chiều tà với lư hương đồng tỏa khói, ly nước lã, nến đồng và hoa cúc vàng",
+            caption: "Khói hương, nến ấm và ly nước lã tinh khiết (hành Thủy) gợi niềm tin tổ tiên luôn kề bên con cháu."
+          },
           points: [
             {
               lead: "Quan niệm hồn – vía & \"sống gửi thác về\":",
@@ -168,6 +193,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "2. Cấp Gia đình — Thờ cúng Tổ tiên & Thờ Thổ Công",
+          figure: {
+            src: "./img/deep/dt2-s2.webp",
+            alt: "Mặt cắt ấm áp nhà gỗ ba gian truyền thống với bàn thờ Tổ tiên ở gian giữa và bàn thờ Thổ Công ở gian bên trái có cá chép",
+            caption: "Bố cục nhà ba gian: Tổ tiên ngự gian chính giữa, Thổ Công (Táo Quân, cá chép 23 tháng Chạp) thờ gian bên trái."
+          },
           points: [
             {
               lead: "Thờ cúng Tổ tiên (gian chính giữa):",
@@ -185,6 +215,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "3. Cấp Làng xã — Tín ngưỡng thờ Thành Hoàng làng",
+          figure: {
+            src: "./img/deep/dt2-s3.webp",
+            alt: "Lễ hội sân đình rước kiệu sơn son thếp vàng, hòm sắc phong và cờ ngũ sắc dưới tán cây đa",
+            caption: "Lễ rước kiệu và hòm sắc phong tại sân đình: vai trò kép của Thành Hoàng (thần bảo hộ làng & cầu nối triều đình)."
+          },
           points: [
             {
               lead: "Không gian & tinh thần tự trị:",
@@ -202,6 +237,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "4. Cấp Quốc gia — Thờ Vua Tổ Hùng Vương & Tứ Bất Tử",
+          figure: {
+            src: "./img/deep/dt2-s4.webp",
+            alt: "Quần thể Đền Hùng ẩn hiện trên đỉnh núi Nghĩa Lĩnh phủ sương sớm giữa rừng thông và cờ đỏ",
+            caption: "Đền Hùng trên núi Nghĩa Lĩnh (Phú Thọ): đỉnh cao cấp Quốc gia của tín ngưỡng thờ tổ tiên “con Lạc cháu Hồng”."
+          },
           points: [
             {
               lead: "Ngày Giỗ Tổ Hùng Vương (10/3 ÂL):",
@@ -259,6 +299,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
       sections: [
         {
           heading: "1. Vì sao văn hóa Chăm mang tính DƯƠNG mạnh?",
+          figure: {
+            src: "./img/deep/dt3-s1.webp",
+            alt: "Bờ biển miền Trung đầy nắng gió với núi xanh sát biển, thuyền buồm Chăm Pa và tháp gạch đỏ trên mũi đất",
+            caption: "Khí hậu miền Trung đầy nắng gió, giao thương biển và Shiva giáo bồi đắp sắc thái dương tính hướng ngoại."
+          },
           points: [
             {
               lead: "Điều kiện tự nhiên miền Trung khắc nghiệt:",
@@ -276,6 +321,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "2. Bốn biểu hiện đặc trưng của sự DƯƠNG TÍNH",
+          figure: {
+            src: "./img/deep/dt3-s2.webp",
+            alt: "Tháp Kalan Chăm gạch đỏ vươn cao theo trục dọc, ánh bình minh rọi cửa Đông, bệ Linga–Yoni bên trong và trống Paranưng phía trước",
+            caption: "Tháp Kalan gạch đỏ vươn trục dọc mô phỏng núi Mêru, mở cửa Đông đón nắng sớm cùng bệ Linga–Yoni và trống Paranưng."
+          },
           points: [
             {
               lead: "Kiến trúc đền tháp (Kalan) vươn cao theo trục dọc:",
@@ -297,6 +347,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "3. Ý biện chứng ăn điểm 9–10: Dương tính trên nền tảng Mẫu hệ (âm tính)",
+          figure: {
+            src: "./img/deep/dt3-s3.webp",
+            alt: "Quần thể Tháp Bà Po Nagar gạch đỏ trên đồi xanh nhìn xuống sông Cái và vịnh Nha Trang với hoa sen và khói hương",
+            caption: "Tháp Bà Po Nagar bên sông Cái: dáng mái cong thuyền hòa hợp dương tính kiến trúc với nền mẫu hệ Mẹ Xứ Sở."
+          },
           points: [
             {
               lead: "Bản địa hóa tôn giáo ngoại sinh:",
@@ -357,6 +412,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
       sections: [
         {
           heading: "1. Định nghĩa văn hóa & 4 đặc trưng → 4 chức năng xã hội",
+          figure: {
+            src: "./img/deep/dt4-s1.webp",
+            alt: "Tĩnh vật di sản Việt gồm trống đồng Đông Sơn, đĩa trầu cau, bình gốm hoa sen Bát Tràng, cuộn giấy dó và bóng Khuê Văn Các",
+            caption: "Hệ thống giá trị vật chất và tinh thần tích lũy qua lịch sử: trống đồng, trầu cau, gốm Bát Tràng, giấy dó, Khuê Văn Các."
+          },
           points: [
             {
               lead: "Định nghĩa GS.TSKH. Trần Ngọc Thêm (tr. 21):",
@@ -382,6 +442,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "2. Hai loại hình văn hóa gốc & Vị trí của Việt Nam",
+          figure: {
+            src: "./img/deep/dt4-s2.webp",
+            alt: "Tranh đối sánh liền mạch: bên trái ruộng lúa nước, trâu, nhà ngói ven sông; bên phải thảo nguyên khô, ngựa chạy và lều du mục",
+            caption: "Hai loại hình văn hóa gốc: Nông nghiệp định cư trọng tĩnh (trái) ↔ Du mục thảo nguyên trọng động (phải)."
+          },
           points: [
             {
               lead: "Tiêu chí phân loại gốc:",
@@ -447,6 +512,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
       sections: [
         {
           heading: "1. Cơ cấu bữa ăn & Quan niệm ăn uống của người Việt",
+          figure: {
+            src: "./img/deep/dt5-s1.webp",
+            alt: "Mâm cơm truyền thống nhìn từ trên xuống: bát cơm trắng, rau muống luộc, nồi cá kho, cà muối, bát nước mắm ớt, ấm trà và trầu cau",
+            caption: "Cơ cấu bữa ăn thiên về thực vật: Cơm – Rau – Cá (– Thịt), bát nước mắm giữa mâm, đi kèm trà xanh và trầu cau."
+          },
           points: [
             {
               lead: "Thiên về thực vật (Cơm đứng đầu):",
@@ -460,6 +530,11 @@ window.CSVH_DEEP_TOPICS_DATA = {
         },
         {
           heading: "2. Phân tích sâu 5 đặc trưng Văn hóa ẩm thực Việt Nam",
+          figure: {
+            src: "./img/deep/dt5-s2.webp",
+            alt: "Gia đình nhiều thế hệ quây quần bên mâm cơm dùng đôi đũa với phở, nem rán, canh chua, rổ rau thơm, gừng, chanh, ớt",
+            caption: "Quây quần bên một mâm tròn, đôi đũa đa năng (linh hoạt) và món ăn phối vị hàn – nhiệt (tổng hợp, cân bằng Âm Dương)."
+          },
           points: [
             {
               lead: "① Tính tổng hợp:",

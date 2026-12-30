@@ -164,6 +164,7 @@
     mmFilter: "all",     // "all" | "overview" | "ch12" | "ch34"
     mmLightboxIdx: -1,   // -1 closed, else index in MINDMAPS
     mmZoom: 100,         // 100..200
+    dtLightbox: null,    // { topicNum, heading, src, alt, caption } | null
     // 2026 Official Exam Simulator
     exam2026: null,      // { items, curIdx, answers, essay1, essay2, essay1Text, essay2Text, rubric1, rubric2, submitted, remainSec }
     selEssay1: 0,        // 0 = random
@@ -1115,14 +1116,26 @@
 
     var cardsHtml = visible.map(function (t) {
       var mcqCount = Array.isArray(t.mcqIds) ? t.mcqIds.length : 0;
-      var secsHtml = (t.sections || []).map(function (sec) {
+      var secsHtml = (t.sections || []).map(function (sec, sIdx) {
+        var figHtml = (sec.figure && sec.figure.src)
+          ? '<figure class="csvh-dt-fig">' +
+              '<button type="button" class="csvh-dt-fig-btn" data-dt-img-open="' + esc(t.id) + ':' + sIdx + '" aria-label="Phóng to tranh minh họa: ' + esc(sec.figure.alt || sec.heading) + '">' +
+                '<img src="' + esc(sec.figure.src) + '" alt="' + esc(sec.figure.alt || sec.heading) + '" width="960" height="540" loading="lazy" decoding="async" draggable="false" />' +
+                '<span class="csvh-dt-fig-zoom" aria-hidden="true">🔍 Phóng to</span>' +
+              '</button>' +
+              '<figcaption>' + esc(sec.figure.caption || "") + '</figcaption>' +
+            '</figure>'
+          : "";
         return '<div class="csvh-dt-section csvh-dt-maskable' + maskCls + '" data-reveal-part>' +
           '<h4>' + esc(sec.heading) + '</h4>' +
-          '<ul class="csvh-dt-points">' +
-            (sec.points || []).map(function (pt) {
-              return '<li><strong>' + esc(pt.lead) + '</strong> ' + esc(pt.detail) + '</li>';
-            }).join("") +
-          '</ul>' +
+          '<div class="csvh-dt-sec-body' + (figHtml ? "" : " no-fig") + '">' +
+            '<ul class="csvh-dt-points">' +
+              (sec.points || []).map(function (pt) {
+                return '<li><strong>' + esc(pt.lead) + '</strong> ' + esc(pt.detail) + '</li>';
+              }).join("") +
+            '</ul>' +
+            figHtml +
+          '</div>' +
         '</div>';
       }).join("");
 
@@ -1428,6 +1441,67 @@
     (topicItems.length ? '<div class="csvh-mm-grid">' + topicItems.map(function (it) { return renderMindmapCard(it.mm, it.idx, false); }).join("") + '</div>' : '');
   }
 
+  function bindDtLightboxEvents() {
+    var dtLb = root.querySelector("#csvh-dt-lightbox");
+    if (dtLb) {
+      dtLb.addEventListener("click", function (ev) { if (ev.target === dtLb) closeDtLightbox(); });
+    }
+    var dtClose = root.querySelector("#dt-lb-close");
+    if (dtClose) dtClose.addEventListener("click", closeDtLightbox);
+  }
+
+  function openDtLightbox(topicId, secIdx) {
+    if (!DEEP_TOPICS || !Array.isArray(DEEP_TOPICS.topics)) return;
+    var topic = DEEP_TOPICS.topics.find(function (t) { return t.id === topicId; });
+    if (!topic || !Array.isArray(topic.sections)) return;
+    var sec = topic.sections[secIdx];
+    if (!sec || !sec.figure || !sec.figure.src) return;
+    state.dtLightbox = {
+      topicNum: topic.num,
+      heading: sec.heading,
+      src: sec.figure.src,
+      alt: sec.figure.alt || sec.heading,
+      caption: sec.figure.caption || ""
+    };
+    var existing = root.querySelector("#csvh-dt-lightbox");
+    if (existing) existing.remove();
+    root.insertAdjacentHTML("beforeend", renderDtLightbox());
+    document.body.style.overflow = "hidden";
+    bindDtLightboxEvents();
+  }
+
+  function closeDtLightbox() {
+    if (!state.dtLightbox) return;
+    state.dtLightbox = null;
+    var existing = root.querySelector("#csvh-dt-lightbox");
+    if (existing) existing.remove();
+    document.body.style.overflow = state.mmLightboxIdx >= 0 ? "hidden" : "";
+  }
+
+  function renderDtLightbox() {
+    var item = state.dtLightbox;
+    if (!item) return "";
+    return '<div class="csvh-mm-lightbox" id="csvh-dt-lightbox" role="dialog" aria-modal="true" aria-label="' + esc(item.heading) + '">' +
+      '<div class="csvh-mm-lb-dialog">' +
+        '<div class="csvh-mm-lb-head">' +
+          '<div class="csvh-mm-lb-title">' +
+            '<strong>Chuyên đề ' + esc(String(item.topicNum)) + ' · ' + esc(item.heading) + '</strong>' +
+            '<span>Tranh minh họa 16:9 · Bấm Esc hoặc nền tối để đóng</span>' +
+          '</div>' +
+          '<div class="csvh-mm-lb-controls">' +
+            '<button type="button" class="csvh-mm-lb-btn" id="dt-lb-close">✕ Đóng</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="csvh-mm-lb-stage">' +
+          '<img class="csvh-dt-lb-img" src="' + esc(item.src) + '" alt="' + esc(item.alt) + '" draggable="false" />' +
+        '</div>' +
+        '<div class="csvh-mm-lb-foot">' +
+          '<span>' + esc(item.caption) + '</span>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
   function renderMindmapLightbox() {
     var idx = state.mmLightboxIdx;
     if (idx < 0 || idx >= MINDMAPS.length) return "";
@@ -1647,6 +1721,7 @@
       stopTimer();
       stopRmTimer();
       state.mmLightboxIdx = -1;
+      state.dtLightbox = null;
       document.body.style.overflow = "";
       root.innerHTML = renderTopbar() + renderLockedGate();
       bindEvents();
@@ -1660,8 +1735,8 @@
     else if (state.tab === "study") content = renderStudyTab();
     else content = renderEssaysTab();
 
-    var lbHtml = state.mmLightboxIdx >= 0 ? renderMindmapLightbox() : "";
-    document.body.style.overflow = state.mmLightboxIdx >= 0 ? "hidden" : "";
+    var lbHtml = state.mmLightboxIdx >= 0 ? renderMindmapLightbox() : (state.dtLightbox ? renderDtLightbox() : "");
+    document.body.style.overflow = (state.mmLightboxIdx >= 0 || state.dtLightbox) ? "hidden" : "";
     root.innerHTML = renderTopbar() + renderNavTabs() + content + lbHtml;
     bindEvents();
   }
@@ -2048,6 +2123,19 @@
         if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
+    root.querySelectorAll("[data-dt-img-open]").forEach(function (btn) {
+      btn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        var parts = (btn.getAttribute("data-dt-img-open") || "").split(":");
+        if (parts.length === 2) openDtLightbox(parts[0], Number(parts[1]));
+      });
+    });
+    var dtLb = root.querySelector("#csvh-dt-lightbox");
+    if (dtLb) {
+      dtLb.addEventListener("click", function (ev) { if (ev.target === dtLb) closeDtLightbox(); });
+    }
+    var dtClose = root.querySelector("#dt-lb-close");
+    if (dtClose) dtClose.addEventListener("click", closeDtLightbox);
 
     // Proverbs & Folk Songs events
     root.querySelectorAll("[data-pv-group]").forEach(function (b) {
@@ -2191,6 +2279,10 @@
     if (!isCsvhUnlocked()) return;
     var tag = (e.target && e.target.tagName || "").toUpperCase();
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (state.dtLightbox) {
+      if (e.key === "Escape") { e.preventDefault(); closeDtLightbox(); }
+      return;
+    }
     if (state.mmLightboxIdx >= 0) {
       if (e.key === "Escape") { e.preventDefault(); closeMindmapLightbox(); }
       else if (e.key === "ArrowLeft" && state.mmLightboxIdx > 0) { e.preventDefault(); openMindmapLightbox(state.mmLightboxIdx - 1); }
