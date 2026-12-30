@@ -1759,7 +1759,7 @@ window.CSVH_STUDY_DATA = {
               "i": false
             },
             {
-              "t": "Không có gì hoàn toàn âm hoặc hoàn toàn dương; trong âm có dương và trong dương có âm.",
+              "t": "Không có gì hoàn toàn âm hoặc hoàn toàn dương; trong âm có dương và trong dương có âm (VD: \"Trong cái rủi có cái may\", \"Trong họa có phúc\").",
               "b": false,
               "i": true
             },
@@ -1854,7 +1854,7 @@ window.CSVH_STUDY_DATA = {
               "i": false
             },
             {
-              "t": "\"Trong cái rủi có cái may\"",
+              "t": "\"Không ai giàu ba họ, không ai khó ba đời\"",
               "b": false,
               "i": true
             },
@@ -7977,12 +7977,12 @@ window.CSVH_STUDY_DATA = {
               "i": true
             },
             {
-              "t": " Trong âm có dương, trong dương có âm → nêu 2 hệ quả xác định (cần đối tượng so sánh và tiêu chí so sánh; ví dụ màu trắng hay nước).",
+              "t": " Trong âm có dương, trong dương có âm (\"Trong cái rủi có cái may\", \"Trong họa có phúc\") → nêu 2 hệ quả xác định (cần đối tượng so sánh và tiêu chí so sánh; ví dụ màu trắng hay nước).",
               "b": false,
               "i": false
             }
           ],
-          "text": "Quy luật thành tố (Tương hiện): Trong âm có dương, trong dương có âm → nêu 2 hệ quả xác định (cần đối tượng so sánh và tiêu chí so sánh; ví dụ màu trắng hay nước)."
+          "text": "Quy luật thành tố (Tương hiện): Trong âm có dương, trong dương có âm (\"Trong cái rủi có cái may\", \"Trong họa có phúc\") → nêu 2 hệ quả xác định (cần đối tượng so sánh và tiêu chí so sánh; ví dụ màu trắng hay nước)."
         },
         {
           "runs": [
@@ -8007,7 +8007,7 @@ window.CSVH_STUDY_DATA = {
               "i": false
             },
             {
-              "t": "\"Trong cái rủi có cái may\"",
+              "t": "\"Không ai giàu ba họ, không ai khó ba đời\"",
               "b": false,
               "i": true
             },
@@ -8017,7 +8017,7 @@ window.CSVH_STUDY_DATA = {
               "i": false
             }
           ],
-          "text": "Quy luật quan hệ (Tương hóa): Âm cực sinh dương, dương cực sinh âm (\"Sướng lắm khổ nhiều\", \"Trong cái rủi có cái may\")."
+          "text": "Quy luật quan hệ (Tương hóa): Âm cực sinh dương, dương cực sinh âm (\"Sướng lắm khổ nhiều\", \"Không ai giàu ba họ, không ai khó ba đời\")."
         },
         {
           "runs": [

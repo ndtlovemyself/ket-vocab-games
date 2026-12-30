@@ -55,7 +55,8 @@ window.CSVH_ROADMAP_4H = {
           keywords: ["Trọng tình – đức – văn – nữ", "Tổng hợp & biện chứng", "Dung hợp", "Ví dụ thực tiễn"],
           actions: [
             { type: "drill", arg1: 1, arg2: 25, label: "🎯 Luyện 25 câu TN Ch.1" },
-            { type: "essays", arg1: "ch12", arg2: true, label: "✍️ Tự nhớ Dàn ý CĐ 1–2" }
+            { type: "essays", arg1: "ch12", arg2: true, label: "✍️ Tự nhớ Dàn ý CĐ 1–2" },
+            { type: "study", arg1: "proverbs", label: "📜 Kho 50 Tục ngữ – Ca dao" }
           ]
         }
       ]
@@ -145,7 +146,8 @@ window.CSVH_ROADMAP_4H = {
           actions: [
             { type: "drill", arg1: 3, arg2: 20, label: "🎯 Luyện 20 câu Ch.3" },
             { type: "drill", arg1: 4, arg2: 20, label: "🎯 Luyện 20 câu Ch.4" },
-            { type: "essays", arg1: "ch34", arg2: true, label: "✍️ Tự nhớ 4 CĐ Câu 2 (4,0đ)" }
+            { type: "essays", arg1: "ch34", arg2: true, label: "✍️ Tự nhớ 4 CĐ Câu 2 (4,0đ)" },
+            { type: "study", arg1: "proverbs", label: "📜 Kho 50 Tục ngữ – Ca dao" }
           ]
         }
       ]
