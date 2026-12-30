@@ -2,10 +2,11 @@
  * LMS Của NDT — Cơ Sở Văn Hóa Việt Nam (3 TC - 2026) Interactive Engine
  * Tabs:
  *   1. exam2026  — Thi thử chuẩn đề 2026 (10đ: 15 câu TN 3,0đ + Câu 1 TL 3,0đ + Câu 2 TL 4,0đ)
- *   2. mindmaps  — 9 Mind Map minh họa (1 bản Tổng hợp + 8 Chủ đề cốt lõi, zoom Lightbox)
- *   3. bank      — Ngân hàng toàn bộ câu hỏi trắc nghiệm (4 Chương + 10 Bộ đề gốc + Ôn sai + Tìm kiếm)
- *   4. study     — Tài liệu ôn tập chi tiết 5 chương (18 hình + 11 bảng + Active Recall + Bẫy TN + Đề cương 2026)
- *   5. essays    — 8 Dàn ý Tự luận trọng tâm (Chế độ che/hiện tự nhớ)
+ *   2. roadmap4h — Lộ trình 4 tiếng chinh phục CSVH (4 Chặng × 60p = 12 bước có bấm giờ)
+ *   3. mindmaps  — 9 Mind Map minh họa (1 bản Tổng hợp + 8 Chủ đề cốt lõi, zoom Lightbox)
+ *   4. bank      — Ngân hàng toàn bộ câu hỏi trắc nghiệm (4 Chương + 10 Bộ đề gốc + Ôn sai + Tìm kiếm)
+ *   5. study     — Tài liệu ôn tập chi tiết 5 chương (18 hình + 11 bảng + Active Recall + Bẫy TN + Đề cương 2026)
+ *   6. essays    — 8 Dàn ý Tự luận trọng tâm (Chế độ che/hiện tự nhớ)
  */
 (function () {
   "use strict";
@@ -13,11 +14,12 @@
   var STUDY = window.CSVH_STUDY_DATA;
   var BANK = window.CSVH_QUIZ_DATA;
   var MINDMAPS = Array.isArray(window.CSVH_MINDMAPS) ? window.CSVH_MINDMAPS : [];
+  var ROADMAP = window.CSVH_ROADMAP_4H || null;
   var PW = window.CSVHPaywall || null;
   var root = document.getElementById("csvh-root");
   if (!STUDY || !BANK || !root) return;
 
-  var VALID_TABS = ["exam2026", "mindmaps", "bank", "study", "essays"];
+  var VALID_TABS = ["exam2026", "roadmap4h", "mindmaps", "bank", "study", "essays"];
   var VALID_STUDY_CH = ["study-ch1", "study-ch2", "study-ch3", "study-ch4", "study-ch5", "traps", "syllabus2026"];
   var initialTab = "exam2026";
   var initialStudyCh = "study-ch1";
@@ -69,7 +71,8 @@
       attempts: 0,
       correctAttempts: 0,
       examHistory: [],
-      recallDone: {}
+      recallDone: {},
+      roadmap4hDone: {}
     };
     try {
       var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -80,6 +83,7 @@
       base.correctAttempts = Number(raw.correctAttempts) || 0;
       if (Array.isArray(raw.examHistory)) base.examHistory = raw.examHistory.slice(-30);
       if (raw.recallDone && typeof raw.recallDone === "object") base.recallDone = raw.recallDone;
+      if (raw.roadmap4hDone && typeof raw.roadmap4hDone === "object") base.roadmap4hDone = raw.roadmap4hDone;
     } catch (_e) {}
     return base;
   }
@@ -173,8 +177,79 @@
     // Essays
     essayFilter: "all",
     essayMaskMode: false,
+    // Roadmap 4h timer
+    rmTimer: { stepId: null, label: "Sẵn sàng bấm giờ chặng học", remainSec: 600, totalSec: 600, running: false },
+    rmTimerId: null,
     timerId: null
   };
+
+  function stopRmTimer() {
+    if (state.rmTimerId) {
+      clearInterval(state.rmTimerId);
+      state.rmTimerId = null;
+    }
+    state.rmTimer.running = false;
+  }
+
+  function updateRmClockDom() {
+    var clk = document.getElementById("csvh-rm-clock");
+    if (clk) {
+      clk.textContent = fmtSec(state.rmTimer.remainSec);
+      clk.classList.toggle("running", Boolean(state.rmTimer.running));
+    }
+    var lbl = document.getElementById("csvh-rm-timer-label");
+    if (lbl) lbl.textContent = state.rmTimer.label;
+    var btn = document.getElementById("btn-rm-timer-toggle");
+    if (btn) btn.textContent = state.rmTimer.running ? "⏸ Tạm dừng" : "▶ Chạy giờ";
+  }
+
+  function startRmCountdown(minutes, label, stepId) {
+    stopRmTimer();
+    var sec = Math.max(60, Math.round((Number(minutes) || 10) * 60));
+    state.rmTimer.stepId = stepId || null;
+    state.rmTimer.label = label || ("Đang đếm " + minutes + " phút");
+    state.rmTimer.totalSec = sec;
+    state.rmTimer.remainSec = sec;
+    state.rmTimer.running = true;
+    updateRmClockDom();
+    state.rmTimerId = setInterval(function () {
+      if (!state.rmTimer.running) { stopRmTimer(); return; }
+      state.rmTimer.remainSec--;
+      if (state.rmTimer.remainSec <= 0) {
+        state.rmTimer.remainSec = 0;
+        stopRmTimer();
+        state.rmTimer.label = "⏰ Hết giờ bước này! Nghỉ mắt ngắn rồi sang bước tiếp.";
+      }
+      updateRmClockDom();
+    }, 1000);
+  }
+
+  function toggleRmTimer() {
+    if (state.rmTimer.running) {
+      stopRmTimer();
+      updateRmClockDom();
+      return;
+    }
+    if (state.rmTimer.remainSec <= 0) state.rmTimer.remainSec = state.rmTimer.totalSec || 600;
+    state.rmTimer.running = true;
+    updateRmClockDom();
+    state.rmTimerId = setInterval(function () {
+      if (!state.rmTimer.running) { stopRmTimer(); return; }
+      state.rmTimer.remainSec--;
+      if (state.rmTimer.remainSec <= 0) {
+        state.rmTimer.remainSec = 0;
+        stopRmTimer();
+        state.rmTimer.label = "⏰ Hết giờ bước này! Nghỉ mắt ngắn rồi sang bước tiếp.";
+      }
+      updateRmClockDom();
+    }, 1000);
+  }
+
+  function resetRmTimer() {
+    stopRmTimer();
+    state.rmTimer.remainSec = state.rmTimer.totalSec || 600;
+    updateRmClockDom();
+  }
 
   function stopTimer() {
     if (state.timerId) {
@@ -251,7 +326,7 @@
       '</div>' +
 
       '<div class="csvh-lock-reason" id="csvh-lock-reason">' +
-        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản Tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
+        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ Sở Văn Hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu Trắc nghiệm và Tự luận</strong> — cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý Tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước có bấm giờ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản Tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
       '</div>' +
 
       pendingHtml +
@@ -259,8 +334,8 @@
       '<div class="csvh-lock-grid">' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
           '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
-          '<strong>📝 Thi thử chuẩn cấu trúc đề 2026 (10 điểm)</strong>' +
-          '<p>Đề trộn chuẩn 15 câu TN cân bằng 4 chương (3,0đ) + Câu 1 Tự luận Chương 1–2 (3,0đ) + Câu 2 Tự luận Chương 3–4 (4,0đ) kèm đáp án &amp; bảng điểm tự chấm.</p>' +
+          '<strong>⚡ Lộ trình 4 tiếng + Thi thử chuẩn 2026 (10đ)</strong>' +
+          '<p>4 chặng × 60 phút có bấm giờ, checklist tự lưu và đề trộn chuẩn 15 câu TN (3,0đ) + 2 câu TL (7,0đ) kèm đáp án &amp; bảng điểm tự chấm.</p>' +
         '</button>' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
           '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
@@ -291,6 +366,7 @@
   function renderNavTabs() {
     var tabs = [
       { id: "exam2026", title: "📝 Thi thử chuẩn đề 2026", sub: "15 câu TN (3đ) + 2 câu TL (7đ)" },
+      { id: "roadmap4h", title: "⚡ Lộ trình 4 tiếng", sub: "4 Giờ · 12 bước · Chinh phục 8,5–10đ" },
       { id: "mindmaps", title: "🗺️ Mind Map (" + MINDMAPS.length + " sơ đồ)", sub: "1 Tổng hợp + 8 Chủ đề cốt lõi" },
       { id: "bank", title: "🎯 Ngân hàng " + BANK.totalQuestions.toLocaleString("vi-VN") + " câu", sub: "4 Chương · 10 Bộ đề · Ôn câu sai" },
       { id: "study", title: "📖 Tài liệu ôn tập chi tiết", sub: "5 Chương · 18 Hình · 11 Bảng · Bẫy TN" },
@@ -460,6 +536,7 @@
         '</div>' +
         '<div class="csvh-toolbar" style="margin-bottom:0;">' +
           '<button type="button" class="csvh-btn primary" id="btn-start-exam2026">🚀 Bắt đầu làm Đề thi chuẩn 2026 (60 phút)</button>' +
+          '<button type="button" class="csvh-btn amber" id="btn-go-roadmap4h">⚡ Lộ trình 4 tiếng chinh phục CSVH</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-mindmaps">🗺️ Xem ' + MINDMAPS.length + ' Mind Map cốt lõi</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-syllabus2026">📑 Đề cương 2026–2027 (Mới)</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-bank">🎯 Vào luyện toàn bộ ' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu</button>' +
@@ -1203,10 +1280,134 @@
     }).join("");
   }
 
+  /* ==================== TAB: LỘ TRÌNH 4 TIẾNG CHINH PHỤC CSVH ==================== */
+  function renderRoadmap4hTab() {
+    if (!ROADMAP || !Array.isArray(ROADMAP.stages)) {
+      return '<div class="csvh-panel"><p>Chưa tải được dữ liệu Lộ trình 4 tiếng.</p></div>';
+    }
+    var doneMap = store.roadmap4hDone || {};
+    var totalSteps = 0;
+    var doneSteps = 0;
+    var totalMins = 0;
+    var doneMins = 0;
+    ROADMAP.stages.forEach(function (st) {
+      st.steps.forEach(function (sp) {
+        totalSteps++;
+        totalMins += Number(sp.minutes) || 0;
+        if (doneMap[sp.id]) {
+          doneSteps++;
+          doneMins += Number(sp.minutes) || 0;
+        }
+      });
+    });
+    var pct = totalSteps ? Math.round((doneSteps / totalSteps) * 100) : 0;
+
+    var paretoHtml = (ROADMAP.paretoChips || []).map(function (c) {
+      return '<span>' + esc(c) + '</span>';
+    }).join("");
+
+    var heroHtml = '<section class="csvh-rm-hero">' +
+      '<div class="csvh-rm-hero-grid">' +
+        '<div>' +
+          '<span class="csvh-kicker">⚡ KẾ HOẠCH ÔN NƯỚC RÚT · 240 PHÚT · 4 CHẶNG</span>' +
+          '<h1>' + esc(ROADMAP.title) + '</h1>' +
+          '<p>' + esc(ROADMAP.subtitle) + '</p>' +
+          '<div class="csvh-rm-pareto">' + paretoHtml + '</div>' +
+        '</div>' +
+        '<div class="csvh-rm-prog-card">' +
+          '<div class="csvh-rm-prog-top">' +
+            '<span class="csvh-rm-prog-pct">' + pct + '%</span>' +
+            '<span class="csvh-rm-prog-meta">' + doneSteps + '/' + totalSteps + ' bước · ' + doneMins + '/' + totalMins + ' phút</span>' +
+          '</div>' +
+          '<div class="csvh-rm-track"><div class="csvh-rm-fill" style="width:' + pct + '%"></div></div>' +
+          '<div class="csvh-rm-timer-box">' +
+            '<div class="csvh-rm-timer-head">' +
+              '<span class="csvh-rm-clock' + (state.rmTimer.running ? " running" : "") + '" id="csvh-rm-clock">' + fmtSec(state.rmTimer.remainSec) + '</span>' +
+              '<div class="csvh-rm-timer-btns">' +
+                '<button type="button" class="csvh-rm-mini-btn accent" id="btn-rm-timer-toggle">' + (state.rmTimer.running ? "⏸ Tạm dừng" : "▶ Chạy giờ") + '</button>' +
+                '<button type="button" class="csvh-rm-mini-btn" id="btn-rm-timer-reset">↻ Đặt lại giờ</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="csvh-rm-timer-label" id="csvh-rm-timer-label">' + esc(state.rmTimer.label) + '</div>' +
+            '<div class="csvh-rm-timer-presets">' +
+              [10, 15, 20, 25, 35].map(function (m) {
+                return '<button type="button" class="csvh-rm-mini-btn" data-rm-preset="' + m + '">' + m + 'p</button>';
+              }).join("") +
+              '<button type="button" class="csvh-rm-mini-btn" id="btn-rm-reset-prog">↻ Xóa tick</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="csvh-rm-eye-note">👀 Nhắc bảo vệ mắt: cứ 30 phút học đứng dậy đi lại và nhìn xa 20 giây–5 phút.</div>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+
+    var stagesHtml = ROADMAP.stages.map(function (st) {
+      var stDone = st.steps.filter(function (sp) { return Boolean(doneMap[sp.id]); }).length;
+      var stepsHtml = st.steps.map(function (sp) {
+        var checked = Boolean(doneMap[sp.id]);
+        var kws = (sp.keywords || []).map(function (kw) {
+          return '<span class="csvh-rm-kw">' + esc(kw) + '</span>';
+        }).join("");
+        var acts = (sp.actions || []).map(function (a) {
+          var arg1 = a.arg1 !== undefined ? ' data-rm-arg1="' + esc(String(a.arg1)) + '"' : "";
+          var arg2 = a.arg2 !== undefined ? ' data-rm-arg2="' + esc(String(a.arg2)) + '"' : "";
+          var primaryCls = (a.type === "exam2026" || a.type === "drill") ? " primary" : "";
+          return '<button type="button" class="csvh-btn sm' + primaryCls + '" data-rm-action data-rm-type="' + esc(a.type) + '"' + arg1 + arg2 + '>' + esc(a.label) + '</button>';
+        }).join("");
+        return '<div class="csvh-rm-step' + (checked ? " done" : "") + '" data-rm-step="' + esc(sp.id) + '">' +
+          '<div class="csvh-rm-step-top">' +
+            '<label class="csvh-rm-check-label">' +
+              '<input type="checkbox" data-rm-check="' + esc(sp.id) + '"' + (checked ? " checked" : "") + ' />' +
+              '<span class="csvh-rm-step-title">' + esc(sp.title) + '</span>' +
+            '</label>' +
+            '<div class="csvh-top-actions">' +
+              '<span class="csvh-chip">' + sp.minutes + ' phút</span>' +
+              '<button type="button" class="csvh-btn sm" data-rm-start-timer="' + esc(sp.id) + '">⏱ Bấm giờ ' + sp.minutes + 'p</button>' +
+            '</div>' +
+          '</div>' +
+          '<p class="csvh-rm-step-goal">' + esc(sp.goal) + '</p>' +
+          '<div class="csvh-rm-kws">' + kws + '</div>' +
+          '<div class="csvh-rm-actions">' + acts + '</div>' +
+        '</div>';
+      }).join("");
+
+      return '<section class="csvh-rm-stage tone-' + esc(st.tone || "teal") + '" data-rm-stage="' + esc(st.id) + '">' +
+        '<div class="csvh-rm-stage-head">' +
+          '<div>' +
+            '<span class="csvh-rm-stage-hour">' + esc(st.hourLabel) + '</span>' +
+            '<h2>' + esc(st.title) + '</h2>' +
+          '</div>' +
+          '<div class="csvh-top-actions">' +
+            '<span class="csvh-chip gold">' + esc(st.badge) + '</span>' +
+            '<span class="csvh-chip teal">' + stDone + '/' + st.steps.length + ' bước</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="csvh-rm-steps">' + stepsHtml + '</div>' +
+        '<div class="csvh-rm-break">💡 ' + esc(st.breakNote) + '</div>' +
+      '</section>';
+    }).join("");
+
+    var stratHtml = '<section class="csvh-panel">' +
+      '<div class="csvh-sec-title">🕒 Chiến thuật phân bổ 60 phút trong phòng thi thật</div>' +
+      '<div class="csvh-rm-strategy-grid">' +
+        (ROADMAP.examRoomStrategy || []).map(function (item) {
+          return '<article class="csvh-rm-strat-card">' +
+            '<span class="csvh-rm-strat-win">' + esc(item.window) + '</span>' +
+            '<h3>' + esc(item.label) + '</h3>' +
+            '<p>' + esc(item.tip) + '</p>' +
+          '</article>';
+        }).join("") +
+      '</div>' +
+    '</section>';
+
+    return heroHtml + stagesHtml + stratHtml;
+  }
+
   /* ==================== RENDER & EVENT WIRING ==================== */
   function render() {
     if (!isCsvhUnlocked()) {
       stopTimer();
+      stopRmTimer();
       state.mmLightboxIdx = -1;
       document.body.style.overflow = "";
       root.innerHTML = renderTopbar() + renderLockedGate();
@@ -1215,6 +1416,7 @@
     }
     var content = "";
     if (state.tab === "exam2026") content = renderExam2026Tab();
+    else if (state.tab === "roadmap4h") content = renderRoadmap4hTab();
     else if (state.tab === "mindmaps") content = renderMindmapsTab();
     else if (state.tab === "bank") content = renderBankTab();
     else if (state.tab === "study") content = renderStudyTab();
@@ -1279,8 +1481,88 @@
     if (btnStart26) btnStart26.addEventListener("click", startOfficialExam2026);
     var btnNew26 = root.querySelector("#btn-new-exam2026");
     if (btnNew26) btnNew26.addEventListener("click", startOfficialExam2026);
+    var btnGoRoadmap = root.querySelector("#btn-go-roadmap4h");
+    if (btnGoRoadmap) btnGoRoadmap.addEventListener("click", function () { state.tab = "roadmap4h"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
     var btnGoMindmaps = root.querySelector("#btn-go-mindmaps");
     if (btnGoMindmaps) btnGoMindmaps.addEventListener("click", function () { state.tab = "mindmaps"; render(); });
+
+    // Roadmap 4h events
+    root.querySelectorAll("[data-rm-check]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        if (!store.roadmap4hDone) store.roadmap4hDone = {};
+        store.roadmap4hDone[cb.getAttribute("data-rm-check")] = cb.checked;
+        saveStore();
+        render();
+      });
+    });
+    var rmToggle = root.querySelector("#btn-rm-timer-toggle");
+    if (rmToggle) rmToggle.addEventListener("click", toggleRmTimer);
+    var rmReset = root.querySelector("#btn-rm-timer-reset");
+    if (rmReset) rmReset.addEventListener("click", resetRmTimer);
+    var rmResetProg = root.querySelector("#btn-rm-reset-prog");
+    if (rmResetProg) rmResetProg.addEventListener("click", function () {
+      store.roadmap4hDone = {};
+      saveStore();
+      render();
+    });
+    root.querySelectorAll("[data-rm-preset]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var m = Number(b.getAttribute("data-rm-preset")) || 10;
+        startRmCountdown(m, "Tự hẹn " + m + " phút tập trung", null);
+      });
+    });
+    root.querySelectorAll("[data-rm-start-timer]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var sid = b.getAttribute("data-rm-start-timer");
+        var found = null;
+        if (ROADMAP && Array.isArray(ROADMAP.stages)) {
+          ROADMAP.stages.forEach(function (st) {
+            st.steps.forEach(function (sp) { if (sp.id === sid) found = sp; });
+          });
+        }
+        if (found) startRmCountdown(found.minutes, "Bước: " + found.title, found.id);
+      });
+    });
+    root.querySelectorAll("[data-rm-action]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = b.getAttribute("data-rm-type");
+        var a1 = b.getAttribute("data-rm-arg1");
+        var a2 = b.getAttribute("data-rm-arg2");
+        if (t === "mm") {
+          openMindmapLightbox(Number(a1) || 0);
+        } else if (t === "study") {
+          state.tab = "study";
+          state.studyCh = a1 || "study-ch1";
+          state.studySearch = "";
+          state.sylSearch = "";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (t === "essays") {
+          state.tab = "essays";
+          state.essayFilter = a1 || "all";
+          state.essayMaskMode = a2 === "true";
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (t === "drill") {
+          var ch = Number(a1) || 1;
+          var cnt = Number(a2) || 25;
+          var pool = shuffle(BANK.questions.filter(function (q) { return q.chapter === ch; })).slice(0, cnt);
+          startBankSession("Lộ trình 4h · Chương " + ch + " (" + pool.length + " câu)", pool, "practice");
+        } else if (t === "wrong") {
+          var wPool = BANK.questions.filter(function (q) { return store.wrongIds.indexOf(q.id) >= 0; });
+          if (wPool.length) {
+            startBankSession("Lộ trình 4h · Ôn " + wPool.length + " câu làm sai", shuffle(wPool), "practice");
+          } else {
+            startBankSession("Chưa có câu sai · Thi nhanh 20 câu tổng hợp", shuffle(BANK.questions).slice(0, 20), "exam");
+          }
+        } else if (t === "quick30") {
+          startBankSession("Lộ trình 4h · Thi nhanh 30 câu tổng hợp", shuffle(BANK.questions).slice(0, 30), "exam");
+        } else if (t === "exam2026") {
+          state.tab = "exam2026";
+          startOfficialExam2026();
+        }
+      });
+    });
     var btnGoSyl = root.querySelector("#btn-go-syllabus2026");
     if (btnGoSyl) btnGoSyl.addEventListener("click", function () { state.tab = "study"; state.studyCh = "syllabus2026"; state.sylSearch = ""; render(); });
     var btnGoBank = root.querySelector("#btn-go-bank");
