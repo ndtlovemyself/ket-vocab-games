@@ -8535,7 +8535,7 @@ window.CSVH_STUDY_DATA = {
               "i": true
             },
             {
-              "t": " (Tổ tiên, Thổ Công) – ",
+              "t": " (Tổ tiên — gian chính giữa, trọng ngày giỗ, ly nước lã hành Thủy; Thổ Công — gian bên trái, cai quản đất đai phúc họa gia đình) – ",
               "b": false,
               "i": false
             },
@@ -8545,7 +8545,7 @@ window.CSVH_STUDY_DATA = {
               "i": true
             },
             {
-              "t": " (Thành Hoàng làng) – ",
+              "t": " (Thành Hoàng làng ở đình — vai trò kép, Phúc thần sắc phong 1572 & Tà thần chết giờ thiêng) – ",
               "b": false,
               "i": false
             },
@@ -8570,7 +8570,7 @@ window.CSVH_STUDY_DATA = {
               "i": false
             }
           ],
-          "text": "Tín ngưỡng sùng bái con người: Thống nhất 3 cấp độ: Gia đình (Tổ tiên, Thổ Công) – Làng xã (Thành Hoàng làng) – Quốc gia (Vua Hùng, 10/3 ÂL) cùng Tứ bất tử (Tản Viên – chống lụt, Thánh Gióng – chống ngoại xâm, Chử Đồng Tử – tình yêu/làm giàu, Liễu Hạnh – đời sống tinh thần/tự do)."
+          "text": "Tín ngưỡng sùng bái con người: Thống nhất 3 cấp độ: Gia đình (Tổ tiên – gian chính giữa, trọng ngày giỗ, ly nước lã hành Thủy; Thổ Công – gian bên trái, cai quản đất đai phúc họa gia đình) – Làng xã (Thành Hoàng làng ở đình – vai trò kép, Phúc thần sắc phong 1572 & Tà thần chết giờ thiêng) – Quốc gia (Vua Hùng, 10/3 ÂL) cùng Tứ bất tử (Tản Viên – chống lụt, Thánh Gióng – chống ngoại xâm, Chử Đồng Tử – tình yêu/làm giàu, Liễu Hạnh – đời sống tinh thần/tự do)."
         }
       ],
       "conclusion": "Tín ngưỡng truyền thống hun đúc đạo lý \"uống nước nhớ nguồn\", tinh thần yêu nước, lòng nhân ái và sức mạnh cố kết cộng đồng dân tộc.",
@@ -8878,6 +8878,21 @@ window.CSVH_STUDY_DATA = {
             }
           ],
           "text": "Mối liên hệ với đời sống tín ngưỡng – tôn giáo (dung hợp ngoại sinh & bản địa): Đề cao thần Shiva (Bà-la-môn giáo); kết hợp tín ngưỡng phồn thực bản địa qua hình tượng Linga – Yoni; bản địa hóa nữ thần Ấn Độ giáo vào tín ngưỡng thờ nữ thần Po Nagar (Mẹ Xứ Sở); tiếp thu Phật giáo (tượng Phật, Bồ Tát ở Phật viện Đồng Dương)."
+        },
+        {
+          "runs": [
+            {
+              "t": "Sự dương tính nổi bật trong văn hóa Chăm (trên nền tảng mẫu hệ):",
+              "b": true,
+              "i": false
+            },
+            {
+              "t": " Tháp Kalan vươn thẳng trục dọc mô phỏng núi thiêng Mêru, vật liệu gạch nung đỏ (hành Hỏa – dương), cửa chính quay hướng Đông đón mặt trời mọc; tôn sùng Shiva giáo và thờ trực diện bộ Linga – Yoni; âm nhạc trống Paranưng – Ghinăng, kèn Saranai sôi nổi trong lễ hội Katê. Tuy vậy tính dương này vẫn đặt trên nền tảng mẫu hệ bản địa (nữ thần Po Inư Nagar, mái cong hình thuyền gợi nhà sàn Đông Sơn).",
+              "b": false,
+              "i": false
+            }
+          ],
+          "text": "Sự dương tính nổi bật trong văn hóa Chăm (trên nền tảng mẫu hệ): Tháp Kalan vươn thẳng trục dọc mô phỏng núi thiêng Mêru, vật liệu gạch nung đỏ (hành Hỏa – dương), cửa chính quay hướng Đông đón mặt trời mọc; tôn sùng Shiva giáo và thờ trực diện bộ Linga – Yoni; âm nhạc trống Paranưng – Ghinăng, kèn Saranai sôi nổi trong lễ hội Katê. Tuy vậy tính dương này vẫn đặt trên nền tảng mẫu hệ bản địa (nữ thần Po Inư Nagar, mái cong hình thuyền gợi nhà sàn Đông Sơn)."
         }
       ],
       "conclusion": "Kiến trúc và điêu khắc Chăm là di sản nghệ thuật độc đáo, góp phần làm nên sự thống nhất trong đa dạng của nền văn hóa Việt Nam.",

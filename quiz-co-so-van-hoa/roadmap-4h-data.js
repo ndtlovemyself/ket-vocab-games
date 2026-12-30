@@ -121,7 +121,8 @@ window.CSVH_ROADMAP_4H = {
           actions: [
             { type: "mm", arg1: 5, label: "🗺️ Mind Map CĐ 5" },
             { type: "mm", arg1: 6, label: "🗺️ Mind Map CĐ 6" },
-            { type: "study", arg1: "study-ch3", label: "📖 Tài liệu Ch.3" }
+            { type: "study", arg1: "study-ch3", label: "📖 Tài liệu Ch.3" },
+            { type: "study", arg1: "deep", label: "⭐ 5 Chuyên đề sâu" }
           ]
         },
         {
@@ -134,7 +135,8 @@ window.CSVH_ROADMAP_4H = {
             { type: "mm", arg1: 7, label: "🗺️ Mind Map CĐ 7" },
             { type: "mm", arg1: 8, label: "🗺️ Mind Map CĐ 8" },
             { type: "study", arg1: "study-ch4", label: "📖 Ch.4 MTTN" },
-            { type: "study", arg1: "study-ch5", label: "📖 Ch.5 MTXH" }
+            { type: "study", arg1: "study-ch5", label: "📖 Ch.5 MTXH" },
+            { type: "study", arg1: "deep", label: "⭐ 5 Chuyên đề sâu" }
           ]
         },
         {

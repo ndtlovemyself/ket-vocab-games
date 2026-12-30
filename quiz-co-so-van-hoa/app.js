@@ -16,12 +16,13 @@
   var MINDMAPS = Array.isArray(window.CSVH_MINDMAPS) ? window.CSVH_MINDMAPS : [];
   var ROADMAP = window.CSVH_ROADMAP_4H || null;
   var PROVERBS = window.CSVH_PROVERBS_DATA || null;
+  var DEEP_TOPICS = window.CSVH_DEEP_TOPICS_DATA || null;
   var PW = window.CSVHPaywall || null;
   var root = document.getElementById("csvh-root");
   if (!STUDY || !BANK || !root) return;
 
   var VALID_TABS = ["exam2026", "roadmap4h", "mindmaps", "bank", "study", "essays"];
-  var VALID_STUDY_CH = ["study-ch1", "study-ch2", "study-ch3", "study-ch4", "study-ch5", "proverbs", "traps", "syllabus2026"];
+  var VALID_STUDY_CH = ["study-ch1", "study-ch2", "study-ch3", "study-ch4", "study-ch5", "deep", "proverbs", "traps", "syllabus2026"];
   var initialTab = "exam2026";
   var initialStudyCh = "study-ch1";
   try {
@@ -74,7 +75,8 @@
       examHistory: [],
       recallDone: {},
       roadmap4hDone: {},
-      proverbDone: {}
+      proverbDone: {},
+      deepRecallDone: {}
     };
     try {
       var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -87,6 +89,7 @@
       if (raw.recallDone && typeof raw.recallDone === "object") base.recallDone = raw.recallDone;
       if (raw.roadmap4hDone && typeof raw.roadmap4hDone === "object") base.roadmap4hDone = raw.roadmap4hDone;
       if (raw.proverbDone && typeof raw.proverbDone === "object") base.proverbDone = raw.proverbDone;
+      if (raw.deepRecallDone && typeof raw.deepRecallDone === "object") base.deepRecallDone = raw.deepRecallDone;
     } catch (_e) {}
     return base;
   }
@@ -181,6 +184,8 @@
     proverbSearch: "",
     proverbOnlyMcq: false,
     proverbQuizMode: false,
+    deepSel: "all",
+    deepMaskMode: false,
     // Essays
     essayFilter: "all",
     essayMaskMode: false,
@@ -333,7 +338,7 @@
       '</div>' +
 
       '<div class="csvh-lock-reason" id="csvh-lock-reason">' +
-        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ sở văn hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu trắc nghiệm và tự luận</strong>: cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>50 câu Tục ngữ – Ca dao dẫn chứng kèm ví dụ thực tiễn</strong>, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước có bấm giờ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
+        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ sở văn hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu trắc nghiệm và tự luận</strong>: cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>5 chuyên đề phân tích sâu (Làng xã, Tín ngưỡng, Dương tính Chăm, Loại hình &amp; Ẩm thực)</strong>, <strong>50 câu Tục ngữ – Ca dao dẫn chứng kèm ví dụ thực tiễn</strong>, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước có bấm giờ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
       '</div>' +
 
       pendingHtml +
@@ -545,6 +550,7 @@
           '<button type="button" class="csvh-btn primary" id="btn-start-exam2026">🚀 Bắt đầu làm Đề thi chuẩn 2026 (60 phút)</button>' +
           '<button type="button" class="csvh-btn amber" id="btn-go-roadmap4h">⚡ Lộ trình 4 tiếng chinh phục CSVH</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-mindmaps">🗺️ Xem ' + MINDMAPS.length + ' Mind Map cốt lõi</button>' +
+          '<button type="button" class="csvh-btn" id="btn-go-deep">⭐ 5 Chuyên đề phân tích sâu</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-proverbs">📜 Kho 50 Tục ngữ – Ca dao</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-syllabus2026">📑 Đề cương 2026–2027 (Mới)</button>' +
           '<button type="button" class="csvh-btn" id="btn-go-bank">🎯 Vào luyện toàn bộ ' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu</button>' +
@@ -1079,16 +1085,137 @@
       cardsHtml;
   }
 
+  function renderDeepTopicsView() {
+    if (!DEEP_TOPICS || !Array.isArray(DEEP_TOPICS.topics)) {
+      return '<p class="csvh-card-sub">Chưa tải được dữ liệu 5 Chuyên đề phân tích sâu.</p>';
+    }
+    var allTopics = DEEP_TOPICS.topics;
+    var rMap = store.deepRecallDone || {};
+    var totalChecks = 0;
+    var doneChecks = 0;
+    var seenMcq = {};
+    allTopics.forEach(function (t) {
+      (t.recallChecks || []).forEach(function (_c, idx) {
+        totalChecks++;
+        if (rMap[t.id + "_" + idx]) doneChecks++;
+      });
+      (t.mcqIds || []).forEach(function (id) { seenMcq[id] = true; });
+    });
+    var allMcqCount = Object.keys(seenMcq).length;
+
+    var pills = '<button type="button" class="csvh-pill-btn ' + (state.deepSel === "all" ? "active" : "") + '" data-dt-sel="all">Tất cả 5 chuyên đề</button>' +
+      allTopics.map(function (t) {
+        return '<button type="button" class="csvh-pill-btn ' + (state.deepSel === t.id ? "active" : "") + '" data-dt-sel="' + esc(t.id) + '">' + esc(t.short) + '</button>';
+      }).join("");
+
+    var visible = state.deepSel === "all"
+      ? allTopics
+      : allTopics.filter(function (t) { return t.id === state.deepSel; });
+    var maskCls = state.deepMaskMode ? " masked" : "";
+
+    var cardsHtml = visible.map(function (t) {
+      var mcqCount = Array.isArray(t.mcqIds) ? t.mcqIds.length : 0;
+      var secsHtml = (t.sections || []).map(function (sec) {
+        return '<div class="csvh-dt-section csvh-dt-maskable' + maskCls + '" data-reveal-part>' +
+          '<h4>' + esc(sec.heading) + '</h4>' +
+          '<ul class="csvh-dt-points">' +
+            (sec.points || []).map(function (pt) {
+              return '<li><strong>' + esc(pt.lead) + '</strong> ' + esc(pt.detail) + '</li>';
+            }).join("") +
+          '</ul>' +
+        '</div>';
+      }).join("");
+
+      var tblHtml = "";
+      if (t.table && Array.isArray(t.table.headers) && Array.isArray(t.table.rows)) {
+        tblHtml = '<div class="csvh-dt-table-box csvh-dt-maskable' + maskCls + '" data-reveal-part>' +
+          '<h4>📊 ' + esc(t.table.title) + '</h4>' +
+          '<div class="csvh-table-wrap"><table class="csvh-table"><thead><tr>' +
+            t.table.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join("") +
+          '</tr></thead><tbody>' +
+            t.table.rows.map(function (r) {
+              return '<tr>' + r.map(function (c, ci) { return '<td>' + (ci === 0 ? '<strong>' + esc(c) + '</strong>' : esc(c)) + '</td>'; }).join("") + '</tr>';
+            }).join("") +
+          '</tbody></table></div>' +
+        '</div>';
+      }
+
+      var pvHtml = (t.proverbs || []).length
+        ? '<div class="csvh-dt-proverbs"><strong>📜 Tục ngữ – Ca dao / Dẫn chứng trọng tâm:</strong><ul>' +
+            t.proverbs.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") +
+          '</ul></div>'
+        : "";
+
+      var tipsHtml = (t.examTips || []).length
+        ? '<div class="csvh-dt-tips"><strong>🎯 Bí quyết ăn điểm 9–10 &amp; tránh bẫy TN:</strong><ul>' +
+            t.examTips.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join("") +
+          '</ul></div>'
+        : "";
+
+      var recallHtml = (t.recallChecks || []).length
+        ? '<div class="csvh-dt-recall"><strong>🧠 Tự kiểm tra nắm bài (Chuyên đề ' + t.num + '):</strong>' +
+            '<div class="csvh-dt-recall-list">' +
+              t.recallChecks.map(function (rc, idx) {
+                var rk = t.id + "_" + idx;
+                return '<label class="csvh-dt-recall-item"><input type="checkbox" data-dt-recall="' + esc(rk) + '"' + (rMap[rk] ? " checked" : "") + ' /><span>' + esc(rc) + '</span></label>';
+              }).join("") +
+            '</div>' +
+          '</div>'
+        : "";
+
+      return '<article class="csvh-dt-card" id="csvh-dt-card-' + esc(t.id) + '" data-dt-id="' + esc(t.id) + '">' +
+        '<div class="csvh-dt-head">' +
+          '<div class="csvh-pv-badges">' +
+            '<span class="csvh-chip gold">' + esc(t.examWeight) + '</span>' +
+            '<span class="csvh-chip teal">Chương ' + t.chapter + ' · CĐ Tự luận ' + t.topicNum + '</span>' +
+          '</div>' +
+          '<div class="csvh-top-actions">' +
+            (mcqCount ? '<button type="button" class="csvh-btn sm primary" data-dt-drill="' + esc(t.id) + '">🎯 Luyện ' + mcqCount + ' câu TN</button>' : '') +
+            '<button type="button" class="csvh-btn sm" data-dt-proverbs="' + esc(t.proverbGroup) + '">📜 Tục ngữ liên quan</button>' +
+            '<button type="button" class="csvh-btn sm" data-dt-essay="' + t.topicNum + '">✍️ Dàn ý CĐ ' + t.topicNum + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<h3 class="csvh-dt-title">Chuyên đề ' + t.num + ': ' + esc(t.title) + '</h3>' +
+        '<p class="csvh-dt-sub">' + esc(t.subtitle) + '</p>' +
+        '<p class="csvh-dt-intro">' + esc(t.intro) + '</p>' +
+        secsHtml + tblHtml + pvHtml + tipsHtml + recallHtml +
+      '</article>';
+    }).join("");
+
+    return '<section class="csvh-dt-hero">' +
+        '<div class="csvh-dt-hero-text">' +
+          '<span class="csvh-kicker">⭐ TRỌNG TÂM TỰ LUẬN &amp; TRẮC NGHIỆM 2026</span>' +
+          '<h2>' + esc(DEEP_TOPICS.title) + '</h2>' +
+          '<p>' + esc(DEEP_TOPICS.subtitle) + '</p>' +
+        '</div>' +
+        '<div class="csvh-dt-hero-side">' +
+          '<span class="csvh-pv-prog-pill" id="csvh-dt-prog">✓ Đã nắm ' + doneChecks + '/' + totalChecks + ' ý cốt lõi</span>' +
+          '<div class="csvh-pv-hero-actions">' +
+            '<button type="button" class="csvh-btn sm amber" id="btn-dt-drill-all">⚡ Luyện nhanh TN (' + allMcqCount + ' câu)</button>' +
+            '<button type="button" class="csvh-btn sm" id="btn-dt-reset">↻ Xóa tick</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<div class="csvh-pv-filters">' +
+        '<label class="csvh-pv-toggle-lbl"><input type="checkbox" id="chk-dt-mask"' + (state.deepMaskMode ? " checked" : "") + ' /><span>🧠 Tự kiểm tra (che phân tích &amp; bảng, bấm từng khung để mở)</span></label>' +
+      '</div>' +
+      '<div class="csvh-dt-pills">' + pills + '</div>' +
+      '<div class="csvh-dt-list">' + cardsHtml + '</div>';
+  }
+
   function renderStudyTab() {
     var pills = STUDY.studyChapters.map(function (c) {
       return '<button type="button" class="csvh-pill-btn ' + (state.studyCh === c.id ? "active" : "") + '" data-study-ch="' + c.id + '">Phần ' + c.num + ': ' + esc(c.title.replace(/^\d+\.\s*/, "")) + '</button>';
     }).join("") +
+      '<button type="button" class="csvh-pill-btn ' + (state.studyCh === "deep" ? "active" : "") + '" data-study-ch="deep">⭐ 5 Chuyên đề phân tích sâu</button>' +
       '<button type="button" class="csvh-pill-btn ' + (state.studyCh === "proverbs" ? "active" : "") + '" data-study-ch="proverbs">📜 Kho 50 Tục ngữ – Ca dao</button>' +
       '<button type="button" class="csvh-pill-btn ' + (state.studyCh === "traps" ? "active" : "") + '" data-study-ch="traps">⚠️ Bẫy trắc nghiệm &amp; Mẹo thi</button>' +
       '<button type="button" class="csvh-pill-btn ' + (state.studyCh === "syllabus2026" ? "active" : "") + '" data-study-ch="syllabus2026">📑 Đề cương 2026–2027 (Mới)</button>';
 
     var bodyHtml = "";
-    if (state.studyCh === "proverbs") {
+    if (state.studyCh === "deep") {
+      bodyHtml = renderDeepTopicsView();
+    } else if (state.studyCh === "proverbs") {
       bodyHtml = renderProverbsView();
     } else if (state.studyCh === "traps") {
       bodyHtml = '<article class="csvh-study-article">' +
@@ -1598,6 +1725,8 @@
     if (btnGoMindmaps) btnGoMindmaps.addEventListener("click", function () { state.tab = "mindmaps"; render(); });
     var btnGoProverbs = root.querySelector("#btn-go-proverbs");
     if (btnGoProverbs) btnGoProverbs.addEventListener("click", function () { state.tab = "study"; state.studyCh = "proverbs"; state.proverbSearch = ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    var btnGoDeep = root.querySelector("#btn-go-deep");
+    if (btnGoDeep) btnGoDeep.addEventListener("click", function () { state.tab = "study"; state.studyCh = "deep"; state.deepSel = "all"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 
     // Roadmap 4h events
     root.querySelectorAll("[data-rm-check]").forEach(function (cb) {
@@ -1855,6 +1984,68 @@
       cb.addEventListener("change", function () {
         store.recallDone[cb.getAttribute("data-recall-key")] = cb.checked;
         saveStore();
+      });
+    });
+
+    // Deep Analytical Topics events
+    root.querySelectorAll("[data-dt-sel]").forEach(function (b) {
+      b.addEventListener("click", function () { state.deepSel = b.getAttribute("data-dt-sel") || "all"; render(); });
+    });
+    var chkDtMask = root.querySelector("#chk-dt-mask");
+    if (chkDtMask) chkDtMask.addEventListener("change", function () { state.deepMaskMode = chkDtMask.checked; render(); });
+    root.querySelectorAll("[data-dt-recall]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        if (!store.deepRecallDone) store.deepRecallDone = {};
+        store.deepRecallDone[cb.getAttribute("data-dt-recall")] = cb.checked;
+        saveStore();
+        var prog = document.getElementById("csvh-dt-prog");
+        if (prog && DEEP_TOPICS && Array.isArray(DEEP_TOPICS.topics)) {
+          var tc = 0, dc = 0;
+          DEEP_TOPICS.topics.forEach(function (t) {
+            (t.recallChecks || []).forEach(function (_c, idx) { tc++; if (store.deepRecallDone[t.id + "_" + idx]) dc++; });
+          });
+          prog.textContent = "✓ Đã nắm " + dc + "/" + tc + " ý cốt lõi";
+        }
+      });
+    });
+    var btnDtReset = root.querySelector("#btn-dt-reset");
+    if (btnDtReset) btnDtReset.addEventListener("click", function () { store.deepRecallDone = {}; saveStore(); render(); });
+    var btnDtDrillAll = root.querySelector("#btn-dt-drill-all");
+    if (btnDtDrillAll) btnDtDrillAll.addEventListener("click", function () {
+      if (!DEEP_TOPICS || !Array.isArray(DEEP_TOPICS.topics)) return;
+      var idSet = {};
+      DEEP_TOPICS.topics.forEach(function (t) { (t.mcqIds || []).forEach(function (id) { idSet[id] = true; }); });
+      var pool = BANK.questions.filter(function (q) { return Boolean(idSet[q.id]); });
+      if (pool.length) startBankSession("Luyện nhanh TN 5 Chuyên đề sâu (" + pool.length + " câu)", shuffle(pool), "practice");
+    });
+    root.querySelectorAll("[data-dt-drill]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (!DEEP_TOPICS || !Array.isArray(DEEP_TOPICS.topics)) return;
+        var tid = b.getAttribute("data-dt-drill");
+        var topic = DEEP_TOPICS.topics.find(function (t) { return t.id === tid; });
+        if (!topic || !Array.isArray(topic.mcqIds) || !topic.mcqIds.length) return;
+        var pool = BANK.questions.filter(function (q) { return topic.mcqIds.indexOf(q.id) >= 0; });
+        if (pool.length) startBankSession("TN Chuyên đề " + topic.num + ": " + topic.short, pool, "practice");
+      });
+    });
+    root.querySelectorAll("[data-dt-proverbs]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.tab = "study";
+        state.studyCh = "proverbs";
+        state.proverbGroup = b.getAttribute("data-dt-proverbs") || "all";
+        state.proverbSearch = "";
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+    root.querySelectorAll("[data-dt-essay]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var num = Number(b.getAttribute("data-dt-essay"));
+        state.tab = "essays";
+        state.essayFilter = "all";
+        render();
+        var card = document.getElementById("csvh-essay-card-" + num);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
 
