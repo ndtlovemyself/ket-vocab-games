@@ -18,6 +18,7 @@
     "quiz-ctdl": "CTDL&GT",
     "quiz-triet": "Triết học MLN",
     "quiz-tlgt": "Tâm lý & GT DL",
+    "quiz-tlhdc": "Tâm lý học ĐC",
     "toeic-300": "TOEIC 0–300+",
     "listening-tests": "Listening A1–C2",
     "quiz-ktdl": "Kinh tế Du lịch",

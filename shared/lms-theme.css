@@ -541,6 +541,11 @@ html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.tlgt {
   border-color: rgba(190, 24, 93, 0.35);
   color: #9D174D;
 }
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.tlhdc {
+  background: #E0E7FF;
+  border-color: rgba(67, 56, 202, 0.38);
+  color: #3730A3;
+}
 html[data-lms-editorial="1"]:not([data-theme="dark"]) .vp-btn {
   background: #EEF2F3;
   border-color: var(--line);

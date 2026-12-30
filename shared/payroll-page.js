@@ -37,6 +37,7 @@
     quiz_ctdl: { short: "CTDL&GT", cls: "ctdl" },
     quiz_triet: { short: "Triết học MLN", cls: "triet" },
     quiz_tlgt: { short: "Tâm lý & GT DL", cls: "tlgt" },
+    quiz_tlhdc: { short: "Tâm lý học ĐC", cls: "tlhdc" },
     vip_all_lifetime: { short: "VIP Toàn Web VV", cls: "vip" }
   };
 
