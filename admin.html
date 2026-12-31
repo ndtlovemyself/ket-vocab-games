@@ -55,25 +55,25 @@
         radial-gradient(circle at 86% 88%, rgba(245, 158, 11, 0.14), transparent 40%);
       padding: 1.25rem 1rem 4rem;
     }
-    .wrap { max-width: 1260px; margin: 0 auto; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
 
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 1rem; flex-wrap: wrap;
-      padding: 1rem 1.25rem; border-radius: 18px;
+      gap: 0.75rem; flex-wrap: wrap;
+      padding: 0.72rem 1rem; border-radius: 14px;
       background: var(--panel); border: 1px solid var(--border);
-      margin-bottom: 1.2rem;
+      margin-bottom: 0.75rem;
     }
-    .brand-row { display: flex; align-items: center; gap: 0.85rem; }
+    .brand-row { display: flex; align-items: center; gap: 0.7rem; min-width: 0; }
     .brand-ico {
-      width: 44px; height: 44px; border-radius: 13px;
+      width: 38px; height: 38px; border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
       background: linear-gradient(135deg, #0EA5E9, #F59E0B);
-      font-size: 1.35rem; flex-shrink: 0;
+      font-size: 1.15rem; flex-shrink: 0;
     }
-    .brand-title { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 1.7rem; letter-spacing: 0.4px; line-height: 1; }
-    .brand-sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
-    .top-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .brand-title { font-family: "Barlow Condensed", "Be Vietnam Pro", sans-serif; font-size: 1.4rem; letter-spacing: 0.3px; line-height: 1.05; }
+    .brand-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 0.42rem; flex-wrap: wrap; }
     .top-nav-menu { position: relative; display: inline-block; }
     .top-nav-menu > summary { list-style: none; cursor: pointer; user-select: none; }
     .top-nav-menu > summary::-webkit-details-marker { display: none; }
@@ -111,7 +111,7 @@
 
     .panel {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 1.3rem; margin-bottom: 1.2rem;
+      border-radius: 15px; padding: 1rem 1.1rem; margin-bottom: 0.9rem;
     }
     .banner {
       display: flex; align-items: center; justify-content: space-between; gap: 0.85rem; flex-wrap: wrap;
@@ -137,11 +137,14 @@
     .rules-pre {
       background: #070C18; border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 12px;
       padding: 0.9rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.74rem; line-height: 1.5; color: #CBD5E1; overflow-x: auto; margin-top: 0.6rem;
+      font-size: 0.74rem; line-height: 1.5; color: #CBD5E1; overflow: auto; max-height: 360px; margin-top: 0.6rem;
     }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin-bottom: 1.2rem; }
-    .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 1.1rem 1.2rem; position: relative; overflow: hidden; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-bottom: 0.9rem; }
+    .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1.05rem; position: relative; overflow: hidden; }
+    .kpi-card[data-kpi-jump] { cursor: pointer; transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
+    .kpi-card[data-kpi-jump]:hover { transform: translateY(-2px); border-color: rgba(56, 189, 248, 0.55); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); }
+    .kpi-card[data-kpi-jump]:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
     .kpi-card::after { content: ""; position: absolute; inset: 0 auto auto 0; width: 100%; height: 3px; background: var(--accent, var(--sky)); }
     .kpi-card.amber { --accent: var(--amber); }
     .kpi-card.green { --accent: var(--green); }
@@ -186,11 +189,11 @@
     }
     .input:focus { border-color: var(--sky); }
     .input.search { flex: 1; min-width: 220px; }
-    textarea.input { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.76rem; line-height: 1.45; min-height: 170px; width: 100%; resize: vertical; }
+    textarea.input { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.76rem; line-height: 1.45; min-height: 112px; width: 100%; resize: vertical; }
 
     .tbl-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; min-width: 820px; font-size: 0.8rem; }
-    th, td { padding: 0.68rem 0.75rem; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.14); vertical-align: middle; }
+    th, td { padding: 0.56rem 0.65rem; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.14); vertical-align: middle; }
     th { background: rgba(15, 23, 42, 0.92); color: #CBD5E1; font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
     th[data-sort] { cursor: pointer; user-select: none; }
     th[data-sort]:hover { color: #38BDF8; }
@@ -246,8 +249,64 @@
     .badge.personal { background: rgba(20,184,166,0.24); border: 1px solid rgba(45,212,191,0.62); color: #99F6E4; }
     .badge.combo { background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.55); color: #FECACA; }
     .badge.ref-tag { background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.45); color: #7DD3FC; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.64rem; }
-    .ref-scopes { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; padding: 0.45rem 0; }
-    .ref-scopes label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: #CBD5E1; cursor: pointer; }
+    .ref-scopes { display: flex; flex-wrap: wrap; gap: 0.42rem; align-items: center; padding: 0.35rem 0; }
+    .ref-scopes label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.74rem; font-weight: 600; color: #CBD5E1; cursor: pointer; padding: 0.25rem 0.58rem; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.24); background: rgba(15, 23, 42, 0.45); transition: border-color 0.14s ease, background 0.14s ease; }
+    .ref-scopes label:hover { border-color: rgba(56, 189, 248, 0.5); }
+    .ref-scopes label:has(input:checked) { background: rgba(14, 165, 233, 0.18); border-color: rgba(56, 189, 248, 0.55); color: #E0F2FE; }
+    .pp-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.65rem; }
+    .admin-nav-bar {
+      position: sticky; top: 8px; z-index: 45;
+      display: flex; align-items: center; gap: 0.34rem;
+      overflow-x: auto; scrollbar-width: thin;
+      padding: 0.4rem; margin-bottom: 0.9rem; border-radius: 14px;
+      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+    .admin-tab-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      flex-shrink: 0; white-space: nowrap;
+      padding: 0.44rem 0.78rem; border-radius: 10px;
+      border: 1px solid transparent; background: transparent; color: #CBD5E1;
+      font-family: inherit; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .admin-tab-btn:hover { background: rgba(51, 65, 85, 0.65); color: #F8FAFC; }
+    .admin-tab-btn.active { background: linear-gradient(180deg, #0EA5E9, #0284C7); border-color: rgba(125, 211, 252, 0.55); color: #FFFFFF; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28); }
+    .admin-tab-btn.admin-tab-all { margin-left: auto; border-color: rgba(148, 163, 184, 0.24); }
+    .admin-tab-btn.admin-tab-all.active { background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.65); color: #FDE68A; box-shadow: none; }
+    .tab-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 19px; height: 19px; padding: 0 6px; border-radius: 999px;
+      font-size: 0.67rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+      background: rgba(148, 163, 184, 0.24); color: #E2E8F0;
+    }
+    .tab-badge.alert { background: #EF4444; color: #FFFFFF; }
+    .admin-tab-btn.active .tab-badge:not(.alert) { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; }
+    .admin-tab-hidden { display: none !important; }
+    .pay-filter-bar { display: flex; align-items: center; gap: 0.42rem; flex-wrap: wrap; margin-bottom: 0.72rem; }
+    .pay-pill {
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+      padding: 0.34rem 0.72rem; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(15, 23, 42, 0.55); color: #CBD5E1;
+      font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .pay-pill:hover { border-color: rgba(56, 189, 248, 0.55); color: #F8FAFC; }
+    .pay-pill.active { background: rgba(14, 165, 233, 0.22); border-color: rgba(56, 189, 248, 0.65); color: #BAE6FD; }
+    #pay-search { flex: 1; min-width: 200px; padding: 0.38rem 0.72rem; font-size: 0.79rem; }
+    .manual-grant-box {
+      margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.46); border: 1px dashed rgba(148, 163, 184, 0.32);
+    }
+    .manual-grant-lbl { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.45rem; }
+    .system-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .system-info-card {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.9rem 1rem; font-size: 0.8rem; line-height: 1.5; color: #CBD5E1;
+      display: flex; flex-direction: column; gap: 0.55rem; justify-content: space-between;
+    }
+    .system-info-card strong { color: var(--text); font-size: 0.86rem; }
     .ref-form-grid { display: grid; grid-template-columns: 1.2fr 1.1fr 0.7fr 1.2fr; gap: 0.65rem; margin-bottom: 0.65rem; }
     .ctv-form-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.65fr) auto; gap: 0.65rem; align-items: end; margin-bottom: 0.8rem; }
     .ctv-form-grid .field, .ctv-form-grid .input { min-width: 0; max-width: 100%; width: 100%; }
@@ -320,20 +379,45 @@
     html[data-lms-editorial="1"][data-theme="light"] .price-diff.up { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
     html[data-lms-editorial="1"][data-theme="light"] .price-diff.down { background: #DCFCE7; color: #166534; border-color: #22C55E; }
     html[data-lms-editorial="1"][data-theme="light"] .price-short-lbl { color: #52605E; }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-nav-bar {
+      background: rgba(255, 253, 248, 0.94); border-color: var(--line, #D7D2C5);
+      box-shadow: 0 8px 22px rgba(0, 70, 70, 0.08);
+    }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn { color: #364543; }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn:hover { background: #EFECE4; color: #004646; }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.active { background: #004646; border-color: #004646; color: #FFFFFF; box-shadow: 0 4px 12px rgba(0, 70, 70, 0.18); }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.admin-tab-all { border-color: #D7D2C5; }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.admin-tab-all.active { background: #FEF3C7; border-color: #D97706; color: #92400E; }
+    html[data-lms-editorial="1"][data-theme="light"] .tab-badge:not(.alert) { background: #E5E1D6; color: #263331; }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.active .tab-badge:not(.alert) { background: rgba(255, 255, 255, 0.24); color: #FFFFFF; }
+    html[data-lms-editorial="1"][data-theme="light"] .pay-pill { background: #F5F2EA; border-color: #D7D2C5; color: #364543; }
+    html[data-lms-editorial="1"][data-theme="light"] .pay-pill:hover { border-color: #0A7D74; color: #004646; }
+    html[data-lms-editorial="1"][data-theme="light"] .pay-pill.active { background: #004646; border-color: #004646; color: #FFFFFF; }
+    html[data-lms-editorial="1"][data-theme="light"] .manual-grant-box { background: #F7F4EC; border-color: #CFC8B8; }
+    html[data-lms-editorial="1"][data-theme="light"] .ref-scopes label { background: #F5F2EA; border-color: #D7D2C5; color: #364543; }
+    html[data-lms-editorial="1"][data-theme="light"] .ref-scopes label:has(input:checked) { background: #E0F2F1; border-color: #0A7D74; color: #004646; }
+    html[data-lms-editorial="1"][data-theme="light"] .system-info-card { background: var(--surface-soft, #F7F4EC); border-color: var(--line, #D7D2C5); color: #364543; }
+    html[data-lms-editorial="1"][data-theme="light"] .kpi-card[data-kpi-jump]:hover { border-color: var(--mint, #0A7D74); box-shadow: 0 8px 20px rgba(0, 70, 70, 0.1); }
     @media (max-width: 1024px) {
       .kpi-grid, .rev-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .rev-split-grid { grid-template-columns: minmax(0, 1fr); }
+      .rev-split-grid, .system-quick-grid { grid-template-columns: minmax(0, 1fr); }
+      .pp-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .detail-grid { grid-template-columns: repeat(2, 1fr); }
       .qr-admin-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .topbar { padding: 0.8rem 0.9rem; gap: 0.65rem; }
-      .brand-ico { width: 36px; height: 36px; font-size: 1.1rem; border-radius: 10px; }
-      .brand-title { font-size: 1.15rem; line-height: 1.15; }
-      .brand-sub { font-size: 0.72rem; }
-      .top-actions { gap: 0.38rem; }
-      .top-actions .btn { padding: 0.42rem 0.68rem; font-size: 0.74rem; }
-      .kpi-grid, .rev-kpi-grid, .form-grid, .detail-grid, .nf-grid { grid-template-columns: minmax(0, 1fr); }
+      body { padding: 0.7rem 0.65rem 3rem; }
+      .topbar { padding: 0.65rem 0.8rem; gap: 0.55rem; }
+      .brand-ico { width: 34px; height: 34px; font-size: 1.05rem; border-radius: 9px; }
+      .brand-title { font-size: 1.12rem; line-height: 1.12; }
+      .brand-sub { font-size: 0.7rem; }
+      .top-actions { gap: 0.34rem; }
+      .top-actions .btn { padding: 0.38rem 0.6rem; font-size: 0.72rem; }
+      .admin-nav-bar { top: 4px; padding: 0.32rem; gap: 0.28rem; margin-bottom: 0.72rem; }
+      .admin-tab-btn { font-size: 0.74rem; padding: 0.38rem 0.62rem; }
+      .admin-tab-btn.admin-tab-all { margin-left: 0; }
+      .pay-filter-bar #pay-search { min-width: 100%; flex-basis: 100%; }
+      .kpi-grid, .rev-kpi-grid, .form-grid, .pp-form-grid, .detail-grid, .nf-grid { grid-template-columns: minmax(0, 1fr); }
       .rev-chart-wrap { gap: 4px; height: 150px; }
       .rev-bar-val { font-size: 0.58rem; }
       .rev-bar-lbl { font-size: 0.6rem; }
@@ -348,14 +432,14 @@
       <div class="brand-row">
         <div class="brand-ico" aria-hidden="true">📊</div>
         <div>
-          <div class="brand-title">LMS Của NDT · QUẢN TRỊ &amp; DUYỆT ĐƠN VIP</div>
+          <div class="brand-title">LMS Của NDT · Admin</div>
           <div class="brand-sub" id="hdr-sub">Đang kiểm tra kết nối Firebase...</div>
         </div>
       </div>
       <div class="top-actions">
-        <a class="btn" href="./index.html">← LMS Của NDT</a>
+        <a class="btn" href="./index.html">← Trang chủ</a>
         <details class="top-nav-menu">
-          <summary class="btn">📚 13 học phần ▾</summary>
+          <summary class="btn">📚 15 học phần ▾</summary>
           <div class="top-nav-pop" role="menu">
             <a class="btn xs" href="./quiz-co-so-van-hoa/">🏛️ Cơ sở VH VN</a>
             <a class="btn xs" href="./toeic-300/">🎯 TOEIC 0–300+</a>
@@ -374,10 +458,10 @@
             <a class="btn xs" href="./study-planner/">🗓 Lộ trình đề cương</a>
           </div>
         </details>
-        <a class="btn" href="./ctv.html">🤝 Trang CTV</a>
-        <a class="btn amber" href="./payroll.html">💸 Tổng lương CTV</a>
+        <a class="btn" href="./ctv.html">🤝 CTV</a>
+        <a class="btn amber" href="./payroll.html">💸 Lương CTV</a>
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
-        <button type="button" class="btn hidden" id="btn-show-rules">🔐 Firestore Rules</button>
+        <button type="button" class="btn hidden" id="btn-show-rules">🔐 Rules</button>
         <button type="button" class="btn hidden" id="btn-refresh">↻ Làm mới</button>
         <button type="button" class="btn green auto-rf hidden" id="btn-auto-refresh" aria-pressed="true" title="Tự động làm mới dữ liệu mỗi 2 phút (bấm để bật/tắt)">⏱ Tự làm mới: 02:00</button>
         <button type="button" class="btn green hidden" id="btn-export-csv">⬇ Xuất CSV</button>
@@ -1046,33 +1130,103 @@ service cloud.firestore {
         <button type="button" class="btn" id="btn-close-demo">Ẩn dữ liệu mẫu</button>
       </div>
 
+      <nav id="admin-nav-tabs" class="admin-nav-bar" role="tablist" aria-label="Phân khu quản trị">
+        <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="ops" aria-selected="false">💳 Đơn &amp; Thu <span class="tab-badge alert hidden" id="tab-badge-ops">0</span></button>
+        <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="vip" aria-selected="false">👥 Học viên &amp; VIP <span class="tab-badge alert hidden" id="tab-badge-vip">0</span></button>
+        <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="pricing" aria-selected="false">🏷 Giá &amp; Mã <span class="tab-badge hidden" id="tab-badge-pricing">0</span></button>
+        <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="ctv" aria-selected="false">🤝 CTV &amp; Lương <span class="tab-badge hidden" id="tab-badge-ctv">0</span></button>
+        <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="content" aria-selected="false">🔒 Bài &amp; Đề <span class="tab-badge alert hidden" id="tab-badge-content">0</span></button>
+        <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="system" aria-selected="false">⚙ Hệ thống</button>
+        <button type="button" class="admin-tab-btn admin-tab-all" role="tab" data-admin-nav-tab="all" aria-selected="false">⊞ Tất cả</button>
+      </nav>
+
       <!-- KPIs -->
-      <section class="kpi-grid" aria-label="Chỉ số tổng quan">
-        <article class="kpi-card">
+      <section class="kpi-grid" data-admin-tab="ops" aria-label="Chỉ số tổng quan">
+        <article class="kpi-card" data-kpi-jump="vip" role="button" tabindex="0" title="Mở tab Học viên & VIP">
           <div class="kpi-lbl">Tổng lượt truy cập</div>
           <div class="kpi-val" id="kpi-total-visits">0</div>
           <div class="kpi-sub">Trình duyệt duy nhất: <strong id="kpi-unique-browsers">0</strong></div>
           <div class="page-chips" id="kpi-page-chips"></div>
         </article>
-        <article class="kpi-card amber">
+        <article class="kpi-card amber" data-kpi-jump="vip" role="button" tabindex="0" title="Xem biểu đồ truy cập 14 ngày">
           <div class="kpi-lbl">Lượt truy cập hôm nay</div>
           <div class="kpi-val" id="kpi-today-visits">0</div>
           <div class="kpi-sub" id="kpi-today-date">Ngày --</div>
         </article>
-        <article class="kpi-card green">
-          <div class="kpi-lbl">Học viên &amp; VIP 20k</div>
+        <article class="kpi-card green" data-kpi-jump="vip" role="button" tabindex="0" title="Mở danh sách Học viên & VIP">
+          <div class="kpi-lbl">Học viên &amp; VIP</div>
           <div class="kpi-val" id="kpi-learners">0</div>
-          <div class="kpi-sub" id="kpi-active-sub">Hoạt động 7 ngày: 0 · VIP: 0</div>
+          <div class="kpi-sub" id="kpi-active-sub">Hoạt động 7 ngày: 0 · Đã mở VIP: 0 · VIP tháng:0</div>
         </article>
-        <article class="kpi-card purple">
-          <div class="kpi-lbl">Yêu cầu duyệt MoMo</div>
+        <article class="kpi-card purple" data-kpi-jump="ops-pending" role="button" tabindex="0" title="Lọc nhanh các đơn đang chờ duyệt">
+          <div class="kpi-lbl">Đơn MoMo chờ duyệt</div>
           <div class="kpi-val" id="kpi-pending-pay">0</div>
           <div class="kpi-sub" id="kpi-avg-sub">TB từ thuộc: 0 (0%)</div>
         </article>
       </section>
 
+      <!-- PAYMENT APPROVALS -->
+      <section class="panel" id="payments-section" data-admin-tab="ops" aria-label="Duyệt thanh toán MoMo">
+        <div class="sec-head">
+          <h2>💳 Duyệt thanh toán MoMo</h2>
+          <small id="pay-count-lbl">0 yêu cầu</small>
+        </div>
+        <div class="pay-filter-bar" role="group" aria-label="Lọc trạng thái đơn">
+          <button type="button" class="pay-pill active" data-pay-filter="all" aria-pressed="true">Tất cả (<span id="pf-cnt-all">0</span>)</button>
+          <button type="button" class="pay-pill" data-pay-filter="pending" aria-pressed="false">Chờ duyệt (<span id="pf-cnt-pending">0</span>)</button>
+          <button type="button" class="pay-pill" data-pay-filter="approved" aria-pressed="false">Đã duyệt (<span id="pf-cnt-approved">0</span>)</button>
+          <button type="button" class="pay-pill" data-pay-filter="rejected" aria-pressed="false">Từ chối (<span id="pf-cnt-rejected">0</span>)</button>
+          <input type="search" id="pay-search" class="input" placeholder="Tìm học viên, Gmail, mã CK, gói, mã CTV..." aria-label="Tìm đơn thanh toán" />
+        </div>
+        <div id="pay-msg" class="banner hidden"></div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Học viên</th>
+                <th>Gói mở khóa</th>
+                <th>Mã CK</th>
+                <th>Số tiền</th>
+                <th>Ghi chú</th>
+                <th>Minh chứng CK</th>
+                <th>Trạng thái</th>
+                <th>Thao tác 1 click</th>
+              </tr>
+            </thead>
+            <tbody id="pay-tbody"></tbody>
+          </table>
+        </div>
+        <div class="manual-grant-box">
+          <div class="manual-grant-lbl">👑 Cấp quyền thủ công nhanh</div>
+          <div class="tbl-tools" style="margin-bottom:0;">
+            <input type="text" id="manual-vip-input" class="input search" placeholder="Nhập Gmail hoặc UID học viên..." />
+            <select id="manual-vip-plan" class="input" aria-label="Chọn gói mở khóa">
+              <option value="listening_vip">🎧 Listening VIP (20k)</option>
+              <option value="quiz_ktdl">📘 Kinh tế DL (10k)</option>
+              <option value="quiz_dldl">🗺 Địa lý DL (10k)</option>
+              <option value="quiz_tourism_combo">🔥 Combo 2 môn DL (15k)</option>
+              <option value="speaking_ta12">🗣 Speaking TA 1–2 (10k)</option>
+              <option value="speaking_ta34">🎙 Speaking TA 3–4 (10k)</option>
+              <option value="speaking_ta_combo">🔥 Combo Speaking 1–4 (15k)</option>
+              <option value="quiz_csvh">🏛️ Cơ sở VH VN (35k)</option>
+              <option value="toeic_300">🎯 TOEIC 0–300+ (60k)</option>
+              <option value="quiz_qth">📊 Quản trị học (25k)</option>
+              <option value="quiz_ktcb">📑 Kiểm toán CB (30k)</option>
+              <option value="quiz_ctdl">💻 CTDL&amp;GT (20k)</option>
+              <option value="quiz_triet">📕 Triết học MLN (20k)</option>
+              <option value="quiz_tlgt">🎭 Tâm lý &amp; GT DL (25k)</option>
+              <option value="quiz_tlhdc">🧠 Tâm lý học ĐC (25k)</option>
+              <option value="study_planner">🗓 Tự tạo lộ trình (50k)</option>
+              <option value="personal_hub">🔒 Bài cá nhân hóa (50k)</option>
+              <option value="vip_all_lifetime">👑 VIP Toàn Web Vĩnh Viễn (Tự mở cả môn mới)</option>
+            </select>
+            <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
+          </div>
+        </div>
+      </section>
+
       <!-- TOTAL & MONTHLY REVENUE -->
-      <section class="panel" id="revenue-section" aria-label="Tổng doanh thu và thống kê theo tháng">
+      <section class="panel" id="revenue-section" data-admin-tab="ops" aria-label="Tổng doanh thu và thống kê theo tháng">
         <div class="sec-head">
           <h2>💰 Tổng Doanh Thu &amp; Thống Kê Theo Tháng</h2>
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;min-width:0;">
@@ -1125,58 +1279,8 @@ service cloud.firestore {
         </div>
       </section>
 
-      <!-- PAYMENT APPROVALS -->
-      <section class="panel" id="payments-section" aria-label="Duyệt thanh toán MoMo">
-        <div class="sec-head">
-          <h2>💳 Duyệt thanh toán (TOEIC 60k · CSVH 35k · KTCB 30k · QTH 25k · Tâm lý GT 25k · CTDL&amp;GT 20k · Triết 20k · Listening 20k · Du lịch &amp; Speaking 10k / Combo 15k)</h2>
-          <small id="pay-count-lbl">0 yêu cầu</small>
-        </div>
-        <div id="pay-msg" class="banner hidden"></div>
-        <div class="tbl-scroll" style="margin-bottom:0.85rem;">
-          <table>
-            <thead>
-              <tr>
-                <th>Học viên</th>
-                <th>Gói mở khóa</th>
-                <th>Mã CK</th>
-                <th>Số tiền</th>
-                <th>Ghi chú</th>
-                <th>Minh chứng CK</th>
-                <th>Trạng thái</th>
-                <th>Thao tác 1 click</th>
-              </tr>
-            </thead>
-            <tbody id="pay-tbody"></tbody>
-          </table>
-        </div>
-        <div class="tbl-tools" style="margin-bottom:0;">
-          <input type="text" id="manual-vip-input" class="input search" placeholder="Cấp quyền thủ công: nhập Gmail hoặc UID học viên..." />
-          <select id="manual-vip-plan" class="input" aria-label="Chọn gói mở khóa">
-            <option value="listening_vip">🎧 Listening VIP (20k)</option>
-            <option value="quiz_ktdl">📘 Kinh tế DL (10k)</option>
-            <option value="quiz_dldl">🗺 Địa lý DL (10k)</option>
-            <option value="quiz_tourism_combo">🔥 Combo 2 môn DL (15k)</option>
-            <option value="speaking_ta12">🗣 Speaking TA 1–2 (10k)</option>
-            <option value="speaking_ta34">🎙 Speaking TA 3–4 (10k)</option>
-            <option value="speaking_ta_combo">🔥 Combo Speaking 1–4 (15k)</option>
-            <option value="quiz_csvh">🏛️ Cơ sở VH VN (35k)</option>
-            <option value="toeic_300">🎯 TOEIC 0–300+ (60k)</option>
-            <option value="quiz_qth">📊 Quản trị học (25k)</option>
-            <option value="quiz_ktcb">📑 Kiểm toán CB (30k)</option>
-            <option value="quiz_ctdl">💻 CTDL&amp;GT (20k)</option>
-            <option value="quiz_triet">📕 Triết học MLN (20k)</option>
-            <option value="quiz_tlgt">🎭 Tâm lý &amp; GT DL (25k)</option>
-            <option value="quiz_tlhdc">🧠 Tâm lý học ĐC (25k)</option>
-            <option value="study_planner">🗓 Tự tạo lộ trình (50k)</option>
-            <option value="personal_hub">🔒 Bài cá nhân hóa (50k)</option>
-            <option value="vip_all_lifetime">👑 VIP Toàn Web Vĩnh Viễn (Tự mở cả môn mới)</option>
-          </select>
-          <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
-        </div>
-      </section>
-
       <!-- BULK MONTHLY GMAIL VIP -->
-      <section class="panel" id="monthly-vip-section" aria-label="Duyệt VIP Full hàng loạt theo Gmail">
+      <section class="panel" id="monthly-vip-section" data-admin-tab="vip" aria-label="Duyệt VIP Full hàng loạt theo Gmail">
         <div class="sec-head">
           <h2>📅 Duyệt VIP Full hàng loạt theo Gmail (1 Tháng / Vĩnh Viễn · Tự mở cả môn mới)</h2>
           <small id="mv-count-lbl">0 đang hiệu lực · 0 hết hạn</small>
@@ -1228,13 +1332,14 @@ service cloud.firestore {
       </section>
 
       <!-- DYNAMIC COURSE PRICING MANAGER -->
-      <section class="panel" id="course-prices-section" aria-label="Quản lý giá tiền các môn học và combo">
+      <section class="panel" id="course-prices-section" data-admin-tab="pricing" aria-label="Quản lý giá tiền các môn học và combo">
         <div class="sec-head">
           <div>
             <h2>🏷️ Quản lý Giá Tiền Các Môn &amp; Gói Combo</h2>
             <small id="prices-summary-lbl">17 gói · đồng bộ toàn hệ thống</small>
           </div>
-          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <input type="search" id="prices-search" class="input" placeholder="Tìm môn / gói..." aria-label="Tìm môn hoặc gói" style="min-width:165px;max-width:220px;padding:0.36rem 0.68rem;font-size:0.78rem;" />
             <button type="button" class="btn xs" id="btn-reset-prices">↺ Giá mặc định</button>
             <button type="button" class="btn primary" id="btn-save-prices">💾 Lưu tất cả giá mới</button>
           </div>
@@ -1259,7 +1364,7 @@ service cloud.firestore {
       </section>
 
       <!-- VIETQR CONFIG (MOMO ONLY) -->
-      <section class="panel" id="vietqr-section" aria-label="Cấu hình Ví MoMo nhận tiền học viên">
+      <section class="panel" id="vietqr-section" data-admin-tab="pricing" aria-label="Cấu hình Ví MoMo nhận tiền học viên">
         <div class="sec-head">
           <h2>📱 Cấu hình Ví MoMo nhận tiền học viên</h2>
           <small>Học viên trên toàn bộ 12 môn học có trả phí chỉ thanh toán qua mã QR Ví MoMo này</small>
@@ -1301,7 +1406,7 @@ service cloud.firestore {
       </section>
 
       <!-- REFERRAL CODES MANAGEMENT -->
-      <section class="panel" id="referral-section" aria-label="Quản lý mã giới thiệu">
+      <section class="panel" id="referral-section" data-admin-tab="pricing" aria-label="Quản lý mã giới thiệu">
         <div class="sec-head">
           <h2>🎟 Quản lý Mã Giới Thiệu (Referral / Ưu đãi)</h2>
           <small id="ref-count-lbl">0 mã</small>
@@ -1368,7 +1473,7 @@ service cloud.firestore {
       </section>
 
       <!-- CTV STAFF MANAGEMENT -->
-      <section class="panel" id="ctv-staff-section" aria-label="Quản lý Cộng tác viên">
+      <section class="panel" id="ctv-staff-section" data-admin-tab="ctv" aria-label="Quản lý Cộng tác viên">
         <div class="sec-head">
           <h2>🤝 Quản lý Cộng tác viên (Trang riêng <code>ctv.html</code>)</h2>
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
@@ -1417,7 +1522,7 @@ service cloud.firestore {
       </section>
 
       <!-- CTV COMMISSION & PAYROLL SETTLEMENT -->
-      <section class="panel" id="ctv-commission-section" aria-label="Hoa hồng CTV theo % từng CTV và tất toán lương">
+      <section class="panel" id="ctv-commission-section" data-admin-tab="ctv" aria-label="Hoa hồng CTV theo % từng CTV và tất toán lương">
         <div class="sec-head">
           <h2>💸 Hoa Hồng CTV (Theo % Từng CTV) &amp; Tất Toán Lương</h2>
           <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;min-width:0;">
@@ -1489,7 +1594,7 @@ service cloud.firestore {
       </section>
 
       <!-- EMAIL ORDER NOTIFICATIONS (ADMIN + CTV · 0đ) -->
-      <section class="panel" id="email-notify-section" aria-label="Thông báo Gmail khi có đơn mới">
+      <section class="panel" id="email-notify-section" data-admin-tab="system" aria-label="Thông báo Gmail khi có đơn mới">
         <div class="sec-head">
           <h2>📧 Thông báo Gmail tự động (Admin + CTV · 0đ)</h2>
           <span class="badge free" id="nf-status-badge">⚪ Chưa bật</span>
@@ -1545,7 +1650,7 @@ service cloud.firestore {
       </section>
 
       <!-- 14-DAY CHART -->
-      <section class="panel" aria-label="Biểu đồ 14 ngày gần nhất">
+      <section class="panel" id="visits-chart-section" data-admin-tab="vip" aria-label="Biểu đồ 14 ngày gần nhất">
         <div class="sec-head">
           <h2>📈 Lượt truy cập 14 ngày gần nhất</h2>
           <small id="chart-total-14">Tổng 14 ngày: 0 lượt</small>
@@ -1554,7 +1659,7 @@ service cloud.firestore {
       </section>
 
       <!-- 3 PUBLIC LEADERBOARDS MANAGEMENT -->
-      <section class="panel" id="leaderboard-admin-section" aria-label="Quản lý 3 Bảng Xếp Hạng Theo Tháng">
+      <section class="panel" id="leaderboard-admin-section" data-admin-tab="vip" aria-label="Quản lý 3 Bảng Xếp Hạng Theo Tháng">
         <div class="sec-head">
           <h2>🏆 Quản lý 3 Bảng Xếp Hạng Theo Tháng (Top 1 Free VV · Ngủ Đông · Chụp/Quay Màn Hình)</h2>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
@@ -1606,7 +1711,7 @@ service cloud.firestore {
       </section>
 
       <!-- LEARNERS TABLE -->
-      <section class="panel" aria-label="Danh sách học viên Google">
+      <section class="panel" id="learners-section" data-admin-tab="vip" aria-label="Danh sách học viên Google">
         <div class="sec-head">
           <h2>👥 Quản lý học viên Google &amp; Quyền VIP Listening</h2>
           <small id="learner-count-lbl">0 học viên</small>
@@ -1641,7 +1746,7 @@ service cloud.firestore {
       </section>
 
       <!-- PERSONAL STUDY PACKS MANAGER -->
-      <section class="panel" id="personal-packs-section" aria-label="Quản lý Bài Ôn Cá Nhân Hóa độc quyền">
+      <section class="panel" id="personal-packs-section" data-admin-tab="content" aria-label="Quản lý Bài Ôn Cá Nhân Hóa độc quyền">
         <div class="sec-head">
           <h2>🔒 Bài Ôn Cá Nhân Hóa (Độc quyền theo Gmail/UID)</h2>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
@@ -1670,7 +1775,7 @@ service cloud.firestore {
         </div>
         <div class="rev-sub-title" style="margin-bottom:0.4rem;">✨ Tạo / Sửa Bài Ôn Cá Nhân (chỉ duy nhất Gmail chủ sở hữu &amp; Admin được vào)</div>
         <input type="hidden" id="pp-linked-req-id" value="" />
-        <div class="form-grid" style="margin-bottom:0.65rem;">
+        <div class="pp-form-grid">
           <div class="field">
             <label for="pp-id">Mã bài (slug: a-z, 0-9, -, _)</label>
             <input type="text" id="pp-id" class="input" maxlength="64" placeholder="VD: minhanh-triet-2026" />
@@ -1726,7 +1831,7 @@ service cloud.firestore {
       </section>
 
       <!-- CUSTOM LISTENING TESTS IMPORTER -->
-      <section class="panel" id="custom-tests-section" aria-label="Nạp đề nghe / MP3 riêng">
+      <section class="panel" id="custom-tests-section" data-admin-tab="content" aria-label="Nạp đề nghe / MP3 riêng">
         <div class="sec-head">
           <h2>🎧 Nạp đề nghe / MP3 riêng (Admin bổ sung ngoài 30 đề gốc)</h2>
           <button type="button" class="btn xs" id="btn-fill-sample-json">📋 Điền JSON mẫu</button>
@@ -1738,6 +1843,36 @@ service cloud.firestore {
         </div>
         <button type="button" class="btn primary" id="btn-save-custom-test">➕ Kiểm tra &amp; Lưu đề riêng lên Firestore</button>
         <div class="custom-list" id="custom-tests-list"></div>
+      </section>
+
+      <!-- SYSTEM & RULES QUICK CARD -->
+      <section class="panel" id="system-rules-card" data-admin-tab="system" aria-label="Quy tắc Firestore và cấu hình hệ thống">
+        <div class="sec-head">
+          <h2>🔐 Firestore Rules &amp; Cấu hình bảo mật</h2>
+          <small>Tiện ích dành cho Admin tổng</small>
+        </div>
+        <div class="system-quick-grid">
+          <div class="system-info-card">
+            <div>
+              <strong>Firestore Security Rules</strong>
+              <p style="margin-top:4px;">Mở khung hướng dẫn 5 bước, copy bản Rules mới nhất để Publish khi cập nhật phân quyền hoặc môn học mới.</p>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button type="button" class="btn primary xs" id="btn-sys-open-rules">🔐 Mở Firestore Rules</button>
+              <a class="btn xs" href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">↗ Firebase Console</a>
+            </div>
+          </div>
+          <div class="system-info-card">
+            <div>
+              <strong>Lưu ý cấu hình Firebase &amp; Apps Script</strong>
+              <p style="margin-top:4px;">File <code>shared/firebase-config.js</code> đang kết nối dự án thật — giữ nguyên không ghi đè. Sau khi sửa <code>Code.gs</code>, luôn bấm <em>Triển khai → Phiên bản mới</em>.</p>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <a class="btn xs" href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer">↗ Google Apps Script</a>
+              <a class="btn xs" href="./payroll.html">💸 Tổng lương CTV</a>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -1786,6 +1921,6 @@ service cloud.firestore {
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
   <script src="./shared/order-notify.js?v=20261231h1"></script>
-  <script src="./shared/admin-page.js?v=20261231h1"></script>
+  <script src="./shared/admin-page.js?v=20261231u1"></script>
 </body>
 </html>

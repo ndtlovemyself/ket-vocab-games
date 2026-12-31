@@ -184,9 +184,128 @@
         personalRequests: [],
         customTests: [],
         expandedUid: null,
+        activeTab: null,
+        payFilter: "all",
+        paySearch: "",
+        pricesSearch: "",
         sortKey: "uniqueMastered",
         sortDir: "desc"
       };
+
+      var VALID_ADMIN_TABS = ["ops", "vip", "pricing", "ctv", "content", "system", "all"];
+      var ADMIN_TAB_KEY = "lms_admin_tab_v1";
+
+      function normalizeSearchText(str) {
+        return String(str || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .trim();
+      }
+
+      function setTabBadgeCount(tabKey, count) {
+        var el = $("tab-badge-" + tabKey);
+        if (!el) return;
+        var n = Math.max(0, Number(count) || 0);
+        el.textContent = n > 99 ? "99+" : String(n);
+        el.classList.toggle("hidden", n <= 0);
+      }
+
+      function countChangedCoursePrices() {
+        var cp = window.LMSCoursePrices;
+        if (!cp) return 0;
+        var cat = cp.getCatalog();
+        var changed = 0;
+        cat.forEach(function (it) {
+          var inp = document.querySelector('[data-price-input="' + it.key + '"]');
+          var v = inp ? cp.normalizePrice(inp.value) : getCoursePrice(it.key);
+          if (v !== null && v !== it.defaultPrice) changed++;
+        });
+        return changed;
+      }
+
+      function updateTabBadges() {
+        var pendingPay = (state.paymentRequests || []).filter(function (r) { return r.status === "pending"; }).length;
+        setTabBadgeCount("ops", pendingPay);
+
+        var lbRows = computeAdminLeaderboardRows();
+        var curYm = (window.KETAuth && window.KETAuth.getCurrentMonthKey) ? window.KETAuth.getCurrentMonthKey() : revMonthKeyFromMs(Date.now());
+        var lbPeriod = state.lbMonth || curYm;
+        var capAlerts = lbRows.filter(function (r) { return lbMetricsForPeriod(r, lbPeriod).captures > 0; }).length;
+        setTabBadgeCount("vip", capAlerts);
+
+        setTabBadgeCount("pricing", countChangedCoursePrices());
+
+        var unpaidCtvOrders = (state.paymentRequests || []).filter(function (r) {
+          return r && r.status === "approved" && r.reviewedByRole === "ctv" && !r.commissionSettled;
+        }).length;
+        setTabBadgeCount("ctv", unpaidCtvOrders);
+
+        var pendingPersonal = (state.personalRequests || []).filter(function (r) { return r && r.status !== "done"; }).length;
+        setTabBadgeCount("content", pendingPersonal);
+      }
+
+      function resolveTabForSection(sectionId) {
+        if (!sectionId) return null;
+        var el = document.getElementById(sectionId);
+        if (!el) return null;
+        var target = el.hasAttribute("data-admin-tab") ? el : (el.closest ? el.closest("[data-admin-tab]") : null);
+        if (!target) return null;
+        var tab = target.getAttribute("data-admin-tab");
+        return VALID_ADMIN_TABS.indexOf(tab) >= 0 ? tab : null;
+      }
+
+      function resolveInitialTab() {
+        try {
+          var params = new URLSearchParams(window.location.search || "");
+          var qTab = String(params.get("tab") || "").trim().toLowerCase();
+          if (VALID_ADMIN_TABS.indexOf(qTab) >= 0) return qTab;
+        } catch (_e) {}
+        if (window.location.hash && window.location.hash.length > 1) {
+          var hTab = resolveTabForSection(window.location.hash.slice(1));
+          if (hTab) return hTab;
+        }
+        if (state.demo) return "all";
+        try {
+          var saved = String(localStorage.getItem(ADMIN_TAB_KEY) || "").trim().toLowerCase();
+          if (VALID_ADMIN_TABS.indexOf(saved) >= 0) return saved;
+        } catch (_e) {}
+        return "ops";
+      }
+
+      function applyAdminTab(tabId, opts) {
+        var next = VALID_ADMIN_TABS.indexOf(tabId) >= 0 ? tabId : "ops";
+        state.activeTab = next;
+        document.querySelectorAll("[data-admin-nav-tab]").forEach(function (btn) {
+          var isAct = btn.getAttribute("data-admin-nav-tab") === next;
+          btn.classList.toggle("active", isAct);
+          btn.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+        document.querySelectorAll("#dashboard-section [data-admin-tab]").forEach(function (sec) {
+          var secTab = sec.getAttribute("data-admin-tab");
+          var hide = next !== "all" && secTab !== next;
+          sec.classList.toggle("admin-tab-hidden", hide);
+        });
+        var shouldSave = opts && opts.save !== undefined ? Boolean(opts.save) : (!state.demo && !(opts && opts.skipSave));
+        if (shouldSave) {
+          try { localStorage.setItem(ADMIN_TAB_KEY, next); } catch (_e) {}
+        }
+      }
+
+      function applyPricesSearchFilter() {
+        var tbody = $("course-prices-tbody");
+        if (!tbody) return;
+        var q = normalizeSearchText(state.pricesSearch);
+        tbody.querySelectorAll("tr").forEach(function (tr) {
+          if (!q) {
+            tr.classList.remove("hidden");
+            return;
+          }
+          var hay = tr.getAttribute("data-price-search-text") || normalizeSearchText(tr.textContent);
+          tr.classList.toggle("hidden", hay.indexOf(q) < 0);
+        });
+      }
 
       var $ = function (id) { return document.getElementById(id); };
 
@@ -325,23 +444,6 @@
           }
           if (!updated) lbl.appendChild(document.createTextNode(txt));
         });
-
-        var payHead = document.querySelector("#payments-section .sec-head h2");
-        if (payHead) {
-          payHead.textContent = "💳 Duyệt thanh toán (TOEIC " + formatShortPrice(getCoursePrice("toeic_300")) +
-            " · CSVH " + formatShortPrice(getCoursePrice("quiz_csvh")) +
-            " · KTCB " + formatShortPrice(getCoursePrice("quiz_ktcb")) +
-            " · QTH " + formatShortPrice(getCoursePrice("quiz_qth")) +
-            " · Tâm lý GT " + formatShortPrice(getCoursePrice("quiz_tlgt")) +
-            " · Tâm lý ĐC " + formatShortPrice(getCoursePrice("quiz_tlhdc")) +
-            " · Lộ trình " + formatShortPrice(getCoursePrice("study_planner")) +
-            " · Bài CN " + formatShortPrice(getCoursePrice("personal_hub")) +
-            " · CTDL&GT " + formatShortPrice(getCoursePrice("quiz_ctdl")) +
-            " · Triết " + formatShortPrice(getCoursePrice("quiz_triet")) +
-            " · Listening " + formatShortPrice(getCoursePrice("listening_vip")) +
-            " · Du lịch " + formatShortPrice(getCoursePrice("quiz_ktdl")) + "/" + formatShortPrice(getCoursePrice("quiz_tourism_combo")) +
-            " · Speaking " + formatShortPrice(getCoursePrice("speaking_ta12")) + "/" + formatShortPrice(getCoursePrice("speaking_ta_combo")) + ")";
-        }
       }
 
       function formatVnd(n) {
@@ -560,9 +662,19 @@
         $("dashboard-section").classList.remove("hidden");
         $("btn-export-csv").classList.remove("hidden");
         $("demo-banner").classList.toggle("hidden", !state.demo);
+        if (!state.activeTab) {
+          applyAdminTab(resolveInitialTab(), { skipSave: true });
+        } else {
+          applyAdminTab(state.activeTab, { skipSave: true });
+        }
         if (!didHashScroll && window.location.hash && window.location.hash.length > 1) {
-          var hEl = document.getElementById(window.location.hash.slice(1));
+          var hId = window.location.hash.slice(1);
+          var hEl = document.getElementById(hId);
           if (hEl) {
+            var hTab = resolveTabForSection(hId);
+            if (hTab && state.activeTab !== "all" && state.activeTab !== hTab) {
+              applyAdminTab(hTab, { skipSave: true });
+            }
             didHashScroll = true;
             setTimeout(function () { hEl.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
           }
@@ -574,9 +686,26 @@
 
         var pages = s.pages || {};
         var pageLabels = { hub: "Hub", "toeic-300": "TOEIC 0–300+", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4", "quiz-csvh": "Cơ sở VH", "quiz-qth": "Quản trị học", "quiz-ktcb": "Kiểm toán CB", "quiz-ctdl": "CTDL&GT", "quiz-triet": "Triết học MLN", "quiz-tlgt": "Tâm lý & GT DL", "quiz-tlhdc": "Tâm lý học ĐC" };
-        $("kpi-page-chips").innerHTML = Object.keys(pageLabels).map(function (k) {
-          return '<span class="pchip">' + pageLabels[k] + ": " + (Number(pages[k]) || 0) + "</span>";
-        }).join("");
+        var pageKeys = Object.keys(pageLabels);
+        var fullPagesTitle = pageKeys.map(function (k) { return pageLabels[k] + ": " + (Number(pages[k]) || 0); }).join(" · ");
+        var nonZeroPages = pageKeys
+          .map(function (k) { return { k: k, label: pageLabels[k], cnt: Number(pages[k]) || 0 }; })
+          .filter(function (x) { return x.cnt > 0; })
+          .sort(function (a, b) { return b.cnt - a.cnt; });
+        var chipHtml = "";
+        if (nonZeroPages.length) {
+          chipHtml = nonZeroPages.slice(0, 4).map(function (x) {
+            return '<span class="pchip" title="' + esc(fullPagesTitle) + '">' + esc(x.label) + ": " + x.cnt + "</span>";
+          }).join("");
+          if (nonZeroPages.length > 4) {
+            chipHtml += '<span class="pchip" title="' + esc(fullPagesTitle) + '">+' + (nonZeroPages.length - 4) + " trang</span>";
+          }
+        } else {
+          chipHtml = ["hub", "listening-tests", "quiz-csvh"].map(function (k) {
+            return '<span class="pchip" title="' + esc(fullPagesTitle) + '">' + esc(pageLabels[k]) + ": 0</span>";
+          }).join("");
+        }
+        $("kpi-page-chips").innerHTML = chipHtml;
 
         var todayKey = dayKeyOffset(0);
         var todayRow = state.daily.find(function (d) { return d.date === todayKey; });
@@ -599,9 +728,15 @@
         var trietVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizTriet; }).length;
         var tlgtVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizTlgt; }).length;
         var tlhdcVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizTlhdc; }).length;
+        var vipUserCount = entIds.filter(function (uid) {
+          var e = state.entitlements[uid];
+          return Boolean(e && (e.active || e.quizKtdl || e.quizDldl || e.speakingTa12 || e.speakingTa34 || e.quizCsvh || e.toeic300 || e.quizQth || e.quizKtcb || e.quizCtdl || e.quizTriet || e.quizTlgt || e.quizTlhdc || e.studyPlanner || e.personalHub || e.vipAll || e.allLifetime));
+        }).length;
         var mvActiveCount = getActiveMonthlyVipEntries().length;
+        var fullVipTitle = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " VH:" + csvhVip + " T3:" + t3Vip + " QT:" + qthVip + " KT2:" + ktcbVip + " CT:" + ctdlVip + " TR:" + trietVip + " TL:" + tlgtVip + " TLĐC:" + tlhdcVip + " · VIP tháng:" + mvActiveCount;
         $("kpi-learners").textContent = learners.length.toLocaleString("vi-VN");
-        $("kpi-active-sub").textContent = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " VH:" + csvhVip + " T3:" + t3Vip + " QT:" + qthVip + " KT2:" + ktcbVip + " CT:" + ctdlVip + " TR:" + trietVip + " TL:" + tlgtVip + " TLĐC:" + tlhdcVip + " · VIP tháng:" + mvActiveCount;
+        $("kpi-active-sub").textContent = "Hoạt động 7 ngày: " + active7 + " · Đã mở VIP: " + vipUserCount + " · VIP tháng:" + mvActiveCount;
+        $("kpi-active-sub").setAttribute("title", fullVipTitle);
 
         var pendingPay = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
         $("kpi-pending-pay").textContent = pendingPay.toLocaleString("vi-VN");
@@ -624,6 +759,7 @@
         renderTable();
         renderPersonalPacks();
         renderCustomTests();
+        updateTabBadges();
       }
 
       function computeAdminLeaderboardRows() {
@@ -751,6 +887,7 @@
         var captures = enriched
           .filter(function (x) { return x.m.captures > 0; })
           .sort(function (a, b) { return b.m.captures - a.m.captures; });
+        setTabBadgeCount("vip", captures.length);
 
         if (sumEl) {
           sumEl.textContent = periodLbl + ": " + topStudy.length + " chăm học · " + sleepers.length + " ngủ đông · " + captures.length + " cảnh báo chụp/quay";
@@ -1994,12 +2131,51 @@
 
       function renderPayments() {
         var rows = state.paymentRequests || [];
-        $("pay-count-lbl").textContent = rows.length + " yêu cầu (" + rows.filter(function (r) { return r.status === "pending"; }).length + " chờ duyệt)";
+        var pendingCnt = rows.filter(function (r) { return r.status === "pending"; }).length;
+        var approvedCnt = rows.filter(function (r) { return r.status === "approved"; }).length;
+        var rejectedCnt = rows.filter(function (r) { return r.status === "rejected"; }).length;
+        if ($("pf-cnt-all")) $("pf-cnt-all").textContent = String(rows.length);
+        if ($("pf-cnt-pending")) $("pf-cnt-pending").textContent = String(pendingCnt);
+        if ($("pf-cnt-approved")) $("pf-cnt-approved").textContent = String(approvedCnt);
+        if ($("pf-cnt-rejected")) $("pf-cnt-rejected").textContent = String(rejectedCnt);
+        setTabBadgeCount("ops", pendingCnt);
+
+        var activeFilter = state.payFilter || "all";
+        document.querySelectorAll("[data-pay-filter]").forEach(function (btn) {
+          var isAct = btn.getAttribute("data-pay-filter") === activeFilter;
+          btn.classList.toggle("active", isAct);
+          btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+        });
+
+        var q = normalizeSearchText(state.paySearch);
+        var sorted = rows.slice().sort(function (a, b) {
+          var pa = a.status === "pending" ? 0 : (a.status === "approved" ? 1 : 2);
+          var pb = b.status === "pending" ? 0 : (b.status === "approved" ? 1 : 2);
+          if (pa !== pb) return pa - pb;
+          return (Number(b.createdMs) || 0) - (Number(a.createdMs) || 0);
+        });
+        var filtered = sorted.filter(function (r) {
+          if (activeFilter !== "all" && r.status !== activeFilter) return false;
+          if (!q) return true;
+          var pm = getProductMeta(r.product);
+          var hay = normalizeSearchText([
+            r.displayName, r.email, r.uid, r.txCode, r.note, r.referralCode, pm.label, pm.short, r.reviewedBy
+          ].join(" "));
+          return hay.indexOf(q) >= 0;
+        });
+
+        $("pay-count-lbl").textContent = filtered.length === rows.length
+          ? (rows.length + " yêu cầu (" + pendingCnt + " chờ duyệt)")
+          : (filtered.length + " / " + rows.length + " yêu cầu (" + pendingCnt + " chờ duyệt)");
         if (!rows.length) {
           $("pay-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Chưa có học viên nào gửi yêu cầu chuyển khoản VietQR.</td></tr>';
           return;
         }
-        $("pay-tbody").innerHTML = rows.map(function (r) {
+        if (!filtered.length) {
+          $("pay-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Không có đơn phù hợp với bộ lọc / từ khóa hiện tại.</td></tr>';
+          return;
+        }
+        $("pay-tbody").innerHTML = filtered.map(function (r) {
           var pm = getProductMeta(r.product);
           var refOwner = getOrderRefOwner(r);
           var stBadge = r.status === "approved"
@@ -2196,6 +2372,7 @@
           if (v !== null && v !== it.defaultPrice) changed++;
         });
         lbl.textContent = cat.length + " gói · " + (changed ? (changed + " gói đang đổi giá") : "tất cả đang ở giá mặc định");
+        setTabBadgeCount("pricing", changed);
       }
 
       function renderCoursePrices() {
@@ -2208,7 +2385,8 @@
           var diffPct = Math.round(((cur - it.defaultPrice) / it.defaultPrice) * 100);
           var diffCls = cur === it.defaultPrice ? "same" : (cur > it.defaultPrice ? "up" : "down");
           var diffTxt = cur === it.defaultPrice ? "Mặc định" : ((cur > it.defaultPrice ? "Tăng " : "Giảm ") + Math.abs(diffPct) + "%");
-          return '<tr>' +
+          var searchTxt = normalizeSearchText([it.key, it.short, it.name, it.category].join(" "));
+          return '<tr data-price-search-text="' + esc(searchTxt) + '">' +
             '<td><span class="badge ' + esc(it.cls) + '">' + esc(it.icon) + ' ' + esc(it.short) + '</span><br><small style="color:var(--muted);">' + esc(it.name) + ' · ' + esc(it.category) + '</small></td>' +
             '<td><strong>' + esc(formatVnd(it.defaultPrice)) + '</strong></td>' +
             '<td><div class="price-edit-cell">' +
@@ -2263,6 +2441,7 @@
         });
 
         refreshPricesSummary();
+        applyPricesSearchFilter();
       }
 
       function fillQrForm() {
@@ -2489,6 +2668,7 @@
         var packs = state.personalPacks || [];
         var reqs = state.personalRequests || [];
         if (countLbl) countLbl.textContent = packs.length + " bài · " + reqs.length + " yêu cầu";
+        setTabBadgeCount("content", reqs.filter(function (r) { return r && r.status !== "done"; }).length);
 
         if (!reqs.length) {
           reqBody.innerHTML = '<tr><td colspan="5" class="empty-row">Chưa có yêu cầu bài cá nhân nào.</td></tr>';
@@ -3020,13 +3200,93 @@
       });
 
       $("btn-toggle-demo").addEventListener("click", function () {
-        if (state.demo) { state.demo = false; $("dashboard-section").classList.add("hidden"); stopAutoRefresh(); return; }
+        if (state.demo) { state.demo = false; state.activeTab = null; $("dashboard-section").classList.add("hidden"); stopAutoRefresh(); return; }
         var d = buildDemoData();
-        Object.assign(state, d, { demo: true });
+        Object.assign(state, d, { demo: true, activeTab: null });
         renderDashboard();
         startAutoRefresh();
       });
-      $("btn-close-demo").addEventListener("click", function () { state.demo = false; $("dashboard-section").classList.add("hidden"); stopAutoRefresh(); });
+      $("btn-close-demo").addEventListener("click", function () { state.demo = false; state.activeTab = null; $("dashboard-section").classList.add("hidden"); stopAutoRefresh(); });
+      document.querySelectorAll("[data-admin-nav-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyAdminTab(btn.getAttribute("data-admin-nav-tab"), { save: !state.demo });
+        });
+      });
+      document.querySelectorAll("[data-kpi-jump]").forEach(function (card) {
+        function handleJump() {
+          var target = card.getAttribute("data-kpi-jump");
+          if (target === "ops-pending") {
+            applyAdminTab("ops", { save: !state.demo });
+            state.payFilter = "pending";
+            renderPayments();
+            var paySec = $("payments-section");
+            if (paySec) paySec.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else if (target === "vip") {
+            applyAdminTab("vip", { save: !state.demo });
+            var nav = $("admin-nav-tabs");
+            if (nav) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+        card.addEventListener("click", handleJump);
+        card.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleJump();
+          }
+        });
+      });
+      document.querySelectorAll("[data-pay-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.payFilter = btn.getAttribute("data-pay-filter") || "all";
+          renderPayments();
+        });
+      });
+      if ($("pay-search")) {
+        $("pay-search").addEventListener("input", function () {
+          state.paySearch = this.value || "";
+          renderPayments();
+        });
+      }
+      if ($("prices-search")) {
+        $("prices-search").addEventListener("input", function () {
+          state.pricesSearch = this.value || "";
+          applyPricesSearchFilter();
+        });
+      }
+      if ($("btn-sys-open-rules")) {
+        $("btn-sys-open-rules").addEventListener("click", function () {
+          openRulesPanel();
+          var setupSec = $("setup-section");
+          if (setupSec) setupSec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+      if ($("dashboard-section")) {
+        $("dashboard-section").addEventListener("click", function (e) {
+          var link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+          if (!link) return;
+          var href = link.getAttribute("href") || "";
+          if (href.length <= 1) return;
+          var secId = href.slice(1);
+          var tab = resolveTabForSection(secId);
+          var el = document.getElementById(secId);
+          if (tab && el) {
+            e.preventDefault();
+            if (state.activeTab !== "all" && state.activeTab !== tab) applyAdminTab(tab, { save: !state.demo });
+            if (history && history.replaceState) history.replaceState(null, "", "#" + secId);
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      }
+      window.addEventListener("hashchange", function () {
+        if (!window.location.hash || window.location.hash.length <= 1) return;
+        var secId = window.location.hash.slice(1);
+        var tab = resolveTabForSection(secId);
+        var el = document.getElementById(secId);
+        if (tab && el) {
+          if (state.activeTab !== "all" && state.activeTab !== tab) applyAdminTab(tab, { skipSave: true });
+          setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
+        }
+      });
       $("btn-export-csv").addEventListener("click", exportCsv);
       $("btn-refresh").addEventListener("click", function () { loadLiveFirestore({ silent: false }); });
       if ($("btn-auto-refresh")) {
