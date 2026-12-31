@@ -30,11 +30,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261230q1" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261231u2" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202612gh2" />
   <link rel="stylesheet" href="./shared/academic-guard.css?v=20261230m1" />
-  <link rel="stylesheet" href="./shared/leaderboards.css?v=20261230q1" />
-  <script src="./shared/theme-toggle.js?v=20261230z1"></script>
+  <link rel="stylesheet" href="./shared/leaderboards.css?v=20261231u2" />
+  <script src="./shared/theme-toggle.js?v=20261231u2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -178,21 +178,21 @@
       color: #FFFFFF;
     }
 
-    /* Editorial Hero */
+    /* Editorial Hero (Compact) */
     .lms-hero {
-      padding: 1.55rem 0 1.15rem;
+      padding: 0.95rem 0 0.85rem;
       text-align: left;
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 1.35rem;
-      align-items: end;
+      gap: 1rem;
+      align-items: center;
     }
     .lms-hero-cta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.65rem;
-      margin-top: 1.05rem;
+      gap: 0.5rem;
+      margin-top: 0.72rem;
     }
     .lms-cta-primary,
     .lms-cta-ghost {
@@ -200,13 +200,14 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 42px;
-      padding: 0.6rem 1.15rem;
-      border-radius: 12px;
+      min-height: 38px;
+      padding: 0.48rem 0.95rem;
+      border-radius: 11px;
       font-family: var(--ff-body);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 700;
       text-decoration: none;
+      cursor: pointer;
       transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
       white-space: nowrap;
     }
@@ -237,7 +238,7 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #0A7D74;
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.4rem;
     }
     :root[data-theme="dark"] .kicker { color: #4CC8BB; }
     .kicker::before {
@@ -249,12 +250,12 @@
     }
     h1 {
       font-family: var(--ff-display);
-      font-size: clamp(2.35rem, 4.9vw, 3.6rem);
+      font-size: clamp(1.9rem, 3.6vw, 2.55rem);
       font-weight: 800;
-      line-height: 1.04;
+      line-height: 1.05;
       letter-spacing: -0.04em;
       color: #004646;
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.4rem;
     }
     :root[data-theme="dark"] h1 { color: #EAF2F1; }
     h1 span {
@@ -265,23 +266,23 @@
     :root[data-theme="dark"] h1 span { color: #4CC8BB; }
     .sub {
       color: var(--ink-soft);
-      font-size: 1rem;
+      font-size: 0.92rem;
       max-width: 600px;
-      line-height: 1.62;
+      line-height: 1.5;
     }
     .sub strong { color: var(--ink); font-weight: 700; }
 
-    /* Stats Bar */
+    /* Stats Bar (4 compact tiles in 1 row on desktop) */
     .lms-stats {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.7rem;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.55rem;
       width: 100%;
     }
     .lms-stat {
       min-width: 0;
-      padding: 0.95rem 1rem;
-      border-radius: 18px;
+      padding: 0.7rem 0.75rem;
+      border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--line);
       box-shadow: var(--shadow-sm);
@@ -289,39 +290,118 @@
     .lms-stat strong {
       display: block;
       font-family: var(--ff-display);
-      font-size: 1.68rem;
+      font-size: 1.32rem;
       font-weight: 800;
       letter-spacing: -0.03em;
-      line-height: 1.08;
+      line-height: 1.1;
       color: #004646;
     }
     :root[data-theme="dark"] .lms-stat strong { color: #4CC8BB; }
     .lms-stat span {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.71rem;
       font-weight: 600;
       color: var(--muted);
-      margin-top: 3px;
-      line-height: 1.3;
+      margin-top: 2px;
+      line-height: 1.25;
     }
 
     /* Editorial Learning Flow Container */
     .lms-flow-shell {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 26px;
-      padding: 1.55rem;
+      border-radius: 22px;
+      padding: 1.15rem 1.25rem;
       box-shadow: var(--shadow-md);
     }
     .lms-flow-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
-      margin-bottom: 1.2rem;
-      padding-bottom: 1rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.8rem;
       border-bottom: 1px solid var(--line);
+    }
+    .hub-search-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+    .hub-search-input {
+      flex: 1;
+      min-width: 220px;
+      min-height: 40px;
+      padding: 0.48rem 0.88rem;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-family: var(--ff-body);
+      font-size: 0.86rem;
+      outline: none;
+    }
+    .hub-search-input:focus {
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(10, 125, 116, 0.14);
+    }
+    .hub-search-count {
+      font-family: var(--ff-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0.34rem 0.68rem;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .hub-density-btn { min-height: 38px; white-space: nowrap; }
+    .hub-recent-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      padding: 0.6rem 0.8rem;
+      margin-bottom: 0.9rem;
+      border-radius: 14px;
+      background: var(--mint-soft);
+      border: 1px solid rgba(10, 125, 116, 0.24);
+      font-size: 0.78rem;
+    }
+    .hub-recent-strip.hidden,
+    .hub-empty-state.hidden { display: none !important; }
+    .hub-recent-lbl { font-weight: 800; color: #004646; margin-right: 2px; }
+    :root[data-theme="dark"] .hub-recent-lbl { color: #7FE5DA; }
+    .hub-recent-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0.28rem 0.68rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.76rem;
+    }
+    .hub-recent-chip:hover { border-color: var(--mint); color: var(--green); }
+    .hub-empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px dashed var(--line-strong);
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
     }
     .lms-sec-eyebrow {
       font-size: 0.7rem;
@@ -410,11 +490,38 @@
     }
     :root[data-theme="dark"] .ed-banner-link { color: #4CC8BB; }
 
-    /* Course Grid — Clean Editorial Cards */
+    /* Course Grid — Clean Editorial Cards (3 cols desktop, compact default) */
     .grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.05rem;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    main.grid.is-compact .banner {
+      padding: 0.9rem 1rem 0.45rem;
+    }
+    main.grid.is-compact .banner h2 {
+      font-size: 1.18rem;
+    }
+    main.grid.is-compact .ico {
+      width: 40px;
+      height: 40px;
+      font-size: 1.25rem;
+      border-radius: 11px;
+    }
+    main.grid.is-compact .body {
+      padding: 0.45rem 1rem 0.95rem;
+      gap: 0.7rem;
+    }
+    main.grid.is-compact .features {
+      font-size: 0.8rem;
+      gap: 0.3rem;
+    }
+    main.grid.is-compact .features li:nth-child(n+3) {
+      display: none;
+    }
+    main.grid.is-compact .cta {
+      padding: 0.54rem 0.8rem;
+      font-size: 0.82rem;
     }
     .card {
       position: relative;
@@ -629,15 +736,15 @@
     .lms-tools-strip {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1.15rem;
+      gap: 0.7rem;
+      margin-bottom: 0.9rem;
     }
     .lms-tool-card {
       display: flex;
-      align-items: flex-start;
-      gap: 0.9rem;
-      padding: 1.1rem 1.2rem;
-      border-radius: 20px;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.78rem 0.95rem;
+      border-radius: 16px;
       background: var(--surface);
       border: 1px solid var(--line-strong, var(--line));
       text-decoration: none;
@@ -650,57 +757,70 @@
       border-color: var(--mint, #0A7D74);
     }
     .lms-tool-ico {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.35rem;
+      font-size: 1.2rem;
       background: var(--mint-soft);
       flex-shrink: 0;
     }
     .lms-tool-card.planner .lms-tool-ico { background: var(--sample-field, #FEF3C7); }
     .lms-tool-card h2 {
       font-family: var(--ff-display);
-      font-size: 1.1rem;
-      margin-bottom: 0.25rem;
+      font-size: 1rem;
+      margin-bottom: 0.15rem;
       color: var(--ink);
     }
     .lms-tool-card p {
-      font-size: 0.83rem;
-      line-height: 1.45;
+      font-size: 0.79rem;
+      line-height: 1.38;
       color: var(--ink-soft);
-      margin-bottom: 0.45rem;
+      margin-bottom: 0.25rem;
     }
     .lms-tool-cta {
-      font-size: 0.8rem;
+      font-size: 0.77rem;
       font-weight: 800;
       color: #004646;
     }
     :root[data-theme="dark"] .lms-tool-cta { color: #4CC8BB; }
 
+    @media (max-width: 1079px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 920px) {
-      .lms-hero { grid-template-columns: 1fr; padding-top: 1.6rem; }
-      .grid, .lms-tools-strip { grid-template-columns: 1fr; }
-      .lms-flow-shell { padding: 1.15rem; border-radius: 22px; }
+      .lms-hero { grid-template-columns: 1fr; padding-top: 0.9rem; }
+      .lms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lms-tools-strip { grid-template-columns: 1fr; }
+      .lms-flow-shell { padding: 1rem; border-radius: 20px; }
+    }
+    @media (max-width: 719px) {
+      .grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-      .wrap, .lms-topbar { padding-inline: 0.85rem; }
-      .lms-topbar { gap: 0.48rem 0.55rem; padding-block: 0.55rem; min-height: 0; }
-      .lms-top-actions { gap: 0.38rem; width: 100%; }
-      .lms-hero { padding: 1.1rem 0 0.95rem; gap: 1rem; }
-      .lms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
-      .lms-stat { padding: 0.78rem 0.85rem; }
-      .lms-stat strong { font-size: 1.42rem; }
+      .wrap, .lms-topbar { padding-inline: 0.75rem; }
+      .lms-topbar { gap: 0.4rem 0.48rem; padding-block: 0.48rem; min-height: 0; }
+      .lms-top-actions { gap: 0.34rem; width: 100%; }
+      .lms-hero { padding: 0.75rem 0 0.75rem; gap: 0.75rem; }
+      .lms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.48rem; }
+      .lms-stat { padding: 0.62rem 0.72rem; }
+      .lms-stat strong { font-size: 1.26rem; }
       .lms-pill { display: none; }
-      .lms-admin-btn, .lms-zalo-top-btn { font-size: 0.72rem; padding: 0.38rem 0.68rem; min-height: 34px; }
-      .lms-filter-btn { font-size: 0.75rem; padding: 0.42rem 0.76rem; min-height: 36px; }
-      .banner { padding: 1rem 1rem 0.55rem; }
-      .body { padding: 0.55rem 1rem 1rem; }
+      .lms-admin-btn, .lms-zalo-top-btn { font-size: 0.71rem; padding: 0.34rem 0.62rem; min-height: 32px; }
+      .lms-filter-btn { font-size: 0.74rem; padding: 0.38rem 0.7rem; min-height: 34px; }
+      .hub-search-input { min-width: 100%; }
+      .banner { padding: 0.9rem 0.95rem 0.48rem; }
+      .body { padding: 0.48rem 0.95rem 0.9rem; }
+    }
+    @media (max-width: 420px) {
+      .lms-brand-sub { display: none; }
+      .lms-logo-mark { width: 34px; height: 34px; border-radius: 10px; font-size: 0.85rem; }
+      .lms-brand-name { font-size: 1.02rem; }
     }
   </style>
-  <link rel="stylesheet" href="./shared/pomodoro-companion.css?v=20261230q1" />
+  <link rel="stylesheet" href="./shared/pomodoro-companion.css?v=20261231u2" />
 </head>
 <body>
   <a class="skip-link" href="#main-courses">Bỏ qua tới danh sách học phần</a>
@@ -728,18 +848,18 @@
       <div>
         <span class="kicker">Hệ thống quản lý học tập · LMS</span>
         <h1>LMS Của <span>NDT</span></h1>
-        <p class="sub">Nền tảng ôn thi <strong>16 học phần Đại học</strong> (Kinh tế, Triết học, CNTT, Văn hóa, Du lịch), lộ trình <strong>TOEIC 0–300+</strong>, <strong>40 đề Listening A1–C2</strong> và <strong>Game từ vựng</strong>. Đồng bộ tiến độ qua Google, tự nhắc nghỉ mắt mỗi <strong>30 phút</strong> và xếp hạng chăm học theo tháng.</p>
+        <p class="sub"><strong>16 học phần Đại học</strong>, <strong>TOEIC 0–300+</strong>, <strong>40 đề Listening</strong> &amp; <strong>Game từ vựng</strong> · Đồng bộ Google, tự nhắc nghỉ mắt <strong>30 phút</strong>.</p>
         <div class="lms-hero-cta">
-          <a class="lms-cta-primary" href="#main-courses">Chọn học phần ngay ↓</a>
-          <a class="lms-cta-ghost" href="./study-planner/">🗓 Tạo lộ trình từ đề cương</a>
-          <a class="lms-cta-ghost" href="#lms-boards-section">Xem BXH tháng</a>
+          <a class="lms-cta-primary" href="#main-courses">Chọn học phần ↓</a>
+          <button type="button" class="lms-cta-ghost" data-lms-qnav-open="1">🔍 Tra cứu nhanh (Ctrl+K)</button>
+          <a class="lms-cta-ghost" href="./study-planner/">🗓 Tạo lộ trình</a>
         </div>
       </div>
       <div class="lms-stats" aria-label="Thống kê nhanh LMS Của NDT">
-        <div class="lms-stat"><strong>16</strong><span>Học phần đang mở</span></div>
-        <div class="lms-stat"><strong>4.732</strong><span>Từ vựng CEFR &amp; TOEIC</span></div>
+        <div class="lms-stat"><strong>16</strong><span>Học phần mở</span></div>
+        <div class="lms-stat"><strong>4.732</strong><span>Từ vựng CEFR</span></div>
         <div class="lms-stat"><strong>40 đề</strong><span>Listening A1–C2</span></div>
-        <div class="lms-stat"><strong>4.145+</strong><span>Câu TN Đại học, Du lịch &amp; 98 đề nói</span></div>
+        <div class="lms-stat"><strong>4.145+</strong><span>Câu TN &amp; 98 đề nói</span></div>
       </div>
     </header>
 
@@ -753,11 +873,18 @@
           <select id="lms-boards-month" class="lms-boards-month-select" aria-label="Chọn tháng xếp hạng"><option value="">Đang tải tháng...</option></select>
           <span id="lms-boards-status" class="lms-live-pill"><span class="lms-live-dot" aria-hidden="true"></span><span>Đang tải bảng xếp hạng tháng...</span></span>
           <button type="button" id="btn-boards-refresh" class="lms-boards-refresh">↻ Làm mới BXH</button>
+          <button type="button" id="btn-boards-collapse" class="lms-boards-refresh" aria-expanded="true">▾ Thu gọn</button>
         </div>
       </div>
 
-      <div class="lms-boards-grid">
-        <article id="board-top-study" class="lms-board-card study" aria-label="Bảng xếp hạng người chăm học nhất theo tháng">
+      <div class="lms-boards-mob-tabs" role="tablist" aria-label="Chuyển bảng xếp hạng trên điện thoại">
+        <button type="button" class="lms-mob-board-btn active" data-mob-board="study" role="tab" aria-selected="true">🏆 Chăm học</button>
+        <button type="button" class="lms-mob-board-btn" data-mob-board="sleep" role="tab" aria-selected="false">😴 Ngủ đông</button>
+        <button type="button" class="lms-mob-board-btn" data-mob-board="capture" role="tab" aria-selected="false">🚨 Chụp/Quay</button>
+      </div>
+
+      <div class="lms-boards-grid" data-mob-active="study">
+        <article id="board-top-study" class="lms-board-card study mob-active" aria-label="Bảng xếp hạng người chăm học nhất theo tháng">
           <div class="lms-board-top">
             <div class="lms-board-head-row">
               <h3 id="board-top-study-title" class="lms-board-h3">🏆 Top Chăm Học Tháng</h3>
@@ -807,7 +934,7 @@
         <div>
           <span class="card-tag" style="--card-tint:var(--mint-soft);--card-ink:#004646;">Free lần đầu (≤2 tệp) · <span data-price-key="personal_hub" data-price-fmt="short">50k</span></span>
           <h2>Bài Ôn Cá Nhân Hóa</h2>
-          <p>Chỉ tài khoản được cấp quyền và Admin mới vào ôn được. Đính kèm nhiều tệp gửi thẳng Gmail Admin để soạn bài riêng.</p>
+          <p>Độc quyền theo Gmail/UID · Đính kèm tệp gửi thẳng Admin soạn bài riêng.</p>
           <span class="lms-tool-cta">Mở Bài cá nhân / Đặt bài →</span>
         </div>
       </a>
@@ -816,7 +943,7 @@
         <div>
           <span class="card-tag" style="--card-tint:#FEF3C7;--card-ink:#92400E;">Free lần đầu (≤2 tệp) · <span data-price-key="study_planner" data-price-fmt="short">50k</span></span>
           <h2>Tạo Lộ Trình Theo Ngày &amp; Mục Tiêu</h2>
-          <p>Nạp nhiều tệp đề cương (.pdf / .docx / .txt), chọn số ngày và mục tiêu 5–6đ / 7–8đ / 9–10đ để lập lịch ôn ngắt quãng ngay.</p>
+          <p>Nạp đề cương (.pdf/.docx/.txt), chọn số ngày &amp; mục tiêu điểm để lập lịch ôn.</p>
           <span class="lms-tool-cta">Lập lộ trình ngay →</span>
         </div>
       </a>
@@ -837,10 +964,18 @@
         </div>
       </div>
 
+      <div class="hub-search-row">
+        <input type="search" id="hub-course-search" class="hub-search-input" placeholder="🔍 Tìm môn học, chủ đề, mã môn (vd: Triết, CSVH, TOEIC, 34 tỉnh, CTDL)..." aria-label="Tìm kiếm học phần" />
+        <span id="hub-search-count" class="hub-search-count">16/16 môn</span>
+        <button type="button" id="btn-hub-density" class="lms-filter-btn hub-density-btn" aria-pressed="false" title="Chuyển giữa chế độ thẻ Gọn và Chi tiết">☰ Chi tiết</button>
+      </div>
+
+      <div id="hub-recent-strip" class="hub-recent-strip hidden" aria-label="Tiếp tục học gần đây"></div>
+
       <div id="hub-mv-banner" class="mv-hub-banner" style="display:none;" aria-live="polite"></div>
       <div id="hub-ctv-banner" class="mv-hub-banner ctv-banner" style="display:none;" aria-live="polite"></div>
 
-      <main id="main-courses" class="grid">
+      <main id="main-courses" class="grid is-compact">
         <a class="card card-quiz-tlhdc" data-cat="uni" href="./quiz-tam-ly-hoc-dai-cuong/">
           <div class="banner">
             <div class="banner-top">
@@ -1119,8 +1254,8 @@
           <div class="body">
             <ul class="features">
               <li><strong>Cập nhật mới nhất 2025–2026:</strong> Đánh dấu 59 câu gắn nhãn <strong>[Sáp nhập 2025]</strong> &amp; <strong>[UNESCO 2025–2026]</strong></li>
-              <li><strong>Tặng miễn phí bảng tra cứu 34 tỉnh/TP 2025:</strong> Tìm nhanh tỉnh cũ → mới &amp; 11 tỉnh giữ nguyên</li>
               <li><strong>Miễn phí 50% đầu (68/135 câu):</strong> Mở câu 69–135 chỉ <strong data-price-key="quiz_dldl" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo 2 môn <span data-price-key="quiz_tourism_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
+              <li><strong>Tặng miễn phí bảng tra cứu 34 tỉnh/TP 2025:</strong> Tìm nhanh tỉnh cũ → mới &amp; 11 tỉnh giữ nguyên</li>
               <li><strong>Luyện phần, thi thử 20/40 câu &amp; Flashcard:</strong> Ôn lại câu sai thông minh, giải thích chi tiết</li>
             </ul>
             <span class="cta"><span>Vào Quiz Địa lý du lịch VN</span><span aria-hidden="true">→</span></span>
@@ -1141,9 +1276,9 @@
           <div class="body">
             <ul class="features">
               <li><strong>Mở khóa trọn đời <span data-price-key="quiz_csvh" data-price-fmt="vnd">35.000đ</span> (nhiều câu TN &amp; tự luận):</strong> Trọn bộ 1.180 câu TN + 8 dàn ý tự luận + tài liệu chi tiết 5 chương</li>
+              <li><strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước):</strong> Có bấm giờ, checklist tự lưu, nút mở thẳng Mind Map, tài liệu &amp; câu TN đúng từng giờ</li>
               <li><strong>Thi thử chuẩn cấu trúc đề 2026 (3 TC):</strong> 15 câu TN tự chấm (3,0đ) + Câu 1 TL (3,0đ) + Câu 2 TL (4,0đ)</li>
               <li><strong>Trọn bộ 1.180 câu trắc nghiệm (10 bộ đề gốc):</strong> Đủ đáp án &amp; giải thích chuẩn giáo trình, luyện theo 4 chương</li>
-              <li><strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước):</strong> Có bấm giờ, checklist tự lưu, nút mở thẳng Mind Map, tài liệu &amp; câu TN đúng từng giờ</li>
               <li><strong>9 Mind Map minh họa + Đề cương 2026–2027 + Tài liệu 5 chương:</strong> 1 bản tổng hợp &amp; 8 chủ đề vẽ tay phóng to 200%, 5 chuyên đề phân tích sâu, 50 Tục ngữ–Ca dao dẫn chứng thực tiễn, 11 bảng so sánh, 18 hình, 8 dàn ý TL &amp; 35 Active Recall</li>
             </ul>
             <span class="cta"><span>Mở khóa &amp; ôn Cơ sở văn hóa VN (<span data-price-key="quiz_csvh" data-price-fmt="short">35k</span>)</span><span aria-hidden="true">→</span></span>
@@ -1164,9 +1299,9 @@
           <div class="body">
             <ul class="features">
               <li><strong>Đủ 3 phần học phần 1 &amp; 2 (A2):</strong> 48 chủ đề (phủ Topics 1–61), 7 follow-up &amp; 10 nhóm giao tiếp</li>
+              <li><strong>Free 1/3 đầu (16 chủ đề + 2 + 3 nhóm):</strong> Mở full <strong data-price-key="speaking_ta12" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo TA 1–4 <span data-price-key="speaking_ta_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
               <li><strong>Nghe AI đọc &amp; che từ khóa:</strong> Anh–Anh / Anh–Mỹ, tốc độ 0.75–1.15x, che EN / giữ từ khóa / che VI</li>
               <li><strong>Flashcard che/hiện gọn nhẹ:</strong> Ôn nhanh theo thẻ, phím tắt <code>Space</code> / <code>← →</code> / <code>P</code></li>
-              <li><strong>Free 1/3 đầu (16 chủ đề + 2 + 3 nhóm):</strong> Mở full <strong data-price-key="speaking_ta12" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo TA 1–4 <span data-price-key="speaking_ta_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
             </ul>
             <span class="cta"><span>Vào Speaking TA 1–2</span><span aria-hidden="true">→</span></span>
           </div>
@@ -1186,14 +1321,18 @@
           <div class="body">
             <ul class="features">
               <li><strong>Đủ 50 đề Speaking A2 (Test 1–50):</strong> Gợi ý đề (Cue Card), bài mẫu 6 câu ngắn &amp; Part 3 ở Test 10</li>
+              <li><strong>Free 1/3 đầu (Test 1–17):</strong> Mở khóa Test 18–50 chỉ <strong data-price-key="speaking_ta34" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo TA 1–4 <span data-price-key="speaking_ta_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
               <li><strong>Đọc mẫu AI Anh–Anh / Mỹ:</strong> Nghe từng câu hoặc cả bài mượt mà, tô sáng câu đang đọc</li>
               <li><strong>Chế độ che/hiện &amp; Flashcard:</strong> Tự nói theo từ khóa trước khi lật đáp án và dịch tiếng Việt</li>
-              <li><strong>Free 1/3 đầu (Test 1–17):</strong> Mở khóa Test 18–50 chỉ <strong data-price-key="speaking_ta34" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo TA 1–4 <span data-price-key="speaking_ta_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
             </ul>
             <span class="cta"><span>Vào Speaking TA 3–4</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
       </main>
+      <div id="hub-empty-state" class="hub-empty-state hidden">
+        <span id="hub-empty-text">Không tìm thấy học phần nào khớp từ khóa.</span>
+        <button type="button" id="btn-hub-clear-filter" class="lms-filter-btn active">↺ Hiện lại tất cả 16 học phần</button>
+      </div>
     </section>
 
     <footer>
@@ -1206,7 +1345,7 @@
   <script src="./shared/referral.js?v=20261231h1"></script>
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/course-prices.js?v=20261231h1"></script>
-  <script src="./shared/hub-page.js?v=202612p1"></script>
+  <script src="./shared/hub-page.js?v=20261231u2"></script>
   <script src="./shared/leaderboards.js?v=202612c6"></script>
   <script src="./shared/security-manifest.js?v=20261231r1"></script>
   <script src="./shared/academic-guard.js?v=20261230z1"></script>

@@ -890,15 +890,15 @@
     bottom: 84px;
   }
   .ndt-dock-btn {
-    padding: 5px 10px 5px 5px;
-    gap: 7px;
+    padding: 4px 8px 4px 4px;
+    gap: 6px;
   }
   .ndt-dock-ava-box {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
   }
   .ndt-dock-time {
-    font-size: 0.84rem;
+    font-size: 0.78rem;
   }
   .ndt-panel {
     width: min(352px, calc(100vw - 20px));
@@ -907,6 +907,12 @@
   }
   .ndt-sound-pills {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 440px) {
+  .ndt-dock-sub {
+    display: none;
   }
 }
 

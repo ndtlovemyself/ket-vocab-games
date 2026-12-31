@@ -660,4 +660,9 @@
 
   renderOverview();
   PW.refresh();
+  try {
+    if (DATA.provinces2025 && new URLSearchParams(window.location.search).get("lookup") === "provinces2025") {
+      openProvincesModal();
+    }
+  } catch (_e) {}
 })();

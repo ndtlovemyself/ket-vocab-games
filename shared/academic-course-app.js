@@ -77,6 +77,7 @@
       studyCh: FREE_CH,
       quizCh: FREE_CH,
       quizMode: "all",   // all | batch15 | batch25 | wrong | search
+      studyQuery: "",
       searchQuery: "",
       session: null,     // { items, idx, answers, revealed, title, isExam, startMs, durationSec, done }
       examTimer: null,
@@ -264,9 +265,62 @@
       saveStore();
     }
 
+    function normalizeStudyText(s) {
+      return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+    }
+
+    function blockPlainText(b) {
+      if (!b) return "";
+      if (b.text) return String(b.text);
+      if (Array.isArray(b.runs)) return b.runs.map(function (r) { return r && r.t ? r.t : ""; }).join("");
+      if (Array.isArray(b.rows)) return b.rows.map(function (row) { return Array.isArray(row) ? row.join(" ") : ""; }).join(" ");
+      return "";
+    }
+
+    function renderStudyHitsHtml(query) {
+      var q = normalizeStudyText(query);
+      if (!q) return "";
+      var toks = q.split(/\s+/);
+      var chapters = getAllStudyChapters();
+      var hits = [];
+      for (var ci = 0; ci < chapters.length && hits.length < 12; ci++) {
+        var ch = chapters[ci];
+        var h3Idx = -1;
+        var curH3 = ch.title || ("Chương " + ch.num);
+        var blocks = ch.blocks || [];
+        for (var bi = 0; bi < blocks.length && hits.length < 12; bi++) {
+          var b = blocks[bi];
+          if (b && b.type === "h3") {
+            h3Idx += 1;
+            curH3 = String(b.text || "");
+          }
+          var txt = blockPlainText(b);
+          if (!txt) continue;
+          var hay = normalizeStudyText(txt + " " + curH3);
+          if (toks.every(function (t) { return hay.indexOf(t) >= 0; })) {
+            var snip = txt.length > 120 ? txt.slice(0, 120) + "…" : txt;
+            hits.push({ chNum: ch.num, chTitle: ch.title, secId: h3Idx >= 0 ? ("ac-sec-" + h3Idx) : "", heading: curH3, snippet: snip });
+          }
+        }
+      }
+      if (!hits.length) {
+        return '<div class="ac-study-hit" style="cursor:default;"><span>Không tìm thấy nội dung khớp "' + esc(query) + '" trong các chương đã mở.</span></div>';
+      }
+      return hits.map(function (h) {
+        return '<button type="button" class="ac-study-hit" data-hit-ch="' + h.chNum + '" data-hit-sec="' + esc(h.secId) + '">' +
+          '<strong>Chương ' + h.chNum + ' · ' + esc(h.heading) + '</strong>' +
+          '<span>' + esc(h.snippet) + '</span>' +
+        '</button>';
+      }).join("");
+    }
+
     function renderBlocks(blocks) {
+      var h3Count = 0;
       return (blocks || []).map(function (b) {
-        if (b.type === "h3") return "<h3>" + esc(b.text) + "</h3>";
+        if (b.type === "h3") {
+          var id = "ac-sec-" + (h3Count++);
+          return '<h3 id="' + id + '">' + esc(b.text) + "</h3>";
+        }
         if (b.type === "h4") return "<h4>" + esc(b.text) + "</h4>";
         if (b.type === "p") return "<p>" + renderRuns(b.runs) + "</p>";
         if (b.type === "callout") {
@@ -339,15 +393,35 @@
             var checked = Boolean(store.recallDone[rk]);
             return '<label class="ac-recall-item"><input type="checkbox" data-recall-key="' + esc(rk) + '"' + (checked ? " checked" : "") + ' /><span>' + esc(p) + '</span></label>';
           }).join("");
+          var tocItems = [];
+          var tocIdx = 0;
+          (ch.blocks || []).forEach(function (b) {
+            if (b && b.type === "h3" && b.text) {
+              tocItems.push({ id: "ac-sec-" + (tocIdx++), text: String(b.text) });
+            }
+          });
+          var tocHtml = tocItems.length >= 2
+            ? '<div class="ac-toc-bar" aria-label="Mục lục nhanh chương"><span class="ac-toc-lbl">📑 Mục lục:</span>' +
+                tocItems.map(function (t) {
+                  return '<button type="button" class="ac-toc-pill" data-toc-jump="' + esc(t.id) + '">' + esc(t.text) + '</button>';
+                }).join("") +
+              '</div>'
+            : "";
           content = '<article class="ac-card ac-study-body">' +
             '<h2 style="margin-top:0;">' + esc(ch.title) + '</h2>' +
+            tocHtml +
             (ch.mindmapHints ? '<div class="ac-callout"><strong>🗺 Sơ đồ trọng tâm</strong>' + esc(ch.mindmapHints) + '</div>' : '') +
             renderBlocks(ch.blocks) +
             (recall ? '<div class="ac-recall-box"><strong>✅ Tự kiểm tra Active Recall (bấm đánh dấu khi đã nhớ):</strong>' + recall + '</div>' : '') +
           '</article>';
         }
       }
-      return '<div class="ac-chap-grid">' + cards + '</div>' + content;
+      var hasQuery = Boolean(state.studyQuery && state.studyQuery.trim());
+      var lookupHtml = '<div class="ac-study-lookup">' +
+        '<input type="search" id="ac-study-search" class="ac-input" placeholder="🔍 Tra cứu nhanh khái niệm, mục lục trong các chương đã mở..." value="' + esc(state.studyQuery) + '" aria-label="Tra cứu nhanh tài liệu" />' +
+        '<div id="ac-study-hits" class="ac-study-hits' + (hasQuery ? "" : " hidden") + '">' + (hasQuery ? renderStudyHitsHtml(state.studyQuery) : "") + '</div>' +
+      '</div>';
+      return '<div class="ac-chap-grid">' + cards + '</div>' + lookupHtml + content;
     }
 
     function renderQuizSession() {
@@ -685,6 +759,43 @@
           render();
         });
       });
+      root.querySelectorAll("[data-toc-jump]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var el = document.getElementById(b.getAttribute("data-toc-jump"));
+          if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+      function bindStudyHitButtons() {
+        var hitsWrap = document.getElementById("ac-study-hits");
+        if (!hitsWrap) return;
+        hitsWrap.querySelectorAll("[data-hit-ch]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var chNum = Number(btn.getAttribute("data-hit-ch")) || FREE_CH;
+            var secId = btn.getAttribute("data-hit-sec") || "";
+            state.studyCh = chNum;
+            render();
+            if (secId) {
+              setTimeout(function () {
+                var el = document.getElementById(secId);
+                if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+              }, 30);
+            }
+          });
+        });
+      }
+      bindStudyHitButtons();
+      var studySearchInp = document.getElementById("ac-study-search");
+      if (studySearchInp) {
+        studySearchInp.addEventListener("input", function () {
+          state.studyQuery = this.value || "";
+          var hitsWrap = document.getElementById("ac-study-hits");
+          if (!hitsWrap) return;
+          var hasQ = Boolean(state.studyQuery.trim());
+          hitsWrap.classList.toggle("hidden", !hasQ);
+          hitsWrap.innerHTML = hasQ ? renderStudyHitsHtml(state.studyQuery) : "";
+          bindStudyHitButtons();
+        });
+      }
       root.querySelectorAll("[data-recall-key]").forEach(function (inp) {
         inp.addEventListener("change", function () {
           store.recallDone[inp.getAttribute("data-recall-key")] = Boolean(inp.checked);

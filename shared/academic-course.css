@@ -55,9 +55,9 @@ html, body {
 }
 
 .ac-shell {
-  max-width: 1120px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 16px 16px 96px;
+  padding: 12px 14px 86px;
 }
 
 .ac-loading {
@@ -73,25 +73,25 @@ html, body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 12px 16px;
+  gap: 8px;
+  padding: 9px 13px;
   background: var(--ac-surface);
   border: 1px solid var(--ac-border);
   border-radius: var(--ac-radius);
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .ac-brand-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .ac-top-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
@@ -99,12 +99,12 @@ html, body {
 .ac-hero {
   background: var(--ac-surface);
   border: 1px solid var(--ac-border);
-  border-radius: 20px;
-  padding: 24px 22px;
-  margin-bottom: 16px;
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin-bottom: 10px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 18px;
+  gap: 12px;
   align-items: center;
 }
 
@@ -112,53 +112,54 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: var(--ac-accent-soft);
   color: var(--ac-accent);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .ac-hero h1 {
   font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif;
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
-  line-height: 1.2;
-  margin: 0 0 8px;
+  font-size: clamp(1.32rem, 2.4vw, 1.85rem);
+  line-height: 1.18;
+  margin: 0 0 5px;
 }
 
 .ac-hero p {
   margin: 0;
   color: var(--ac-muted);
-  font-size: 0.96rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
 .ac-hero-stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(110px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(4, minmax(84px, 1fr));
+  gap: 8px;
 }
 
 .ac-stat {
   background: var(--ac-surface-2);
   border: 1px solid var(--ac-border);
-  border-radius: 14px;
-  padding: 12px 14px;
+  border-radius: 12px;
+  padding: 8px 10px;
   text-align: center;
 }
 
 .ac-stat strong {
   display: block;
-  font-size: 1.25rem;
+  font-size: 1.08rem;
   color: var(--ac-accent);
   font-weight: 800;
 }
 
 .ac-stat span {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--ac-muted);
   font-weight: 600;
 }
@@ -169,34 +170,42 @@ html, body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 14px;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 12px;
   background: var(--ac-accent-soft);
   border: 1px solid var(--ac-border);
-  font-size: 0.85rem;
-  margin-bottom: 16px;
+  font-size: 0.78rem;
+  margin-bottom: 10px;
 }
 
-/* Tabs */
+/* Tabs (Sticky compact bar) */
 .ac-tabs {
+  position: sticky;
+  top: 6px;
+  z-index: 25;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 6px;
+  padding: 6px;
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-border);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  margin-bottom: 12px;
 }
 
 .ac-tab {
-  padding: 10px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--ac-border);
-  background: var(--ac-surface);
+  padding: 8px 13px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--ac-ink);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  transition: transform .12s, border-color .12s;
+  transition: border-color .12s, background .12s;
 }
 
 .ac-tab:hover { border-color: var(--ac-accent); }
@@ -662,10 +671,102 @@ html, body {
   background: #FFFFFF;
 }
 
+/* Study Quick Lookup & Chapter TOC */
+.ac-study-lookup {
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.ac-study-lookup .ac-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.ac-study-hits {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.ac-study-hits.hidden { display: none !important; }
+.ac-study-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--ac-border);
+  background: var(--ac-surface-2);
+  color: var(--ac-ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.ac-study-hit:hover {
+  border-color: var(--ac-accent);
+  background: var(--ac-accent-soft);
+}
+.ac-study-hit strong {
+  color: var(--ac-accent);
+  font-size: 0.8rem;
+}
+.ac-study-hit span {
+  color: var(--ac-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+.ac-toc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  margin: 8px 0 14px;
+  border-radius: 12px;
+  background: var(--ac-surface-2);
+  border: 1px solid var(--ac-border);
+}
+.ac-toc-lbl {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--ac-muted);
+  margin-right: 2px;
+}
+.ac-toc-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ac-border);
+  background: var(--ac-surface);
+  color: var(--ac-ink);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ac-toc-pill:hover {
+  border-color: var(--ac-accent);
+  background: var(--ac-accent-soft);
+  color: var(--ac-accent);
+}
+
+@media (max-width: 900px) {
+  .ac-hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 720px) {
-  .ac-shell { padding: 10px 10px 92px; }
-  .ac-hero { grid-template-columns: 1fr; padding: 16px; }
+  .ac-shell { padding: 10px 10px 88px; }
+  .ac-hero { grid-template-columns: 1fr; padding: 13px; }
+  .ac-tabs { top: 4px; padding: 5px; gap: 4px; }
+  .ac-tab { padding: 7px 10px; font-size: 0.8rem; }
   .ac-pw-qr-grid { grid-template-columns: 1fr; }
   .ac-card { padding: 14px; }
-  .ac-topbar { padding: 10px 12px; }
+  .ac-topbar { padding: 8px 10px; }
 }

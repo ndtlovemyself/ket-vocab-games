@@ -84,10 +84,399 @@
         var b = btns[i];
         if (!b.parentNode) continue;
         var prev = b.previousElementSibling;
-        if (prev && prev.classList && prev.classList.contains("lms-font-ctrl")) continue;
-        b.parentNode.insertBefore(buildFontCtrlNode(), b);
+        if (!prev || !prev.classList || !prev.classList.contains("lms-font-ctrl")) {
+          var fc = buildFontCtrlNode();
+          b.parentNode.insertBefore(fc, b);
+          prev = fc;
+        }
+        var beforeFc = prev.previousElementSibling;
+        if (!beforeFc || !beforeFc.classList || !beforeFc.classList.contains("lms-qnav-trigger")) {
+          b.parentNode.insertBefore(buildQuickNavTrigger(), prev);
+        }
       }
     } catch (_e) {}
+  }
+
+  /* ===== Global Quick Lookup & Switcher (Ctrl+K / /) ===== */
+  var RECENT_KEY = "lms_recent_pages_v1";
+  var EXCLUDED_RECENT = { hub: true, admin: true, ctv: true, payroll: true };
+  var QNAV_CATS = [
+    { id: "all", label: "Tất cả" },
+    { id: "uni", label: "Đại học" },
+    { id: "tourism", label: "Du lịch & VH" },
+    { id: "eng", label: "Tiếng Anh" },
+    { id: "lookup", label: "Tra cứu nhanh" },
+    { id: "tools", label: "Công cụ" },
+    { id: "games", label: "Game" }
+  ];
+  var QUICK_NAV_ITEMS = [
+    { id: "hub", cat: "all", icon: "🏠", title: "Trang chủ LMS Của NDT", meta: "Danh mục 16 học phần & BXH tháng", href: "index.html", keywords: "trang chu home hub danh muc bxh", always: true },
+    { id: "quiz-tlhdc", cat: "uni", icon: "🧠", title: "Tâm lý học đại cương", meta: "274 TN · 16 TL · 6 sơ đồ", href: "quiz-tam-ly-hoc-dai-cuong/", priceKey: "quiz_tlhdc", keywords: "tlhdc tam ly dai cuong nguyen quang uan ky xao thoi quen" },
+    { id: "quiz-triet", cat: "uni", icon: "📕", title: "Triết học Mác – Lênin", meta: "749 TN · 29 TL · 6 sơ đồ", href: "quiz-triet-hoc/", priceKey: "quiz_triet", keywords: "triet mac lenin llnl1105 duy vat bien chung" },
+    { id: "quiz-qth", cat: "uni", icon: "📊", title: "Quản trị học", meta: "1.050 TN · 7 chương · 7 sơ đồ", href: "quiz-quan-tri-hoc/", priceKey: "quiz_qth", keywords: "qth quan tri hoach dinh to chuc lanh dao kiem soat" },
+    { id: "quiz-ktcb", cat: "uni", icon: "📑", title: "Kiểm toán căn bản", meta: "382 TN · 28 Đ/S · 24 BCTC", href: "quiz-kiem-toan/", priceKey: "quiz_ktcb", keywords: "ktcb kiem toan bctc rui ro bang chung chuan muc" },
+    { id: "quiz-ctdl", cat: "uni", icon: "💻", title: "Cấu trúc Dữ liệu & Giải thuật", meta: "225 TN · Code C/C++ · 5 sơ đồ", href: "quiz-ctdl-gt/", priceKey: "quiz_ctdl", keywords: "ctdl giai thuat c++ stack queue bst kruskal do thi dslk" },
+    { id: "quiz-csvh", cat: "tourism", icon: "🏛️", title: "Cơ sở Văn hóa Việt Nam", meta: "1.180 TN · 8 TL · 9 Mind Map", href: "quiz-co-so-van-hoa/", priceKey: "quiz_csvh", keywords: "csvh van hoa viet nam am duong ngu hanh lang xa am thuc cham" },
+    { id: "quiz-tlgt", cat: "tourism", icon: "🎭", title: "Tâm lý & Giao tiếp Du lịch", meta: "18 TL · 6 tình huống · 6 sơ đồ", href: "quiz-tam-ly-giao-tiep/", priceKey: "quiz_tlgt", keywords: "tlgt giao tiep du lich cay dinh 7c smart kiss thuyet trinh" },
+    { id: "quiz-ktdl", cat: "tourism", icon: "📘", title: "Kinh tế Du lịch", meta: "150 TN · Free 50%", href: "quiz-kinh-te-du-lich/", priceKey: "quiz_ktdl", keywords: "ktdl kinh te du lich combo" },
+    { id: "quiz-dldl", cat: "tourism", icon: "🗺", title: "Địa lý Du lịch VN", meta: "135 TN · 34 tỉnh 2025", href: "quiz-dia-ly-du-lich/", priceKey: "quiz_dldl", keywords: "dldl dia ly du lich 34 tinh sap nhap unesco" },
+    { id: "toeic-300", cat: "eng", icon: "🎯", title: "Lộ trình TOEIC 0–300+", meta: "40 chủ đề · Đề thi chuẩn IIG", href: "toeic-300/", priceKey: "toeic_300", keywords: "toeic iig 100 cau mat goc tu vung" },
+    { id: "listening-tests", cat: "eng", icon: "🎧", title: "Listening A1–C2", meta: "40+ đề chuẩn CEFR · 12 đề Free", href: "listening-tests/", priceKey: "listening_vip", keywords: "listening nghe ket pet fce cefr a1 a2 b1 b2 c1 c2" },
+    { id: "speaking-ta12", cat: "eng", icon: "🗣", title: "Speaking TA 1–2", meta: "48 chủ đề · 30 giao tiếp", href: "speaking-ta-12/", priceKey: "speaking_ta12", keywords: "speaking noi ta1 ta2 a2 flashcard" },
+    { id: "speaking-ta34", cat: "eng", icon: "🎙", title: "Speaking TA 3–4", meta: "50 đề Test 1–50", href: "speaking-ta-34/", priceKey: "speaking_ta34", keywords: "speaking noi ta3 ta4 cue card" },
+    { id: "study-planner", cat: "tools", icon: "🗓", title: "Lập lộ trình từ đề cương", meta: "PDF/DOCX · Theo ngày & mục tiêu", href: "study-planner/", priceKey: "study_planner", keywords: "lo trinh de cuong ke hoach on thi planner" },
+    { id: "personal-hub", cat: "tools", icon: "🔒", title: "Bài ôn cá nhân hóa", meta: "Độc quyền theo Gmail · Đặt bài riêng", href: "personal-hub/", priceKey: "personal_hub", keywords: "bai ca nhan rieng dat bai personal hub" },
+    { id: "lk-prov2025", cat: "lookup", icon: "🗺", title: "Tra cứu 34 tỉnh/TP sáp nhập 2025", meta: "Bảng tỉnh cũ → mới & 11 tỉnh giữ nguyên", href: "quiz-dia-ly-du-lich/?lookup=provinces2025", keywords: "34 tinh sap nhap tinh cu tinh moi dia ly 2025" },
+    { id: "lk-csvh-4h", cat: "lookup", icon: "⚡", title: "Lộ trình 4 tiếng chinh phục CSVH", meta: "4 chặng × 60p · Bấm giờ & checklist", href: "quiz-co-so-van-hoa/?tab=roadmap4h", keywords: "lo trinh 4 tieng 4h cap toc csvh" },
+    { id: "lk-csvh-mm", cat: "lookup", icon: "🧠", title: "9 Mind Map Cơ sở Văn hóa VN", meta: "1 bản tổng hợp & 8 chủ đề vẽ tay", href: "quiz-co-so-van-hoa/?tab=mindmaps", keywords: "mind map so do tu duy csvh" },
+    { id: "lk-csvh-prov", cat: "lookup", icon: "📜", title: "50 Tục ngữ – Ca dao dẫn chứng CSVH", meta: "Ví dụ thực tiễn cho bài tự luận", href: "quiz-co-so-van-hoa/?tab=study&ch=proverbs", keywords: "tuc ngu ca dao dan chung csvh" },
+    { id: "lk-csvh-deep", cat: "lookup", icon: "📌", title: "5 Chuyên đề phân tích sâu CSVH", meta: "Làng xã, Tín ngưỡng, Chăm, Ẩm thực", href: "quiz-co-so-van-hoa/?tab=study&ch=deep", keywords: "chuyen de sau lang xa tin nguong cham am thuc csvh" },
+    { id: "ket-play", cat: "games", icon: "🎮", title: "KET Play", meta: "3.698 từ · 6 chế độ", href: "ket-play/", keywords: "game ket play fast english spelling bee" },
+    { id: "ket-fire", cat: "games", icon: "🪂", title: "KET FIRE", meta: "PvP Online 2–8 người", href: "ket-fire/", keywords: "game ket fire pvp battle royale" },
+    { id: "ket-krunker", cat: "games", icon: "🧱", title: "KRUNKER.KET", meta: "3D FPS · 100 súng", href: "ket-krunker/", keywords: "game krunker 3d fps sung" }
+  ];
+
+  function normalizeVi(s) {
+    return String(s || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .trim();
+  }
+
+  function resolveRootPrefix() {
+    try {
+      var sc = document.querySelector('script[src*="theme-toggle.js"]');
+      if (sc) {
+        var src = sc.getAttribute("src") || "";
+        if (src.indexOf("../shared/") === 0) return "../";
+        if (src.indexOf("./shared/") === 0) return "./";
+      }
+      var segs = String(location.pathname || "/").split("/").filter(Boolean);
+      var last = segs[segs.length - 1] || "";
+      if (segs.length === 0) return "./";
+      if (segs.length === 1 && /\.html?$/i.test(last)) return "./";
+      return "../";
+    } catch (_e) {
+      return "./";
+    }
+  }
+
+  function getCurrentPageId() {
+    try { return String(document.documentElement.getAttribute("data-ka-page") || "").trim(); } catch (_e) { return ""; }
+  }
+
+  function readRecentPages() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (x) { return x && typeof x.id === "string" && !EXCLUDED_RECENT[x.id]; }).slice(0, 5);
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function recordCurrentPageVisit() {
+    var pid = getCurrentPageId();
+    if (!pid || EXCLUDED_RECENT[pid]) return;
+    var exists = QUICK_NAV_ITEMS.some(function (it) { return it.id === pid; });
+    if (!exists) return;
+    try {
+      var list = readRecentPages().filter(function (x) { return x.id !== pid; });
+      list.unshift({ id: pid, ts: Date.now() });
+      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 5)));
+    } catch (_e) {}
+  }
+
+  function getRecentItems() {
+    var prefix = resolveRootPrefix();
+    return readRecentPages().map(function (r) {
+      var item = QUICK_NAV_ITEMS.find(function (it) { return it.id === r.id; });
+      if (!item) return null;
+      return Object.assign({}, item, { fullHref: prefix + item.href, ts: r.ts });
+    }).filter(Boolean);
+  }
+
+  function buildQuickNavTrigger() {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lms-qnav-trigger";
+    btn.setAttribute("data-lms-qnav-open", "1");
+    btn.setAttribute("aria-label", "Tra cứu nhanh môn học (Ctrl+K)");
+    btn.setAttribute("title", "Tra cứu nhanh & chuyển môn (Ctrl+K hoặc /)");
+
+    var ico = document.createTextNode("🔍");
+    var lbl = document.createElement("span");
+    lbl.className = "lms-qnav-lbl";
+    lbl.textContent = "Tra cứu";
+    var kbd = document.createElement("kbd");
+    kbd.textContent = "Ctrl+K";
+
+    btn.appendChild(ico);
+    btn.appendChild(lbl);
+    btn.appendChild(kbd);
+    return btn;
+  }
+
+  var _qnavCat = "all";
+  var _qnavActiveIdx = 0;
+  var _qnavBound = false;
+
+  function formatItemPrice(priceKey) {
+    if (!priceKey || !window.LMSCoursePrices) return "";
+    try {
+      var v = window.LMSCoursePrices.get(priceKey);
+      return window.LMSCoursePrices.formatShort ? window.LMSCoursePrices.formatShort(v) : (Math.round(v / 1000) + "k");
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  function ensureQuickNavModal() {
+    var existing = document.getElementById("lms-quick-nav-modal");
+    if (existing) return existing;
+
+    var ov = document.createElement("div");
+    ov.id = "lms-quick-nav-modal";
+    ov.className = "lms-qnav-overlay hidden";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", "Tra cứu nhanh LMS Của NDT");
+
+    var dlg = document.createElement("div");
+    dlg.className = "lms-qnav-dialog";
+
+    var head = document.createElement("div");
+    head.className = "lms-qnav-head";
+    var inp = document.createElement("input");
+    inp.type = "search";
+    inp.id = "lms-qnav-input";
+    inp.className = "lms-qnav-input";
+    inp.placeholder = "Tìm môn học, 34 tỉnh, Mind Map, lộ trình, CTDL...";
+    inp.setAttribute("aria-label", "Từ khóa tra cứu nhanh");
+    var clsBtn = document.createElement("button");
+    clsBtn.type = "button";
+    clsBtn.className = "lms-qnav-close";
+    clsBtn.id = "lms-qnav-close";
+    clsBtn.textContent = "✕ Đóng";
+    head.appendChild(inp);
+    head.appendChild(clsBtn);
+
+    var cats = document.createElement("div");
+    cats.className = "lms-qnav-cats";
+    cats.id = "lms-qnav-cats";
+    QNAV_CATS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "lms-qnav-cat" + (c.id === "all" ? " active" : "");
+      b.setAttribute("data-qnav-cat", c.id);
+      b.textContent = c.label;
+      cats.appendChild(b);
+    });
+
+    var body = document.createElement("div");
+    body.className = "lms-qnav-body";
+    body.id = "lms-qnav-body";
+
+    var foot = document.createElement("div");
+    foot.className = "lms-qnav-foot";
+    foot.innerHTML = "<span>↑↓ chọn · Enter mở · Esc đóng</span><span>Mở nhanh bằng Ctrl+K hoặc /</span>";
+
+    dlg.appendChild(head);
+    dlg.appendChild(cats);
+    dlg.appendChild(body);
+    dlg.appendChild(foot);
+    ov.appendChild(dlg);
+    document.body.appendChild(ov);
+
+    ov.addEventListener("click", function (e) { if (e.target === ov) closeQuickNav(); });
+    clsBtn.addEventListener("click", closeQuickNav);
+    cats.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-qnav-cat]") : null;
+      if (!btn) return;
+      _qnavCat = btn.getAttribute("data-qnav-cat") || "all";
+      _qnavActiveIdx = 0;
+      cats.querySelectorAll("[data-qnav-cat]").forEach(function (x) {
+        x.classList.toggle("active", x === btn);
+      });
+      renderQuickNavList();
+      inp.focus();
+    });
+    inp.addEventListener("input", function () {
+      _qnavActiveIdx = 0;
+      renderQuickNavList();
+    });
+    inp.addEventListener("keydown", function (e) {
+      var links = Array.from(body.querySelectorAll("a.lms-qnav-item"));
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (links.length) { _qnavActiveIdx = (_qnavActiveIdx + 1) % links.length; syncActiveLink(links); }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (links.length) { _qnavActiveIdx = (_qnavActiveIdx - 1 + links.length) % links.length; syncActiveLink(links); }
+      } else if (e.key === "Enter" && links.length) {
+        e.preventDefault();
+        var target = links[_qnavActiveIdx] || links[0];
+        if (target) {
+          var href = target.getAttribute("href");
+          closeQuickNav();
+          if (href) location.href = href;
+        }
+      }
+    });
+    return ov;
+  }
+
+  function syncActiveLink(links) {
+    links.forEach(function (el, idx) {
+      var isAct = idx === _qnavActiveIdx;
+      el.classList.toggle("active", isAct);
+      if (isAct && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
+    });
+  }
+
+  function buildQuickNavRow(it, curPid, prefix) {
+    var a = document.createElement("a");
+    a.className = "lms-qnav-item";
+    a.href = prefix + it.href;
+    a.setAttribute("data-qnav-id", it.id);
+
+    var ico = document.createElement("span");
+    ico.className = "lms-qnav-ico";
+    ico.setAttribute("aria-hidden", "true");
+    ico.textContent = it.icon;
+
+    var main = document.createElement("span");
+    main.className = "lms-qnav-main";
+    var ttl = document.createElement("span");
+    ttl.className = "lms-qnav-title";
+    ttl.textContent = it.title;
+    var meta = document.createElement("span");
+    meta.className = "lms-qnav-meta";
+    meta.textContent = it.meta || "";
+    main.appendChild(ttl);
+    main.appendChild(meta);
+
+    a.appendChild(ico);
+    a.appendChild(main);
+
+    if (it.id === curPid) {
+      var curBadge = document.createElement("span");
+      curBadge.className = "lms-qnav-pill cur";
+      curBadge.textContent = "Đang mở";
+      a.appendChild(curBadge);
+    } else if (it.priceKey) {
+      var priceTxt = formatItemPrice(it.priceKey);
+      if (priceTxt) {
+        var pb = document.createElement("span");
+        pb.className = "lms-qnav-pill";
+        pb.textContent = priceTxt;
+        a.appendChild(pb);
+      }
+    }
+    return a;
+  }
+
+  function renderQuickNavList() {
+    var body = document.getElementById("lms-qnav-body");
+    var inp = document.getElementById("lms-qnav-input");
+    if (!body || !inp) return;
+    body.innerHTML = "";
+    var q = normalizeVi(inp.value);
+    var prefix = resolveRootPrefix();
+    var curPid = getCurrentPageId();
+
+    if (!q && _qnavCat === "all") {
+      var recents = getRecentItems();
+      if (recents.length) {
+        var rLbl = document.createElement("div");
+        rLbl.className = "lms-qnav-sec-lbl";
+        rLbl.textContent = "⚡ Học gần đây";
+        body.appendChild(rLbl);
+        recents.forEach(function (it) { body.appendChild(buildQuickNavRow(it, curPid, prefix)); });
+      }
+    }
+
+    var matches = QUICK_NAV_ITEMS.filter(function (it) {
+      if (_qnavCat !== "all" && it.cat !== _qnavCat) return false;
+      if (!q) return true;
+      var hay = normalizeVi([it.title, it.meta, it.keywords, it.id].join(" "));
+      return q.split(/\s+/).every(function (tok) { return hay.indexOf(tok) >= 0; });
+    });
+
+    var secLbl = document.createElement("div");
+    secLbl.className = "lms-qnav-sec-lbl";
+    secLbl.textContent = q ? ("Kết quả (" + matches.length + ")") : (_qnavCat === "all" ? "Tất cả môn học & tra cứu (" + matches.length + ")" : "Danh mục (" + matches.length + ")");
+    body.appendChild(secLbl);
+
+    if (!matches.length) {
+      var emp = document.createElement("div");
+      emp.className = "lms-qnav-empty";
+      emp.textContent = "Không tìm thấy mục nào khớp \"" + inp.value.trim() + "\". Thử gõ: triet, csvh, 34 tinh, toeic, ctdl...";
+      body.appendChild(emp);
+      return;
+    }
+
+    matches.forEach(function (it) { body.appendChild(buildQuickNavRow(it, curPid, prefix)); });
+    var allLinks = Array.from(body.querySelectorAll("a.lms-qnav-item"));
+    if (_qnavActiveIdx >= allLinks.length) _qnavActiveIdx = 0;
+    syncActiveLink(allLinks);
+  }
+
+  function openQuickNav() {
+    var ov = ensureQuickNavModal();
+    ov.classList.remove("hidden");
+    _qnavActiveIdx = 0;
+    renderQuickNavList();
+    var inp = document.getElementById("lms-qnav-input");
+    if (inp) {
+      setTimeout(function () { try { inp.focus(); inp.select(); } catch (_e) {} }, 20);
+    }
+  }
+
+  function closeQuickNav() {
+    var ov = document.getElementById("lms-quick-nav-modal");
+    if (ov) ov.classList.add("hidden");
+  }
+
+  function toggleQuickNav() {
+    var ov = document.getElementById("lms-quick-nav-modal");
+    if (ov && !ov.classList.contains("hidden")) closeQuickNav();
+    else openQuickNav();
+  }
+
+  function bindQuickNavDelegation() {
+    if (_qnavBound) return;
+    _qnavBound = true;
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-lms-qnav-open]") : null;
+      if (!btn) return;
+      e.preventDefault();
+      openQuickNav();
+    });
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && String(e.key || "").toLowerCase() === "k") {
+        e.preventDefault();
+        toggleQuickNav();
+        return;
+      }
+      if (e.key === "Escape") {
+        var ov = document.getElementById("lms-quick-nav-modal");
+        if (ov && !ov.classList.contains("hidden")) {
+          e.preventDefault();
+          closeQuickNav();
+        }
+        return;
+      }
+      if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        var t = e.target;
+        var tag = t && t.tagName ? t.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+        e.preventDefault();
+        openQuickNav();
+      }
+    });
   }
 
   function applyFontScale(scale) {
@@ -195,9 +584,12 @@
   applyTheme(readTheme());
   applyFontScale(readFontScale());
   bindFontDelegation();
+  bindQuickNavDelegation();
+  recordCurrentPageVisit();
 
   document.addEventListener("DOMContentLoaded", function () {
     syncAll();
+    recordCurrentPageVisit();
     var btns = document.querySelectorAll("[data-lms-theme-toggle]");
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener("click", function () {
@@ -222,5 +614,14 @@
     reset: function () { return setFontScale(100); },
     steps: FONT_STEPS.slice(),
     sync: function () { return applyFontScale(readFontScale()); }
+  };
+
+  window.LMSQuickNav = {
+    open: openQuickNav,
+    close: closeQuickNav,
+    toggle: toggleQuickNav,
+    getRecent: getRecentItems,
+    items: QUICK_NAV_ITEMS.slice(),
+    normalizeVi: normalizeVi
   };
 })();
