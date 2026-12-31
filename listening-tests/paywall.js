@@ -20,6 +20,7 @@
   var _entitlement = { active: false, vipAll: false, loaded: false, plan: "free", note: "" };
   var _payCfg = Object.assign({}, DEFAULT_PAYMENT_CFG);
   var _requests = [];
+  var _requestsLoadedAt = 0;
   var _customTests = [];
   var _simulateFree = false;
   var _onUpdateCbs = [];
@@ -150,21 +151,41 @@
     _payCfg.amount = getLivePrice();
   }
 
-  async function refreshFromCloud() {
+  async function refreshFromCloud(opts) {
+    var auth = getAuth();
     var fb = getFb();
     if (!fb) {
       _entitlement.loaded = true;
       emitChange();
       return;
     }
+    var force = Boolean(opts && opts.force);
+    var includeRequests = Boolean(opts && opts.includeRequests) || force;
     var fs = fb.fsMod;
     var db = fb.db;
     var user = getUser();
 
+    var cfgP = (auth && typeof auth.getPaymentConfig === "function")
+      ? auth.getPaymentConfig({ force: force })
+      : fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
+          return (snap && snap.exists && snap.exists()) ? { exists: true, data: snap.data() || {} } : { exists: false, data: {} };
+        });
+    var customP = (auth && typeof auth.getCustomTests === "function")
+      ? auth.getCustomTests({ force: force })
+      : fs.getDocs(fs.collection(db, "custom_tests")).then(function (qs) {
+          var rows = [];
+          qs.forEach(function (d) {
+            var row = d.data() || {};
+            row._docId = d.id;
+            rows.push(row);
+          });
+          return rows;
+        });
+
     var jobs = [
-      fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
-        if (snap.exists()) {
-          var d = snap.data() || {};
+      cfgP.then(function (res) {
+        if (res && res.exists) {
+          var d = res.data || {};
           applyPaymentConfig(d);
           if (window.KETReferral && Array.isArray(d.referralCodes)) {
             window.KETReferral.setCodesFromConfig(d.referralCodes);
@@ -177,14 +198,13 @@
           }
         }
       }).catch(function () {}),
-      fs.getDocs(fs.collection(db, "custom_tests")).then(function (qs) {
+      customP.then(function (rows) {
         var list = [];
-        qs.forEach(function (d) {
-          var data = d.data() || {};
+        (rows || []).forEach(function (data) {
           if (data && data.id && data.level && Array.isArray(data.parts)) {
-            data._docId = d.id;
-            data.isCustom = true;
-            list.push(data);
+            var copy = Object.assign({}, data);
+            copy.isCustom = true;
+            list.push(copy);
           }
         });
         _customTests = list;
@@ -192,13 +212,18 @@
     ];
 
     if (user && user.uid) {
-      if (getAuth() && typeof getAuth().refreshCtvStatus === "function") {
-        jobs.push(getAuth().refreshCtvStatus(user).catch(function () {}));
+      if (force && auth && typeof auth.refreshCtvStatus === "function") {
+        jobs.push(auth.refreshCtvStatus(user, { force: true }).catch(function () {}));
       }
+      var entP = (auth && typeof auth.getUserEntitlement === "function")
+        ? auth.getUserEntitlement(user.uid, { force: force })
+        : fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
+            return (snap && snap.exists && snap.exists()) ? { exists: true, data: snap.data() || {} } : { exists: false, data: {} };
+          });
       jobs.push(
-        fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
-          if (snap.exists()) {
-            var d = snap.data() || {};
+        entP.then(function (res) {
+          if (res && res.exists) {
+            var d = res.data || {};
             _entitlement = {
               active: Boolean(d.active),
               vipAll: Boolean(d.vipAll),
@@ -213,28 +238,32 @@
           _entitlement.loaded = true;
         })
       );
-      jobs.push(
-        fs.getDocs(fs.query(
-          fs.collection(db, "payment_requests"),
-          fs.where("uid", "==", user.uid)
-        )).then(function (qs) {
-          var list = [];
-          qs.forEach(function (d) {
-            var row = d.data() || {};
-            row.id = d.id;
-            list.push(row);
-          });
-          list.sort(function (a, b) {
-            var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
-            var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
-            return tb - ta;
-          });
-          _requests = list;
-        }).catch(function () {})
-      );
+      if (includeRequests && (force || !_requestsLoadedAt || (Date.now() - _requestsLoadedAt) > 120000)) {
+        jobs.push(
+          fs.getDocs(fs.query(
+            fs.collection(db, "payment_requests"),
+            fs.where("uid", "==", user.uid)
+          )).then(function (qs) {
+            var list = [];
+            qs.forEach(function (d) {
+              var row = d.data() || {};
+              row.id = d.id;
+              list.push(row);
+            });
+            list.sort(function (a, b) {
+              var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+              var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+              return tb - ta;
+            });
+            _requests = list;
+            _requestsLoadedAt = Date.now();
+          }).catch(function () {})
+        );
+      }
     } else {
       _entitlement = { active: false, vipAll: false, loaded: true, plan: "free", note: "" };
       _requests = [];
+      _requestsLoadedAt = 0;
     }
 
     await Promise.all(jobs);
@@ -289,6 +318,8 @@
       payload.id = docRef.id;
       payload.createdAt = { seconds: Math.floor(Date.now() / 1000) };
       _requests.unshift(payload);
+      _requestsLoadedAt = 0;
+      if (getAuth() && typeof getAuth().invalidateCache === "function") getAuth().invalidateCache("entitlement");
       emitChange();
       return { ok: true, id: docRef.id };
     } catch (err) {
@@ -547,7 +578,7 @@
         var btn = this;
         btn.disabled = true;
         btn.textContent = "Đang kiểm tra...";
-        await refreshFromCloud();
+        await refreshFromCloud({ force: true, includeRequests: true });
         btn.disabled = false;
         btn.textContent = "↻ Kiểm tra lại trạng thái VIP";
         if (isVipActive()) {
@@ -572,6 +603,11 @@
     }
     window.addEventListener("keydown", onEsc);
     draw();
+    if (getUser() && !isVipActive() && (!_requestsLoadedAt || (Date.now() - _requestsLoadedAt) > 120000)) {
+      refreshFromCloud({ includeRequests: true }).then(function () {
+        if (document.getElementById("paywall-modal")) draw();
+      }).catch(function () {});
+    }
   }
 
   if (window.LMSCoursePrices && typeof window.LMSCoursePrices.onChange === "function") {

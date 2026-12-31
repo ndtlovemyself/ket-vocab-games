@@ -11,7 +11,7 @@
   "use strict";
 
   var CTV_COMMISSION_PCT = 25;
-  var AUTO_REFRESH_MS = 2 * 60 * 1000;
+  var AUTO_REFRESH_MS = 10 * 60 * 1000;
   var AUTO_REFRESH_KEY = "lms_ndt_payroll_auto_rf_v1";
 
   var BANK_NAMES = {
@@ -996,7 +996,7 @@
   // 2-minute auto-refresh
   var autoRefresh = {
     active: false,
-    enabled: (function () { try { return localStorage.getItem(AUTO_REFRESH_KEY) !== "0"; } catch (_e) { return true; } })(),
+    enabled: (function () { try { return localStorage.getItem(AUTO_REFRESH_KEY) === "1"; } catch (_e) { return false; } })(),
     nextAt: Date.now() + AUTO_REFRESH_MS,
     timerId: null,
     inFlight: false,
@@ -1028,6 +1028,7 @@
 
   async function runAutoRefresh(forceNow) {
     if (!autoRefresh.active || !autoRefresh.enabled || autoRefresh.inFlight) return false;
+    if (!forceNow && document.hidden) return false;
     if (!forceNow && isModalOpen()) { updateAutoRefreshUi(); return false; }
     autoRefresh.inFlight = true;
     updateAutoRefreshUi();
@@ -1063,6 +1064,12 @@
     updateAutoRefreshUi();
   }
 
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && autoRefresh.active && autoRefresh.enabled && !autoRefresh.inFlight && Date.now() >= autoRefresh.nextAt) {
+      runAutoRefresh(false);
+    }
+  });
+
   window.KETPayrollAutoRefresh = {
     intervalMs: AUTO_REFRESH_MS,
     isEnabled: function () { return autoRefresh.enabled; },
@@ -1080,11 +1087,16 @@
     var db = api._fb.db;
     if (!silent) $("hdr-sub").textContent = "Đang tải dữ liệu lương từ Cloud Firestore...";
     try {
+      var promoP = (silent && typeof api.getPromoCodes === "function")
+        ? api.getPromoCodes({ force: false }).then(function (rows) {
+            return { docs: (rows || []).map(function (r) { return { id: r.id || r.code, data: function () { return r; } }; }) };
+          }).catch(function () { return { docs: [] }; })
+        : fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; });
       var res = await Promise.all([
         fs.getDocs(fs.collection(db, "ctv_staff")),
         fs.getDocs(fs.collection(db, "payment_requests")),
         fs.getDocs(fs.collection(db, "ctv_settlements")).catch(function () { return { docs: [] }; }),
-        fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; })
+        promoP
       ]);
       state.ctvStaff = res[0].docs.map(function (ds) {
         var d = ds.data() || {};

@@ -317,10 +317,12 @@
     var timeoutP = new Promise(function (_resolve, reject) {
       timer = setTimeout(function () { reject(new Error("notify_cfg_timeout")); }, 4000);
     });
-    return Promise.race([
-      fs.getDoc(fs.doc(db, "config", "payment")),
-      timeoutP
-    ]).then(function (snap) {
+    var readP = (window.KETAuth && typeof window.KETAuth.getPaymentConfig === "function")
+      ? window.KETAuth.getPaymentConfig().then(function (res) {
+          return res && res.exists ? { exists: function () { return true; }, data: function () { return res.data || {}; } } : { exists: function () { return false; }, data: function () { return {}; } };
+        })
+      : fs.getDoc(fs.doc(db, "config", "payment"));
+    return Promise.race([readP, timeoutP]).then(function (snap) {
       if (timer) { clearTimeout(timer); timer = null; }
       if (snap && snap.exists()) {
         var d = snap.data() || {};

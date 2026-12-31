@@ -154,6 +154,7 @@
 
       var state = {
         demo: false,
+        _fullLoadedAt: 0,
         summary: { totalVisits: 0, uniqueBrowsers: 0, pages: {} },
         daily: [],
         learners: [],
@@ -1065,6 +1066,7 @@
               monthlyVipHashes: activeHashes
             }, { merge: true })
           ]);
+          if (api.invalidateCache) api.invalidateCache("payment");
           renderDashboard();
           showBoxMsg("mv-msg", "ok", "✓ " + successText);
         } catch (err) {
@@ -1184,6 +1186,7 @@
             fs.setDoc(fs.doc(db, "config", "payment"), { referralCodes: publicList }, { merge: true }),
             fs.setDoc(fs.doc(db, "entitlements", "_referral_admin"), { codes: nextList, updatedAt: fs.serverTimestamp() }, { merge: true })
           ]);
+          if (api.invalidateCache) api.invalidateCache("payment");
           renderReferrals();
           showBoxMsg("ref-msg", "ok", "✓ " + successText);
         } catch (err) {
@@ -3009,6 +3012,89 @@
         var fs = api._fb.fsMod;
         var db = api._fb.db;
         try {
+          if (isSilent && state._fullLoadedAt > 0 && (Date.now() - state._fullLoadedAt) < 1800000 && typeof fs.query === "function" && typeof fs.where === "function") {
+            var deltaRes = await Promise.all([
+              fs.getDocs(fs.query(fs.collection(db, "payment_requests"), fs.where("status", "==", "pending"))).catch(function () { return null; }),
+              fs.getDocs(fs.query(fs.collection(db, "personal_requests"), fs.where("status", "==", "pending"))).catch(function () { return null; })
+            ]);
+            if (deltaRes[0] && Array.isArray(deltaRes[0].docs)) {
+              var payMap = Object.create(null);
+              var prevPayPendIds = [];
+              state.paymentRequests.forEach(function (r) {
+                if (r && r.id) {
+                  payMap[r.id] = r;
+                  if (r.status === "pending") prevPayPendIds.push(r.id);
+                }
+              });
+              var seenPayPend = Object.create(null);
+              deltaRes[0].docs.forEach(function (ds) {
+                var d = ds.data() || {};
+                d.id = ds.id;
+                d.createdMs = tsToMs(d.createdAt);
+                d.reviewedMs = tsToMs(d.reviewedAt);
+                d.commissionSettledMs = tsToMs(d.commissionSettledAt);
+                seenPayPend[ds.id] = true;
+                payMap[ds.id] = d;
+              });
+              var missPayIds = prevPayPendIds.filter(function (id) { return !seenPayPend[id]; }).slice(0, 10);
+              if (missPayIds.length) {
+                var fetchedPay = await Promise.all(missPayIds.map(function (id) {
+                  return fs.getDoc(fs.doc(db, "payment_requests", id)).catch(function () { return null; });
+                }));
+                fetchedPay.forEach(function (snap) {
+                  if (snap && snap.exists && snap.exists()) {
+                    var d = snap.data() || {};
+                    d.id = snap.id;
+                    d.createdMs = tsToMs(d.createdAt);
+                    d.reviewedMs = tsToMs(d.reviewedAt);
+                    d.commissionSettledMs = tsToMs(d.commissionSettledAt);
+                    payMap[snap.id] = d;
+                  }
+                });
+              }
+              state.paymentRequests = Object.keys(payMap).map(function (k) { return payMap[k]; }).sort(function (a, b) { return (Number(b.createdMs) || 0) - (Number(a.createdMs) || 0); });
+            }
+            if (deltaRes[1] && Array.isArray(deltaRes[1].docs)) {
+              var prMap = Object.create(null);
+              var prevPrPendIds = [];
+              state.personalRequests.forEach(function (r) {
+                if (r && r.id) {
+                  prMap[r.id] = r;
+                  if (r.status === "pending") prevPrPendIds.push(r.id);
+                }
+              });
+              var seenPrPend = Object.create(null);
+              deltaRes[1].docs.forEach(function (ds) {
+                var d = ds.data() || {};
+                d.id = d.id || ds.id;
+                seenPrPend[ds.id] = true;
+                prMap[ds.id] = d;
+              });
+              var missPrIds = prevPrPendIds.filter(function (id) { return !seenPrPend[id]; }).slice(0, 10);
+              if (missPrIds.length) {
+                var fetchedPr = await Promise.all(missPrIds.map(function (id) {
+                  return fs.getDoc(fs.doc(db, "personal_requests", id)).catch(function () { return null; });
+                }));
+                fetchedPr.forEach(function (snap) {
+                  if (snap && snap.exists && snap.exists()) {
+                    var d = snap.data() || {};
+                    d.id = d.id || snap.id;
+                    prMap[snap.id] = d;
+                  }
+                });
+              }
+              state.personalRequests = Object.keys(prMap).map(function (k) { return prMap[k]; });
+            }
+            autoRefresh.refreshCount += 1;
+            var dTimeStr = new Date().toLocaleTimeString("vi-VN");
+            var dNewPending = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
+            $("hdr-sub").textContent = "Đã kết nối Firebase thật · Tự làm mới nhanh lúc " + dTimeStr;
+            renderDashboard({ silent: true });
+            if (dNewPending > prevPending) {
+              showBoxMsg("pay-msg", "info", "🔔 Tự làm mới phát hiện +" + (dNewPending - prevPending) + " đơn chuyển khoản mới chờ duyệt lúc " + dTimeStr + "!");
+            }
+            return;
+          }
           var dayKeys = [];
           for (var i = 13; i >= 0; i--) dayKeys.push(dayKeyOffset(i));
 
@@ -3158,6 +3244,7 @@
           if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
 
           state.demo = false;
+          state._fullLoadedAt = Date.now();
           autoRefresh.refreshCount += 1;
           var timeStr = new Date().toLocaleTimeString("vi-VN");
           var newPending = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
@@ -3651,6 +3738,7 @@
               amount: nextPrices.listening_vip,
               pricesUpdatedAt: fs.serverTimestamp()
             }, { merge: true });
+            if (api.invalidateCache) api.invalidateCache("payment");
             cp.applyPaymentConfig({ coursePrices: nextPrices, amount: nextPrices.listening_vip });
             syncDynamicPriceLabels();
             renderRevenue();
@@ -3842,6 +3930,7 @@
               lastSyncAt: fs.serverTimestamp()
             }, { merge: true })
           ]);
+          if (authApi.invalidateCache) authApi.invalidateCache("payment");
           var syncRes = { ok: true, skipped: true };
           if (enabled && api && api.isValidWebhookUrl(webhookUrl)) {
             syncRes = await api.syncRecipients(webhookUrl, adminKey, getNotifyRecipients());
@@ -3972,6 +4061,7 @@
         try {
           var api = window.KETAuth;
           await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "config", "payment"), cfgObj, { merge: true });
+          if (api.invalidateCache) api.invalidateCache("payment");
           showBoxMsg("qr-msg", "ok", "✓ Đã lưu cấu hình Ví MoMo (" + cfgObj.momoPhone + ") lên Firestore! Học viên sẽ thấy mã QR mới ngay.");
         } catch (err) {
           handleFirestoreErr("qr-msg", "Lỗi lưu Ví MoMo", err);

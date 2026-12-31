@@ -10,6 +10,31 @@
   "use strict";
 
   var MAX_ROWS = 10;
+  var LB_CACHE_KEY = "lms_lb_public_cache_v1";
+  var LB_CACHE_TTL_MS = 10 * 60 * 1000;
+  var LB_MIN_COOLDOWN_MS = 60 * 1000;
+  var _lbInFlight = null;
+  var _lbLastFetchMs = 0;
+
+  function readLbCache() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LB_CACHE_KEY) || "null");
+      if (raw && typeof raw === "object" && Array.isArray(raw.rows) && Number(raw.ts) > 0) {
+        return raw;
+      }
+    } catch (_e) {}
+    return null;
+  }
+
+  function writeLbCache(rows, siteStats) {
+    try {
+      localStorage.setItem(LB_CACHE_KEY, JSON.stringify({
+        ts: Date.now(),
+        rows: Array.isArray(rows) ? rows : [],
+        siteStats: siteStats || null
+      }));
+    } catch (_e) {}
+  }
   var PAGE_NAMES = {
     hub: "Trang chủ",
     "quiz-csvh": "Cơ sở VH VN",
@@ -591,46 +616,97 @@
       return;
     }
     if (!api._fb) {
+      var preCached = readLbCache();
+      if (preCached && preCached.rows.length) {
+        state.rows = preCached.rows;
+        state.siteStats = preCached.siteStats || null;
+        state.lastUpdatedMs = preCached.ts;
+        state.loading = false;
+        state.demo = false;
+        state.error = "";
+        renderBoards();
+        return;
+      }
       state.loading = true;
       renderBoards();
       return;
     }
-    state.loading = true;
-    state.demo = false;
-    state.error = "";
-    renderBoards();
-    try {
-      var fs = api._fb.fsMod;
-      var db = api._fb.db;
-      var snap = await fs.getDocs(fs.collection(db, "leaderboard_public"));
-      var list = [];
-      var siteStats = null;
-      snap.forEach(function (ds) {
-        var d = ds.data() || {};
-        if (ds.id === "_site_stats") {
-          siteStats = d;
-          return;
-        }
-        d.uid = d.uid || ds.id;
-        list.push(d);
-      });
-      state.rows = list;
-      state.siteStats = siteStats;
-      state.lastUpdatedMs = Date.now();
+    var opts = (arguments[0] && typeof arguments[0] === "object") ? arguments[0] : {};
+    var force = Boolean(opts.force);
+    var cached = readLbCache();
+    if (!force && cached && (Date.now() - cached.ts) < LB_CACHE_TTL_MS) {
+      state.demo = false;
+      state.error = "";
+      state.rows = cached.rows;
+      state.siteStats = cached.siteStats || null;
+      state.lastUpdatedMs = cached.ts;
       state.loading = false;
       renderBoards();
-    } catch (_err) {
+      return;
+    }
+    if (!force && _lbLastFetchMs > 0 && (Date.now() - _lbLastFetchMs) < LB_MIN_COOLDOWN_MS && state.rows.length) {
+      return;
+    }
+    if (_lbInFlight) return _lbInFlight;
+
+    if (!state.rows.length && cached && cached.rows.length) {
+      state.rows = cached.rows;
+      state.siteStats = cached.siteStats || null;
+      state.lastUpdatedMs = cached.ts;
       state.loading = false;
-      state.error = "Chờ Admin Publish Firestore Rules mới để tải bảng xếp hạng";
+      renderBoards();
+    } else if (!state.rows.length) {
+      state.loading = true;
       renderBoards();
     }
+    state.demo = false;
+    state.error = "";
+    _lbInFlight = (async function () {
+      try {
+        var fs = api._fb.fsMod;
+        var db = api._fb.db;
+        var snap = await fs.getDocs(fs.collection(db, "leaderboard_public"));
+        var list = [];
+        var siteStats = null;
+        snap.forEach(function (ds) {
+          var d = ds.data() || {};
+          if (ds.id === "_site_stats") {
+            siteStats = d;
+            return;
+          }
+          d.uid = d.uid || ds.id;
+          list.push(d);
+        });
+        _lbLastFetchMs = Date.now();
+        state.rows = list;
+        state.siteStats = siteStats;
+        state.lastUpdatedMs = _lbLastFetchMs;
+        state.loading = false;
+        writeLbCache(list, siteStats);
+        renderBoards();
+      } catch (_err) {
+        state.loading = false;
+        if (cached && cached.rows.length) {
+          state.rows = cached.rows;
+          state.siteStats = cached.siteStats || null;
+          state.lastUpdatedMs = cached.ts;
+          state.error = "";
+        } else if (!state.rows.length) {
+          state.error = "Chờ Admin Publish Firestore Rules mới để tải bảng xếp hạng";
+        }
+        renderBoards();
+      } finally {
+        _lbInFlight = null;
+      }
+    })();
+    return _lbInFlight;
   }
 
   function init() {
     var btn = document.getElementById("btn-boards-refresh");
     if (btn) {
       btn.addEventListener("click", function () {
-        loadLiveBoards();
+        loadLiveBoards({ force: true });
       });
     }
     var sel = document.getElementById("lms-boards-month");
@@ -640,26 +716,26 @@
         renderBoards();
       });
     }
-    document.addEventListener("ket-auth-ready", loadLiveBoards);
+    document.addEventListener("ket-auth-ready", function () { loadLiveBoards({ force: false }); });
     document.addEventListener("ket-auth-user", function () {
       if (state.rows.length) renderBoards();
-      else loadLiveBoards();
+      else loadLiveBoards({ force: false });
     });
     document.addEventListener("ket-auth-synced", function () {
-      if (!state.demo) loadLiveBoards();
+      if (!state.demo && state.rows.length) renderBoards();
     });
-    loadLiveBoards();
+    loadLiveBoards({ force: false });
 
-    // Auto-refresh public boards every 2 minutes while tab is visible
+    // Auto-refresh public boards every 15 minutes while tab is visible (respects 10m cache)
     setInterval(function () {
       if (!document.hidden && !state.demo && window.KETAuth && window.KETAuth._fb) {
-        loadLiveBoards();
+        loadLiveBoards({ force: false });
       }
-    }, 120000);
+    }, 900000);
   }
 
   window.LMSLeaderboards = {
-    refresh: loadLiveBoards,
+    refresh: function (opts) { return loadLiveBoards(opts && typeof opts === "object" ? opts : { force: true }); },
     setMonth: function (ym) {
       state.selectedMonth = ym || getCurrentMonthKey();
       renderBoards();

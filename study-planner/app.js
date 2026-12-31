@@ -764,6 +764,7 @@
   }
 
   function loadCloudFreeUsed() {
+    if (readLocalFreeUsed() >= 1 || isUnlocked()) return;
     var api = window.KETAuth;
     if (!api || !api.configured || !api.getUser || !api.getUser() || !api._fb || !api._fb.db) return;
     var u = api.getUser();

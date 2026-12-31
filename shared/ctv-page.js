@@ -94,7 +94,8 @@
         ctvCodes: [],            // All promo_codes docs (for global uniqueness check & finding my personal refCode)
         adminReservedCodes: [],  // All uppercase admin codes (incl. hidden free codes) to prevent collision
         adminReservedHashes: [], // SHA-256 hashes of hidden free admin codes to prevent collision
-        payFilter: "pending"
+        payFilter: "pending",
+        _fullLoadedAt: 0
       };
 
       var $ = function (id) { return document.getElementById(id); };
@@ -761,7 +762,8 @@
           autoRefresh.inFlight = true;
           updateAutoRefreshUi();
           try {
-            autoRefresh.refreshCount += 1;
+            state._fullLoadedAt = Date.now();
+          autoRefresh.refreshCount += 1;
             var tDemo = new Date().toLocaleTimeString("vi-VN");
             var demoRef = getMyRefCodeObj();
             $("ctv-hdr-sub").textContent = "CTV Demo: Trần Lan Anh" + (demoRef ? (" (mã " + demoRef.code + ")") : "") + " · Tự làm mới " + tDemo;
@@ -832,6 +834,49 @@
         }
         try {
           var myEmail = getCurrentUserEmail();
+          if (isSilent && state._fullLoadedAt > 0 && (Date.now() - state._fullLoadedAt) < 1800000 && typeof fs.query === "function" && typeof fs.where === "function") {
+            var pendSnap = await fs.getDocs(fs.query(fs.collection(db, "payment_requests"), fs.where("status", "==", "pending")));
+            var seenPend = Object.create(null);
+            var byId = Object.create(null);
+            state.orders.forEach(function (o) { if (o && o.id) byId[o.id] = o; });
+            var prevPendIds = state.orders.filter(function (o) { return o && o.status === "pending" && o.id; }).map(function (o) { return o.id; });
+            pendSnap.docs.forEach(function (ds) {
+              var d = ds.data() || {};
+              d.id = ds.id;
+              d.createdMs = tsToMs(d.createdAt);
+              d.reviewedMs = tsToMs(d.reviewedAt);
+              d.commissionSettledMs = tsToMs(d.commissionSettledAt);
+              seenPend[ds.id] = true;
+              byId[ds.id] = d;
+            });
+            var missingIds = prevPendIds.filter(function (id) { return !seenPend[id]; }).slice(0, 10);
+            if (missingIds.length) {
+              var fetched = await Promise.all(missingIds.map(function (id) {
+                return fs.getDoc(fs.doc(db, "payment_requests", id)).catch(function () { return null; });
+              }));
+              fetched.forEach(function (snap) {
+                if (snap && snap.exists && snap.exists()) {
+                  var d = snap.data() || {};
+                  d.id = snap.id;
+                  d.createdMs = tsToMs(d.createdAt);
+                  d.reviewedMs = tsToMs(d.reviewedAt);
+                  d.commissionSettledMs = tsToMs(d.commissionSettledAt);
+                  byId[snap.id] = d;
+                }
+              });
+            }
+            state.orders = Object.keys(byId).map(function (k) { return byId[k]; });
+            autoRefresh.refreshCount += 1;
+            var dTime = new Date().toLocaleTimeString("vi-VN");
+            var dNewPending = state.orders.filter(function (o) { return o.status === "pending" && isOrderVisibleToCurrentCtv(o); }).length;
+            var dRoleLabel = state.isAdmin ? "Super Admin xem giao diện CTV" : ("CTV: " + ((state.staff && state.staff.name) || myEmail));
+            $("ctv-hdr-sub").textContent = dRoleLabel + " · Tự làm mới nhanh " + dTime;
+            renderAll(false);
+            if (dNewPending > prevPending) {
+              showMsg("ctv-pay-msg", "info", "🔔 Tự làm mới phát hiện +" + (dNewPending - prevPending) + " đơn chuyển khoản mới chờ duyệt lúc " + dTime + "!");
+            }
+            return;
+          }
           var ordersPromise;
           if (!state.isAdmin && typeof fs.query === "function" && typeof fs.where === "function") {
             ordersPromise = Promise.all([
@@ -851,10 +896,22 @@
           var staffDocPromise = (myEmail && typeof fs.getDoc === "function")
             ? fs.getDoc(fs.doc(db, "ctv_staff", myEmail)).catch(function () { return null; })
             : Promise.resolve(null);
+          var promoPromise = (typeof api.getPromoCodes === "function")
+            ? api.getPromoCodes({ force: !isSilent }).then(function (rows) {
+                return { docs: (rows || []).map(function (r) { return { id: r.id || r.code, data: function () { return r; } }; }) };
+              }).catch(function () { return { docs: [] }; })
+            : fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; });
+          var cfgPromise = (typeof api.getPaymentConfig === "function")
+            ? api.getPaymentConfig({ force: !isSilent }).then(function (res) {
+                return res && res.exists
+                  ? { exists: function () { return true; }, data: function () { return res.data || {}; } }
+                  : { exists: function () { return false; } };
+              }).catch(function () { return { exists: function () { return false; } }; })
+            : fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return { exists: function () { return false; } }; });
           var results = await Promise.all([
             ordersPromise,
-            fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; }),
-            fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return { exists: function () { return false; } }; }),
+            promoPromise,
+            cfgPromise,
             staffDocPromise
           ]);
           if (results[3] && typeof results[3].exists === "function" && results[3].exists()) {
@@ -904,6 +961,7 @@
             });
           }
 
+          state._fullLoadedAt = Date.now();
           autoRefresh.refreshCount += 1;
           var timeStr = new Date().toLocaleTimeString("vi-VN");
           var newPending = state.orders.filter(function (o) { return o.status === "pending" && isOrderVisibleToCurrentCtv(o); }).length;
@@ -938,7 +996,12 @@
         $("ctv-dashboard").classList.add("hidden");
         stopAutoRefresh();
       });
-      $("btn-ctv-refresh").addEventListener("click", function () { loadLiveCtv({ silent: false }); });
+      $("btn-ctv-refresh").addEventListener("click", function () {
+        if (window.KETAuth && typeof window.KETAuth.refreshCtvStatus === "function" && window.KETAuth.getUser && window.KETAuth.getUser()) {
+          window.KETAuth.refreshCtvStatus(window.KETAuth.getUser(), { force: true }).catch(function () {});
+        }
+        loadLiveCtv({ silent: false });
+      });
       if ($("btn-ctv-auto-refresh")) {
         $("btn-ctv-auto-refresh").addEventListener("click", function () {
           autoRefresh.enabled = !autoRefresh.enabled;

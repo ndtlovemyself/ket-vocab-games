@@ -19,6 +19,7 @@
   var _ent = { quizKtdl: false, quizDldl: false, vipAll: false, loaded: false };
   var _bankCfg = Object.assign({}, DEFAULT_BANK);
   var _requests = [];
+  var _requestsLoadedAt = 0;
   var _simulateFree = false;
   var _listeners = [];
   var _activeProofState = null;
@@ -140,20 +141,28 @@
     if (window.LMSCoursePrices) window.LMSCoursePrices.applyPaymentConfig(d);
   }
 
-  async function refresh() {
+  async function refresh(opts) {
+    var auth = getAuth();
     var fb = getFb();
     if (!fb) {
       _ent.loaded = true;
       emit();
       return;
     }
+    var force = Boolean(opts && opts.force);
+    var includeRequests = Boolean(opts && opts.includeRequests) || force;
     var fs = fb.fsMod;
     var db = fb.db;
     var user = getUser();
+    var cfgP = (auth && typeof auth.getPaymentConfig === "function")
+      ? auth.getPaymentConfig({ force: force })
+      : fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
+          return (snap && snap.exists && snap.exists()) ? { exists: true, data: snap.data() || {} } : { exists: false, data: {} };
+        });
     var jobs = [
-      fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
-        if (snap.exists()) {
-          var d = snap.data() || {};
+      cfgP.then(function (res) {
+        if (res && res.exists) {
+          var d = res.data || {};
           applyPaymentConfig(d);
           if (window.KETReferral && Array.isArray(d.referralCodes)) {
             window.KETReferral.setCodesFromConfig(d.referralCodes);
@@ -169,38 +178,47 @@
     ];
 
     if (user && user.uid) {
-      if (getAuth() && typeof getAuth().refreshCtvStatus === "function") {
-        jobs.push(getAuth().refreshCtvStatus(user).catch(function () {}));
+      if (force && auth && typeof auth.refreshCtvStatus === "function") {
+        jobs.push(auth.refreshCtvStatus(user, { force: true }).catch(function () {}));
       }
+      var entP = (auth && typeof auth.getUserEntitlement === "function")
+        ? auth.getUserEntitlement(user.uid, { force: force })
+        : fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
+            return (snap && snap.exists && snap.exists()) ? { exists: true, data: snap.data() || {} } : { exists: false, data: {} };
+          });
       jobs.push(
-        fs.getDoc(fs.doc(db, "entitlements", user.uid)).then(function (snap) {
-          if (snap.exists()) {
-            var d = snap.data() || {};
+        entP.then(function (res) {
+          if (res && res.exists) {
+            var d = res.data || {};
             _ent = { quizKtdl: Boolean(d.quizKtdl), quizDldl: Boolean(d.quizDldl), vipAll: Boolean(d.vipAll), loaded: true };
           } else {
             _ent = { quizKtdl: false, quizDldl: false, vipAll: false, loaded: true };
           }
         }).catch(function () { _ent.loaded = true; })
       );
-      jobs.push(
-        fs.getDocs(fs.query(fs.collection(db, "payment_requests"), fs.where("uid", "==", user.uid))).then(function (qs) {
-          var list = [];
-          qs.forEach(function (docSnap) {
-            var row = docSnap.data() || {};
-            row.id = docSnap.id;
-            list.push(row);
-          });
-          list.sort(function (a, b) {
-            var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
-            var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
-            return tb - ta;
-          });
-          _requests = list;
-        }).catch(function () {})
-      );
+      if (includeRequests && (force || !_requestsLoadedAt || (Date.now() - _requestsLoadedAt) > 120000)) {
+        jobs.push(
+          fs.getDocs(fs.query(fs.collection(db, "payment_requests"), fs.where("uid", "==", user.uid))).then(function (qs) {
+            var list = [];
+            qs.forEach(function (docSnap) {
+              var row = docSnap.data() || {};
+              row.id = docSnap.id;
+              list.push(row);
+            });
+            list.sort(function (a, b) {
+              var ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+              var tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+              return tb - ta;
+            });
+            _requests = list;
+            _requestsLoadedAt = Date.now();
+          }).catch(function () {})
+        );
+      }
     } else {
       _ent = { quizKtdl: false, quizDldl: false, vipAll: false, loaded: true };
       _requests = [];
+      _requestsLoadedAt = 0;
     }
 
     await Promise.all(jobs);
@@ -256,6 +274,8 @@
       payload.id = ref.id;
       payload.createdAt = { seconds: Math.floor(Date.now() / 1000) };
       _requests.unshift(payload);
+      _requestsLoadedAt = 0;
+      if (getAuth() && typeof getAuth().invalidateCache === "function") getAuth().invalidateCache("entitlement");
       emit();
       return { ok: true, id: ref.id };
     } catch (err) {
@@ -547,7 +567,7 @@
         var btn = this;
         btn.disabled = true;
         btn.textContent = "Đang kiểm tra...";
-        await refresh();
+        await refresh({ force: true, includeRequests: true });
         btn.disabled = false;
         btn.textContent = "↻ Kiểm tra mở khóa";
         if (isSubjectUnlocked(dataCfg.subjectKey)) {
@@ -565,6 +585,11 @@
     function onEsc(e) { if (e.key === "Escape") { closeModal(); window.removeEventListener("keydown", onEsc); } }
     window.addEventListener("keydown", onEsc);
     draw();
+    if (getUser() && !isSubjectUnlocked(dataCfg.subjectKey) && (!_requestsLoadedAt || (Date.now() - _requestsLoadedAt) > 120000)) {
+      refresh({ includeRequests: true }).then(function () {
+        if (document.getElementById("tq-paywall-modal")) draw();
+      }).catch(function () {});
+    }
   }
 
   if (window.LMSCoursePrices && typeof window.LMSCoursePrices.onChange === "function") {

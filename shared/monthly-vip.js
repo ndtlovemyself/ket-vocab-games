@@ -354,14 +354,18 @@
     return Boolean(getAutoAllSubjectsVipReason(entitlementDoc, nowMs));
   }
 
-  async function refresh() {
+  async function refresh(opts) {
     var a = window.KETAuth;
     if (!a || !a._fb) return;
+    var force = Boolean(opts && opts.force);
     try {
-      var fs = a._fb.fsMod;
-      var snap = await fs.getDoc(fs.doc(a._fb.db, "config", "payment"));
-      if (snap.exists()) {
-        var d = snap.data() || {};
+      var res = typeof a.getPaymentConfig === "function"
+        ? await a.getPaymentConfig({ force: force })
+        : await a._fb.fsMod.getDoc(a._fb.fsMod.doc(a._fb.db, "config", "payment")).then(function (snap) {
+            return (snap && snap.exists && snap.exists()) ? { exists: true, data: snap.data() || {} } : { exists: false, data: {} };
+          });
+      if (res && res.exists) {
+        var d = res.data || {};
         if (Array.isArray(d.monthlyVipHashes)) {
           setHashesFromConfig(d.monthlyVipHashes);
         } else {
@@ -372,7 +376,10 @@
   }
 
   document.addEventListener("ket-auth-ready", function () { refresh(); });
-  document.addEventListener("ket-auth-user", function () { emit(); refresh(); });
+  document.addEventListener("ket-auth-user", function () {
+    emit();
+    if (!_loadedCloud) refresh();
+  });
   document.addEventListener("ket-ctv-updated", function () { emit(); });
 
   window.KETMonthlyVip = {

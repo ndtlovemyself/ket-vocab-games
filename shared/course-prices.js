@@ -173,18 +173,20 @@
     emit();
   }
 
-  function refresh() {
+  function refresh(opts) {
     var auth = window.KETAuth;
     if (!auth || !auth._fb || !auth._fb.fsMod || !auth._fb.db) {
       return Promise.resolve(getAll());
     }
-    if (_refreshPromise) return _refreshPromise;
-    var fs = auth._fb.fsMod;
-    var db = auth._fb.db;
-    _refreshPromise = fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
-      if (snap && snap.exists && snap.exists()) {
-        return applyPaymentConfig(snap.data() || {});
-      }
+    var force = Boolean(opts && opts.force);
+    if (!force && _refreshPromise) return _refreshPromise;
+    var readP = typeof auth.getPaymentConfig === "function"
+      ? auth.getPaymentConfig({ force: force })
+      : auth._fb.fsMod.getDoc(auth._fb.fsMod.doc(auth._fb.db, "config", "payment")).then(function (snap) {
+          return (snap && snap.exists && snap.exists()) ? { exists: true, data: snap.data() || {} } : { exists: false, data: {} };
+        });
+    _refreshPromise = readP.then(function (res) {
+      if (res && res.exists) return applyPaymentConfig(res.data || {});
       return getAll();
     }).catch(function () {
       return getAll();
@@ -203,7 +205,6 @@
     applyDom(document);
   }
   document.addEventListener("ket-auth-ready", function () { refresh(); });
-  document.addEventListener("ket-auth-user", function () { refresh(); });
 
   window.LMSCoursePrices = {
     STORAGE_KEY: STORAGE_KEY,

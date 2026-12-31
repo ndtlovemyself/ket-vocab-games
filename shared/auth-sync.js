@@ -169,41 +169,295 @@
     return true;
   }
 
-  async function refreshCtvStatus(user) {
+  // ===== Central L1 + L2 Firestore Read Cache (Spark 0d Quota Saver) =====
+  var CACHE_CFG_PAYMENT_KEY = "lms_cache_cfg_payment_v1";
+  var CACHE_CFG_PAYMENT_TTL = 10 * 60 * 1000;
+  var CACHE_PROMO_KEY = "lms_cache_promo_codes_v1";
+  var CACHE_PROMO_TTL = 15 * 60 * 1000;
+  var CACHE_CUSTOM_TESTS_KEY = "lms_cache_custom_tests_v1";
+  var CACHE_CUSTOM_TESTS_TTL = 15 * 60 * 1000;
+  var CACHE_ENT_TTL = 3 * 60 * 1000;
+  var CACHE_CTV_TTL = 10 * 60 * 1000;
+  var CACHE_RECONCILE_TTL = 5 * 60 * 1000;
+
+  var _memCache = Object.create(null);
+  var _inFlightCache = Object.create(null);
+
+  function _activeFb() {
+    return fb || (window.KETAuth && window.KETAuth._fb) || null;
+  }
+
+  function _readJsonStorage(store, key) {
+    try {
+      var raw = store.getItem(key);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === "object" && Number(parsed.ts) > 0) ? parsed : null;
+    } catch (_e) { return null; }
+  }
+
+  function _writeJsonStorage(store, key, obj) {
+    try { store.setItem(key, JSON.stringify(obj)); } catch (_e) {}
+  }
+
+  function _removeStorage(store, key) {
+    try { store.removeItem(key); } catch (_e) {}
+  }
+
+  function _entCacheKey(uid) { return "lms_cache_ent_" + String(uid || "") + "_v1"; }
+  function _ctvCacheKey(emailLower) { return "lms_cache_ctv_" + String(emailLower || "") + "_v1"; }
+  function _reconcileKey(uid) { return "lms_reconcile_ts_" + String(uid || ""); }
+  function _lbSelfKey(uid) { return "lms_lb_self_" + String(uid || "") + "_v1"; }
+
+  function invalidateCache(scope) {
+    var sc = String(scope || "all").toLowerCase();
+    if (sc === "all" || sc === "payment") {
+      delete _memCache[CACHE_CFG_PAYMENT_KEY];
+      delete _inFlightCache[CACHE_CFG_PAYMENT_KEY];
+      _removeStorage(localStorage, CACHE_CFG_PAYMENT_KEY);
+    }
+    if (sc === "all" || sc === "promo") {
+      delete _memCache[CACHE_PROMO_KEY];
+      delete _inFlightCache[CACHE_PROMO_KEY];
+      _removeStorage(localStorage, CACHE_PROMO_KEY);
+    }
+    if (sc === "all" || sc === "custom_tests") {
+      delete _memCache[CACHE_CUSTOM_TESTS_KEY];
+      delete _inFlightCache[CACHE_CUSTOM_TESTS_KEY];
+      _removeStorage(localStorage, CACHE_CUSTOM_TESTS_KEY);
+    }
+    if (sc === "all" || sc === "user" || sc === "entitlement" || sc === "ctv") {
+      Object.keys(_memCache).forEach(function (k) {
+        if ((sc === "all" || sc === "user" || sc === "entitlement") && k.indexOf("lms_cache_ent_") === 0) delete _memCache[k];
+        if ((sc === "all" || sc === "user" || sc === "ctv") && k.indexOf("lms_cache_ctv_") === 0) delete _memCache[k];
+      });
+      Object.keys(_inFlightCache).forEach(function (k) {
+        if ((sc === "all" || sc === "user" || sc === "entitlement") && k.indexOf("lms_cache_ent_") === 0) delete _inFlightCache[k];
+        if ((sc === "all" || sc === "user" || sc === "ctv") && k.indexOf("lms_cache_ctv_") === 0) delete _inFlightCache[k];
+      });
+      try {
+        for (var i = sessionStorage.length - 1; i >= 0; i--) {
+          var sk = sessionStorage.key(i) || "";
+          if ((sc === "all" || sc === "user" || sc === "entitlement") && sk.indexOf("lms_cache_ent_") === 0) _removeStorage(sessionStorage, sk);
+          if ((sc === "all" || sc === "user" || sc === "ctv") && sk.indexOf("lms_cache_ctv_") === 0) _removeStorage(sessionStorage, sk);
+          if ((sc === "all" || sc === "user") && (sk.indexOf("lms_reconcile_ts_") === 0 || sk.indexOf("lms_lb_self_") === 0)) _removeStorage(sessionStorage, sk);
+        }
+      } catch (_e) {}
+    }
+  }
+
+  function _readCachedEntry(store, key, ttlMs) {
+    var now = Date.now();
+    var m = _memCache[key];
+    if (m && (now - m.ts) < ttlMs) return { fresh: true, entry: m };
+    var s = _readJsonStorage(store, key);
+    if (s) {
+      _memCache[key] = s;
+      if ((now - s.ts) < ttlMs) return { fresh: true, entry: s };
+      return { fresh: false, entry: s };
+    }
+    return { fresh: false, entry: m || null };
+  }
+
+  function getPaymentConfig(opts) {
+    var force = Boolean(opts && opts.force);
+    var afb = _activeFb();
+    if (!afb || !afb.fsMod || !afb.db) {
+      var off = _readCachedEntry(localStorage, CACHE_CFG_PAYMENT_KEY, CACHE_CFG_PAYMENT_TTL);
+      if (off.entry && off.entry.payload) return Promise.resolve(off.entry.payload);
+      return Promise.resolve({ exists: false, data: {} });
+    }
+    var cached = _readCachedEntry(localStorage, CACHE_CFG_PAYMENT_KEY, CACHE_CFG_PAYMENT_TTL);
+    if (!force && cached.fresh && cached.entry && cached.entry.payload) {
+      return Promise.resolve(cached.entry.payload);
+    }
+    if (!force && _inFlightCache[CACHE_CFG_PAYMENT_KEY]) return _inFlightCache[CACHE_CFG_PAYMENT_KEY];
+    var p = afb.fsMod.getDoc(afb.fsMod.doc(afb.db, "config", "payment")).then(function (snap) {
+      var payload = (snap && snap.exists && snap.exists())
+        ? { exists: true, data: snap.data() || {} }
+        : { exists: false, data: {} };
+      var entry = { ts: Date.now(), payload: payload };
+      _memCache[CACHE_CFG_PAYMENT_KEY] = entry;
+      _writeJsonStorage(localStorage, CACHE_CFG_PAYMENT_KEY, entry);
+      return payload;
+    }).catch(function () {
+      if (cached.entry && cached.entry.payload) return cached.entry.payload;
+      return { exists: false, data: {} };
+    }).then(function (res) {
+      delete _inFlightCache[CACHE_CFG_PAYMENT_KEY];
+      return res;
+    });
+    _inFlightCache[CACHE_CFG_PAYMENT_KEY] = p;
+    return p;
+  }
+
+  function getPromoCodes(opts) {
+    var force = Boolean(opts && opts.force);
+    var afb = _activeFb();
+    if (!afb || !afb.fsMod || !afb.db) {
+      var off = _readCachedEntry(localStorage, CACHE_PROMO_KEY, CACHE_PROMO_TTL);
+      if (off.entry && Array.isArray(off.entry.list)) return Promise.resolve(off.entry.list);
+      return Promise.resolve([]);
+    }
+    var cached = _readCachedEntry(localStorage, CACHE_PROMO_KEY, CACHE_PROMO_TTL);
+    if (!force && cached.fresh && cached.entry && Array.isArray(cached.entry.list)) {
+      return Promise.resolve(cached.entry.list);
+    }
+    if (!force && _inFlightCache[CACHE_PROMO_KEY]) return _inFlightCache[CACHE_PROMO_KEY];
+    var p = afb.fsMod.getDocs(afb.fsMod.collection(afb.db, "promo_codes")).then(function (qs) {
+      var list = [];
+      if (qs && typeof qs.forEach === "function") {
+        qs.forEach(function (ds) {
+          var row = ds.data() || {};
+          row.id = ds.id;
+          list.push(row);
+        });
+      }
+      var entry = { ts: Date.now(), list: list };
+      _memCache[CACHE_PROMO_KEY] = entry;
+      _writeJsonStorage(localStorage, CACHE_PROMO_KEY, entry);
+      return list;
+    }).catch(function () {
+      if (cached.entry && Array.isArray(cached.entry.list)) return cached.entry.list;
+      return [];
+    }).then(function (res) {
+      delete _inFlightCache[CACHE_PROMO_KEY];
+      return res;
+    });
+    _inFlightCache[CACHE_PROMO_KEY] = p;
+    return p;
+  }
+
+  function getCustomTests(opts) {
+    var force = Boolean(opts && opts.force);
+    var afb = _activeFb();
+    if (!afb || !afb.fsMod || !afb.db) {
+      var off = _readCachedEntry(localStorage, CACHE_CUSTOM_TESTS_KEY, CACHE_CUSTOM_TESTS_TTL);
+      if (off.entry && Array.isArray(off.entry.list)) return Promise.resolve(off.entry.list);
+      return Promise.resolve([]);
+    }
+    var cached = _readCachedEntry(localStorage, CACHE_CUSTOM_TESTS_KEY, CACHE_CUSTOM_TESTS_TTL);
+    if (!force && cached.fresh && cached.entry && Array.isArray(cached.entry.list)) {
+      return Promise.resolve(cached.entry.list);
+    }
+    if (!force && _inFlightCache[CACHE_CUSTOM_TESTS_KEY]) return _inFlightCache[CACHE_CUSTOM_TESTS_KEY];
+    var p = afb.fsMod.getDocs(afb.fsMod.collection(afb.db, "custom_tests")).then(function (qs) {
+      var list = [];
+      if (qs && typeof qs.forEach === "function") {
+        qs.forEach(function (ds) {
+          var row = ds.data() || {};
+          row._docId = ds.id;
+          list.push(row);
+        });
+      }
+      var entry = { ts: Date.now(), list: list };
+      _memCache[CACHE_CUSTOM_TESTS_KEY] = entry;
+      _writeJsonStorage(localStorage, CACHE_CUSTOM_TESTS_KEY, entry);
+      return list;
+    }).catch(function () {
+      if (cached.entry && Array.isArray(cached.entry.list)) return cached.entry.list;
+      return [];
+    }).then(function (res) {
+      delete _inFlightCache[CACHE_CUSTOM_TESTS_KEY];
+      return res;
+    });
+    _inFlightCache[CACHE_CUSTOM_TESTS_KEY] = p;
+    return p;
+  }
+
+  function getUserEntitlement(uid, opts) {
+    var cleanUid = String(uid || "").trim();
+    var afb = _activeFb();
+    if (!cleanUid || !afb || !afb.fsMod || !afb.db) return Promise.resolve({ exists: false, data: {} });
+    var force = Boolean(opts && opts.force);
+    var key = _entCacheKey(cleanUid);
+    var cached = _readCachedEntry(sessionStorage, key, CACHE_ENT_TTL);
+    if (!force && cached.fresh && cached.entry && cached.entry.payload) {
+      return Promise.resolve(cached.entry.payload);
+    }
+    if (!force && _inFlightCache[key]) return _inFlightCache[key];
+    var p = afb.fsMod.getDoc(afb.fsMod.doc(afb.db, "entitlements", cleanUid)).then(function (snap) {
+      var payload = (snap && snap.exists && snap.exists())
+        ? { exists: true, data: snap.data() || {} }
+        : { exists: false, data: {} };
+      var entry = { ts: Date.now(), payload: payload };
+      _memCache[key] = entry;
+      _writeJsonStorage(sessionStorage, key, entry);
+      return payload;
+    }).catch(function () {
+      if (cached.entry && cached.entry.payload) return cached.entry.payload;
+      return { exists: false, data: {} };
+    }).then(function (res) {
+      delete _inFlightCache[key];
+      return res;
+    });
+    _inFlightCache[key] = p;
+    return p;
+  }
+
+  async function refreshCtvStatus(user, opts) {
     var u = user || currentUser;
+    var force = Boolean(opts && opts.force);
+    var afb = _activeFb();
     lastCtvCheckError = null;
-    if (!fb || !u || !u.email) {
+    if (!afb || !u || !u.email) {
       currentCtvStaff = null;
       document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null, error: null } }));
       return false;
     }
     var emailLower = String(u.email).trim().toLowerCase();
-    for (var attempt = 0; attempt < 2; attempt++) {
-      try {
-        var snap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "ctv_staff", emailLower));
-        if (snap.exists() && snap.data() && snap.data().active === true) {
-          currentCtvStaff = Object.assign({ email: emailLower }, snap.data());
-          lastCtvCheckError = null;
-          document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: true, ctvStaff: currentCtvStaff, error: null } }));
-          return true;
-        }
-        currentCtvStaff = null;
-        lastCtvCheckError = snap.exists() && snap.data() && snap.data().active === false ? "inactive" : null;
-        document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null, error: lastCtvCheckError } }));
-        return false;
-      } catch (err) {
-        lastCtvCheckError = err;
-        var msg = String((err && (err.code || err.message)) || "");
-        if (attempt === 0 && /unavailable|network|offline|timeout|deadline/i.test(msg)) {
-          await new Promise(function (r) { window.setTimeout(r, 700); });
-          continue;
-        }
-        currentCtvStaff = null;
-        document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null, error: err } }));
-        return false;
+    var cKey = _ctvCacheKey(emailLower);
+    if (!force) {
+      var cached = _readCachedEntry(sessionStorage, cKey, CACHE_CTV_TTL);
+      if (cached.fresh && cached.entry) {
+        currentCtvStaff = cached.entry.staff || null;
+        lastCtvCheckError = cached.entry.errCode || null;
+        var okCached = Boolean(currentCtvStaff && currentCtvStaff.active === true);
+        document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: okCached, ctvStaff: currentCtvStaff, error: lastCtvCheckError } }));
+        return okCached;
       }
+      if (_inFlightCache[cKey]) return _inFlightCache[cKey];
     }
-    return false;
+    var job = (async function () {
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          var snap = await afb.fsMod.getDoc(afb.fsMod.doc(afb.db, "ctv_staff", emailLower));
+          if (snap.exists() && snap.data() && snap.data().active === true) {
+            currentCtvStaff = Object.assign({ email: emailLower }, snap.data());
+            lastCtvCheckError = null;
+            var okEntry = { ts: Date.now(), staff: currentCtvStaff, errCode: null };
+            _memCache[cKey] = okEntry;
+            _writeJsonStorage(sessionStorage, cKey, okEntry);
+            document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: true, ctvStaff: currentCtvStaff, error: null } }));
+            return true;
+          }
+          currentCtvStaff = null;
+          lastCtvCheckError = snap.exists() && snap.data() && snap.data().active === false ? "inactive" : null;
+          var noEntry = { ts: Date.now(), staff: null, errCode: lastCtvCheckError };
+          _memCache[cKey] = noEntry;
+          _writeJsonStorage(sessionStorage, cKey, noEntry);
+          document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null, error: lastCtvCheckError } }));
+          return false;
+        } catch (err) {
+          lastCtvCheckError = err;
+          var msg = String((err && (err.code || err.message)) || "");
+          if (attempt === 0 && /unavailable|network|offline|timeout|deadline/i.test(msg)) {
+            await new Promise(function (r) { window.setTimeout(r, 700); });
+            continue;
+          }
+          currentCtvStaff = null;
+          document.dispatchEvent(new CustomEvent("ket-ctv-updated", { detail: { isCtv: false, ctvStaff: null, error: err } }));
+          return false;
+        }
+      }
+      return false;
+    })();
+    _inFlightCache[cKey] = job;
+    try {
+      return await job;
+    } finally {
+      delete _inFlightCache[cKey];
+    }
   }
 
   function getTodayKey() {
@@ -1717,7 +1971,7 @@
     syncTimer = window.setTimeout(function () {
       syncTimer = null;
       syncNow().catch(function () {});
-    }, 1500);
+    }, 8000);
   }
 
   async function syncNow() {
@@ -1935,8 +2189,20 @@
       knownCloudCapturePrint = 0;
       knownFirstSeenMs = 0;
       knownCloudLbDoc = null;
+      invalidateCache("user");
     }
     rawSetItem.call(localStorage, ACTIVE_UID_KEY, user.uid);
+
+    // Skip redundant users/{uid} + leaderboard_public/{uid} reads within 5 min in same session
+    var lastReconcileTs = 0;
+    try { lastReconcileTs = Number(sessionStorage.getItem(_reconcileKey(user.uid)) || 0); } catch (_e) {}
+    if (!switchedAccount && lastReconcileTs > 0 && (Date.now() - lastReconcileTs) < CACHE_RECONCILE_TTL) {
+      var cachedLbSelf = _readJsonStorage(sessionStorage, _lbSelfKey(user.uid));
+      if (cachedLbSelf && cachedLbSelf.doc) knownCloudLbDoc = cachedLbSelf.doc;
+      applyNicknameFromGoogle(user);
+      recordWebVisitTouch();
+      return;
+    }
 
     var cloudRaw = {};
     var hasCloudDoc = false;
@@ -1955,18 +2221,32 @@
         var actFirst = Number(data.studyActivity && data.studyActivity.firstSeenMs) || 0;
         if (actFirst) knownFirstSeenMs = actFirst;
       }
-      var lbSnap = await fs.getDoc(fs.doc(fb.db, "leaderboard_public", user.uid)).catch(function () { return null; });
-      if (lbSnap && lbSnap.exists()) {
-        var lbD = lbSnap.data() || {};
-        knownCloudLbDoc = lbD;
-        knownCloudCaptureCount = Math.max(knownCloudCaptureCount, Number(lbD.captureCount) || 0);
-        knownCloudCaptureRecord = Math.max(knownCloudCaptureRecord, Number(lbD.captureRecordCount) || 0);
-        knownCloudCaptureShot = Math.max(knownCloudCaptureShot, Number(lbD.captureShotCount) || 0);
-        knownCloudCapturePrint = Math.max(knownCloudCapturePrint, Number(lbD.capturePrintCount) || 0);
-        if (Number(lbD.firstSeenMs) > 0 && (!knownFirstSeenMs || Number(lbD.firstSeenMs) < knownFirstSeenMs)) {
-          knownFirstSeenMs = Number(lbD.firstSeenMs);
+      var lbSelfCache = _readJsonStorage(sessionStorage, _lbSelfKey(user.uid));
+      if (lbSelfCache && lbSelfCache.doc) {
+        knownCloudLbDoc = lbSelfCache.doc;
+        knownCloudCaptureCount = Math.max(knownCloudCaptureCount, Number(knownCloudLbDoc.captureCount) || 0);
+        knownCloudCaptureRecord = Math.max(knownCloudCaptureRecord, Number(knownCloudLbDoc.captureRecordCount) || 0);
+        knownCloudCaptureShot = Math.max(knownCloudCaptureShot, Number(knownCloudLbDoc.captureShotCount) || 0);
+        knownCloudCapturePrint = Math.max(knownCloudCapturePrint, Number(knownCloudLbDoc.capturePrintCount) || 0);
+        if (Number(knownCloudLbDoc.firstSeenMs) > 0 && (!knownFirstSeenMs || Number(knownCloudLbDoc.firstSeenMs) < knownFirstSeenMs)) {
+          knownFirstSeenMs = Number(knownCloudLbDoc.firstSeenMs);
+        }
+      } else {
+        var lbSnap = await fs.getDoc(fs.doc(fb.db, "leaderboard_public", user.uid)).catch(function () { return null; });
+        if (lbSnap && lbSnap.exists()) {
+          var lbD = lbSnap.data() || {};
+          knownCloudLbDoc = lbD;
+          _writeJsonStorage(sessionStorage, _lbSelfKey(user.uid), { ts: Date.now(), doc: lbD });
+          knownCloudCaptureCount = Math.max(knownCloudCaptureCount, Number(lbD.captureCount) || 0);
+          knownCloudCaptureRecord = Math.max(knownCloudCaptureRecord, Number(lbD.captureRecordCount) || 0);
+          knownCloudCaptureShot = Math.max(knownCloudCaptureShot, Number(lbD.captureShotCount) || 0);
+          knownCloudCapturePrint = Math.max(knownCloudCapturePrint, Number(lbD.capturePrintCount) || 0);
+          if (Number(lbD.firstSeenMs) > 0 && (!knownFirstSeenMs || Number(lbD.firstSeenMs) < knownFirstSeenMs)) {
+            knownFirstSeenMs = Number(lbD.firstSeenMs);
+          }
         }
       }
+      try { sessionStorage.setItem(_reconcileKey(user.uid), String(Date.now())); } catch (_e) {}
     } catch (_err) {
       setSyncVisual("err", "Không đọc được cloud");
       return;
@@ -2061,6 +2341,7 @@
       await syncNow().catch(function () {});
     }
     await fb.authMod.signOut(fb.auth);
+    invalidateCache("user");
     try { sessionStorage.removeItem("ket_notify_admin_key_v1"); } catch (_e) {}
     try { localStorage.removeItem("ket_notify_admin_key_v1"); } catch (_e) {}
     sessionStorage.removeItem("ket_reloaded_" + pageKey);
@@ -2234,6 +2515,11 @@
     isCtv: function (u) { return isCtvUser(u || currentUser); },
     getCtvStaff: function () { return currentCtvStaff; },
     refreshCtvStatus: refreshCtvStatus,
+    getPaymentConfig: getPaymentConfig,
+    getPromoCodes: getPromoCodes,
+    getCustomTests: getCustomTests,
+    getUserEntitlement: getUserEntitlement,
+    invalidateCache: invalidateCache,
     getAdminUrl: getAdminUrl,
     getCtvUrl: getCtvUrl,
     getPayrollUrl: getPayrollUrl,

@@ -411,7 +411,7 @@
     emit();
   }
 
-  async function refresh() {
+  async function refresh(opts) {
     var a = window.KETAuth;
     if (!a || !a._fb) {
       if (_pendingUrlRef) {
@@ -421,26 +421,42 @@
       }
       return;
     }
+    var force = Boolean(opts && opts.force);
     try {
       var fs = a._fb.fsMod;
       var db = a._fb.db;
-      var results = await Promise.all([
-        fs.getDoc(fs.doc(db, "config", "payment")).catch(function () { return null; }),
-        fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return null; })
-      ]);
-      var cfgSnap = results[0];
-      var promoSnap = results[1];
-      if (cfgSnap && cfgSnap.exists && cfgSnap.exists()) {
-        var d = cfgSnap.data() || {};
+      var cfgP = typeof a.getPaymentConfig === "function"
+        ? a.getPaymentConfig({ force: force })
+        : fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
+            return (snap && snap.exists && snap.exists()) ? { exists: true, data: snap.data() || {} } : { exists: false, data: {} };
+          }).catch(function () { return null; });
+      var promoP = typeof a.getPromoCodes === "function"
+        ? a.getPromoCodes({ force: force })
+        : fs.getDocs(fs.collection(db, "promo_codes")).then(function (qs) {
+            var out = [];
+            if (qs && Array.isArray(qs.docs)) {
+              qs.docs.forEach(function (ds) {
+                var row = ds.data() || {};
+                row.id = ds.id;
+                out.push(row);
+              });
+            }
+            return out;
+          }).catch(function () { return null; });
+      var results = await Promise.all([cfgP, promoP]);
+      var cfgRes = results[0];
+      var promoList = results[1];
+      if (cfgRes && cfgRes.exists) {
+        var d = cfgRes.data || {};
         if (Array.isArray(d.referralCodes)) {
           _adminCodes = d.referralCodes.map(sanitizeCodeEntry).filter(Boolean);
           _loadedCloud = true;
         }
       }
-      if (promoSnap && Array.isArray(promoSnap.docs)) {
-        _ctvCodes = promoSnap.docs.map(function (ds) {
-          var row = ds.data() || {};
-          row.code = row.code || ds.id;
+      if (Array.isArray(promoList)) {
+        _ctvCodes = promoList.map(function (raw) {
+          var row = Object.assign({}, raw || {});
+          row.code = row.code || row.id;
           return sanitizeCtvCodeEntry(row);
         }).filter(Boolean);
       }
@@ -477,7 +493,9 @@
 
   initUrlAutoApply();
   document.addEventListener("ket-auth-ready", function () { refresh(); });
-  document.addEventListener("ket-auth-user", function () { refresh(); });
+  document.addEventListener("ket-auth-user", function () {
+    if (!_loadedCloud) refresh();
+  });
 
   window.KETReferral = {
     STORAGE_KEY: STORAGE_KEY,
