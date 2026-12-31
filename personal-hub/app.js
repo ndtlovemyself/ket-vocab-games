@@ -169,6 +169,17 @@
     state.isAdmin = false;
   }
 
+  function syncNotifyConfig(db, fs) {
+    if (!window.KETOrderNotify || typeof window.KETOrderNotify.setConfigFromPayment !== "function") {
+      return Promise.resolve();
+    }
+    return fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
+      if (snap && snap.exists()) {
+        window.KETOrderNotify.setConfigFromPayment(snap.data() || {});
+      }
+    }).catch(function () {});
+  }
+
   async function loadData() {
     state.loading = true;
     state.accessDenied = false;
@@ -217,6 +228,7 @@
     var emailLower = String(state.user.email || "").trim().toLowerCase();
 
     if (targetPackId) {
+      await syncNotifyConfig(db, fs);
       try {
         var ds = await fs.getDoc(fs.doc(db, "personal_packs", targetPackId));
         if (!ds.exists()) {
@@ -256,7 +268,8 @@
 
       var res = await Promise.all([
         fs.getDocs(pQuery).catch(function () { return { docs: [] }; }),
-        fs.getDocs(rQuery).catch(function () { return { docs: [] }; })
+        fs.getDocs(rQuery).catch(function () { return { docs: [] }; }),
+        syncNotifyConfig(db, fs)
       ]);
       state.packs = res[0].docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
       state.requests = res[1].docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
@@ -606,6 +619,7 @@
     var form = document.getElementById("ph-req-form");
     if (form) form.addEventListener("submit", async function (ev) {
       ev.preventDefault();
+      var submitBtn = form.querySelector('button[type="submit"]');
       var subject = document.getElementById("ph-req-subject").value.trim();
       var targetScore = document.getElementById("ph-req-target").value;
       var examDate = document.getElementById("ph-req-date").value;
@@ -635,20 +649,42 @@
         DEMO_REQS.unshift(payload);
         state.requests.unshift(payload);
         clearDraft();
-        state.reqMsg = { type: "ok", text: "✓ (Demo) Đã gửi yêu cầu làm bài ôn cá nhân hóa!" };
+        state.reqMsg = { type: "ok", text: "✓ (Demo) Đã gửi yêu cầu làm bài ôn cá nhân hóa (kèm thông báo Gmail tới Admin khi chạy bản thật)!" };
         render();
         return;
       }
+      if (submitBtn) submitBtn.disabled = true;
       try {
         var api = window.KETAuth;
         var docRef = api._fb.fsMod.doc(api._fb.fsMod.collection(api._fb.db, "personal_requests"));
         await api._fb.fsMod.setDoc(docRef, payload);
+        var notifyOn = Boolean(window.KETOrderNotify && typeof window.KETOrderNotify.getConfig === "function" && window.KETOrderNotify.getConfig().enabled);
+        if (window.KETOrderNotify && typeof window.KETOrderNotify.notifyPersonalRequest === "function") {
+          window.KETOrderNotify.notifyPersonalRequest({
+            reqId: docRef.id,
+            displayName: payload.displayName,
+            email: payload.email,
+            subject: payload.subject,
+            targetScore: payload.targetScore,
+            examDate: payload.examDate,
+            format: payload.format,
+            syllabusText: payload.syllabusText,
+            note: payload.note
+          }).catch(function () {});
+        }
         payload.id = docRef.id;
         state.requests.unshift(payload);
         clearDraft();
-        state.reqMsg = { type: "ok", text: "✓ Đã gửi yêu cầu thành công! Admin sẽ xem đề cương và cấp quyền bài ôn riêng cho bạn." };
+        state.reqMsg = {
+          type: "ok",
+          text: notifyOn
+            ? "✓ Đã gửi yêu cầu và báo về Gmail Admin thành công! Admin sẽ xem đề cương và tạo bài ôn riêng cho bạn."
+            : "✓ Đã gửi yêu cầu thành công! Admin sẽ xem đề cương và cấp quyền bài ôn riêng cho bạn."
+        };
       } catch (err) {
         state.reqMsg = { type: "err", text: "Chưa gửi được yêu cầu: " + (err && err.message ? err.message : "kiểm tra Publish Firestore Rules.") };
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
       render();
     });

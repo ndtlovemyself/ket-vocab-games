@@ -5,6 +5,7 @@
   var FONT_KEY = "lms_ndt_font_scale_v1";
   var FONT_STEPS = [90, 100, 112, 125, 138, 150];
   var _fontClickBound = false;
+  var _lastToggleMs = 0;
 
   function readTheme() {
     try {
@@ -183,6 +184,9 @@
   }
 
   function toggleTheme() {
+    var now = Date.now();
+    if (now - _lastToggleMs < 35) return readTheme();
+    _lastToggleMs = now;
     var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
     return setTheme(cur === "dark" ? "light" : "dark");
   }

@@ -27,9 +27,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261230q1" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261231f1" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202612gh2" />
-  <script src="./shared/theme-toggle.js?v=20261230z1"></script>
+  <script src="./shared/theme-toggle.js?v=20261231g1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -1422,7 +1422,7 @@ service cloud.firestore {
         <div style="font-size:0.77rem;color:#94A3B8;font-weight:700;">Người nhận tự động khi học viên gửi đơn <u>không nhập mã giới thiệu riêng của CTV</u> (kèm ảnh bill CK):</div>
         <div class="nf-chips" id="nf-recipient-chips"></div>
         <div class="banner info" style="margin:0.55rem 0 0.75rem;font-size:0.78rem;">
-          <span>🏷 <strong>Định tuyến riêng theo mã giới thiệu CTV:</strong> Khi khách nhập mã giới thiệu cá nhân của một CTV, hệ thống <strong>chỉ gửi thông báo đơn về riêng Gmail của CTV sở hữu mã đó</strong> (không gửi lan tới Admin hay CTV khác). Hãy bấm <strong>Copy mã Apps Script (Code.gs)</strong> cập nhật lên <code>script.google.com</code> (Triển khai → Phiên bản mới) để bật định tuyến riêng này.</span>
+          <span>🏷 <strong>Định tuyến riêng theo mã giới thiệu CTV:</strong> Khi khách nhập mã giới thiệu cá nhân của một CTV, hệ thống <strong>chỉ gửi thông báo đơn về riêng Gmail của CTV sở hữu mã đó</strong> (không gửi lan tới Admin hay CTV khác).<br>🔒 <strong>Yêu cầu Bài cá nhân mới:</strong> Mỗi khi học viên gửi yêu cầu ở <code>personal-hub</code>, hệ thống gửi riêng email (kèm đề cương đính kèm <code>.txt</code> &amp; nút mở thẳng mục Bài cá nhân) về Gmail Admin (<strong>không gửi cho CTV</strong>). Hãy bấm <strong>Copy mã Apps Script (Code.gs)</strong> cập nhật lên <code>script.google.com</code> (Triển khai → Phiên bản mới) để bật cả hai.</span>
         </div>
         <div class="nf-grid">
           <div class="field">
@@ -1446,7 +1446,7 @@ service cloud.firestore {
           </div>
         </div>
         <div class="nf-checks">
-          <label><input type="checkbox" id="nf-enabled" /> Bật gửi Gmail tự động khi có đơn mới</label>
+          <label><input type="checkbox" id="nf-enabled" /> Bật gửi Gmail tự động khi có đơn mới &amp; yêu cầu Bài cá nhân</label>
           <label><input type="checkbox" id="nf-include-ctv" checked /> Gửi kèm tất cả CTV đang hoạt động</label>
           <label><input type="checkbox" id="nf-test-ctv" /> Khi bấm Test cũng gửi thử tới CTV</label>
         </div>
@@ -1572,6 +1572,9 @@ service cloud.firestore {
           </div>
         </div>
         <div id="pp-msg" class="banner hidden"></div>
+        <div class="mv-note-box" style="margin:0 0 0.85rem;">
+          📧 <strong>Báo Gmail tự động:</strong> Mỗi khi học viên bấm gửi yêu cầu bài cá nhân tại <code>personal-hub</code>, hệ thống tự gửi email riêng về Gmail Admin (kèm đề cương <code>.txt</code> &amp; nút mở thẳng mục này, <strong>không gửi CTV</strong>). Cập nhật <code>Code.gs</code> tại mục <a href="#email-notify-section" style="color:inherit;font-weight:800;text-decoration:underline;">Cấu hình &amp; Copy Code.gs</a> để kích hoạt.
+        </div>
         <div class="rev-sub-title" style="margin-bottom:0.4rem;">📩 Yêu cầu làm Bài Ôn Cá Nhân từ học viên</div>
         <div class="tbl-scroll" style="margin-bottom:1rem;">
           <table>
@@ -1704,7 +1707,7 @@ service cloud.firestore {
   <script src="./shared/course-prices.js?v=202612c6"></script>
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
-  <script src="./shared/order-notify.js?v=202612gh2"></script>
-  <script src="./shared/admin-page.js?v=20261231e1"></script>
+  <script src="./shared/order-notify.js?v=20261231g1"></script>
+  <script src="./shared/admin-page.js?v=20261231g1"></script>
 </body>
 </html>

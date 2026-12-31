@@ -544,11 +544,19 @@
         };
       }
 
+      var didHashScroll = false;
       function renderDashboard(opts) {
         var isSilent = Boolean(opts && opts.silent);
         $("dashboard-section").classList.remove("hidden");
         $("btn-export-csv").classList.remove("hidden");
         $("demo-banner").classList.toggle("hidden", !state.demo);
+        if (!didHashScroll && window.location.hash && window.location.hash.length > 1) {
+          var hEl = document.getElementById(window.location.hash.slice(1));
+          if (hEl) {
+            didHashScroll = true;
+            setTimeout(function () { hEl.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+          }
+        }
 
         var s = state.summary || {};
         $("kpi-total-visits").textContent = (Number(s.totalVisits) || 0).toLocaleString("vi-VN");

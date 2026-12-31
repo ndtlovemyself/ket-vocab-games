@@ -138,6 +138,60 @@
     }
   }
 
+  function notifyPersonalRequest(req) {
+    try {
+      if (!_cfg.enabled || !isValidWebhookUrl(_cfg.webhookUrl)) {
+        return Promise.resolve({ sent: false, reason: "disabled" });
+      }
+      req = req || {};
+      var payload = {
+        action: "new_personal_request",
+        reqId: String(req.reqId || ""),
+        displayName: String(req.displayName || "Học viên"),
+        email: String(req.email || ""),
+        subject: String(req.subject || ""),
+        targetScore: String(req.targetScore || "7-8"),
+        examDate: String(req.examDate || ""),
+        format: String(req.format || "Hỗn hợp (TN + Tự luận)"),
+        syllabusPreview: String(req.syllabusText || "").slice(0, 1500),
+        note: String(req.note || "").slice(0, 500),
+        sentAt: new Date().toISOString()
+      };
+
+      return Promise.resolve().then(function () {
+        var auth = window.KETAuth && window.KETAuth._fb && window.KETAuth._fb.auth;
+        if (auth && auth.currentUser && typeof auth.currentUser.getIdToken === "function") {
+          return auth.currentUser.getIdToken().catch(function () { return ""; });
+        }
+        return "";
+      }).then(function (idToken) {
+        if (idToken) payload.idToken = idToken;
+        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, 8000) : null;
+        var opts = {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          keepalive: false
+        };
+        if (ctrl) opts.signal = ctrl.signal;
+
+        return fetch(_cfg.webhookUrl, opts)
+          .then(function () {
+            if (timer) clearTimeout(timer);
+            return { sent: true };
+          })
+          .catch(function (err) {
+            if (timer) clearTimeout(timer);
+            return { sent: false, reason: err && err.message ? err.message : "network" };
+          });
+      });
+    } catch (err) {
+      return Promise.resolve({ sent: false, reason: err && err.message ? err.message : "error" });
+    }
+  }
+
   async function postAdminAction(webhookUrl, bodyObj) {
     var url = String(webhookUrl || "").trim();
     if (!isValidWebhookUrl(url)) {
@@ -251,6 +305,7 @@
       "var FIREBASE_PROJECT_ID = 'ket-vocab-games';",
       "var FIXED_ADMIN_URL = 'https://lmsndt.ap.vn/admin.html';",
       "var FIXED_CTV_URL = 'https://lmsndt.ap.vn/ctv.html';",
+      "var FIXED_PERSONAL_ADMIN_URL = 'https://lmsndt.ap.vn/admin.html#personal-packs-section';",
       "",
       "function cleanLine_(s, maxLen) {",
       "  return String(s || '').replace(/[\\r\\n\\t]+/g, ' ').trim().slice(0, maxLen || 120);",
@@ -282,6 +337,26 @@
       "    referralCode: cleanLine_(fsVal_(f.referralCode), 40),",
       "    note: cleanLine_(fsVal_(f.note), 200),",
       "    proofImage: String(fsVal_(f.proofImage) || '')",
+      "  };",
+      "}",
+      "",
+      "function fetchVerifiedPersonalRequest_(reqId, idToken) {",
+      "  if (!/^[A-Za-z0-9_-]{8,80}$/.test(reqId) || !idToken || idToken.length < 40) return null;",
+      "  var url = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID + '/databases/(default)/documents/personal_requests/' + encodeURIComponent(reqId);",
+      "  var res = UrlFetchApp.fetch(url, { method: 'get', headers: { Authorization: 'Bearer ' + idToken }, muteHttpExceptions: true });",
+      "  if (res.getResponseCode() !== 200) return null;",
+      "  var doc = JSON.parse(res.getContentText());",
+      "  var f = (doc && doc.fields) || {};",
+      "  if (fsVal_(f.status) !== 'pending') return null;",
+      "  return {",
+      "    displayName: cleanLine_(fsVal_(f.displayName) || 'Học viên', 80),",
+      "    email: cleanLine_(fsVal_(f.email), 120),",
+      "    subject: cleanLine_(fsVal_(f.subject), 160),",
+      "    targetScore: cleanLine_(fsVal_(f.targetScore) || '7-8', 24),",
+      "    examDate: cleanLine_(fsVal_(f.examDate), 32),",
+      "    format: cleanLine_(fsVal_(f.format) || 'Hỗn hợp (TN + Tự luận)', 60),",
+      "    note: cleanLine_(fsVal_(f.note), 500),",
+      "    syllabusFull: String(fsVal_(f.syllabusText) || '').trim().slice(0, 25000)",
       "  };",
       "}",
       "",
@@ -472,6 +547,55 @@
       "      return jsonOut_(isExclusiveRef ? { ok: true, notified: 1, routedTo: 'ctv_ref_owner', refCode: refOwner.code } : { ok: true, notified: 1 + allOthers.length, routedTo: 'broadcast' });",
       "    }",
       "",
+      "    if (action === 'new_personal_request') {",
+      "      var pReqId = String(data.reqId || '').trim();",
+      "      var pIdToken = String(data.idToken || '').trim();",
+      "      var pv = fetchVerifiedPersonalRequest_(pReqId, pIdToken);",
+      "      if (!pv || !pv.subject) return jsonOut_({ ok: false, error: 'Yêu cầu bài cá nhân không xác thực được từ Firestore' });",
+      "",
+      "      var pCache = CacheService.getScriptCache();",
+      "      if (pCache.get('preq_' + pReqId)) return jsonOut_({ ok: true, deduped: true });",
+      "      if (!checkRateLimit_()) return jsonOut_({ ok: false, error: 'Vượt giới hạn giờ' });",
+      "      pCache.put('preq_' + pReqId, '1', 3600);",
+      "",
+      "      var pr = getStoredRecipients_();",
+      "      var extraOnly = cleanEmails_(pr.extraEmails || []).filter(function (x) { return x !== pr.adminEmail; });",
+      "      var replyEmail = cleanEmails_([pv.email])[0] || '';",
+      "      var sylLen = pv.syllabusFull.length;",
+      "      var sylPreview = sylLen > 2500 ? (pv.syllabusFull.slice(0, 2500) + '\\n... (Xem đầy đủ trong file đính kèm hoặc mục Bài cá nhân trên Admin)') : pv.syllabusFull;",
+      "",
+      "      var pHtml = '<div style=\"font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:auto;padding:22px;background:#0F172A;color:#F8FAFC;border-radius:16px;\">' +",
+      "        '<div style=\"font-size:12px;font-weight:800;letter-spacing:1px;color:#5EEAD4;\">LMS CỦA NDT · YÊU CẦU BÀI ÔN CÁ NHÂN HÓA</div>' +",
+      "        '<h2 style=\"margin:6px 0 14px;color:#FDE047;\">🔒 ' + esc_(pv.subject) + '</h2>' +",
+      "        '<div style=\"margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(20,184,166,0.16);border:1px solid rgba(45,212,191,0.45);color:#99F6E4;font-size:13px;\">Email này <b>chỉ gửi riêng cho Admin</b> để bảo mật đề cương cá nhân của học viên (không gửi cho CTV).</div>' +",
+      "        '<table style=\"width:100%;border-collapse:collapse;font-size:14px;color:#E2E8F0;margin-bottom:14px;\">' +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;width:150px;\">Học viên</td><td style=\"padding:6px 0;font-weight:700;\">' + esc_(pv.displayName) + '</td></tr>' +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Gmail học viên</td><td style=\"padding:6px 0;color:#7DD3FC;font-weight:700;\">' + esc_(pv.email || '—') + '</td></tr>' +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Mục tiêu điểm</td><td style=\"padding:6px 0;color:#86EFAC;font-weight:700;\">' + esc_(pv.targetScore) + 'đ</td></tr>' +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Định dạng</td><td style=\"padding:6px 0;\">' + esc_(pv.format) + '</td></tr>' +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Ngày thi dự kiến</td><td style=\"padding:6px 0;\">' + esc_(pv.examDate || 'Chưa ghi') + '</td></tr>' +",
+      "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Ghi chú thêm</td><td style=\"padding:6px 0;\">' + esc_(pv.note || '—') + '</td></tr>' +",
+      "        '</table>' +",
+      "        (sylLen ? '<div style=\"margin:12px 0;\"><div style=\"font-size:12px;color:#94A3B8;margin-bottom:6px;\">Nội dung đề cương (' + sylLen + ' ký tự' + (sylLen > 0 ? ', có file .txt đính kèm' : '') + '):</div><pre style=\"white-space:pre-wrap;word-break:break-word;margin:0;padding:12px;border-radius:10px;background:#1E293B;color:#E2E8F0;border:1px solid #334155;font-size:12.5px;line-height:1.5;\">' + esc_(sylPreview) + '</pre></div>' : '<div style=\"margin:12px 0;color:#94A3B8;font-size:13px;\">Học viên chưa dán nội dung đề cương.</div>') +",
+      "        '<div style=\"margin-top:16px;\"><a href=\"' + esc_(FIXED_PERSONAL_ADMIN_URL) + '\" style=\"display:inline-block;padding:11px 18px;border-radius:10px;background:#14B8A6;color:#042F2E;font-weight:800;text-decoration:none;\">🔒 Mở Admin tạo bài cá nhân ngay</a></div></div>';",
+      "",
+      "      var plainPersonal = 'LMS CUA NDT - Yeu cau Bai ca nhan moi: ' + pv.subject + ' | Muc tieu: ' + pv.targetScore + 'd | Dinh dang: ' + pv.format + ' | Ngay thi: ' + (pv.examDate || 'Chua ghi') + ' | Hoc vien: ' + pv.displayName + ' (' + (pv.email || '-') + ') | Ghi chu: ' + (pv.note || '-') + ' | De cuong: ' + sylLen + ' ky tu | Mo Admin tao bai: ' + FIXED_PERSONAL_ADMIN_URL;",
+      "      var pOpts = {",
+      "        to: pr.adminEmail,",
+      "        name: 'LMS CỦA NDT',",
+      "        subject: '[LMS CỦA NDT] 🔒 Yêu cầu Bài cá nhân: ' + pv.subject + ' (' + pv.displayName + ')',",
+      "        body: plainPersonal,",
+      "        htmlBody: pHtml",
+      "      };",
+      "      if (extraOnly.length) pOpts.bcc = extraOnly.join(',');",
+      "      if (replyEmail) pOpts.replyTo = replyEmail;",
+      "      if (sylLen > 0) {",
+      "        pOpts.attachments = [Utilities.newBlob(pv.syllabusFull, 'text/plain; charset=utf-8', 'de-cuong-' + pReqId.slice(0, 12) + '.txt')];",
+      "      }",
+      "      MailApp.sendEmail(pOpts);",
+      "      return jsonOut_({ ok: true, notified: 1 + extraOnly.length, routedTo: 'admin_personal_request', reqId: pReqId });",
+      "    }",
+      "",
       "    return jsonOut_({ ok: false, error: 'Action không hợp lệ' });",
       "  } catch (err) {",
       "    return jsonOut_({ ok: false, error: String(err) });",
@@ -489,6 +613,7 @@
     setConfigFromPayment: setConfigFromPayment,
     getConfig: getConfig,
     notifyNewOrder: notifyNewOrder,
+    notifyPersonalRequest: notifyPersonalRequest,
     postAdminAction: postAdminAction,
     checkWebhookHealth: checkWebhookHealth,
     syncRecipients: syncRecipients,
