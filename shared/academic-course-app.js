@@ -83,7 +83,7 @@
       practiceSub: cfg.defaultPracticeSub || "tf",  // tf | essay | cases
       essayCh: "all",
       essayQuery: "",
-      essayDrillMode: "outline", // outline | mnemonics | cloze | order | match | write
+      essayDrillMode: "outline", // outline | mnemonics | cloze | order | match
       essayDrillFocusId: null
     };
 
@@ -519,8 +519,7 @@
             mnemonics: essays.length,
             cloze: essays.length,
             order: essays.length,
-            match: essays.length,
-            write: essays.length
+            match: essays.length
           };
           body += ED.renderToolbarHtml(state.essayDrillMode, dCounts);
         }

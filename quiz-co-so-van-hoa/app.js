@@ -166,7 +166,7 @@
     mmZoom: 100,         // 100..200
     dtLightbox: null,    // { topicNum, heading, src, alt, caption } | null
     // 2026 Official Exam Simulator
-    exam2026: null,      // { items, curIdx, answers, essay1, essay2, essay1Text, essay2Text, rubric1, rubric2, submitted, remainSec }
+    exam2026: null,      // { items, curIdx, answers, essay1, essay2, submitted, remainSec }
     selEssay1: 0,        // 0 = random
     selEssay2: 0,        // 0 = random
     // Bank Drill / Search
@@ -341,7 +341,7 @@
       '</div>' +
 
       '<div class="csvh-lock-reason" id="csvh-lock-reason">' +
-        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ sở văn hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu trắc nghiệm và tự luận</strong>: cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý tự luận trọng tâm</strong> chuẩn 3 phần kèm bảng điểm tự chấm, <strong>5 chuyên đề phân tích sâu (Làng xã, Tín ngưỡng, Dương tính Chăm, Loại hình &amp; Ẩm thực)</strong>, <strong>50 câu Tục ngữ – Ca dao dẫn chứng kèm ví dụ thực tiễn</strong>, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước có bấm giờ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
+        '<strong>📌 Lý do mức phí ' + esc(pVnd) + ':</strong> Học phần Cơ sở văn hóa Việt Nam tổng hợp khối lượng học liệu cực lớn gồm <strong>rất nhiều câu trắc nghiệm và tự luận</strong>: cụ thể <strong>1.180 câu trắc nghiệm</strong> đã giải &amp; giải thích chi tiết (từ 10 bộ đề gốc), <strong>8 dàn ý tự luận trọng tâm</strong> chuẩn 3 phần, <strong>5 chuyên đề phân tích sâu (Làng xã, Tín ngưỡng, Dương tính Chăm, Loại hình &amp; Ẩm thực)</strong>, <strong>50 câu Tục ngữ – Ca dao dẫn chứng kèm ví dụ thực tiễn</strong>, <strong>đề thi thử chuẩn cấu trúc 2026 (15 TN 3đ + 2 TL 7đ)</strong>, <strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước có bấm giờ)</strong>, <strong>Đề cương chi tiết 2026–2027</strong>, <strong>tài liệu ôn tập 5 chương kèm 18 hình minh họa</strong> và <strong>9 Mind Map minh họa sắc nét (1 bản tổng hợp + 8 chủ đề cốt lõi)</strong>.' +
       '</div>' +
 
       pendingHtml +
@@ -350,7 +350,7 @@
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
           '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
           '<strong>⚡ Lộ trình 4 tiếng + Thi thử chuẩn 2026 (10đ)</strong>' +
-          '<p>4 chặng × 60 phút có bấm giờ, checklist tự lưu và đề trộn chuẩn 15 câu TN (3,0đ) + 2 câu TL (7,0đ) kèm đáp án &amp; bảng điểm tự chấm.</p>' +
+          '<p>4 chặng × 60 phút có bấm giờ, checklist tự lưu và đề trộn chuẩn 15 câu TN (3,0đ) + 2 câu TL (7,0đ) kèm đáp án dàn ý chuẩn 3 phần.</p>' +
         '</button>' +
         '<button type="button" class="csvh-lock-card" data-open-csvh-pw>' +
           '<span class="csvh-lock-badge">🔒 Cần nạp ' + esc(pShort) + '</span>' +
@@ -437,10 +437,6 @@
       answers: {},
       essay1: essay1,
       essay2: essay2,
-      essay1Text: "",
-      essay2Text: "",
-      rubric1: {},
-      rubric2: {},
       submitted: false,
       remainSec: STUDY.examFormat2026.durationMin * 60
     };
@@ -486,14 +482,6 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function calcEssayScore(essay, rubricState) {
-    var sum = 0;
-    essay.rubric.forEach(function (r, idx) {
-      if (rubricState[idx]) sum += Number(r.max) || 0;
-    });
-    return Math.round(sum * 100) / 100;
-  }
-
   function renderExam2026Tab() {
     var fmt = STUDY.examFormat2026;
     var ch12 = STUDY.essayTopics.filter(function (e) { return e.group === "ch12"; });
@@ -518,7 +506,7 @@
         '<div>' +
           '<span class="csvh-kicker">CẤU TRÚC ĐỀ THI CHÍNH THỨC · 3 TÍN CHỈ (2026)</span>' +
           '<h1>Thi Thử Chuẩn Đề CSVHVN (Thang 10 Điểm)</h1>' +
-          '<p>Đề thi tự động rút cân bằng từ ngân hàng <strong>' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu trắc nghiệm</strong> + <strong>2 câu Tự luận đúng phạm vi Chương 1–2 &amp; Chương 3–4</strong>, kèm bảng tiêu chí tự chấm điểm chi tiết theo giáo trình GS.TSKH. Trần Ngọc Thêm (2024).</p>' +
+          '<p>Đề thi tự động rút cân bằng từ ngân hàng <strong>' + BANK.totalQuestions.toLocaleString("vi-VN") + ' câu trắc nghiệm</strong> + <strong>2 câu Tự luận đúng phạm vi Chương 1–2 &amp; Chương 3–4</strong>, kèm đáp án dàn ý chuẩn 3 phần chi tiết theo giáo trình GS.TSKH. Trần Ngọc Thêm (2024).</p>' +
         '</div>' +
         '<div class="csvh-blueprint-box">' +
           '<div class="csvh-bp-row"><span>(1) Trắc nghiệm (15 câu × 0,2đ)</span><strong>3,0 điểm</strong></div>' +
@@ -613,78 +601,64 @@
           '<button type="button" class="csvh-btn sm primary" id="ex-next"' + (ex.curIdx === 14 ? " disabled" : "") + '>Câu tiếp →</button>' +
         '</div>' +
 
-        '<div class="csvh-sec-title" style="margin-top:1.2rem;"><span>PHẦN II. TỰ LUẬN (7,0 điểm · Gõ dàn ý / bài làm để đối chiếu đáp án khi nộp)</span></div>' +
+        '<div class="csvh-sec-title" style="margin-top:1.2rem;"><span>PHẦN II. TỰ LUẬN (7,0 điểm · Đọc đề &amp; tự nhẩm dàn ý, nộp phần Trắc nghiệm để mở đáp án chuẩn)</span></div>' +
         '<div class="csvh-essay-block">' +
           '<span class="csvh-chip gold">Câu 1 · 3,0 điểm · Nội dung Chương 1 và Chương 2</span>' +
           '<h3>Chủ đề: ' + esc(ex.essay1.title) + '</h3>' +
-          '<p class="csvh-card-sub" style="margin-bottom:0.65rem;"><strong>Yêu cầu:</strong> ' + esc(ex.essay1.requirement || "Trình bày đầy đủ Mở đầu – Nội dung kèm dẫn chứng – Kết luận.") + '</p>' +
-          '<textarea id="ex-essay1-txt" class="csvh-textarea" placeholder="Gõ dàn ý hoặc bài làm Câu 1 (Mở đầu, các luận điểm chính, ví dụ/ca dao, Kết luận)...">' + esc(ex.essay1Text) + '</textarea>' +
+          '<p class="csvh-card-sub" style="margin-bottom:0.45rem;"><strong>Yêu cầu:</strong> ' + esc(ex.essay1.requirement || "Trình bày đầy đủ Mở đầu – Nội dung kèm dẫn chứng – Kết luận.") + '</p>' +
+          '<p class="csvh-card-sub" style="margin:0;">💡 Đọc kỹ đề và tự nhẩm dàn ý 3 phần; bấm nộp bài để đối chiếu đáp án chi tiết.</p>' +
         '</div>' +
 
         '<div class="csvh-essay-block">' +
           '<span class="csvh-chip gold">Câu 2 · 4,0 điểm · Nội dung Chương 3 và Chương 4</span>' +
           '<h3>Chủ đề: ' + esc(ex.essay2.title) + '</h3>' +
-          '<p class="csvh-card-sub" style="margin-bottom:0.65rem;"><strong>Yêu cầu:</strong> ' + esc(ex.essay2.requirement || "Trình bày đầy đủ Mở đầu – Nội dung kèm dẫn chứng – Kết luận.") + '</p>' +
-          '<textarea id="ex-essay2-txt" class="csvh-textarea" placeholder="Gõ dàn ý hoặc bài làm Câu 2 (Mở đầu, các luận điểm chính, ví dụ/ca dao, Kết luận)...">' + esc(ex.essay2Text) + '</textarea>' +
+          '<p class="csvh-card-sub" style="margin-bottom:0.45rem;"><strong>Yêu cầu:</strong> ' + esc(ex.essay2.requirement || "Trình bày đầy đủ Mở đầu – Nội dung kèm dẫn chứng – Kết luận.") + '</p>' +
+          '<p class="csvh-card-sub" style="margin:0;">💡 Đọc kỹ đề và tự nhẩm dàn ý 3 phần; bấm nộp bài để đối chiếu đáp án chi tiết.</p>' +
         '</div>' +
 
         '<div class="csvh-toolbar" style="justify-content:flex-end;margin-bottom:0;">' +
-          '<button type="button" class="csvh-btn primary" id="btn-submit-exam2026-bottom">✓ Nộp toàn bộ đề thi &amp; Mở đáp án chấm điểm</button>' +
+          '<button type="button" class="csvh-btn primary" id="btn-submit-exam2026-bottom">✓ Nộp phần Trắc nghiệm &amp; Mở đáp án Tự luận</button>' +
         '</div>' +
       '</div>';
     }
 
-    // Submitted view: auto-graded MCQ + rubric self-graded Essay 1 & Essay 2
-    var e1Score = calcEssayScore(ex.essay1, ex.rubric1);
-    var e2Score = calcEssayScore(ex.essay2, ex.rubric2);
-    var totalScore = Math.round((ex.mcqScore + e1Score + e2Score) * 100) / 100;
-    var rank = totalScore >= 8.5 ? "Xuất sắc (A)" : totalScore >= 8.0 ? "Giỏi (B+)" : totalScore >= 7.0 ? "Khá (B)" : totalScore >= 5.0 ? "Trung bình (C)" : "Cần ôn thêm";
-
-    function renderEssayGradeBox(label, essay, userText, rubricObj, keyPrefix) {
+    // Submitted view: auto-graded MCQ + read-only Essay 1 & Essay 2 reference outlines
+    function renderEssayAnswerBox(label, essay) {
+      var memHtml = (window.LMSEssayDrills && typeof window.LMSEssayDrills.renderMemoryCardHtml === "function")
+        ? window.LMSEssayDrills.renderMemoryCardHtml(essay, { showPracticeBtn: false })
+        : "";
       return '<div class="csvh-essay-block">' +
         '<div class="csvh-card-head">' +
           '<span class="csvh-chip gold">' + esc(label) + '</span>' +
-          '<strong style="color:#0D9488;">Điểm tự chấm: ' + fmtPts(calcEssayScore(essay, rubricObj)) + ' / ' + fmtPts(essay.points) + 'đ</strong>' +
         '</div>' +
         '<h3>' + esc(essay.title) + '</h3>' +
-        (userText.trim()
-          ? '<div class="csvh-essay-part" style="margin-bottom:0.65rem;"><strong>Bài làm của bạn:</strong><br>' + esc(userText).replace(/\n/g, "<br>") + '</div>'
-          : '<div class="csvh-card-sub" style="margin-bottom:0.55rem;"><em>(Bạn chưa gõ bài làm — hãy nhẩm các ý rồi tick tiêu chí mình nhớ được ở dưới.)</em></div>') +
+        (essay.requirement ? '<p class="csvh-card-sub" style="margin-bottom:0.55rem;"><strong>Yêu cầu:</strong> ' + esc(essay.requirement) + '</p>' : '') +
         '<div class="csvh-essay-part">' +
           '<strong>Đáp án dàn ý chuẩn 3 phần:</strong><br>' +
           '<strong>• Mở đầu:</strong> ' + esc(essay.intro) + '<br>' +
           essay.bodyItems.map(function (b) { return '• ' + renderRuns(b.runs); }).join("<br>") + '<br>' +
           '<strong>• Kết luận:</strong> ' + esc(essay.conclusion) +
         '</div>' +
-        '<div class="csvh-rubric-list">' +
-          essay.rubric.map(function (r, idx) {
-            var chk = Boolean(rubricObj[idx]);
-            return '<div class="csvh-rubric-item">' +
-              '<label><input type="checkbox" data-rubric="' + keyPrefix + '" data-ridx="' + idx + '"' + (chk ? " checked" : "") + ' /><span>' + esc(r.criterion) + '</span></label>' +
-              '<span class="csvh-rubric-pts">+' + fmtPts(r.max) + 'đ</span>' +
-            '</div>';
-          }).join("") +
-        '</div>' +
+        memHtml +
       '</div>';
     }
 
     return '<div class="csvh-panel">' +
       '<div class="csvh-quiz-head">' +
-        '<div><strong>🎓 KẾT QUẢ ĐỀ THI CHUẨN 2026</strong><div class="csvh-brand-sub">Tick vào các ý tự luận bạn làm đúng để tính tổng thang 10 điểm.</div></div>' +
+        '<div><strong>🎓 KẾT QUẢ ĐỀ THI CHUẨN 2026</strong><div class="csvh-brand-sub">Phần Trắc nghiệm đã được chấm tự động; đối chiếu 2 câu Tự luận với đáp án dàn ý chuẩn 3 phần bên dưới.</div></div>' +
         '<div class="csvh-top-actions">' +
           '<button type="button" class="csvh-btn sm primary" id="btn-new-exam2026">🔄 Làm đề mới</button>' +
           '<button type="button" class="csvh-btn sm" id="btn-exit-exam2026">← Về tùy chọn đề</button>' +
         '</div>' +
       '</div>' +
       '<div class="csvh-score-hero">' +
-        '<div class="csvh-score-card"><strong>' + fmtPts(ex.mcqScore) + ' / 3đ</strong><span>Trắc nghiệm (' + ex.mcqOk + '/15 câu)</span></div>' +
-        '<div class="csvh-score-card"><strong>' + fmtPts(e1Score) + ' / 3đ</strong><span>Tự luận Câu 1 (Ch.1–2)</span></div>' +
-        '<div class="csvh-score-card"><strong>' + fmtPts(e2Score) + ' / 4đ</strong><span>Tự luận Câu 2 (Ch.3–4)</span></div>' +
-        '<div class="csvh-score-card total"><strong>' + fmtPts(totalScore) + ' / 10đ</strong><span>' + esc(rank) + '</span></div>' +
+        '<div class="csvh-score-card total"><strong>' + fmtPts(ex.mcqScore) + ' / 3đ</strong><span>Điểm Trắc nghiệm (' + ex.mcqOk + '/15 câu)</span></div>' +
+        '<div class="csvh-score-card"><strong>' + Math.round((ex.mcqOk / 15) * 100) + '%</strong><span>Độ chính xác Trắc nghiệm</span></div>' +
+        '<div class="csvh-score-card"><strong>2 câu (7,0đ)</strong><span>Tự luận · Xem đáp án chuẩn dưới đây</span></div>' +
       '</div>' +
 
-      renderEssayGradeBox("Tự luận Câu 1 · 3,0đ (Chương 1–2)", ex.essay1, ex.essay1Text, ex.rubric1, "r1") +
-      renderEssayGradeBox("Tự luận Câu 2 · 4,0đ (Chương 3–4)", ex.essay2, ex.essay2Text, ex.rubric2, "r2") +
+      renderEssayAnswerBox("Tự luận Câu 1 · 3,0đ (Chương 1–2)", ex.essay1) +
+      renderEssayAnswerBox("Tự luận Câu 2 · 4,0đ (Chương 3–4)", ex.essay2) +
 
       '<div class="csvh-sec-title" style="margin-top:1.1rem;">📋 Chi tiết 15 câu Trắc nghiệm (0,2đ/câu)</div>' +
       ex.items.map(function (it, idx) {
@@ -1549,8 +1523,7 @@
           mnemonics: STUDY.essayTopics.length,
           cloze: STUDY.essayTopics.length,
           order: STUDY.essayTopics.length,
-          match: STUDY.essayTopics.length,
-          write: STUDY.essayTopics.length
+          match: STUDY.essayTopics.length
         })
       : "";
     if (ED && state.essayDrillMode !== "outline") {
@@ -1928,22 +1901,6 @@
     if (exPrev) exPrev.addEventListener("click", function () { if (state.exam2026 && state.exam2026.curIdx > 0) { state.exam2026.curIdx--; render(); } });
     var exNext = root.querySelector("#ex-next");
     if (exNext) exNext.addEventListener("click", function () { if (state.exam2026 && state.exam2026.curIdx < 14) { state.exam2026.curIdx++; render(); } });
-
-    var t1 = root.querySelector("#ex-essay1-txt");
-    if (t1) t1.addEventListener("input", function () { if (state.exam2026) state.exam2026.essay1Text = t1.value; });
-    var t2 = root.querySelector("#ex-essay2-txt");
-    if (t2) t2.addEventListener("input", function () { if (state.exam2026) state.exam2026.essay2Text = t2.value; });
-
-    root.querySelectorAll("[data-rubric]").forEach(function (cb) {
-      cb.addEventListener("change", function () {
-        if (!state.exam2026) return;
-        var which = cb.getAttribute("data-rubric");
-        var idx = Number(cb.getAttribute("data-ridx"));
-        if (which === "r1") state.exam2026.rubric1[idx] = cb.checked;
-        else state.exam2026.rubric2[idx] = cb.checked;
-        render();
-      });
-    });
 
     // Bank overview events
     root.querySelectorAll("[data-bvm]").forEach(function (b) {

@@ -13,8 +13,7 @@
     { id: "mnemonics", label: "💡 Kho Mẹo nhớ" },
     { id: "cloze", label: "🧩 Điền từ khóa" },
     { id: "order", label: "🔀 Sắp xếp dàn ý" },
-    { id: "match", label: "🔗 Ghép cặp" },
-    { id: "write", label: "✍️ Tập viết & Chấm" }
+    { id: "match", label: "🔗 Ghép cặp" }
   ];
 
   var STOP_WORDS = {
@@ -322,38 +321,6 @@
     return pairs.slice(0, 5);
   }
 
-  function buildRubric(raw, sections) {
-    if (Array.isArray(raw.rubric) && raw.rubric.length) {
-      var total = raw.rubric.reduce(function (sum, r) { return sum + (Number(r.max) || 0); }, 0);
-      return {
-        maxScore: Math.round(total * 100) / 100 || 10,
-        items: raw.rubric.map(function (r) {
-          return { criterion: String(r.criterion || ""), max: Number(r.max) || 1 };
-        })
-      };
-    }
-    var list = sections.slice(0, 5);
-    if (!list.length) {
-      return {
-        maxScore: 10,
-        items: [
-          { criterion: "Nêu đúng khái niệm, bối cảnh & đặt vấn đề", max: 2 },
-          { criterion: "Phân tích đủ các luận điểm cốt lõi theo giáo trình", max: 5 },
-          { criterion: "Nêu ví dụ / liên hệ thực tiễn rõ ràng", max: 2 },
-          { criterion: "Kết luận ngắn gọn, mạch lạc & đúng thuật ngữ", max: 1 }
-        ]
-      };
-    }
-    var per = Math.floor((10 / list.length) * 2) / 2;
-    var items = list.map(function (s, idx) {
-      var pts = idx === list.length - 1
-        ? Math.round((10 - per * (list.length - 1)) * 100) / 100
-        : per;
-      return { criterion: truncate(s.label, 86), max: pts };
-    });
-    return { maxScore: 10, items: items };
-  }
-
   function fallbackMemoryTip(raw, sections, keywords) {
     var secNames = sections.slice(0, 4).map(function (s) {
       var firstTwo = s.label.split(/\s+/).slice(0, 2).join(" ");
@@ -419,7 +386,6 @@
 
     var clozeItems = buildClozeItems(plain, keywords, raw.clozeItems);
     var matchPairs = buildMatchPairs(raw, plain, sections, opts.proverbs);
-    var rubric = buildRubric(raw, sections);
 
     return {
       _edNorm: true,
@@ -434,8 +400,7 @@
       keywords: keywords,
       memoryTip: tip,
       clozeItems: clozeItems,
-      matchPairs: matchPairs,
-      rubric: rubric
+      matchPairs: matchPairs
     };
   }
 
@@ -476,20 +441,18 @@
             '<button type="button" class="ed-btn sm primary" data-ed-jump="cloze" data-ed-essay="' + esc(e.id) + '">🧩 Điền từ khóa</button>' +
             '<button type="button" class="ed-btn sm" data-ed-jump="order" data-ed-essay="' + esc(e.id) + '">🔀 Xếp dàn ý</button>' +
             '<button type="button" class="ed-btn sm" data-ed-jump="match" data-ed-essay="' + esc(e.id) + '">🔗 Ghép cặp</button>' +
-            '<button type="button" class="ed-btn sm" data-ed-jump="write" data-ed-essay="' + esc(e.id) + '">✍️ Tập viết</button>' +
           '</div>'
         : '') +
     '</div>';
   }
 
   function loadProgress(key) {
-    var def = { mnemDone: {}, drillScores: {}, writeScores: {} };
+    var def = { mnemDone: {}, drillScores: {} };
     try {
       var raw = JSON.parse(localStorage.getItem(key) || "null");
       if (raw && typeof raw === "object") {
         if (raw.mnemDone && typeof raw.mnemDone === "object") def.mnemDone = raw.mnemDone;
         if (raw.drillScores && typeof raw.drillScores === "object") def.drillScores = raw.drillScores;
-        if (raw.writeScores && typeof raw.writeScores === "object") def.writeScores = raw.writeScores;
       }
     } catch (_e) {}
     return def;
@@ -499,23 +462,14 @@
     try { localStorage.setItem(key, JSON.stringify(prog)); } catch (_e) {}
   }
 
-  function fmtTimer(sec) {
-    var s = Math.max(0, Math.floor(sec || 0));
-    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-  }
-
   function mountPanel(containerEl, opts) {
     if (!containerEl) return null;
     opts = opts || {};
-    var mode = opts.mode || "mnemonics";
+    var validModes = ["mnemonics", "cloze", "order", "match"];
+    var mode = validModes.indexOf(opts.mode) >= 0 ? opts.mode : "mnemonics";
     var essays = normalizeEssays(opts.essays || [], { proverbs: opts.proverbs || [] });
     var storageKey = opts.storageKey || "lms_essay_drills_default_v1";
     var prog = loadProgress(storageKey);
-
-    if (containerEl._edTimerId) {
-      clearInterval(containerEl._edTimerId);
-      containerEl._edTimerId = null;
-    }
 
     if (!essays.length) {
       containerEl.innerHTML = '<div class="ed-panel"><div class="ed-empty">Chưa có câu tự luận nào trong phạm vi đã mở khóa để luyện bổ trợ.</div></div>';
@@ -548,13 +502,7 @@
       matchSelLeft: null,
       matchMatched: {},   // pairIdx -> true
       matchWrongPair: null,
-      matchMistakes: 0,
-      // write
-      writeText: "",
-      writeRubric: {},
-      writeShowSample: false,
-      writeRemainSec: 15 * 60,
-      writeRunning: false
+      matchMistakes: 0
     };
 
     function curEssay() { return essays[st.idx] || essays[0]; }
@@ -591,21 +539,9 @@
       st.matchMatched = {};
       st.matchWrongPair = null;
       st.matchMistakes = 0;
-
-      // Write
-      st.writeRubric = {};
-      st.writeShowSample = false;
     }
 
     initEssayModeState();
-
-    function stopTimer() {
-      if (containerEl._edTimerId) {
-        clearInterval(containerEl._edTimerId);
-        containerEl._edTimerId = null;
-      }
-      st.writeRunning = false;
-    }
 
     function renderEssaySelector() {
       var optsHtml = essays.map(function (e, i) {
@@ -666,7 +602,8 @@
               '</div>' +
               '<div class="ed-mem-actions">' +
                 '<button type="button" class="ed-btn sm" data-ed-switch="cloze" data-ed-focus="' + esc(e.id) + '">🧩 Điền từ</button>' +
-                '<button type="button" class="ed-btn sm" data-ed-switch="write" data-ed-focus="' + esc(e.id) + '">✍️ Tập viết</button>' +
+                '<button type="button" class="ed-btn sm" data-ed-switch="order" data-ed-focus="' + esc(e.id) + '">🔀 Xếp dàn ý</button>' +
+                '<button type="button" class="ed-btn sm" data-ed-switch="match" data-ed-focus="' + esc(e.id) + '">🔗 Ghép cặp</button>' +
               '</div>' +
             '</article>';
           }).join("") +
@@ -677,7 +614,7 @@
     function renderCloze() {
       var e = curEssay();
       if (!e.clozeItems.length) {
-        return '<div class="ed-panel">' + renderEssaySelector() + '<div class="ed-empty">Câu này quá ngắn để tạo lỗ trống tự động. Hãy thử chế độ <strong>Tập viết</strong> hoặc <strong>Kho Mẹo nhớ</strong>.</div></div>';
+        return '<div class="ed-panel">' + renderEssaySelector() + '<div class="ed-empty">Câu này quá ngắn để tạo lỗ trống tự động. Hãy thử chế độ <strong>Kho Mẹo nhớ</strong> hoặc <strong>Sắp xếp dàn ý</strong>.</div></div>';
       }
       var usedMap = {};
       Object.keys(st.clozePicks).forEach(function (k) {
@@ -823,81 +760,12 @@
       '</div>';
     }
 
-    function calcKeywordCoverage(text, keywords) {
-      var hay = normPlain(text);
-      var hits = 0;
-      var details = keywords.map(function (kw) {
-        var nk = normPlain(kw);
-        var hit = Boolean(nk && hay.indexOf(nk) >= 0);
-        if (hit) hits++;
-        return { kw: kw, hit: hit };
-      });
-      return { hits: hits, total: keywords.length, pct: keywords.length ? Math.round((hits / keywords.length) * 100) : 0, details: details };
-    }
-
-    function renderWrite() {
-      var e = curEssay();
-      var cov = calcKeywordCoverage(st.writeText, e.keywords);
-      var rbScore = 0;
-      e.rubric.items.forEach(function (it, i) { if (st.writeRubric[i]) rbScore += Number(it.max) || 0; });
-      rbScore = Math.round(rbScore * 100) / 100;
-
-      return '<div class="ed-panel">' +
-        '<div class="ed-head">' +
-          '<div><h3>✍️ Phòng tập viết &amp; Máy quét từ khóa tự động</h3>' +
-          '<p class="ed-sub">Gõ dàn ý hoặc bài làm. Hệ thống tự quét từ khóa vàng theo thời gian thực để bạn không bỏ sót ý.</p></div>' +
-          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-            '<span class="ed-timer" id="ed-write-clock">⏱ ' + fmtTimer(st.writeRemainSec) + '</span>' +
-            '<button type="button" class="ed-btn sm" id="ed-write-timer-btn">' + (st.writeRunning ? "⏸ Dừng" : "▶ Chạy giờ") + '</button>' +
-            '<button type="button" class="ed-btn sm" data-ed-wtime="600">10p</button>' +
-            '<button type="button" class="ed-btn sm" data-ed-wtime="900">15p</button>' +
-          '</div>' +
-        '</div>' +
-        renderEssaySelector() +
-        '<div class="ed-write-prompt">' +
-          '<strong>Đề bài:</strong> ' + esc(e.title) +
-          (e.requirement ? '<div style="margin-top:4px;font-size:.82rem;color:var(--ed-muted);">' + esc(e.requirement) + '</div>' : '') +
-        '</div>' +
-        '<textarea id="ed-write-area" class="ed-textarea" data-allow-select="1" placeholder="Bắt đầu gõ dàn ý Mở bài – Thân bài – Kết luận &amp; ví dụ thực tiễn...">' + esc(st.writeText) + '</textarea>' +
-        '<div class="ed-kw-meter">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;font-weight:700;">' +
-            '<span id="ed-kw-stat">Độ phủ từ khóa vàng: ' + cov.hits + '/' + cov.total + ' (' + cov.pct + '%)</span>' +
-            '<span id="ed-word-cnt" style="color:var(--ed-muted);">' + (st.writeText.trim() ? st.writeText.trim().split(/\s+/).length : 0) + ' từ</span>' +
-          '</div>' +
-          '<div class="ed-kw-bar"><div class="ed-kw-fill" id="ed-kw-fill" style="width:' + cov.pct + '%;"></div></div>' +
-          '<div class="ed-kw-chips" id="ed-kw-chips">' +
-            cov.details.map(function (d) {
-              return '<span class="ed-kw-chip' + (d.hit ? " hit" : "") + '">' + (d.hit ? "✓ " : "○ ") + esc(d.kw) + '</span>';
-            }).join("") +
-          '</div>' +
-        '</div>' +
-        '<div class="ed-controls" style="margin-bottom:4px;">' +
-          '<button type="button" class="ed-btn primary" id="ed-write-toggle-sample">' + (st.writeShowSample ? "🙈 Ẩn đáp án &amp; mẹo nhớ" : "👁 Đối chiếu đáp án &amp; mẹo nhớ") + '</button>' +
-          '<button type="button" class="ed-btn" id="ed-write-clear">↻ Xóa nháp</button>' +
-          '<span class="ed-pill ok" id="ed-rubric-score" style="margin-left:auto;">Điểm tự chấm: ' + rbScore + ' / ' + e.rubric.maxScore + 'đ</span>' +
-        '</div>' +
-        '<div class="ed-rubric-list">' +
-          e.rubric.items.map(function (r, i) {
-            var chk = Boolean(st.writeRubric[i]);
-            return '<div class="ed-rubric-row">' +
-              '<label><input type="checkbox" data-ed-rb="' + i + '"' + (chk ? " checked" : "") + ' /><span>' + esc(r.criterion) + '</span></label>' +
-              '<span class="ed-rubric-pts">+' + r.max + 'đ</span>' +
-            '</div>';
-          }).join("") +
-        '</div>' +
-        (st.writeShowSample
-          ? renderMemoryCardHtml(e, { showPracticeBtn: false }) + '<div class="ed-sample-box"><strong>Đáp án tham chiếu:</strong>\n' + esc(e.plain) + '</div>'
-          : '') +
-      '</div>';
-    }
-
     function paint() {
       var html = "";
-      if (st.mode === "mnemonics") html = renderMnemonics();
-      else if (st.mode === "cloze") html = renderCloze();
+      if (st.mode === "cloze") html = renderCloze();
       else if (st.mode === "order") html = renderOrder();
       else if (st.mode === "match") html = renderMatch();
-      else html = renderWrite();
+      else html = renderMnemonics();
       containerEl.innerHTML = html;
       bind();
     }
@@ -1061,73 +929,10 @@
       });
       var mRst = containerEl.querySelector("#ed-match-reset");
       if (mRst) mRst.addEventListener("click", function () { initEssayModeState(); paint(); });
-
-      // Write
-      var wa = containerEl.querySelector("#ed-write-area");
-      if (wa) wa.addEventListener("input", function () {
-        st.writeText = wa.value;
-        var e = curEssay();
-        var cov = calcKeywordCoverage(st.writeText, e.keywords);
-        var statEl = containerEl.querySelector("#ed-kw-stat");
-        if (statEl) statEl.textContent = "Độ phủ từ khóa vàng: " + cov.hits + "/" + cov.total + " (" + cov.pct + "%)";
-        var wEl = containerEl.querySelector("#ed-word-cnt");
-        if (wEl) wEl.textContent = (st.writeText.trim() ? st.writeText.trim().split(/\s+/).length : 0) + " từ";
-        var fill = containerEl.querySelector("#ed-kw-fill");
-        if (fill) fill.style.width = cov.pct + "%";
-        var chips = containerEl.querySelector("#ed-kw-chips");
-        if (chips) chips.innerHTML = cov.details.map(function (d) {
-          return '<span class="ed-kw-chip' + (d.hit ? " hit" : "") + '">' + (d.hit ? "✓ " : "○ ") + esc(d.kw) + '</span>';
-        }).join("");
-      });
-      var wSample = containerEl.querySelector("#ed-write-toggle-sample");
-      if (wSample) wSample.addEventListener("click", function () { st.writeShowSample = !st.writeShowSample; paint(); });
-      var wClear = containerEl.querySelector("#ed-write-clear");
-      if (wClear) wClear.addEventListener("click", function () { st.writeText = ""; st.writeRubric = {}; paint(); });
-      containerEl.querySelectorAll("[data-ed-rb]").forEach(function (cb) {
-        cb.addEventListener("change", function () {
-          st.writeRubric[cb.getAttribute("data-ed-rb")] = cb.checked;
-          var e = curEssay();
-          var rbScore = 0;
-          e.rubric.items.forEach(function (it, i) { if (st.writeRubric[i]) rbScore += Number(it.max) || 0; });
-          rbScore = Math.round(rbScore * 100) / 100;
-          prog.writeScores[e.id] = { score: rbScore, max: e.rubric.maxScore, ts: Date.now() };
-          saveProgress(storageKey, prog);
-          var scEl = containerEl.querySelector("#ed-rubric-score");
-          if (scEl) scEl.textContent = "Điểm tự chấm: " + rbScore + " / " + e.rubric.maxScore + "đ";
-        });
-      });
-      var wtBtn = containerEl.querySelector("#ed-write-timer-btn");
-      if (wtBtn) wtBtn.addEventListener("click", function () {
-        if (st.writeRunning) {
-          stopTimer();
-          paint();
-          return;
-        }
-        st.writeRunning = true;
-        wtBtn.textContent = "⏸ Dừng";
-        containerEl._edTimerId = setInterval(function () {
-          if (!st.writeRunning) { stopTimer(); return; }
-          st.writeRemainSec = Math.max(0, st.writeRemainSec - 1);
-          var clk = containerEl.querySelector("#ed-write-clock");
-          if (clk) clk.textContent = "⏱ " + fmtTimer(st.writeRemainSec);
-          if (st.writeRemainSec <= 0) {
-            stopTimer();
-            var btn = containerEl.querySelector("#ed-write-timer-btn");
-            if (btn) btn.textContent = "▶ Hết giờ";
-          }
-        }, 1000);
-      });
-      containerEl.querySelectorAll("[data-ed-wtime]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          stopTimer();
-          st.writeRemainSec = Number(b.getAttribute("data-ed-wtime")) || 900;
-          paint();
-        });
-      });
     }
 
     paint();
-    return { destroy: stopTimer };
+    return { destroy: function () {} };
   }
 
   window.LMSEssayDrills = {

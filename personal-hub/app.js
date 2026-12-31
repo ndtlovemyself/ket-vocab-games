@@ -111,7 +111,7 @@
       studyNotes: [
         {
           title: "Trục ôn tập ưu tiên trong 3 ngày cuối",
-          body: "Ngày 1: Vật chất – Ý thức & 2 nguyên lý.\nNgày 2: 3 quy luật cơ bản (Lượng–Chất, Mâu thuẫn, Phủ định của phủ định).\nNgày 3: Luyện 4 dạng bài bổ trợ tự luận + thi thử 1 đề bấm giờ."
+          body: "Ngày 1: Vật chất – Ý thức & 2 nguyên lý.\nNgày 2: 3 quy luật cơ bản (Lượng–Chất, Mâu thuẫn, Phủ định của phủ định).\nNgày 3: Luyện 3 dạng bài bổ trợ tự luận + thi thử 1 đề bấm giờ."
         }
       ],
       mcqs: [
@@ -490,7 +490,7 @@
         '</div>' +
         '<h3>' + esc(p.title || p.id) + '</h3>' +
         '<div style="font-size:.82rem;color:var(--ph-muted);">Chủ sở hữu: <strong>' + esc(p.ownerEmail || "—") + '</strong></div>' +
-        '<div style="font-size:.82rem;color:var(--ph-muted);">' + nNotes + ' tài liệu · ' + nMcq + ' trắc nghiệm · ' + nEssay + ' tự luận + 4 dạng bài bổ trợ</div>' +
+        '<div style="font-size:.82rem;color:var(--ph-muted);">' + nNotes + ' tài liệu · ' + nMcq + ' trắc nghiệm · ' + nEssay + ' tự luận + 3 dạng bài bổ trợ</div>' +
         (p.note ? '<div style="font-size:.82rem;">' + esc(p.note) + '</div>' : '') +
         '<div style="margin-top:auto;"><a class="ph-btn primary" href="' + href + '">▶ Vào ôn bài riêng</a></div>' +
       '</article>';
@@ -652,8 +652,7 @@
             mnemonics: essays.length,
             cloze: essays.length,
             order: essays.length,
-            match: essays.length,
-            write: essays.length
+            match: essays.length
           })
         : "";
       if (!essays.length) {
@@ -709,7 +708,7 @@
       content = '<section class="ph-hero">' +
           '<span class="ph-kicker">Khóa riêng 1-1 · Firestore Rules bảo vệ</span>' +
           '<h1>Bài Ôn Cá Nhân Hóa</h1>' +
-          '<p>Mỗi bài ôn được biên soạn theo đúng đề cương của bạn và khóa cứng cho duy nhất Gmail được cấp phép. Gồm tài liệu tóm tắt, trắc nghiệm, tự luận kèm <strong>4 dạng bài bổ trợ &amp; mẹo nhớ nhanh</strong>.</p>' +
+          '<p>Mỗi bài ôn được biên soạn theo đúng đề cương của bạn và khóa cứng cho duy nhất Gmail được cấp phép. Gồm tài liệu tóm tắt, trắc nghiệm, tự luận kèm <strong>3 dạng bài bổ trợ &amp; mẹo nhớ nhanh</strong>.</p>' +
         '</section>' +
         '<div class="ph-tabs" role="tablist">' +
           '<button type="button" class="ph-tab' + (state.tab === "packs" ? " active" : "") + '" data-ph-tab="packs">🔒 Bài của tôi (' + state.packs.length + ')</button>' +

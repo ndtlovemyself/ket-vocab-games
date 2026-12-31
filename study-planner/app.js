@@ -639,7 +639,7 @@
           tag: "exam",
           tagLabel: "Thi thử",
           label: "Thi thử bấm giờ đúng cấu trúc môn " + (cfg.subject || "") + " (" + (format === "mcq" ? "Full Trắc nghiệm" : format === "essay" ? "Viết nhanh dàn ý Tự luận" : "Trắc nghiệm + Tự luận") + ")",
-          tip: "Làm nghiêm túc không mở vở, sau đó tự chấm rubric để tìm lỗ hổng cuối.",
+          tip: "Làm nghiêm túc không mở vở, sau đó đối chiếu đáp án chuẩn để tìm lỗ hổng cuối.",
           minutes: Math.round(minsPerDay * 0.5)
         });
         tasks.push({
