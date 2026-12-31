@@ -290,12 +290,38 @@
   }
 
   var NOTIFY_CFG_CACHE_KEY = "lms_notify_pub_cfg_v1";
+  var FALLBACK_NOTIFY_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbybtOQ2N6U6XVZo0kjj-EV-wRxXVITgEp3AIrmOii_IYzjus97r9tUH4MQXsars6dIYVw/exec";
+
+  function applyFallbackNotifyConfig() {
+    var applied = false;
+    try {
+      var raw = localStorage.getItem(NOTIFY_CFG_CACHE_KEY);
+      if (raw) {
+        window.KETOrderNotify.setConfigFromPayment(JSON.parse(raw));
+        applied = true;
+      }
+    } catch (_e) {}
+    if (!applied && isRealFirebase()) {
+      window.KETOrderNotify.setConfigFromPayment({
+        notifyEnabled: true,
+        notifyWebhookUrl: FALLBACK_NOTIFY_WEBHOOK_URL
+      });
+    }
+  }
 
   function syncNotifyConfig(db, fs) {
     if (!window.KETOrderNotify || typeof window.KETOrderNotify.setConfigFromPayment !== "function") {
       return Promise.resolve();
     }
-    return fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
+    var timer = null;
+    var timeoutP = new Promise(function (_resolve, reject) {
+      timer = setTimeout(function () { reject(new Error("notify_cfg_timeout")); }, 4000);
+    });
+    return Promise.race([
+      fs.getDoc(fs.doc(db, "config", "payment")),
+      timeoutP
+    ]).then(function (snap) {
+      if (timer) { clearTimeout(timer); timer = null; }
       if (snap && snap.exists()) {
         var d = snap.data() || {};
         window.KETOrderNotify.setConfigFromPayment(d);
@@ -305,12 +331,12 @@
             notifyWebhookUrl: String(d.notifyWebhookUrl || "")
           }));
         } catch (_e) {}
+      } else {
+        applyFallbackNotifyConfig();
       }
     }).catch(function () {
-      try {
-        var raw = localStorage.getItem(NOTIFY_CFG_CACHE_KEY);
-        if (raw) window.KETOrderNotify.setConfigFromPayment(JSON.parse(raw));
-      } catch (_e) {}
+      if (timer) { clearTimeout(timer); timer = null; }
+      applyFallbackNotifyConfig();
     });
   }
 
@@ -959,11 +985,19 @@
         var api = window.KETAuth;
         var docRef = api._fb.fsMod.doc(api._fb.fsMod.collection(api._fb.db, "personal_requests"));
         var savedToFirestore = true;
+        var fsTimer = null;
         try {
-          await api._fb.fsMod.setDoc(docRef, payload);
+          await Promise.race([
+            api._fb.fsMod.setDoc(docRef, payload),
+            new Promise(function (_resolve, reject) {
+              fsTimer = setTimeout(function () { reject(new Error("firestore_timeout")); }, 7000);
+            })
+          ]);
+          if (fsTimer) { clearTimeout(fsTimer); fsTimer = null; }
         } catch (firstErr) {
+          if (fsTimer) { clearTimeout(fsTimer); fsTimer = null; }
           var em = String((firstErr && firstErr.code) || (firstErr && firstErr.message) || "");
-          if (/resource-exhausted|quota/i.test(em)) {
+          if (/resource-exhausted|quota|firestore_timeout/i.test(em)) {
             savedToFirestore = false;
           } else if (/permission/i.test(em) && (payload.attachedFileCount > 0 || payload.attachedFileNames)) {
             var fallbackPayload = Object.assign({}, payload);
