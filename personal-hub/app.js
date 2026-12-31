@@ -289,15 +289,29 @@
     state.isAdmin = false;
   }
 
+  var NOTIFY_CFG_CACHE_KEY = "lms_notify_pub_cfg_v1";
+
   function syncNotifyConfig(db, fs) {
     if (!window.KETOrderNotify || typeof window.KETOrderNotify.setConfigFromPayment !== "function") {
       return Promise.resolve();
     }
     return fs.getDoc(fs.doc(db, "config", "payment")).then(function (snap) {
       if (snap && snap.exists()) {
-        window.KETOrderNotify.setConfigFromPayment(snap.data() || {});
+        var d = snap.data() || {};
+        window.KETOrderNotify.setConfigFromPayment(d);
+        try {
+          localStorage.setItem(NOTIFY_CFG_CACHE_KEY, JSON.stringify({
+            notifyEnabled: Boolean(d.notifyEnabled),
+            notifyWebhookUrl: String(d.notifyWebhookUrl || "")
+          }));
+        } catch (_e) {}
       }
-    }).catch(function () {});
+    }).catch(function () {
+      try {
+        var raw = localStorage.getItem(NOTIFY_CFG_CACHE_KEY);
+        if (raw) window.KETOrderNotify.setConfigFromPayment(JSON.parse(raw));
+      } catch (_e) {}
+    });
   }
 
   async function loadData() {
@@ -944,11 +958,14 @@
         }
         var api = window.KETAuth;
         var docRef = api._fb.fsMod.doc(api._fb.fsMod.collection(api._fb.db, "personal_requests"));
+        var savedToFirestore = true;
         try {
           await api._fb.fsMod.setDoc(docRef, payload);
         } catch (firstErr) {
           var em = String((firstErr && firstErr.code) || (firstErr && firstErr.message) || "");
-          if (/permission/i.test(em) && (payload.attachedFileCount > 0 || payload.attachedFileNames)) {
+          if (/resource-exhausted|quota/i.test(em)) {
+            savedToFirestore = false;
+          } else if (/permission/i.test(em) && (payload.attachedFileCount > 0 || payload.attachedFileNames)) {
             var fallbackPayload = Object.assign({}, payload);
             delete fallbackPayload.attachedFileCount;
             delete fallbackPayload.attachedFileNames;
@@ -991,6 +1008,11 @@
           state.reqMsg = {
             type: "ok",
             text: "✓ Đã gửi yêu cầu" + (emailedFiles ? (" kèm trực tiếp " + emailedFiles + " tệp") : "") + " và báo về Gmail Admin thành công!"
+          };
+        } else if (!savedToFirestore) {
+          state.reqMsg = {
+            type: "err",
+            text: "Firestore tạm hết hạn mức ngày và báo Gmail tự động chưa thành công (" + (notifyRes && notifyRes.reason ? notifyRes.reason : "chưa bật") + "). Vui lòng gửi qua Zalo 0876526310."
           };
         } else if (notifyOn) {
           state.reqMsg = {

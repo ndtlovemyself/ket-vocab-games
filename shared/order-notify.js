@@ -138,6 +138,16 @@
     }
   }
 
+  function getPublicFirebaseApiKey() {
+    try {
+      var k = String((window.KET_FIREBASE_CONFIG && window.KET_FIREBASE_CONFIG.apiKey) || "").trim();
+      if (!k || k.length < 20 || k.indexOf("PASTE_") === 0) return "";
+      return k;
+    } catch (_e) {
+      return "";
+    }
+  }
+
   function notifyPersonalRequest(req) {
     try {
       if (!_cfg.enabled || !isValidWebhookUrl(_cfg.webhookUrl)) {
@@ -174,6 +184,7 @@
         examDate: String(req.examDate || ""),
         format: String(req.format || "Hỗn hợp (TN + Tự luận)"),
         syllabusPreview: String(req.syllabusText || "").slice(0, 1500),
+        syllabusText: String(req.syllabusText || "").slice(0, 25000),
         note: String(req.note || "").slice(0, 500),
         files: cleanFiles,
         sentAt: new Date().toISOString()
@@ -342,7 +353,8 @@
       adminKey: String(adminKey || ""),
       adminEmail: String(opts.adminEmail || DEFAULT_ADMIN_EMAIL).trim().toLowerCase(),
       ctvEmails: parseEmailList(opts.ctvEmails || []),
-      extraEmails: parseEmailList(opts.extraEmails || [])
+      extraEmails: parseEmailList(opts.extraEmails || []),
+      firebaseApiKey: String(opts.firebaseApiKey || getPublicFirebaseApiKey())
     });
   }
 
@@ -354,7 +366,8 @@
       adminEmail: String(opts.adminEmail || DEFAULT_ADMIN_EMAIL).trim().toLowerCase(),
       ctvEmails: parseEmailList(opts.ctvEmails || []),
       extraEmails: parseEmailList(opts.extraEmails || []),
-      includeCtvsInTest: Boolean(opts.includeCtvsInTest)
+      includeCtvsInTest: Boolean(opts.includeCtvsInTest),
+      firebaseApiKey: String(opts.firebaseApiKey || getPublicFirebaseApiKey())
     });
   }
 
@@ -364,6 +377,8 @@
     var adminEmail = String(opts.adminEmail || DEFAULT_ADMIN_EMAIL).trim().toLowerCase() || DEFAULT_ADMIN_EMAIL;
     var ctvList = parseEmailList(opts.ctvEmails || []);
     var extraList = parseEmailList(opts.extraEmails || []);
+    var firebaseApiKey = String(opts.firebaseApiKey || getPublicFirebaseApiKey() || "").trim();
+    if (firebaseApiKey.indexOf("PASTE_") === 0 || firebaseApiKey.length < 20) firebaseApiKey = "";
 
     return [
       "// LMS CỦA NDT — Thông báo Gmail tự động (Admin + CTV · 0đ)",
@@ -374,6 +389,7 @@
       "var DEFAULT_EXTRA_EMAILS = " + JSON.stringify(extraList) + ";",
       "var MAX_MAIL_PER_HOUR = 30;",
       "var FIREBASE_PROJECT_ID = 'ket-vocab-games';",
+      "var DEFAULT_FIREBASE_API_KEY = " + JSON.stringify(firebaseApiKey) + ";",
       "var FIXED_ADMIN_URL = 'https://lmsndt.ap.vn/admin.html';",
       "var FIXED_CTV_URL = 'https://lmsndt.ap.vn/ctv.html';",
       "var FIXED_PERSONAL_ADMIN_URL = 'https://lmsndt.ap.vn/admin.html#personal-packs-section';",
@@ -411,24 +427,58 @@
       "  };",
       "}",
       "",
-      "function fetchVerifiedPersonalRequest_(reqId, idToken) {",
+      "function verifyFirebaseIdToken_(idToken) {",
+      "  if (!idToken || idToken.length < 40) return null;",
+      "  var apiKey = PropertiesService.getScriptProperties().getProperty('FIREBASE_API_KEY') || DEFAULT_FIREBASE_API_KEY || '';",
+      "  if (!apiKey || apiKey.length < 20 || apiKey.indexOf('PASTE_') === 0) return null;",
+      "  var url = 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(apiKey);",
+      "  var res = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: idToken }), muteHttpExceptions: true });",
+      "  if (res.getResponseCode() !== 200) return null;",
+      "  var body = JSON.parse(res.getContentText() || '{}');",
+      "  var u = (body && Array.isArray(body.users) && body.users[0]) || null;",
+      "  if (!u || !u.email || u.emailVerified === false) return null;",
+      "  return { uid: String(u.localId || ''), email: cleanLine_(u.email, 120), displayName: cleanLine_(u.displayName || '', 80) };",
+      "}",
+      "",
+      "function fetchVerifiedPersonalRequest_(reqId, idToken, fallbackData) {",
       "  if (!/^[A-Za-z0-9_-]{8,80}$/.test(reqId) || !idToken || idToken.length < 40) return null;",
       "  var url = 'https://firestore.googleapis.com/v1/projects/' + FIREBASE_PROJECT_ID + '/databases/(default)/documents/personal_requests/' + encodeURIComponent(reqId);",
       "  var res = UrlFetchApp.fetch(url, { method: 'get', headers: { Authorization: 'Bearer ' + idToken }, muteHttpExceptions: true });",
-      "  if (res.getResponseCode() !== 200) return null;",
-      "  var doc = JSON.parse(res.getContentText());",
-      "  var f = (doc && doc.fields) || {};",
-      "  if (fsVal_(f.status) !== 'pending') return null;",
-      "  return {",
-      "    displayName: cleanLine_(fsVal_(f.displayName) || 'Học viên', 80),",
-      "    email: cleanLine_(fsVal_(f.email), 120),",
-      "    subject: cleanLine_(fsVal_(f.subject), 160),",
-      "    targetScore: cleanLine_(fsVal_(f.targetScore) || '7-8', 24),",
-      "    examDate: cleanLine_(fsVal_(f.examDate), 32),",
-      "    format: cleanLine_(fsVal_(f.format) || 'Hỗn hợp (TN + Tự luận)', 60),",
-      "    note: cleanLine_(fsVal_(f.note), 500),",
-      "    syllabusFull: String(fsVal_(f.syllabusText) || '').trim().slice(0, 25000)",
-      "  };",
+      "  var code = res.getResponseCode();",
+      "  if (code === 200) {",
+      "    var doc = JSON.parse(res.getContentText());",
+      "    var f = (doc && doc.fields) || {};",
+      "    if (fsVal_(f.status) !== 'pending') return null;",
+      "    return {",
+      "      displayName: cleanLine_(fsVal_(f.displayName) || 'Học viên', 80),",
+      "      email: cleanLine_(fsVal_(f.email), 120),",
+      "      subject: cleanLine_(fsVal_(f.subject), 160),",
+      "      targetScore: cleanLine_(fsVal_(f.targetScore) || '7-8', 24),",
+      "      examDate: cleanLine_(fsVal_(f.examDate), 32),",
+      "      format: cleanLine_(fsVal_(f.format) || 'Hỗn hợp (TN + Tự luận)', 60),",
+      "      note: cleanLine_(fsVal_(f.note), 500),",
+      "      syllabusFull: String(fsVal_(f.syllabusText) || '').trim().slice(0, 25000),",
+      "      verifiedVia: 'firestore'",
+      "    };",
+      "  }",
+      "  if (code === 429 || code === 503) {",
+      "    var authUser = verifyFirebaseIdToken_(idToken);",
+      "    var fd = fallbackData || {};",
+      "    var subj = cleanLine_(fd.subject, 160);",
+      "    if (!authUser || !authUser.email || subj.length < 2) return null;",
+      "    return {",
+      "      displayName: authUser.displayName || cleanLine_(fd.displayName || 'Học viên', 80),",
+      "      email: authUser.email,",
+      "      subject: subj,",
+      "      targetScore: cleanLine_(fd.targetScore || '7-8', 24),",
+      "      examDate: cleanLine_(fd.examDate, 32),",
+      "      format: cleanLine_(fd.format || 'Hỗn hợp (TN + Tự luận)', 60),",
+      "      note: cleanLine_(fd.note, 500),",
+      "      syllabusFull: String(fd.syllabusText || fd.syllabusPreview || '').trim().slice(0, 25000),",
+      "      verifiedVia: 'firebase_auth'",
+      "    };",
+      "  }",
+      "  return null;",
       "}",
       "",
       "function fetchReferralOwner_(refCode, idToken) {",
@@ -483,6 +533,9 @@
       "  props.setProperty('ADMIN_EMAIL', admin);",
       "  props.setProperty('CTV_EMAILS', JSON.stringify(ctv));",
       "  props.setProperty('EXTRA_EMAILS', JSON.stringify(extra));",
+      "  if (data.firebaseApiKey && String(data.firebaseApiKey).trim().length >= 20 && String(data.firebaseApiKey).trim().indexOf('PASTE_') !== 0) {",
+      "    props.setProperty('FIREBASE_API_KEY', String(data.firebaseApiKey).trim());",
+      "  }",
       "  return { adminEmail: admin, ctvEmails: ctv, extraEmails: extra };",
       "}",
       "",
@@ -695,7 +748,7 @@
       "    if (action === 'new_personal_request') {",
       "      var pReqId = String(data.reqId || '').trim();",
       "      var pIdToken = String(data.idToken || '').trim();",
-      "      var pv = fetchVerifiedPersonalRequest_(pReqId, pIdToken);",
+      "      var pv = fetchVerifiedPersonalRequest_(pReqId, pIdToken, data);",
       "      if (!pv || !pv.subject) return jsonOut_({ ok: false, error: 'Yêu cầu bài cá nhân không xác thực được từ Firestore' });",
       "",
       "      var pCache = CacheService.getScriptCache();",
@@ -719,6 +772,7 @@
       "        '<div style=\"font-size:12px;font-weight:800;letter-spacing:1px;color:#5EEAD4;\">LMS CỦA NDT · YÊU CẦU BÀI ÔN CÁ NHÂN HÓA</div>' +",
       "        '<h2 style=\"margin:6px 0 14px;color:#FDE047;\">🔒 ' + esc_(pv.subject) + '</h2>' +",
       "        '<div style=\"margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(20,184,166,0.16);border:1px solid rgba(45,212,191,0.45);color:#99F6E4;font-size:13px;\">Email này <b>chỉ gửi riêng cho Admin</b> để bảo mật đề cương cá nhân của học viên (không gửi cho CTV).</div>' +",
+      "        (pv.verifiedVia === 'firebase_auth' ? '<div style=\"margin:0 0 12px;padding:8px 12px;border-radius:10px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.45);color:#FDE68A;font-size:12.5px;\">Đã xác thực trực tiếp qua Google Firebase Auth do Firestore tạm chạm giới hạn đọc trong ngày.</div>' : '') +",
       "        '<table style=\"width:100%;border-collapse:collapse;font-size:14px;color:#E2E8F0;margin-bottom:14px;\">' +",
       "        '<tr><td style=\"padding:6px 0;color:#94A3B8;width:150px;\">Học viên</td><td style=\"padding:6px 0;font-weight:700;\">' + esc_(pv.displayName) + '</td></tr>' +",
       "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Gmail học viên</td><td style=\"padding:6px 0;color:#7DD3FC;font-weight:700;\">' + esc_(pv.email || '—') + '</td></tr>' +",
@@ -743,7 +797,7 @@
       "      if (replyEmail) pOpts.replyTo = replyEmail;",
       "      if (allAttachments.length > 0) pOpts.attachments = allAttachments;",
       "      MailApp.sendEmail(pOpts);",
-      "      return jsonOut_({ ok: true, notified: 1 + extraOnly.length, routedTo: 'admin_personal_request', reqId: pReqId, attachedCount: allAttachments.length, userFileCount: decoded.blobs.length });",
+      "      return jsonOut_({ ok: true, notified: 1 + extraOnly.length, routedTo: 'admin_personal_request', reqId: pReqId, attachedCount: allAttachments.length, userFileCount: decoded.blobs.length, verifiedVia: pv.verifiedVia || 'firestore' });",
       "    }",
       "",
       "    return jsonOut_({ ok: false, error: 'Action không hợp lệ' });",
