@@ -12,6 +12,7 @@
 
   var CATALOG = [
     { key: "toeic_300", icon: "🎯", name: "Lộ trình TOEIC 0–300+", short: "TOEIC 0–300+", cls: "toeic", defaultPrice: 60000, scopeKey: "toeic300", category: "Tiếng Anh & TOEIC" },
+    { key: "ielts_listening", icon: "🎧", name: "IELTS Listening Actual Tests (10 đề)", short: "IELTS Listening", cls: "ielts", defaultPrice: 60000, scopeKey: "ielts_listening", category: "Tiếng Anh & TOEIC" },
     { key: "quiz_csvh", icon: "🏛️", name: "Cơ sở Văn hóa Việt Nam", short: "Cơ sở VH VN", cls: "csvh", defaultPrice: 35000, scopeKey: "csvh", category: "Du lịch & Văn hóa" },
     { key: "quiz_ktcb", icon: "📑", name: "Kiểm toán căn bản", short: "Kiểm toán CB", cls: "ktcb", defaultPrice: 30000, scopeKey: "ktcb", category: "Kinh tế, Triết & CNTT" },
     { key: "quiz_qth", icon: "📊", name: "Quản trị học", short: "Quản trị học", cls: "qth", defaultPrice: 25000, scopeKey: "qth", category: "Kinh tế, Triết & CNTT" },

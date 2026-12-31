@@ -19,6 +19,7 @@
     "ket_speaking_ta34_v1",
     "lms_csvh_2026_v1",
     "lms_toeic300_v1",
+    "lms_ielts_listening_v1",
     "lms_qth_v1",
     "lms_ktcb_v1",
     "lms_ctdl_v1",
@@ -39,6 +40,7 @@
     "ket_speaking_ta34_v1",
     "lms_csvh_2026_v1",
     "lms_toeic300_v1",
+    "lms_ielts_listening_v1",
     "lms_qth_v1",
     "lms_ktcb_v1",
     "lms_ctdl_v1",
@@ -138,6 +140,7 @@
     if (p.indexOf("/personal-hub") >= 0) return "personal-hub";
     if (p.indexOf("/study-planner") >= 0) return "study-planner";
     if (p.indexOf("/toeic-300") >= 0) return "toeic-300";
+    if (p.indexOf("/ielts-listening") >= 0) return "ielts-listening";
     return "hub";
   }
 
@@ -894,6 +897,44 @@
       }
       if (localObj.accent === "en-GB" || localObj.accent === "en-US") out.accent = localObj.accent;
       else if (cloudObj.accent === "en-GB" || cloudObj.accent === "en-US") out.accent = cloudObj.accent;
+    } else if (key === "lms_ielts_listening_v1") {
+      delete out.mastered;
+      var ilAtt = Object.assign({}, cloudObj.attempts || {});
+      var ilLocAtt = localObj.attempts && typeof localObj.attempts === "object" ? localObj.attempts : {};
+      Object.keys(ilLocAtt).forEach(function (tid) {
+        var la = ilLocAtt[tid] || {};
+        var ca = ilAtt[tid] || {};
+        var lLastAt = Number(la.lastAt) || 0;
+        var cLastAt = Number(ca.lastAt) || 0;
+        var pickLatest = lLastAt >= cLastAt ? la : ca;
+        ilAtt[tid] = {
+          bestRaw: numMax(la.bestRaw, ca.bestRaw),
+          bestBand: numMax(la.bestBand, ca.bestBand),
+          count: numMax(la.count, ca.count),
+          lastRaw: pickLatest.lastRaw !== undefined ? pickLatest.lastRaw : (la.lastRaw || ca.lastRaw || 0),
+          lastBand: pickLatest.lastBand !== undefined ? pickLatest.lastBand : (la.lastBand || ca.lastBand || 0),
+          lastAt: numMax(lLastAt, cLastAt)
+        };
+      });
+      out.attempts = ilAtt;
+      var ilDrafts = Object.assign({}, cloudObj.drafts || {});
+      var ilLocDrafts = localObj.drafts && typeof localObj.drafts === "object" ? localObj.drafts : {};
+      function countFilledDraft(d) {
+        if (!d || typeof d !== "object") return 0;
+        return Object.keys(d).filter(function (k) { return String(d[k] || "").trim().length > 0; }).length;
+      }
+      Object.keys(ilLocDrafts).forEach(function (tid) {
+        if (countFilledDraft(ilLocDrafts[tid]) >= countFilledDraft(ilDrafts[tid])) {
+          ilDrafts[tid] = ilLocDrafts[tid];
+        }
+      });
+      out.drafts = ilDrafts;
+      var lMaxTs = 0, cMaxTs = 0;
+      Object.keys(ilLocAtt).forEach(function (k) { lMaxTs = Math.max(lMaxTs, Number(ilLocAtt[k] && ilLocAtt[k].lastAt) || 0); });
+      Object.keys(cloudObj.attempts || {}).forEach(function (k) { cMaxTs = Math.max(cMaxTs, Number(cloudObj.attempts[k] && cloudObj.attempts[k].lastAt) || 0); });
+      out.lastTestId = lMaxTs >= cMaxTs
+        ? (localObj.lastTestId || cloudObj.lastTestId || "")
+        : (cloudObj.lastTestId || localObj.lastTestId || "");
     } else if (key === "lms_study_activity_v1") {
       delete out.mastered;
       out.studyDays = unionStrings(localObj.studyDays, cloudObj.studyDays)
@@ -1718,7 +1759,7 @@
       '<p class="ka-gate-sub">Vào <strong>' + escapeHtml(siteName) + '</strong> bằng tài khoản Google để tự động lưu và đồng bộ tiến độ học tập (các học phần Đại học, TOEIC 0–300+, Listening A1–C2, Văn hóa, Du lịch &amp; Speaking) trên mọi thiết bị.</p>' +
       '<div class="ka-gate-perks">' +
       '<div class="ka-perk"><span>☁️</span>Lưu tiến độ đám mây</div>' +
-      '<div class="ka-perk"><span>📚</span>Đủ 16 học phần</div>' +
+      '<div class="ka-perk"><span>📚</span>Đủ 17 học phần</div>' +
       '<div class="ka-perk"><span>📱</span>Học chéo PC &amp; ĐT</div>' +
       "</div>" +
       '<button type="button" class="ka-google-btn" id="ka-google-signin-btn">' +

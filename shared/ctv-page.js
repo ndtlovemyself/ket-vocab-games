@@ -76,6 +76,7 @@
         speaking_ta_combo: { label: "🔥 Combo Speaking 15k", labelBase: "🔥 Combo Speaking", short: "Combo Speaking 1–4", cls: "combo", patch: { speakingTa12: true, speakingTa34: true } },
         quiz_csvh: { label: "🏛️ Cơ sở VH VN 35k", labelBase: "🏛️ Cơ sở VH VN", short: "Cơ sở VH VN", cls: "csvh", patch: { quizCsvh: true } },
         toeic_300: { label: "🎯 TOEIC 0–300+ 60k", labelBase: "🎯 TOEIC 0–300+", short: "TOEIC 0–300+", cls: "toeic", patch: { toeic300: true } },
+        ielts_listening: { label: "🎧 IELTS Listening 60k", labelBase: "🎧 IELTS Listening", short: "IELTS Listening", cls: "ielts", patch: { ieltsListening: true } },
         quiz_qth: { label: "📊 Quản trị học 25k", labelBase: "📊 Quản trị học", short: "Quản trị học", cls: "qth", patch: { quizQth: true } },
         quiz_ktcb: { label: "📑 Kiểm toán CB 30k", labelBase: "📑 Kiểm toán CB", short: "Kiểm toán CB", cls: "ktcb", patch: { quizKtcb: true } },
         quiz_ctdl: { label: "💻 CTDL&GT 20k", labelBase: "💻 CTDL&GT", short: "CTDL&GT", cls: "ctdl", patch: { quizCtdl: true } },

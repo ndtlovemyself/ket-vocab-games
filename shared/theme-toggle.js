@@ -121,6 +121,7 @@
     { id: "quiz-ktdl", cat: "tourism", icon: "📘", title: "Kinh tế Du lịch", meta: "150 TN · Free 50%", href: "quiz-kinh-te-du-lich/", priceKey: "quiz_ktdl", keywords: "ktdl kinh te du lich combo" },
     { id: "quiz-dldl", cat: "tourism", icon: "🗺", title: "Địa lý Du lịch VN", meta: "135 TN · 34 tỉnh 2025", href: "quiz-dia-ly-du-lich/", priceKey: "quiz_dldl", keywords: "dldl dia ly du lich 34 tinh sap nhap unesco" },
     { id: "toeic-300", cat: "eng", icon: "🎯", title: "Lộ trình TOEIC 0–300+", meta: "40 chủ đề · Đề thi chuẩn IIG", href: "toeic-300/", priceKey: "toeic_300", keywords: "toeic iig 100 cau mat goc tu vung" },
+    { id: "ielts-listening", cat: "eng", icon: "🎧", title: "IELTS Listening Actual Tests (10 đề)", meta: "400 câu · 40 MP3 chuẩn Cambridge · Free Test 1", href: "ielts-listening/", priceKey: "ielts_listening", keywords: "ielts listening cambridge 10 de 40 mp3 band map" },
     { id: "listening-tests", cat: "eng", icon: "🎧", title: "Listening A1–C2", meta: "40+ đề chuẩn CEFR · 12 đề Free", href: "listening-tests/", priceKey: "listening_vip", keywords: "listening nghe ket pet fce cefr a1 a2 b1 b2 c1 c2" },
     { id: "speaking-ta12", cat: "eng", icon: "🗣", title: "Speaking TA 1–2", meta: "48 chủ đề · 30 giao tiếp", href: "speaking-ta-12/", priceKey: "speaking_ta12", keywords: "speaking noi ta1 ta2 a2 flashcard" },
     { id: "speaking-ta34", cat: "eng", icon: "🎙", title: "Speaking TA 3–4", meta: "50 đề Test 1–50", href: "speaking-ta-34/", priceKey: "speaking_ta34", keywords: "speaking noi ta3 ta4 cue card" },

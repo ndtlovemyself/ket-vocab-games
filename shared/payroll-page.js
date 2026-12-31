@@ -32,6 +32,7 @@
     speaking_ta_combo: { short: "Combo Speaking 1–4", cls: "combo" },
     quiz_csvh: { short: "Cơ sở VH VN", cls: "csvh" },
     toeic_300: { short: "TOEIC 0–300+", cls: "toeic" },
+    ielts_listening: { short: "IELTS Listening", cls: "ielts" },
     quiz_qth: { short: "Quản trị học", cls: "qth" },
     quiz_ktcb: { short: "Kiểm toán CB", cls: "ktcb" },
     quiz_ctdl: { short: "CTDL&GT", cls: "ctdl" },

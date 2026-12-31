@@ -18,14 +18,14 @@
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:site_name" content="LMS CỦA NDT" />
   <meta property="og:title" content="LMS CỦA NDT" />
-  <meta property="og:description" content="LMS CỦA NDT — 16 học phần ôn thi trực tuyến: Tâm lý học đại cương, Tâm lý &amp; GT du lịch, Triết học Mác – Lênin, Quản trị học, Kiểm toán CB, CTDL&amp;GT, TOEIC 0–300+, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
+  <meta property="og:description" content="LMS CỦA NDT — 17 học phần ôn thi trực tuyến: IELTS Listening (10 đề · 40 MP3), Tâm lý học đại cương, Tâm lý &amp; GT du lịch, Triết học Mác – Lênin, Quản trị học, Kiểm toán CB, CTDL&amp;GT, TOEIC 0–300+, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
   <meta property="og:url" content="https://lmsndt.ap.vn/" />
   <meta property="og:image" content="https://lmsndt.ap.vn/shared/og-lms-ndt.png?v=202606og1" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="LMS CỦA NDT" />
-  <meta name="twitter:description" content="LMS CỦA NDT — 16 học phần ôn thi trực tuyến: Tâm lý học đại cương, Tâm lý &amp; GT du lịch, Triết học Mác – Lênin, Quản trị học, Kiểm toán CB, CTDL&amp;GT, TOEIC 0–300+, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
+  <meta name="twitter:description" content="LMS CỦA NDT — 17 học phần ôn thi trực tuyến: IELTS Listening (10 đề · 40 MP3), Tâm lý học đại cương, Tâm lý &amp; GT du lịch, Triết học Mác – Lênin, Quản trị học, Kiểm toán CB, CTDL&amp;GT, TOEIC 0–300+, 40 đề Listening A1–C2, Cơ sở văn hóa VN (1.180 câu), Quiz Du lịch 2025 và Speaking A2." />
   <meta name="twitter:image" content="https://lmsndt.ap.vn/shared/og-lms-ndt.png?v=202606og1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202612gh2" />
   <link rel="stylesheet" href="./shared/academic-guard.css?v=20261230m1" />
   <link rel="stylesheet" href="./shared/leaderboards.css?v=20261231u2" />
-  <script src="./shared/theme-toggle.js?v=20261231u2"></script>
+  <script src="./shared/theme-toggle.js?v=20261231i2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -560,6 +560,7 @@
       --card-accent: #004646; --card-tint: #E6F5F3; --card-ink: #004646;
     }
     .card-toeic,
+    .card-ielts,
     .card-listening,
     .card-sp12,
     .card-sp34 {
@@ -585,6 +586,7 @@
       --card-accent: #27C4B5; --card-tint: #143330; --card-ink: #7FE5DA;
     }
     :root[data-theme="dark"] .card-toeic,
+    :root[data-theme="dark"] .card-ielts,
     :root[data-theme="dark"] .card-listening,
     :root[data-theme="dark"] .card-sp12,
     :root[data-theme="dark"] .card-sp34 {
@@ -835,7 +837,7 @@
         </span>
       </a>
       <div class="lms-top-actions">
-        <span class="lms-pill">16 học phần</span>
+        <span class="lms-pill">17 học phần</span>
         <a class="lms-zalo-top-btn" href="https://zalo.me/g/nk7upmyfxtf8oxzushj1" target="_blank" rel="noopener noreferrer">💬 Nhóm Zalo</a>
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <a class="lms-admin-btn" href="./admin.html">📊 Quản trị</a>
@@ -848,7 +850,7 @@
       <div>
         <span class="kicker">Hệ thống quản lý học tập · LMS</span>
         <h1>LMS Của <span>NDT</span></h1>
-        <p class="sub"><strong>16 học phần Đại học</strong>, <strong>TOEIC 0–300+</strong>, <strong>40 đề Listening</strong> &amp; <strong>Game từ vựng</strong> · Đồng bộ Google, tự nhắc nghỉ mắt <strong>30 phút</strong>.</p>
+        <p class="sub"><strong>17 học phần Đại học</strong>, <strong>IELTS Listening (10 đề)</strong>, <strong>TOEIC 0–300+</strong>, <strong>40 đề Listening</strong> &amp; <strong>Game từ vựng</strong> · Đồng bộ Google, tự nhắc nghỉ mắt <strong>30 phút</strong>.</p>
         <div class="lms-hero-cta">
           <a class="lms-cta-primary" href="#main-courses">Chọn học phần ↓</a>
           <button type="button" class="lms-cta-ghost" data-lms-qnav-open="1">🔍 Tra cứu nhanh (Ctrl+K)</button>
@@ -856,7 +858,7 @@
         </div>
       </div>
       <div class="lms-stats" aria-label="Thống kê nhanh LMS Của NDT">
-        <div class="lms-stat"><strong>16</strong><span>Học phần mở</span></div>
+        <div class="lms-stat"><strong>17</strong><span>Học phần mở</span></div>
         <div class="lms-stat"><strong>4.732</strong><span>Từ vựng CEFR</span></div>
         <div class="lms-stat"><strong>40 đề</strong><span>Listening A1–C2</span></div>
         <div class="lms-stat"><strong>4.145+</strong><span>Câu TN &amp; 98 đề nói</span></div>
@@ -1130,6 +1132,28 @@
           </div>
         </a>
 
+        <a class="card card-ielts" data-cat="eng" href="./ielts-listening/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Mới · Cambridge · Free Test 1</span>
+                <h2>IELTS Listening <span>10 Đề</span></h2>
+                <small>10 đề độc lập (400 câu · 40 MP3 chuẩn) · Full <span data-price-key="ielts_listening" data-price-fmt="short">60k</span></small>
+              </div>
+              <span class="ico" aria-hidden="true">🎧</span>
+            </div>
+          </div>
+          <div class="body">
+            <ul class="features">
+              <li><strong>40 file MP3 chuẩn phòng thu Cambridge:</strong> Khóa giọng Narrator RP (<code>en-GB-SoniaNeural</code>), đúng nhịp lặng &amp; phát lại Example S1</li>
+              <li><strong>10 đề không trùng lặp (400 câu hỏi):</strong> Đa dạng Form, Notes, Table, Flowchart, Matching, Pick-Two &amp; <strong>3 bản đồ SVG</strong></li>
+              <li><strong>2 chế độ Thi thật &amp; Luyện tập:</strong> Khóa tua 1 lần + đếm 10 phút Transfer, hoặc tua tự do kèm <strong>Tapescript [Q1–Q40]</strong> &amp; Band 0.0–9.0</li>
+              <li><strong>Miễn phí trọn bộ Test 1 (40 câu + 4 MP3):</strong> Mở Full Tests 2–10 trọn đời chỉ <strong data-price-key="ielts_listening" data-price-fmt="vnd">60.000đ</strong> qua Ví MoMo</li>
+            </ul>
+            <span class="cta"><span>Vào luyện IELTS Listening</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
         <a class="card card-play" data-cat="games" href="./ket-play/">
           <div class="banner">
             <div class="banner-top">
@@ -1331,7 +1355,7 @@
       </main>
       <div id="hub-empty-state" class="hub-empty-state hidden">
         <span id="hub-empty-text">Không tìm thấy học phần nào khớp từ khóa.</span>
-        <button type="button" id="btn-hub-clear-filter" class="lms-filter-btn active">↺ Hiện lại tất cả 16 học phần</button>
+        <button type="button" id="btn-hub-clear-filter" class="lms-filter-btn active">↺ Hiện lại tất cả 17 học phần</button>
       </div>
     </section>
 
@@ -1341,13 +1365,13 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20261231q1"></script>
-  <script src="./shared/referral.js?v=20261231q1"></script>
+  <script src="./shared/auth-sync.js?v=20261231i1"></script>
+  <script src="./shared/referral.js?v=20261231i1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
-  <script src="./shared/course-prices.js?v=20261231q1"></script>
+  <script src="./shared/course-prices.js?v=20261231i1"></script>
   <script src="./shared/hub-page.js?v=20261231u2"></script>
   <script src="./shared/leaderboards.js?v=20261231q1"></script>
-  <script src="./shared/security-manifest.js?v=20261231r1"></script>
+  <script src="./shared/security-manifest.js?v=20261231i1"></script>
   <script src="./shared/academic-guard.js?v=20261230z1"></script>
   <script src="./shared/pomodoro-companion.js?v=202612c3"></script>
 </body>
