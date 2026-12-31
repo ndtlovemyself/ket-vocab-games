@@ -180,6 +180,8 @@
         monthlyVip: { cycleMode: "30days", entries: [] },
         leaderboardPublic: [],
         lbMonth: "",
+        personalPacks: [],
+        personalRequests: [],
         customTests: [],
         expandedUid: null,
         sortKey: "uniqueMastered",
@@ -500,6 +502,35 @@
           customTests: [
             { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
           ],
+          personalPacks: [
+            {
+              id: "pack-demo-triet",
+              title: "Bộ ôn cấp tốc Triết học Mác – Lênin (Cá nhân hóa)",
+              subject: "Triết học Mác – Lênin",
+              ownerEmail: "minhanh@gmail.com",
+              ownerUid: "demo-1",
+              active: true,
+              note: "Dành riêng cho Minh Anh ôn thi giữa kỳ mục tiêu 9,0đ.",
+              studyNotes: [{ title: "Trục ôn tập 3 ngày", body: "Ngày 1: Vật chất – Ý thức. Ngày 2: 3 quy luật. Ngày 3: Luyện đề." }],
+              mcqs: [{ id: "dm-q1", q: "Thuộc tính chung nhất của vật chất theo Lênin?", options: ["Thực tại khách quan", "Có khối lượng", "Nhìn thấy", "Đứng yên"], answer: 0, explain: "Tồn tại khách quan độc lập với ý thức." }],
+              essays: [{ id: "dm-e1", ch: 2, tag: "Trọng tâm", title: "Mối quan hệ biện chứng giữa vật chất và ý thức", content: "I. Mở bài\nII. VC quyết định YT\nIII. YT tác động lại VC qua thực tiễn\nIV. Ý nghĩa phương pháp luận", memoryTip: { formula: "VC quyết định 4 mặt ↔ YT qua Thực tiễn", hook: "Tôn trọng khách quan + Năng động chủ quan.", trap: "YT không tự đổi VC trực tiếp." } }]
+            }
+          ],
+          personalRequests: [
+            {
+              id: "req-demo-1",
+              uid: "demo-1",
+              email: "minhanh@gmail.com",
+              displayName: "Nguyễn Minh Anh",
+              subject: "Triết học Mác – Lênin",
+              examDate: "2027-01-12",
+              targetScore: "9-10",
+              format: "Hỗn hợp (TN + Tự luận)",
+              syllabusText: "Chương 2: Vật chất & ý thức, 2 nguyên lý, 3 quy luật cơ bản.",
+              note: "Cần thêm mẹo nhớ ngắn.",
+              status: "pending"
+            }
+          ],
           leaderboardPublic: (function () {
             var curYm = window.KETAuth && window.KETAuth.getCurrentMonthKey ? window.KETAuth.getCurrentMonthKey() : revMonthKeyFromMs(now);
             var prevYm = revShiftMonth(curYm, -1);
@@ -573,6 +604,7 @@
         renderNotifyPanel();
         renderLeaderboardAdmin();
         renderTable();
+        renderPersonalPacks();
         renderCustomTests();
       }
 
@@ -2427,6 +2459,143 @@
         });
       }
 
+      function renderPersonalPacks() {
+        var reqBody = $("pp-req-tbody");
+        var listBody = $("pp-list-tbody");
+        var countLbl = $("pp-count-lbl");
+        if (!reqBody || !listBody) return;
+        var packs = state.personalPacks || [];
+        var reqs = state.personalRequests || [];
+        if (countLbl) countLbl.textContent = packs.length + " bài · " + reqs.length + " yêu cầu";
+
+        if (!reqs.length) {
+          reqBody.innerHTML = '<tr><td colspan="5" class="empty-row">Chưa có yêu cầu bài cá nhân nào.</td></tr>';
+        } else {
+          reqBody.innerHTML = reqs.map(function (r) {
+            var badgeCls = r.status === "done" ? "approved" : (r.status === "doing" ? "pending" : "vip");
+            var badgeTxt = r.status === "done" ? "✓ Đã xong" : (r.status === "doing" ? "✍ Đang soạn" : "⏳ Chờ duyệt");
+            return '<tr>' +
+              '<td><strong>' + esc(r.displayName || r.email) + '</strong><br><small style="color:#94A3B8;">' + esc(r.email) + '</small></td>' +
+              '<td><strong>' + esc(r.subject || "—") + '</strong><br><small style="color:#94A3B8;">Mục tiêu ' + esc(r.targetScore || "7-8") + 'đ · ' + esc(r.format || "Hỗn hợp") + '</small></td>' +
+              '<td>' + esc(r.examDate || "—") + '</td>' +
+              '<td><span class="badge ' + badgeCls + '">' + badgeTxt + '</span></td>' +
+              '<td><button type="button" class="btn xs primary" data-pp-from-req="' + esc(r.id) + '">✨ Tạo bài từ YC</button></td>' +
+            '</tr>';
+          }).join("");
+          reqBody.querySelectorAll("[data-pp-from-req]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var rid = btn.getAttribute("data-pp-from-req");
+              var req = reqs.find(function (x) { return x.id === rid; });
+              if (!req) return;
+              $("pp-linked-req-id").value = req.id;
+              var slugBase = String(req.subject || "mon").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "bai-rieng";
+              var userPart = String(req.email || "hv").split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 14) || "hv";
+              $("pp-id").value = userPart + "-" + slugBase;
+              $("pp-owner-email").value = String(req.email || "").toLowerCase();
+              $("pp-owner-uid").value = String(req.uid || "");
+              $("pp-subject").value = String(req.subject || "");
+              $("pp-title").value = "Bài ôn cá nhân: " + String(req.subject || "");
+              $("pp-active").checked = true;
+              $("pp-json").value = JSON.stringify({
+                note: "Biên soạn riêng theo đề cương của " + (req.email || "") + " (mục tiêu " + (req.targetScore || "7-8") + "đ).",
+                studyNotes: [{ title: "Đề cương gốc", body: String(req.syllabusText || "Tóm tắt trọng tâm bài học...").slice(0, 2000) }],
+                mcqs: [],
+                essays: []
+              }, null, 2);
+              showBoxMsg("pp-msg", "info", "Đã điền sẵn thông tin từ yêu cầu của " + esc(req.email) + ". Dán câu hỏi/tự luận vào JSON rồi bấm Lưu.");
+            });
+          });
+        }
+
+        if (!packs.length) {
+          listBody.innerHTML = '<tr><td colspan="5" class="empty-row">Chưa có bài ôn cá nhân nào được cấp.</td></tr>';
+        } else {
+          listBody.innerHTML = packs.map(function (p) {
+            var nNotes = Array.isArray(p.studyNotes) ? p.studyNotes.length : 0;
+            var nMcq = Array.isArray(p.mcqs) ? p.mcqs.length : 0;
+            var nEssay = Array.isArray(p.essays) ? p.essays.length : 0;
+            return '<tr>' +
+              '<td><strong>' + esc(p.title || p.id) + '</strong><br><small style="color:#94A3B8;">' + esc(p.subject || "—") + ' · <code>' + esc(p.id) + '</code></small></td>' +
+              '<td><strong>' + esc(p.ownerEmail || "—") + '</strong>' + (p.ownerUid ? '<br><small style="color:#94A3B8;">UID: ' + esc(p.ownerUid) + '</small>' : '') + '</td>' +
+              '<td>' + nNotes + ' TL · ' + nMcq + ' TN · ' + nEssay + ' Tự luận</td>' +
+              '<td><span class="badge ' + (p.active !== false ? "approved" : "rejected") + '">' + (p.active !== false ? "Đang mở" : "Đã khóa") + '</span></td>' +
+              '<td style="display:flex;gap:4px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn xs" data-pp-copy="' + esc(p.id) + '">🔗 Link</button>' +
+                '<button type="button" class="btn xs" data-pp-edit="' + esc(p.id) + '">✏ Sửa</button>' +
+                '<button type="button" class="btn xs ' + (p.active !== false ? "amber" : "green") + '" data-pp-toggle="' + esc(p.id) + '">' + (p.active !== false ? "🔒 Khóa" : "🔓 Mở") + '</button>' +
+                '<button type="button" class="btn xs red" data-pp-del="' + esc(p.id) + '">🗑 Xóa</button>' +
+              '</td>' +
+            '</tr>';
+          }).join("");
+
+          listBody.querySelectorAll("[data-pp-copy]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-pp-copy");
+              var link = location.origin + location.pathname.replace(/admin\.html$/i, "") + "personal-hub/?id=" + encodeURIComponent(id);
+              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
+              showBoxMsg("pp-msg", "ok", "✓ Đã copy link riêng (chỉ đúng Gmail chủ sở hữu mở được): " + link);
+            });
+          });
+          listBody.querySelectorAll("[data-pp-edit]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var p = packs.find(function (x) { return x.id === btn.getAttribute("data-pp-edit"); });
+              if (!p) return;
+              $("pp-linked-req-id").value = "";
+              $("pp-id").value = p.id;
+              $("pp-owner-email").value = p.ownerEmail || "";
+              $("pp-owner-uid").value = p.ownerUid || "";
+              $("pp-title").value = p.title || "";
+              $("pp-subject").value = p.subject || "";
+              $("pp-active").checked = p.active !== false;
+              $("pp-json").value = JSON.stringify({
+                note: p.note || "",
+                studyNotes: p.studyNotes || [],
+                mcqs: p.mcqs || [],
+                essays: p.essays || []
+              }, null, 2);
+              showBoxMsg("pp-msg", "info", "Đang sửa bài " + p.id + ". Chỉnh xong bấm Lưu để cập nhật.");
+            });
+          });
+          listBody.querySelectorAll("[data-pp-toggle]").forEach(function (btn) {
+            btn.addEventListener("click", async function () {
+              var p = packs.find(function (x) { return x.id === btn.getAttribute("data-pp-toggle"); });
+              if (!p) return;
+              var nextActive = p.active === false;
+              p.active = nextActive;
+              if (!state.demo) {
+                try {
+                  var api = window.KETAuth;
+                  await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_packs", p.id), { active: nextActive, updatedAt: Date.now() }, { merge: true });
+                } catch (err) {
+                  handleFirestoreErr("pp-msg", "Lỗi đổi trạng thái", err);
+                  return;
+                }
+              }
+              renderPersonalPacks();
+              showBoxMsg("pp-msg", "ok", (nextActive ? "✓ Đã mở khóa " : "🔒 Đã khóa tạm ") + p.id);
+            });
+          });
+          listBody.querySelectorAll("[data-pp-del]").forEach(function (btn) {
+            btn.addEventListener("click", async function () {
+              var id = btn.getAttribute("data-pp-del");
+              if (!confirm("Xóa bài ôn cá nhân " + id + "?")) return;
+              if (!state.demo) {
+                try {
+                  var api = window.KETAuth;
+                  await api._fb.fsMod.deleteDoc(api._fb.fsMod.doc(api._fb.db, "personal_packs", id));
+                } catch (err) {
+                  handleFirestoreErr("pp-msg", "Lỗi xóa bài cá nhân", err);
+                  return;
+                }
+              }
+              state.personalPacks = state.personalPacks.filter(function (x) { return x.id !== id; });
+              renderPersonalPacks();
+              showBoxMsg("pp-msg", "ok", "✓ Đã xóa bài cá nhân " + id);
+            });
+          });
+        }
+      }
+
       function renderCustomTests() {
         var list = state.customTests || [];
         if (!list.length) {
@@ -2656,7 +2825,9 @@
             fs.getDocs(fs.collection(db, "ctv_staff")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "ctv_settlements")).catch(function () { return { docs: [] }; }),
-            fs.getDocs(fs.collection(db, "leaderboard_public")).catch(function () { return { docs: [] }; })
+            fs.getDocs(fs.collection(db, "leaderboard_public")).catch(function () { return { docs: [] }; }),
+            fs.getDocs(fs.collection(db, "personal_packs")).catch(function () { return { docs: [] }; }),
+            fs.getDocs(fs.collection(db, "personal_requests")).catch(function () { return { docs: [] }; })
           ]);
 
           state.summary = results[0].exists() ? results[0].data() : { totalVisits: 0, uniqueBrowsers: 0, pages: {} };
@@ -2769,6 +2940,16 @@
           state.leaderboardPublic = (results[10] && Array.isArray(results[10].docs) ? results[10].docs : []).map(function (ds) {
             var d = ds.data() || {};
             d.uid = d.uid || ds.id;
+            return d;
+          });
+          state.personalPacks = (results[11] && Array.isArray(results[11].docs) ? results[11].docs : []).map(function (ds) {
+            var d = ds.data() || {};
+            d.id = d.id || ds.id;
+            return d;
+          });
+          state.personalRequests = (results[12] && Array.isArray(results[12].docs) ? results[12].docs : []).map(function (ds) {
+            var d = ds.data() || {};
+            d.id = d.id || ds.id;
             return d;
           });
           if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
@@ -3588,6 +3769,119 @@
           handleFirestoreErr("ct-msg", "Lỗi lưu đề", err);
         }
       });
+
+      if ($("btn-pp-fill-sample")) {
+        $("btn-pp-fill-sample").addEventListener("click", function () {
+          if (!$("pp-id").value.trim()) $("pp-id").value = "hocvien-sample-01";
+          if (!$("pp-owner-email").value.trim()) $("pp-owner-email").value = "hocvien@gmail.com";
+          if (!$("pp-title").value.trim()) $("pp-title").value = "Bộ ôn cá nhân hóa mẫu";
+          if (!$("pp-subject").value.trim()) $("pp-subject").value = "Tâm lý học đại cương";
+          $("pp-json").value = JSON.stringify({
+            note: "Tài liệu soạn riêng theo đề cương của học viên.",
+            studyNotes: [
+              { title: "Tóm tắt cốt lõi", body: "Tập trung vào định nghĩa, quy luật chính và dẫn chứng thực tế." }
+            ],
+            mcqs: [
+              { id: "pp-q1", q: "Câu hỏi mẫu trắc nghiệm?", options: ["Đáp án đúng", "Nhiễu 1", "Nhiễu 2", "Nhiễu 3"], answer: 0, explain: "Giải thích chi tiết." }
+            ],
+            essays: [
+              {
+                id: "pp-e1",
+                ch: 1,
+                tag: "Trọng tâm",
+                title: "Câu hỏi tự luận mẫu",
+                content: "I. Mở bài\n- Nêu định nghĩa.\nII. Thân bài\n- Luận điểm 1: phân tích ý nghĩa.\n- Luận điểm 2: ví dụ thực tiễn.\nIII. Kết luận\n- Rút ra bài học.",
+                memoryTip: { formula: "Định nghĩa → 2 luận điểm → Bài học", hook: "Nhớ khung 3 phần gọn chắc.", trap: "Đừng quên ví dụ thực tiễn." }
+              }
+            ]
+          }, null, 2);
+        });
+      }
+      if ($("btn-pp-reset-form")) {
+        $("btn-pp-reset-form").addEventListener("click", function () {
+          $("pp-linked-req-id").value = "";
+          $("pp-id").value = "";
+          $("pp-owner-email").value = "";
+          $("pp-owner-uid").value = "";
+          $("pp-title").value = "";
+          $("pp-subject").value = "";
+          $("pp-active").checked = true;
+          $("pp-json").value = "";
+        });
+      }
+      if ($("btn-pp-save")) {
+        $("btn-pp-save").addEventListener("click", async function () {
+          var id = $("pp-id").value.trim().toLowerCase();
+          var ownerEmail = $("pp-owner-email").value.trim().toLowerCase();
+          var ownerUid = $("pp-owner-uid").value.trim();
+          var title = $("pp-title").value.trim();
+          var subject = $("pp-subject").value.trim() || "Tổng hợp";
+          var active = $("pp-active").checked;
+          var linkedReqId = $("pp-linked-req-id").value.trim();
+          if (!/^[a-z0-9_-]{3,64}$/.test(id)) {
+            showBoxMsg("pp-msg", "err", "Mã bài chỉ gồm chữ thường a-z, số 0-9, -, _ (3–64 ký tự).");
+            return;
+          }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) {
+            showBoxMsg("pp-msg", "err", "Gmail chủ sở hữu không hợp lệ.");
+            return;
+          }
+          if (!title) {
+            showBoxMsg("pp-msg", "err", "Vui lòng nhập tiêu đề bài ôn.");
+            return;
+          }
+          var payloadObj = {};
+          var rawJson = $("pp-json").value.trim();
+          if (rawJson) {
+            try { payloadObj = JSON.parse(rawJson); } catch (e) { showBoxMsg("pp-msg", "err", "JSON không hợp lệ: " + e.message); return; }
+          }
+          if (!ownerUid) {
+            var matchedLearner = (state.learners || []).find(function (l) { return String(l.email || "").toLowerCase() === ownerEmail; });
+            if (matchedLearner && matchedLearner.uid) ownerUid = matchedLearner.uid;
+          }
+          var docData = {
+            id: id,
+            title: title,
+            subject: subject,
+            ownerEmail: ownerEmail,
+            ownerUid: ownerUid || "",
+            active: active,
+            note: String(payloadObj.note || ""),
+            studyNotes: Array.isArray(payloadObj.studyNotes) ? payloadObj.studyNotes : [],
+            mcqs: Array.isArray(payloadObj.mcqs) ? payloadObj.mcqs : [],
+            essays: Array.isArray(payloadObj.essays) ? payloadObj.essays : [],
+            updatedAt: Date.now()
+          };
+          if (state.demo) {
+            state.personalPacks = state.personalPacks.filter(function (x) { return x.id !== id; }).concat([docData]);
+            if (linkedReqId) {
+              state.personalRequests = state.personalRequests.map(function (r) {
+                return r.id === linkedReqId ? Object.assign({}, r, { status: "done", packId: id }) : r;
+              });
+            }
+            $("pp-linked-req-id").value = "";
+            renderPersonalPacks();
+            showBoxMsg("pp-msg", "ok", "✓ (Demo) Đã lưu & khóa độc quyền " + id + " cho " + ownerEmail);
+            return;
+          }
+          try {
+            var api = window.KETAuth;
+            await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_packs", id), docData);
+            if (linkedReqId) {
+              await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_requests", linkedReqId), { status: "done", packId: id, updatedAt: Date.now() }, { merge: true });
+              state.personalRequests = state.personalRequests.map(function (r) {
+                return r.id === linkedReqId ? Object.assign({}, r, { status: "done", packId: id }) : r;
+              });
+            }
+            $("pp-linked-req-id").value = "";
+            state.personalPacks = state.personalPacks.filter(function (x) { return x.id !== id; }).concat([docData]);
+            renderPersonalPacks();
+            showBoxMsg("pp-msg", "ok", "✓ Đã lưu & cấp quyền độc quyền bài " + id + " cho duy nhất Gmail " + ownerEmail);
+          } catch (err) {
+            handleFirestoreErr("pp-msg", "Lỗi lưu bài cá nhân", err);
+          }
+        });
+      }
 
       $("btn-admin-google").addEventListener("click", function () {
         $("ag-err").classList.add("hidden");

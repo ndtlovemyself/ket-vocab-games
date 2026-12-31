@@ -20,7 +20,7 @@
     freeGlobal: "TLHDC_FREE_DATA",
     vipGlobal: "TLHDC_VIP_DATA",
     paywallGlobal: "TlhdcPaywall",
-    dataVersion: "202612c6",
+    dataVersion: "20261231e1",
     productLabel: "Mở Full Tâm lý học đại cương (274 TN + 16 Tự luận Đề cương + Tài liệu 6 chương)",
     priceReasonHtml: "Học phần <strong>Tâm lý học đại cương</strong> bao gồm trọn bộ <strong>274 câu trắc nghiệm</strong> (đã lọc trùng, sửa lỗi đáp án tô vàng sai và đối chiếu Giáo trình Nguyễn Quang Uẩn), <strong>16 bài tự luận Đề cương</strong> đủ dàn ý 4 phần (gồm cả Thói quen &amp; Kỹ xảo) và <strong>tài liệu học 6 chương kèm 6 sơ đồ minh họa</strong>."
   });

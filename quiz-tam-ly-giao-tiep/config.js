@@ -24,7 +24,7 @@
     freeGlobal: "TLGT_FREE_DATA",
     vipGlobal: "TLGT_VIP_DATA",
     paywallGlobal: "TLGTPaywall",
-    dataVersion: "202612c5",
+    dataVersion: "20261231e1",
     productLabel: "Mở Full Tâm lý & Nghệ thuật giao tiếp trong du lịch (18 Tự luận + 6 Tình huống + Tài liệu 3 chương)",
     priceReasonHtml: "Học phần <strong>Tâm lý &amp; Nghệ thuật giao tiếp trong du lịch (Full Tự luận)</strong> bao gồm trọn bộ <strong>8 câu Đề cương ôn tập 2026–2027</strong>, <strong>10 bài tự luận mở rộng</strong>, <strong>6 tình huống thực hành có phân tích chi tiết</strong> và <strong>tài liệu 3 chương kèm 6 sơ đồ trực quan</strong>."
   });

@@ -190,6 +190,8 @@
     // Essays
     essayFilter: "all",
     essayMaskMode: false,
+    essayDrillMode: "outline",
+    essayDrillFocusId: null,
     // Roadmap 4h timer
     rmTimer: { stepId: null, label: "Sẵn sàng bấm giờ chặng học", remainSec: 600, totalSec: 600, running: false },
     rmTimerId: null,
@@ -1540,12 +1542,26 @@
 
   /* ==================== TAB 4: 8 DÀN Ý TỰ LUẬN TRỌNG TÂM ==================== */
   function renderEssaysTab() {
+    var ED = window.LMSEssayDrills || null;
+    var toolbarHtml = ED
+      ? ED.renderToolbarHtml(state.essayDrillMode, {
+          outline: STUDY.essayTopics.length,
+          mnemonics: STUDY.essayTopics.length,
+          cloze: STUDY.essayTopics.length,
+          order: STUDY.essayTopics.length,
+          match: STUDY.essayTopics.length,
+          write: STUDY.essayTopics.length
+        })
+      : "";
+    if (ED && state.essayDrillMode !== "outline") {
+      return toolbarHtml + '<div id="csvh-essay-drill-mount"></div>';
+    }
     var list = STUDY.essayTopics.filter(function (e) {
       if (state.essayFilter === "all") return true;
       return e.group === state.essayFilter;
     });
 
-    return '<div class="csvh-panel">' +
+    return toolbarHtml + '<div class="csvh-panel">' +
       '<div class="csvh-toolbar" style="margin-bottom:0.4rem;">' +
         '<button type="button" class="csvh-pill-btn ' + (state.essayFilter === "all" ? "active" : "") + '" data-ef="all">Tất cả 8 chủ đề</button>' +
         '<button type="button" class="csvh-pill-btn ' + (state.essayFilter === "ch12" ? "active" : "") + '" data-ef="ch12">Câu 1 · Chương 1–2 (3,0đ · 4 chủ đề)</button>' +
@@ -1587,6 +1603,7 @@
           e.bodyItems.map(function (b) { return '• ' + renderRuns(b.runs); }).join("<br>") +
         '</div>' +
         '<div class="csvh-essay-part' + mCls + '" data-reveal-part><strong>3. Kết luận:</strong> ' + esc(e.conclusion) + '</div>' +
+        (ED ? ED.renderMemoryCardHtml(e) : '') +
         pvBoxHtml +
       '</article>';
     }).join("");
@@ -2255,6 +2272,35 @@
     });
 
     // Essay tab events
+    root.querySelectorAll("[data-ed-mode]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.essayDrillMode = b.getAttribute("data-ed-mode") || "outline";
+        state.essayDrillFocusId = null;
+        render();
+      });
+    });
+    root.querySelectorAll("[data-ed-jump]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.essayDrillMode = b.getAttribute("data-ed-jump") || "cloze";
+        state.essayDrillFocusId = b.getAttribute("data-ed-essay") || null;
+        render();
+      });
+    });
+    var csvhDrillMount = document.getElementById("csvh-essay-drill-mount");
+    if (csvhDrillMount && window.LMSEssayDrills && state.essayDrillMode !== "outline") {
+      window.LMSEssayDrills.mountPanel(csvhDrillMount, {
+        mode: state.essayDrillMode,
+        essays: STUDY.essayTopics,
+        proverbs: (PROVERBS && Array.isArray(PROVERBS.items)) ? PROVERBS.items : [],
+        focusId: state.essayDrillFocusId,
+        storageKey: STORAGE_KEY + "_drills",
+        onModeChange: function (nextMode, focusId) {
+          state.essayDrillMode = nextMode;
+          state.essayDrillFocusId = focusId || null;
+          render();
+        }
+      });
+    }
     root.querySelectorAll("[data-ef]").forEach(function (b) {
       b.addEventListener("click", function () { state.essayFilter = b.getAttribute("data-ef"); render(); });
     });

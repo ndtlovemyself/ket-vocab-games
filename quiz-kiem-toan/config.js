@@ -18,7 +18,7 @@
     freeGlobal: "KTCB_FREE_DATA",
     vipGlobal: "KTCB_VIP_DATA",
     paywallGlobal: "KTCBPaywall",
-    dataVersion: "202612c3",
+    dataVersion: "20261231e1",
     productLabel: "Mở Full Kiểm toán căn bản (382 TN + 28 Đ/S + 11 TL + 24 BCTC + Tài liệu 7 chương)",
     priceReasonHtml: "Học phần <strong>Kiểm toán căn bản</strong> bao gồm trọn bộ <strong>382 câu trắc nghiệm</strong>, <strong>28 câu Đúng/Sai có giải thích</strong>, <strong>11 bài tự luận tình huống</strong>, <strong>24 bài thực hành điều chỉnh BCTC</strong> và <strong>tài liệu học 7 chương kèm 7 sơ đồ minh họa</strong>."
   });

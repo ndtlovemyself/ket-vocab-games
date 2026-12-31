@@ -135,6 +135,8 @@
     if (p.indexOf("/quiz-triet-hoc") >= 0) return "quiz-triet";
     if (p.indexOf("/quiz-tam-ly-giao-tiep") >= 0) return "quiz-tlgt";
     if (p.indexOf("/quiz-tam-ly-hoc-dai-cuong") >= 0) return "quiz-tlhdc";
+    if (p.indexOf("/personal-hub") >= 0) return "personal-hub";
+    if (p.indexOf("/study-planner") >= 0) return "study-planner";
     if (p.indexOf("/toeic-300") >= 0) return "toeic-300";
     return "hub";
   }

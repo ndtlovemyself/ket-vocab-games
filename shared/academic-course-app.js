@@ -82,7 +82,9 @@
       examTimer: null,
       practiceSub: cfg.defaultPracticeSub || "tf",  // tf | essay | cases
       essayCh: "all",
-      essayQuery: ""
+      essayQuery: "",
+      essayDrillMode: "outline", // outline | mnemonics | cloze | order | match | write
+      essayDrillFocusId: null
     };
 
     function loadStore() {
@@ -510,55 +512,75 @@
         }).join("");
         if (!isUnlocked()) lockNotice = '<div style="margin-top:14px;">' + renderLockCard("Toàn bộ phần Đúng/Sai, Tự luận & Thực hành") + '</div>';
       } else if (state.practiceSub === "essay") {
-        var hasCh = essays.some(function (it) { return it.ch != null; });
-        var metas = getChaptersMeta();
-        if (hasCh && metas.length > 1) {
-          var chBtns = '<button type="button" class="ac-btn sm ' + (state.essayCh === "all" ? "primary" : "") + '" data-essay-ch="all">Tất cả (' + essays.length + '/' + totalEssay + ')</button>' +
-            metas.map(function (m) {
-              var acc = isChapterAccessible(m.num);
-              var cls = "ac-btn sm " + (String(state.essayCh) === String(m.num) ? "primary" : "");
-              return '<button type="button" class="' + cls + '" data-essay-ch="' + m.num + '">' + (acc ? "" : "🔒 ") + 'Chương ' + m.num + (m.num <= FREE_CH ? " · Free" : (acc ? "" : " · VIP")) + '</button>';
-            }).join("");
-          var searchBar = '<div class="ac-quiz-bar">' +
-            '<input type="search" id="ac-essay-search" class="ac-input" value="' + esc(state.essayQuery) + '" placeholder="' + esc(cfg.essaySearchPlaceholder || "Tìm đề tự luận (VD: vật chất, lượng chất, LLSX, con người)...") + '" />' +
-            '<button type="button" class="ac-btn sm" id="ac-essay-search-btn">🔍 Tìm</button>' +
-          '</div>';
-          body += '<div class="ac-quiz-bar">' + chBtns + '</div>' + searchBar;
+        var ED = window.LMSEssayDrills || null;
+        if (ED && essays.length) {
+          var dCounts = {
+            outline: essays.length,
+            mnemonics: essays.length,
+            cloze: essays.length,
+            order: essays.length,
+            match: essays.length,
+            write: essays.length
+          };
+          body += ED.renderToolbarHtml(state.essayDrillMode, dCounts);
         }
-        var selectedLocked = state.essayCh !== "all" && !isChapterAccessible(Number(state.essayCh));
-        var chPool = state.essayCh === "all"
-          ? essays
-          : essays.filter(function (it) { return Number(it.ch) === Number(state.essayCh); });
-        if (selectedLocked && !chPool.length) {
-          body += renderLockCard("Tự luận Chương " + state.essayCh);
-        } else {
-          var qE = state.essayQuery.trim().toLowerCase();
-          var filtered = chPool.filter(function (it) {
-            if (qE) {
-              var hay = (String(it.title || "") + " " + String(it.tag || "") + " " + String(it.content || "")).toLowerCase();
-              return hay.indexOf(qE) >= 0;
-            }
-            return true;
-          });
-          if (!filtered.length) {
-            body += '<p style="color:var(--ac-muted);">Không tìm thấy câu tự luận phù hợp.</p>';
-          } else {
-            body += filtered.map(function (it) {
-              var isMastered = Boolean(cfg.essayOnly && it.id && store.masteredIds.indexOf(it.id) >= 0);
-              var mBadge = isMastered ? '<span class="ac-pill free">✓ Đã thuộc</span> ' : "";
-              var mBtn = cfg.essayOnly && it.id
-                ? '<div style="margin-top:12px;"><button type="button" class="ac-btn sm ' + (isMastered ? "primary" : "") + '" data-toggle-mastered="' + esc(it.id) + '">' + (isMastered ? "✓ Đã thuộc bài này (bấm để bỏ)" : "✓ Đánh dấu đã thuộc bài này") + '</button></div>'
-                : "";
-              var badge = mBadge + (it.ch != null ? '<span class="ac-pill free">Chương ' + esc(it.ch) + '</span> ' : "") +
-                (it.tag ? '<span class="ac-pill vip">' + esc(it.tag) + '</span> ' : "");
-              return '<details class="ac-acc-item"><summary class="ac-acc-head"><span>' + badge + esc(it.title) + '</span><span class="ac-pill vip">Xem đáp án</span></summary><div class="ac-acc-body">' + esc(it.content) + mBtn + '</div></details>';
-            }).join("");
-          }
+        if (ED && state.essayDrillMode !== "outline" && essays.length) {
+          body += '<div id="ac-essay-drill-mount"></div>';
           if (!isUnlocked() && essays.length < totalEssay) {
-            var lockTitle = selectedLocked
-              ? ("Các bài Tự luận VIP còn lại của Chương " + state.essayCh)
-              : (cfg.essayOnly ? ("Toàn bộ " + (totalEssay - essays.length) + " bài Tự luận VIP còn lại") : ("Toàn bộ Tự luận Chương 2–" + metas.length + " (" + (totalEssay - essays.length) + " bài VIP)"));
-            lockNotice = '<div style="margin-top:14px;">' + renderLockCard(lockTitle) + '</div>';
+            lockNotice = '<div style="margin-top:14px;">' + renderLockCard(cfg.essayOnly ? ("Toàn bộ " + (totalEssay - essays.length) + " bài Tự luận VIP còn lại") : ("Toàn bộ Tự luận VIP còn lại (" + (totalEssay - essays.length) + " bài)")) + '</div>';
+          }
+        } else {
+          var hasCh = essays.some(function (it) { return it.ch != null; });
+          var metas = getChaptersMeta();
+          if (hasCh && metas.length > 1) {
+            var chBtns = '<button type="button" class="ac-btn sm ' + (state.essayCh === "all" ? "primary" : "") + '" data-essay-ch="all">Tất cả (' + essays.length + '/' + totalEssay + ')</button>' +
+              metas.map(function (m) {
+                var acc = isChapterAccessible(m.num);
+                var cls = "ac-btn sm " + (String(state.essayCh) === String(m.num) ? "primary" : "");
+                return '<button type="button" class="' + cls + '" data-essay-ch="' + m.num + '">' + (acc ? "" : "🔒 ") + 'Chương ' + m.num + (m.num <= FREE_CH ? " · Free" : (acc ? "" : " · VIP")) + '</button>';
+              }).join("");
+            var searchBar = '<div class="ac-quiz-bar">' +
+              '<input type="search" id="ac-essay-search" class="ac-input" value="' + esc(state.essayQuery) + '" placeholder="' + esc(cfg.essaySearchPlaceholder || "Tìm đề tự luận (VD: vật chất, lượng chất, LLSX, con người)...") + '" />' +
+              '<button type="button" class="ac-btn sm" id="ac-essay-search-btn">🔍 Tìm</button>' +
+            '</div>';
+            body += '<div class="ac-quiz-bar">' + chBtns + '</div>' + searchBar;
+          }
+          var selectedLocked = state.essayCh !== "all" && !isChapterAccessible(Number(state.essayCh));
+          var chPool = state.essayCh === "all"
+            ? essays
+            : essays.filter(function (it) { return Number(it.ch) === Number(state.essayCh); });
+          if (selectedLocked && !chPool.length) {
+            body += renderLockCard("Tự luận Chương " + state.essayCh);
+          } else {
+            var qE = state.essayQuery.trim().toLowerCase();
+            var filtered = chPool.filter(function (it) {
+              if (qE) {
+                var hay = (String(it.title || "") + " " + String(it.tag || "") + " " + String(it.content || "")).toLowerCase();
+                return hay.indexOf(qE) >= 0;
+              }
+              return true;
+            });
+            if (!filtered.length) {
+              body += '<p style="color:var(--ac-muted);">Không tìm thấy câu tự luận phù hợp.</p>';
+            } else {
+              body += filtered.map(function (it) {
+                var isMastered = Boolean(cfg.essayOnly && it.id && store.masteredIds.indexOf(it.id) >= 0);
+                var mBadge = isMastered ? '<span class="ac-pill free">✓ Đã thuộc</span> ' : "";
+                var mBtn = cfg.essayOnly && it.id
+                  ? '<div style="margin-top:12px;"><button type="button" class="ac-btn sm ' + (isMastered ? "primary" : "") + '" data-toggle-mastered="' + esc(it.id) + '">' + (isMastered ? "✓ Đã thuộc bài này (bấm để bỏ)" : "✓ Đánh dấu đã thuộc bài này") + '</button></div>'
+                  : "";
+                var memHtml = ED ? ED.renderMemoryCardHtml(it) : "";
+                var badge = mBadge + (it.ch != null ? '<span class="ac-pill free">Chương ' + esc(it.ch) + '</span> ' : "") +
+                  (it.tag ? '<span class="ac-pill vip">' + esc(it.tag) + '</span> ' : "");
+                return '<details class="ac-acc-item"><summary class="ac-acc-head"><span>' + badge + esc(it.title) + '</span><span class="ac-pill vip">Xem đáp án</span></summary><div class="ac-acc-body">' + esc(it.content) + memHtml + mBtn + '</div></details>';
+              }).join("");
+            }
+            if (!isUnlocked() && essays.length < totalEssay) {
+              var lockTitle = selectedLocked
+                ? ("Các bài Tự luận VIP còn lại của Chương " + state.essayCh)
+                : (cfg.essayOnly ? ("Toàn bộ " + (totalEssay - essays.length) + " bài Tự luận VIP còn lại") : ("Toàn bộ Tự luận Chương 2–" + metas.length + " (" + (totalEssay - essays.length) + " bài VIP)"));
+              lockNotice = '<div style="margin-top:14px;">' + renderLockCard(lockTitle) + '</div>';
+            }
           }
         }
       } else {
@@ -687,6 +709,34 @@
           render();
         });
       });
+      root.querySelectorAll("[data-ed-mode]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.essayDrillMode = b.getAttribute("data-ed-mode") || "outline";
+          state.essayDrillFocusId = null;
+          render();
+        });
+      });
+      root.querySelectorAll("[data-ed-jump]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.essayDrillMode = b.getAttribute("data-ed-jump") || "cloze";
+          state.essayDrillFocusId = b.getAttribute("data-ed-essay") || null;
+          render();
+        });
+      });
+      var drillMount = document.getElementById("ac-essay-drill-mount");
+      if (drillMount && window.LMSEssayDrills && state.essayDrillMode !== "outline") {
+        window.LMSEssayDrills.mountPanel(drillMount, {
+          mode: state.essayDrillMode,
+          essays: getAccessibleEssays(),
+          focusId: state.essayDrillFocusId,
+          storageKey: STORAGE_KEY + "_drills",
+          onModeChange: function (nextMode, focusId) {
+            state.essayDrillMode = nextMode;
+            state.essayDrillFocusId = focusId || null;
+            render();
+          }
+        });
+      }
       var eSearch = document.getElementById("ac-essay-search");
       if (eSearch) eSearch.addEventListener("input", function () { state.essayQuery = this.value; });
       if (eSearch) eSearch.addEventListener("keydown", function (e) { if (e.key === "Enter") render(); });

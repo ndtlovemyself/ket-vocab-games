@@ -7681,7 +7681,12 @@ window.CSVH_STUDY_DATA = {
           "criterion": "Kết luận khái quát mối quan hệ hữu cơ & liên hệ bảo tồn văn hóa",
           "max": 0.5
         }
-      ]
+      ],
+      "memoryTip": {
+        "formula": "4 cặp ĐT–CN: Hệ–Tổ | Giá–ĐC | Nhân–GT | Lịch–GD",
+        "hook": "Nhớ nhân quả: có HỆ thống mới TỔ chức xã hội; có GIÁ trị mới ĐIỀU chỉnh hành vi; có NHÂN sinh mới GIAO tiếp; có LỊCH sử mới GIÁO dục (bao trùm).",
+        "trap": "Đừng tách rời đặc trưng và chức năng. Nhớ 4 từ khóa định nghĩa Trần Ngọc Thêm: hệ thống, giá trị, con người, tích lũy thực tiễn."
+      }
     },
     {
       "id": "essay-2",
@@ -7922,7 +7927,12 @@ window.CSVH_STUDY_DATA = {
           "criterion": "Kết luận: đánh giá 2 mặt ưu điểm – hạn chế cần khắc phục hiện nay",
           "max": 0.5
         }
-      ]
+      ],
+      "memoryTip": {
+        "formula": "Gốc nông nghiệp: Tĩnh – Tổng hợp – Linh hoạt – Cộng đồng",
+        "hook": "Đặt song song du mục (động, phân tích, cứng rắn) để bật nét lúa nước: trọng tình, trọng đức, trọng văn, trọng phụ nữ; ứng xử linh hoạt với thiên nhiên.",
+        "trap": "Phải phân tích đủ cả 4 mặt: nhận thức, tổ chức cộng đồng, ứng xử môi trường tự nhiên và xã hội — đừng chỉ kể tính cách chung."
+      }
     },
     {
       "id": "essay-3",
@@ -8118,7 +8128,12 @@ window.CSVH_STUDY_DATA = {
           "criterion": "Kết luận khẳng định bản lĩnh điềm tĩnh và tư duy biện chứng người Việt",
           "max": 0.5
         }
-      ]
+      ],
+      "memoryTip": {
+        "formula": "2 quy luật Âm Dương: Thành tố (trong Âm có Dương) + Quan hệ (chuyển hóa)",
+        "hook": "Nhớ đôi: 'trong rủi có may' (thành tố) và 'hết ngày đến đêm' (quan hệ). Gắn triết lý sống quân bình, hài hòa của người Việt.",
+        "trap": "Đừng nhầm Âm = xấu, Dương = tốt; cả hai đối lập nhưng nương tựa, bổ sung và chuyển hóa lẫn nhau."
+      }
     },
     {
       "id": "essay-4",
@@ -8259,7 +8274,12 @@ window.CSVH_STUDY_DATA = {
           "criterion": "Kết luận khẳng định tư duy tổng hợp & hài hòa với tự nhiên – xã hội",
           "max": 0.5
         }
-      ]
+      ],
+      "memoryTip": {
+        "formula": "Sinh: Mộc→Hỏa→Thổ→Kim→Thủy | Khắc: Mộc→Thổ→Thủy→Hỏa→Kim",
+        "hook": "Sinh nhớ theo vòng nuôi nhau (cây cháy thành tro đất, đất sinh quặng, kim nung chảy). Khắc nhớ sao 5 cánh cách 1 bước.",
+        "trap": "Thuyết ngũ hành ứng dụng rộng (phương hướng, màu sắc, ngũ tạng, ẩm thực) — nhớ nêu rõ hành Thổ ở trung tâm và ý nghĩa cân bằng."
+      }
     },
     {
       "id": "essay-5",
@@ -8455,7 +8475,12 @@ window.CSVH_STUDY_DATA = {
           "criterion": "Mối quan hệ bổ sung – chế ước & kết luận phát huy ưu điểm, khắc phục cục bộ/ỷ lại",
           "max": 0.75
         }
-      ]
+      ],
+      "memoryTip": {
+        "formula": "Cộng đồng (Sân đình–Bến nước–Cây đa) ↔ Tự trị (Lũy tre–Hương ước)",
+        "hook": "Cộng đồng hướng NGOẠI (gắn kết, tương trợ, dân chủ làng) nhưng dễ đẻ thói ỷ lại; Tự trị hướng NỘI (độc lập, 'phép vua thua lệ làng') dễ cục bộ địa phương.",
+        "trap": "Bắt buộc phân tích CẢ mặt tích cực VÀ hạn chế của từng tính; gắn đúng biểu tượng vật chất của từng tính."
+      }
     },
     {
       "id": "essay-6",
@@ -8591,7 +8616,12 @@ window.CSVH_STUDY_DATA = {
           "criterion": "Tín ngưỡng sùng bái con người 3 cấp (Gia đình – Làng xã – Quốc gia) & Tứ bất tử + Kết luận",
           "max": 1.5
         }
-      ]
+      ],
+      "memoryTip": {
+        "formula": "3 trục tín ngưỡng: Phồn thực – Sùng bái tự nhiên/con người – Thờ Tổ tiên/Thành hoàng",
+        "hook": "Đi từ sinh sản (Phồn thực) → thờ trời đất, mẫu, Tứ bất tử → thờ gia tiên trong nhà (Thổ công) và người có công với làng (Thành hoàng).",
+        "trap": "Phân biệt rõ tín ngưỡng (chưa có giáo lý/giáo hội chặt) với tôn giáo; tránh lẫn chức năng Thổ công (nhà) và Thành hoàng (làng)."
+      }
     },
     {
       "id": "essay-7",
@@ -8712,7 +8742,12 @@ window.CSVH_STUDY_DATA = {
           "criterion": "Tính biện chứng – linh hoạt (đôi đũa + cân bằng Âm Dương 3 chiều: món ăn, cơ thể, mùa vụ) & Kết luận",
           "max": 1.25
         }
-      ]
+      ],
+      "memoryTip": {
+        "formula": "5 đặc trưng ẩm thực: Tổng hợp – Cộng đồng – Biện chứng – Linh hoạt – Thực dụng (dùng đũa)",
+        "hook": "Mâm cơm Việt như bức tranh âm dương ngũ hành: ngũ vị (chua-cay-mặn-đắng-ngọt), ngũ sắc, hàn–nhiệt điều hòa bằng gia vị và nước mắm chung.",
+        "trap": "Đừng liệt kê món ăn suông; mỗi đặc trưng phải giải thích vì sao xuất phát từ văn hóa nông nghiệp lúa nước."
+      }
     },
     {
       "id": "essay-8",
@@ -8913,7 +8948,12 @@ window.CSVH_STUDY_DATA = {
           "criterion": "Dung hợp tôn giáo ngoại sinh – bản địa (Shiva, Linga–Yoni, Po Nagar, Phật viện Đồng Dương) & Kết luận",
           "max": 1
         }
-      ]
+      ],
+      "memoryTip": {
+        "formula": "Kiến trúc Chăm: Dương tính – gạch nung kín – Shiva/Linga–Yoni",
+        "hook": "Nhớ hình tháp vươn thẳng (dương) đối xứng, cửa chính hướng Đông đón mặt trời, trang trí phù điêu Apsara sống động gắn Ấn Độ giáo.",
+        "trap": "Phải liên hệ chặt giữa đặc trưng tạo hình với đời sống tín ngưỡng tôn giáo của người Chăm (không tách thành mỹ thuật thuần túy)."
+      }
     }
   ],
   "examTraps": [

@@ -366,6 +366,8 @@
             <a class="btn xs" href="./quiz-triet-hoc/">📕 Triết học MLN</a>
             <a class="btn xs" href="./quiz-tam-ly-giao-tiep/">🎭 Tâm lý &amp; GT DL</a>
             <a class="btn xs" href="./quiz-tam-ly-hoc-dai-cuong/">🧠 Tâm lý học ĐC</a>
+            <a class="btn xs" href="./personal-hub/">🔒 Bài cá nhân</a>
+            <a class="btn xs" href="./study-planner/">🗓 Lộ trình đề cương</a>
           </div>
         </details>
         <a class="btn" href="./ctv.html">🤝 Trang CTV</a>
@@ -906,6 +908,40 @@ service cloud.firestore {
           &amp;&amp; (!('captureShotCount' in resource.data) || request.resource.data.captureShotCount &gt;= resource.data.captureShotCount)
           &amp;&amp; (!('capturePrintCount' in resource.data) || request.resource.data.capturePrintCount &gt;= resource.data.capturePrintCount));
       allow delete: if isAdmin();
+    }
+
+    match /personal_packs/{packId} {
+      allow read: if isAdmin()
+        || (request.auth != null
+          &amp;&amp; request.auth.token.email_verified == true
+          &amp;&amp; resource.data.active == true
+          &amp;&amp; (
+            resource.data.ownerEmail == request.auth.token.email.lower()
+            || resource.data.ownerUid == request.auth.uid
+          ));
+      allow write: if isAdmin();
+    }
+
+    match /personal_requests/{reqId} {
+      allow read: if isAdmin()
+        || (request.auth != null &amp;&amp; resource.data.uid == request.auth.uid);
+      allow create: if request.auth != null
+        &amp;&amp; request.auth.token.email_verified == true
+        &amp;&amp; request.resource.data.uid == request.auth.uid
+        &amp;&amp; request.resource.data.email == request.auth.token.email
+        &amp;&amp; request.resource.data.status == 'pending'
+        &amp;&amp; request.resource.data.keys().hasAll(['uid', 'email', 'subject', 'status'])
+        &amp;&amp; request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'subject', 'examDate',
+          'targetScore', 'format', 'syllabusText', 'note',
+          'status', 'createdAt'
+        ])
+        &amp;&amp; request.resource.data.subject is string
+        &amp;&amp; request.resource.data.subject.size() &gt;= 2
+        &amp;&amp; request.resource.data.subject.size() &lt;= 160
+        &amp;&amp; (!('syllabusText' in request.resource.data) || (request.resource.data.syllabusText is string &amp;&amp; request.resource.data.syllabusText.size() &lt;= 25000))
+        &amp;&amp; (!('note' in request.resource.data) || (request.resource.data.note is string &amp;&amp; request.resource.data.note.size() &lt;= 500));
+      allow update, delete: if isAdmin();
     }
   }
 }</pre>
@@ -1526,6 +1562,88 @@ service cloud.firestore {
         </div>
       </section>
 
+      <!-- PERSONAL STUDY PACKS MANAGER -->
+      <section class="panel" id="personal-packs-section" aria-label="Quản lý Bài Ôn Cá Nhân Hóa độc quyền">
+        <div class="sec-head">
+          <h2>🔒 Bài Ôn Cá Nhân Hóa (Độc quyền theo Gmail/UID)</h2>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <small id="pp-count-lbl">0 bài · 0 yêu cầu</small>
+            <a class="btn xs" href="./personal-hub/" target="_blank" rel="noopener noreferrer">↗ Mở personal-hub</a>
+          </div>
+        </div>
+        <div id="pp-msg" class="banner hidden"></div>
+        <div class="rev-sub-title" style="margin-bottom:0.4rem;">📩 Yêu cầu làm Bài Ôn Cá Nhân từ học viên</div>
+        <div class="tbl-scroll" style="margin-bottom:1rem;">
+          <table>
+            <thead>
+              <tr>
+                <th>Học viên</th>
+                <th>Môn &amp; mục tiêu</th>
+                <th>Ngày thi</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="pp-req-tbody"></tbody>
+          </table>
+        </div>
+        <div class="rev-sub-title" style="margin-bottom:0.4rem;">✨ Tạo / Sửa Bài Ôn Cá Nhân (chỉ duy nhất Gmail chủ sở hữu &amp; Admin được vào)</div>
+        <input type="hidden" id="pp-linked-req-id" value="" />
+        <div class="form-grid" style="margin-bottom:0.65rem;">
+          <div class="field">
+            <label for="pp-id">Mã bài (slug: a-z, 0-9, -, _)</label>
+            <input type="text" id="pp-id" class="input" maxlength="64" placeholder="VD: minhanh-triet-2026" />
+          </div>
+          <div class="field">
+            <label for="pp-owner-email">Gmail duy nhất được phép truy cập *</label>
+            <input type="email" id="pp-owner-email" class="input" placeholder="VD: minhanh@gmail.com" />
+          </div>
+          <div class="field">
+            <label for="pp-title">Tiêu đề bài ôn *</label>
+            <input type="text" id="pp-title" class="input" maxlength="140" placeholder="VD: Bộ ôn cấp tốc Triết học MLN cho Minh Anh" />
+          </div>
+          <div class="field">
+            <label for="pp-subject">Môn học</label>
+            <input type="text" id="pp-subject" class="input" maxlength="100" placeholder="VD: Triết học Mác – Lênin" />
+          </div>
+          <div class="field">
+            <label for="pp-owner-uid">UID học viên (tự tìm theo Gmail nếu có)</label>
+            <input type="text" id="pp-owner-uid" class="input" placeholder="Để trống nếu chưa đăng nhập lần nào" />
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-top:1.1rem;">
+              <input type="checkbox" id="pp-active" checked /> Đang mở khóa cho chủ sở hữu
+            </label>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:0.65rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">
+            <label for="pp-json">Nội dung JSON (<code>note</code>, <code>studyNotes[]</code>, <code>mcqs[]</code>, <code>essays[]</code> kèm <code>memoryTip</code>):</label>
+            <button type="button" class="btn xs" id="btn-pp-fill-sample">📋 Điền mẫu Bài cá nhân</button>
+          </div>
+          <textarea id="pp-json" class="input" placeholder='{ "note": "Ghi chú riêng", "studyNotes": [...], "mcqs": [...], "essays": [...] }'></textarea>
+        </div>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <button type="button" class="btn primary" id="btn-pp-save">💾 Lưu &amp; Cấp quyền độc quyền</button>
+          <button type="button" class="btn" id="btn-pp-reset-form">↻ Xóa form</button>
+        </div>
+        <div class="rev-sub-title" style="margin-bottom:0.4rem;">📚 Danh sách Bài Ôn Cá Nhân đã cấp</div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Bài ôn &amp; Môn</th>
+                <th>Gmail được phép vào</th>
+                <th>Nội dung</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="pp-list-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- CUSTOM LISTENING TESTS IMPORTER -->
       <section class="panel" id="custom-tests-section" aria-label="Nạp đề nghe / MP3 riêng">
         <div class="sec-head">
@@ -1581,12 +1699,12 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20261230q1"></script>
+  <script src="./shared/auth-sync.js?v=20261231e1"></script>
   <script src="./shared/referral.js?v=20261230q1"></script>
   <script src="./shared/course-prices.js?v=202612c6"></script>
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
   <script src="./shared/order-notify.js?v=202612gh2"></script>
-  <script src="./shared/admin-page.js?v=20261230q1"></script>
+  <script src="./shared/admin-page.js?v=20261231e1"></script>
 </body>
 </html>

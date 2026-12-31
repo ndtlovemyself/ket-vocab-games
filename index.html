@@ -626,9 +626,63 @@
       border-bottom-color: rgba(76, 200, 187, 0.35);
     }
 
+    .lms-tools-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.15rem;
+    }
+    .lms-tool-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      padding: 1.1rem 1.2rem;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong, var(--line));
+      text-decoration: none;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .lms-tool-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--mint, #0A7D74);
+    }
+    .lms-tool-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      background: var(--mint-soft);
+      flex-shrink: 0;
+    }
+    .lms-tool-card.planner .lms-tool-ico { background: var(--sample-field, #FEF3C7); }
+    .lms-tool-card h2 {
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      margin-bottom: 0.25rem;
+      color: var(--ink);
+    }
+    .lms-tool-card p {
+      font-size: 0.83rem;
+      line-height: 1.45;
+      color: var(--ink-soft);
+      margin-bottom: 0.45rem;
+    }
+    .lms-tool-cta {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #004646;
+    }
+    :root[data-theme="dark"] .lms-tool-cta { color: #4CC8BB; }
+
     @media (max-width: 920px) {
       .lms-hero { grid-template-columns: 1fr; padding-top: 1.6rem; }
-      .grid { grid-template-columns: 1fr; }
+      .grid, .lms-tools-strip { grid-template-columns: 1fr; }
       .lms-flow-shell { padding: 1.15rem; border-radius: 22px; }
     }
     @media (max-width: 600px) {
@@ -677,6 +731,7 @@
         <p class="sub">Nền tảng ôn thi <strong>16 học phần Đại học</strong> (Kinh tế, Triết học, CNTT, Văn hóa, Du lịch), lộ trình <strong>TOEIC 0–300+</strong>, <strong>40 đề Listening A1–C2</strong> và <strong>Game từ vựng</strong>. Đồng bộ tiến độ qua Google, tự nhắc nghỉ mắt mỗi <strong>30 phút</strong> và xếp hạng chăm học theo tháng.</p>
         <div class="lms-hero-cta">
           <a class="lms-cta-primary" href="#main-courses">Chọn học phần ngay ↓</a>
+          <a class="lms-cta-ghost" href="./study-planner/">🗓 Tạo lộ trình từ đề cương</a>
           <a class="lms-cta-ghost" href="#lms-boards-section">Xem BXH tháng</a>
         </div>
       </div>
@@ -744,6 +799,27 @@
           <div id="board-captures-foot" class="lms-board-foot"></div>
         </article>
       </div>
+    </section>
+
+    <section class="lms-tools-strip" aria-label="Công cụ học cá nhân hóa mới">
+      <a class="lms-tool-card" href="./personal-hub/">
+        <span class="lms-tool-ico" aria-hidden="true">🔒</span>
+        <div>
+          <span class="card-tag" style="--card-tint:var(--mint-soft);--card-ink:#004646;">Mới · Độc quyền theo Gmail</span>
+          <h2>Bài Ôn Cá Nhân Hóa</h2>
+          <p>Chỉ tài khoản được cấp quyền và Admin mới vào ôn được. Đủ tài liệu, TN, tự luận, 4 dạng bài bổ trợ &amp; mẹo nhớ nhanh.</p>
+          <span class="lms-tool-cta">Mở Bài cá nhân / Đặt bài →</span>
+        </div>
+      </a>
+      <a class="lms-tool-card planner" href="./study-planner/">
+        <span class="lms-tool-ico" aria-hidden="true">🗓</span>
+        <div>
+          <span class="card-tag" style="--card-tint:#FEF3C7;--card-ink:#92400E;">Mới · Tự nạp đề cương</span>
+          <h2>Tạo Lộ Trình Theo Ngày &amp; Mục Tiêu</h2>
+          <p>Dán hoặc tải đề cương (.docx / .pdf / .txt), chọn số ngày và mục tiêu 5–6đ / 7–8đ / 9–10đ để lập lịch ôn ngắt quãng ngay.</p>
+          <span class="lms-tool-cta">Lập lộ trình ngay →</span>
+        </div>
+      </a>
     </section>
 
     <section class="lms-flow-shell" aria-label="Chọn nội dung học">
@@ -1126,7 +1202,7 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20261230q1"></script>
+  <script src="./shared/auth-sync.js?v=20261231e1"></script>
   <script src="./shared/referral.js?v=20261230q1"></script>
   <script src="./shared/monthly-vip.js?v=202612gh2"></script>
   <script src="./shared/course-prices.js?v=202612c6"></script>
