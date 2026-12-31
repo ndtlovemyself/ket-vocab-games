@@ -923,7 +923,13 @@
         render();
         return;
       }
-      if (submitBtn) submitBtn.disabled = true;
+      var origBtnTxt = submitBtn ? submitBtn.textContent : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = state.attachedFiles.length > 0
+          ? ("⏳ Đang gửi yêu cầu & đính kèm " + state.attachedFiles.length + " tệp về Gmail Admin...")
+          : "⏳ Đang gửi yêu cầu về Gmail Admin...";
+      }
       try {
         var encodedFiles = [];
         for (var i = 0; i < state.attachedFiles.length; i++) {
@@ -954,9 +960,13 @@
             throw firstErr;
           }
         }
+        if (window.KETOrderNotify && typeof window.KETOrderNotify.getConfig === "function" && !window.KETOrderNotify.getConfig().enabled) {
+          await syncNotifyConfig(api._fb.db, api._fb.fsMod);
+        }
         var notifyOn = Boolean(window.KETOrderNotify && typeof window.KETOrderNotify.getConfig === "function" && window.KETOrderNotify.getConfig().enabled);
-        if (window.KETOrderNotify && typeof window.KETOrderNotify.notifyPersonalRequest === "function") {
-          window.KETOrderNotify.notifyPersonalRequest({
+        var notifyRes = null;
+        if (notifyOn && window.KETOrderNotify && typeof window.KETOrderNotify.notifyPersonalRequest === "function") {
+          notifyRes = await window.KETOrderNotify.notifyPersonalRequest({
             reqId: docRef.id,
             displayName: payload.displayName,
             email: payload.email,
@@ -967,7 +977,7 @@
             syllabusText: payload.syllabusText,
             note: payload.note,
             files: encodedFiles
-          }).catch(function () {});
+          });
         }
         payload.id = docRef.id;
         state.requests.unshift(payload);
@@ -976,16 +986,30 @@
         state.attachedFiles = [];
         state.reqDraft = null;
         clearDraft();
-        state.reqMsg = {
-          type: "ok",
-          text: notifyOn
-            ? ("✓ Đã gửi yêu cầu" + (sentFilesCnt ? (" kèm trực tiếp " + sentFilesCnt + " tệp") : "") + " và báo về Gmail Admin thành công!")
-            : ("✓ Đã gửi yêu cầu thành công" + (sentFilesCnt ? (" (" + sentFilesCnt + " tệp)") : "") + "! Admin sẽ xem đề cương và cấp quyền bài ôn riêng cho bạn.")
-        };
+        if (notifyOn && notifyRes && notifyRes.sent) {
+          var emailedFiles = notifyRes.fileCount != null ? notifyRes.fileCount : sentFilesCnt;
+          state.reqMsg = {
+            type: "ok",
+            text: "✓ Đã gửi yêu cầu" + (emailedFiles ? (" kèm trực tiếp " + emailedFiles + " tệp") : "") + " và báo về Gmail Admin thành công!"
+          };
+        } else if (notifyOn) {
+          state.reqMsg = {
+            type: "warn",
+            text: "✓ Đã lưu yêu cầu vào hệ thống Admin, nhưng báo Gmail tự động tạm lỗi (" + (notifyRes && notifyRes.reason ? notifyRes.reason : "lỗi kết nối") + "). Admin vẫn thấy yêu cầu trong mục Bài & Đề."
+          };
+        } else {
+          state.reqMsg = {
+            type: "ok",
+            text: "✓ Đã gửi yêu cầu thành công" + (sentFilesCnt ? (" (" + sentFilesCnt + " tệp)") : "") + "! Admin sẽ xem đề cương và cấp quyền bài ôn riêng cho bạn."
+          };
+        }
       } catch (err) {
         state.reqMsg = { type: "err", text: "Chưa gửi được yêu cầu: " + (err && err.message ? err.message : "kiểm tra Publish Firestore Rules.") };
       } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = origBtnTxt;
+        }
       }
       render();
     });

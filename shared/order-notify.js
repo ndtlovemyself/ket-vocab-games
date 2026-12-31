@@ -187,26 +187,75 @@
         return "";
       }).then(function (idToken) {
         if (idToken) payload.idToken = idToken;
+        var reqBody = JSON.stringify(payload);
         var ctrl = typeof AbortController === "function" ? new AbortController() : null;
-        var timeoutMs = cleanFiles.length > 0 ? 25000 : 8000;
+        var timeoutMs = cleanFiles.length > 0 ? 45000 : 12000;
         var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, timeoutMs) : null;
         var opts = {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
+          body: reqBody,
+          redirect: "follow",
           keepalive: false
         };
         if (ctrl) opts.signal = ctrl.signal;
 
         return fetch(_cfg.webhookUrl, opts)
-          .then(function () {
+          .then(function (res) {
             if (timer) clearTimeout(timer);
-            return { sent: true, fileCount: cleanFiles.length };
+            if (!res || typeof res.text !== "function") {
+              return { sent: true, verified: false, fileCount: cleanFiles.length };
+            }
+            return res.text().then(function (txt) {
+              try {
+                var json = JSON.parse(txt);
+                if (json && json.ok === true) {
+                  return {
+                    sent: true,
+                    verified: true,
+                    deduped: Boolean(json.deduped),
+                    fileCount: json.userFileCount != null ? Number(json.userFileCount) : cleanFiles.length,
+                    attachedCount: Number(json.attachedCount || 0)
+                  };
+                }
+                return {
+                  sent: false,
+                  verified: true,
+                  reason: (json && json.error) ? String(json.error) : "Apps Script trả về lỗi."
+                };
+              } catch (_p) {
+                return {
+                  sent: false,
+                  verified: true,
+                  reason: "Apps Script chưa triển khai phiên bản mới (trả về HTML thay vì JSON)."
+                };
+              }
+            });
           })
           .catch(function (err) {
             if (timer) clearTimeout(timer);
-            return { sent: false, reason: err && err.message ? err.message : "network" };
+            if (err && err.name === "AbortError") {
+              return { sent: false, reason: "Tải tệp đính kèm quá thời gian chờ (45s)." };
+            }
+            var fbCtrl = typeof AbortController === "function" ? new AbortController() : null;
+            var fbTimer = fbCtrl ? setTimeout(function () { try { fbCtrl.abort(); } catch (_e) {} }, timeoutMs) : null;
+            var fbOpts = {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: reqBody,
+              keepalive: false
+            };
+            if (fbCtrl) fbOpts.signal = fbCtrl.signal;
+            return fetch(_cfg.webhookUrl, fbOpts)
+              .then(function () {
+                if (fbTimer) clearTimeout(fbTimer);
+                return { sent: true, verified: false, fallback: "no-cors", fileCount: cleanFiles.length };
+              })
+              .catch(function (fbErr) {
+                if (fbTimer) clearTimeout(fbTimer);
+                return { sent: false, reason: fbErr && fbErr.message ? fbErr.message : (err && err.message ? err.message : "network") };
+              });
           });
       });
     } catch (err) {
