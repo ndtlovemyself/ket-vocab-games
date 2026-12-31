@@ -106,10 +106,25 @@ html, body {
 .sp-btn:hover:not(:disabled) { border-color: var(--sp-accent); }
 .sp-btn.sm { min-height: 32px; padding: 5px 10px; font-size: 0.78rem; }
 .sp-btn.primary { background: var(--sp-accent); border-color: var(--sp-accent); color: #FFFFFF; }
-:root[data-theme="dark"] .sp-btn.primary { color: #052623; }
+html[data-lms-editorial="1"][data-theme="dark"] .sp-btn.primary {
+  background: linear-gradient(180deg, #27C4B5, #149A8E);
+  border-color: #4CC8BB;
+  color: #052623;
+}
 .sp-btn.amber { background: #F59E0B; border-color: #D97706; color: #1A1405; }
 .sp-btn.active { background: var(--sp-accent); border-color: var(--sp-accent); color: #FFFFFF; }
-:root[data-theme="dark"] .sp-btn.active { color: #052623; }
+html[data-lms-editorial="1"][data-theme="dark"] .sp-btn.active {
+  background: linear-gradient(180deg, #27C4B5, #149A8E);
+  border-color: #4CC8BB;
+  color: #052623;
+  box-shadow: 0 0 0 2px rgba(76, 200, 187, 0.32);
+}
+html[data-lms-editorial="1"][data-theme="dark"] .sp-btn.active:hover:not(:disabled),
+html[data-lms-editorial="1"][data-theme="dark"] .sp-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #35D4C5, #1BB0A2);
+  border-color: #5EEAD4;
+  color: #052623;
+}
 
 .sp-hero {
   background: var(--sp-surface);
@@ -231,6 +246,17 @@ html, body {
   border-radius: 12px;
   border: 2px dashed var(--sp-line);
   background: var(--sp-soft);
+}
+.sp-upload-row input[type="file"] {
+  max-width: 100%;
+  min-width: 0;
+}
+#sp-upload-status {
+  width: 100%;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--sp-accent);
+  overflow-wrap: anywhere;
 }
 
 .sp-msg {

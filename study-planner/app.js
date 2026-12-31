@@ -1,6 +1,6 @@
 /*
  * LMS Của NDT — Smart Syllabus-to-Roadmap Planner (study-planner/app.js)
- * Zero-CDN client-side parser for .txt / .md / .csv / .docx (DecompressionStream deflate-raw) / .pdf (FlateDecode)
+ * Zero-CDN client-side parser for .txt / .md / .csv / .docx (ZIP Central Directory + DecompressionStream) / .pdf (local PDF.js 3.11.174 + ToUnicode CMap + mojibake guard)
  * Spaced-repetition roadmap generator tailored to study days + daily minutes + target score (5-6 / 7-8 / 9-10).
  */
 (function () {
@@ -72,6 +72,39 @@
   }
 
   // ==================== ZERO-CDN FILE EXTRACTORS ====================
+  var PDFJS_VER = "3.11.174";
+  var pdfJsPromise = null;
+
+  function loadPdfJs() {
+    if (window.pdfjsLib && typeof window.pdfjsLib.getDocument === "function") {
+      if (window.pdfjsLib.GlobalWorkerOptions && !window.pdfjsLib.GlobalWorkerOptions.workerSrc) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js?v=" + PDFJS_VER;
+      }
+      return Promise.resolve(window.pdfjsLib);
+    }
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "./vendor/pdf.min.js?v=" + PDFJS_VER;
+      s.async = true;
+      s.onload = function () {
+        if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== "function") {
+          pdfJsPromise = null;
+          reject(new Error("Không khởi tạo được bộ đọc PDF nội bộ (pdfjsLib)."));
+          return;
+        }
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js?v=" + PDFJS_VER;
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = function () {
+        pdfJsPromise = null;
+        reject(new Error("Không tải được bộ đọc PDF nội bộ (./vendor/pdf.min.js)."));
+      };
+      document.head.appendChild(s);
+    });
+    return pdfJsPromise;
+  }
+
   async function inflateBytes(bytes, fmt) {
     if (typeof DecompressionStream === "undefined") {
       throw new Error("Trình duyệt chưa hỗ trợ DecompressionStream để giải nén tệp.");
@@ -85,49 +118,105 @@
     return new Uint8Array(buf);
   }
 
+  function locateZipEntryViaCentralDir(bytes, dv, targetName) {
+    var dec = new TextDecoder("utf-8");
+    var minOff = Math.max(0, bytes.length - 65557);
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= minOff; i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd < 0) return null;
+    var totalEntries = dv.getUint16(eocd + 10, true);
+    var cdOffset = dv.getUint32(eocd + 16, true);
+    var off = cdOffset;
+    for (var e = 0; e < totalEntries && off + 46 <= bytes.length; e++) {
+      if (dv.getUint32(off, true) !== 0x02014b50) break;
+      var method = dv.getUint16(off + 10, true);
+      var compSize = dv.getUint32(off + 20, true);
+      var nameLen = dv.getUint16(off + 28, true);
+      var extraLen = dv.getUint16(off + 30, true);
+      var commentLen = dv.getUint16(off + 32, true);
+      var localOff = dv.getUint32(off + 42, true);
+      var entryName = dec.decode(bytes.slice(off + 46, off + 46 + nameLen));
+      if (entryName === targetName) {
+        if (localOff + 30 > bytes.length || dv.getUint32(localOff, true) !== 0x04034b50) return null;
+        var lNameLen = dv.getUint16(localOff + 26, true);
+        var lExtraLen = dv.getUint16(localOff + 28, true);
+        var dataStart = localOff + 30 + lNameLen + lExtraLen;
+        return { method: method, dataStart: dataStart, dataEnd: dataStart + compSize };
+      }
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    return null;
+  }
+
+  function extractDocxParagraphText(p) {
+    var out = "";
+    var walker = document.createTreeWalker(p, NodeFilter.SHOW_ELEMENT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      var ln = node.localName || node.tagName;
+      if (ln === "t" || ln === "w:t") {
+        out += node.textContent || "";
+      } else if (ln === "tab" || ln === "w:tab") {
+        out += "\t";
+      } else if (ln === "br" || ln === "w:br" || ln === "cr" || ln === "w:cr") {
+        out += "\n";
+      }
+    }
+    return out.replace(/[ \t]+/g, " ").trim();
+  }
+
   async function extractDocxText(arrayBuffer) {
     var bytes = new Uint8Array(arrayBuffer);
     var dv = new DataView(arrayBuffer);
-    var off = 0;
     var xmlBytes = null;
-    while (off + 30 <= bytes.length) {
-      var sig = dv.getUint32(off, true);
-      if (sig !== 0x04034b50) break;
-      var flags = dv.getUint16(off + 6, true);
-      var method = dv.getUint16(off + 8, true);
-      var compSize = dv.getUint32(off + 18, true);
-      var nameLen = dv.getUint16(off + 26, true);
-      var extraLen = dv.getUint16(off + 28, true);
-      var nameBytes = bytes.slice(off + 30, off + 30 + nameLen);
-      var entryName = new TextDecoder("utf-8").decode(nameBytes);
-      var dataStart = off + 30 + nameLen + extraLen;
-      var actualCompSize = compSize;
-      if ((flags & 0x08) && actualCompSize === 0) {
-        // Fallback: scan for next local file header or central directory
-        var next = dataStart;
-        while (next + 4 <= bytes.length) {
-          var s2 = dv.getUint32(next, true);
-          if (s2 === 0x08074b50) {
-            actualCompSize = next - dataStart;
-            break;
+    var entry = locateZipEntryViaCentralDir(bytes, dv, "word/document.xml");
+    if (entry) {
+      var rawCd = bytes.slice(entry.dataStart, entry.dataEnd);
+      if (entry.method === 0) xmlBytes = rawCd;
+      else if (entry.method === 8) xmlBytes = await inflateBytes(rawCd, "deflate-raw");
+      else throw new Error("Định dạng nén DOCX không hỗ trợ (method " + entry.method + ").");
+    } else {
+      // Fallback: scan local file headers (supports minimal/synthetic ZIPs without EOCD)
+      var off = 0;
+      while (off + 30 <= bytes.length) {
+        var sig = dv.getUint32(off, true);
+        if (sig !== 0x04034b50) break;
+        var flags = dv.getUint16(off + 6, true);
+        var method = dv.getUint16(off + 8, true);
+        var compSize = dv.getUint32(off + 18, true);
+        var nameLen = dv.getUint16(off + 26, true);
+        var extraLen = dv.getUint16(off + 28, true);
+        var nameBytes = bytes.slice(off + 30, off + 30 + nameLen);
+        var entryName = new TextDecoder("utf-8").decode(nameBytes);
+        var dataStart = off + 30 + nameLen + extraLen;
+        var actualCompSize = compSize;
+        if ((flags & 0x08) && actualCompSize === 0) {
+          var next = dataStart;
+          while (next + 4 <= bytes.length) {
+            var s2 = dv.getUint32(next, true);
+            if (s2 === 0x08074b50 || s2 === 0x04034b50 || s2 === 0x02014b50) {
+              actualCompSize = next - dataStart;
+              break;
+            }
+            next++;
           }
-          if (s2 === 0x04034b50 || s2 === 0x02014b50) {
-            actualCompSize = next - dataStart;
-            break;
-          }
-          next++;
         }
+        var dataEnd = dataStart + actualCompSize;
+        if (entryName === "word/document.xml") {
+          var raw = bytes.slice(dataStart, dataEnd);
+          if (method === 0) xmlBytes = raw;
+          else if (method === 8) xmlBytes = await inflateBytes(raw, "deflate-raw");
+          else throw new Error("Định dạng nén DOCX không hỗ trợ (method " + method + ").");
+          break;
+        }
+        off = dataEnd;
+        if ((flags & 0x08) && off + 4 <= bytes.length && dv.getUint32(off, true) === 0x08074b50) off += 16;
       }
-      var dataEnd = dataStart + actualCompSize;
-      if (entryName === "word/document.xml") {
-        var raw = bytes.slice(dataStart, dataEnd);
-        if (method === 0) xmlBytes = raw;
-        else if (method === 8) xmlBytes = await inflateBytes(raw, "deflate-raw");
-        else throw new Error("Định dạng nén DOCX không hỗ trợ (method " + method + ").");
-        break;
-      }
-      off = dataEnd;
-      if ((flags & 0x08) && dv.getUint32(off, true) === 0x08074b50) off += 16;
     }
     if (!xmlBytes) {
       throw new Error("Không tìm thấy word/document.xml trong tệp .docx.");
@@ -135,111 +224,203 @@
     var xmlText = new TextDecoder("utf-8").decode(xmlBytes);
     var doc = new DOMParser().parseFromString(xmlText, "application/xml");
     var paras = Array.from(doc.getElementsByTagName("w:p"));
-    var lines = paras.map(function (p) {
-      var ts = Array.from(p.getElementsByTagName("w:t"));
-      return ts.map(function (t) { return t.textContent || ""; }).join("").trim();
-    }).filter(Boolean);
-    return lines.join("\n");
+    var lines = [];
+    paras.forEach(function (p) {
+      var t = extractDocxParagraphText(p);
+      if (!t) return;
+      t.split(/\r?\n/).forEach(function (sub) {
+        var trimmed = sub.trim();
+        if (trimmed) lines.push(trimmed);
+      });
+    });
+    return lines.join("\n").normalize("NFC");
   }
 
-  function decodePdfLiteral(str) {
-    var out = "";
-    for (var i = 0; i < str.length; i++) {
-      var ch = str[i];
-      if (ch === "\\" && i + 1 < str.length) {
-        var nx = str[++i];
-        if (nx === "n") out += "\n";
-        else if (nx === "r") out += "\r";
-        else if (nx === "t") out += "\t";
-        else if (/[0-7]/.test(nx)) {
-          var oct = nx;
-          if (i + 1 < str.length && /[0-7]/.test(str[i + 1])) oct += str[++i];
-          if (i + 1 < str.length && /[0-7]/.test(str[i + 1])) oct += str[++i];
-          out += String.fromCharCode(parseInt(oct, 8));
-        } else out += nx;
+  var VALID_VI_LETTER_RE = /[A-Za-zÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠ-ỹ]/;
+  var UNICODE_LETTER_RE = null;
+  try { UNICODE_LETTER_RE = new RegExp("\\p{L}", "u"); } catch (_e) { UNICODE_LETTER_RE = /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/; }
+  var CTRL_OR_REPLACE_RE = /[\uFFFD\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/;
+  var MID_WORD_SYM_RE = /[A-Za-zÀ-ỹ][@`~^<>\\|;$#][A-Za-zÀ-ỹ]/g;
+
+  function assessExtractedTextQuality(text) {
+    var normalized = String(text || "").normalize("NFC");
+    var compact = normalized.replace(/\s+/g, "");
+    var total = compact.length;
+    if (total < 30) {
+      return {
+        ok: false,
+        reason: "scanned",
+        message: "Tệp PDF này là bản scan/ảnh (không có lớp chữ) nên máy không trích được văn bản. Hãy copy văn bản đề cương dán vào ô bên dưới, hoặc mở PDF bằng Google Docs để chuyển sang .docx rồi tải lại."
+      };
+    }
+    var replacementCount = 0;
+    var validLetters = 0;
+    var digits = 0;
+    var allLetters = 0;
+    for (var i = 0; i < total; i++) {
+      var ch = compact[i];
+      if (CTRL_OR_REPLACE_RE.test(ch)) {
+        replacementCount++;
+        continue;
+      }
+      if (VALID_VI_LETTER_RE.test(ch)) {
+        validLetters++;
+        allLetters++;
+      } else if (ch >= "0" && ch <= "9") {
+        digits++;
+      } else if (UNICODE_LETTER_RE.test(ch)) {
+        allLetters++;
+      }
+    }
+    var weirdLetters = allLetters - validLetters;
+    var validRatio = (validLetters + digits) / total;
+    var words = normalized.trim().split(/\s+/).filter(Boolean);
+    var midMatches = normalized.match(MID_WORD_SYM_RE) || [];
+    if (
+      replacementCount / total > 0.03 ||
+      validRatio < 0.45 ||
+      (allLetters >= 30 && weirdLetters / allLetters > 0.08) ||
+      (words.length >= 15 && midMatches.length / words.length > 0.08)
+    ) {
+      return {
+        ok: false,
+        reason: "mojibake",
+        stats: { total: total, replacementCount: replacementCount, validRatio: validRatio, weirdLetters: weirdLetters, allLetters: allLetters, midSym: midMatches.length },
+        message: "Tệp PDF này dùng bảng mã font đặc biệt hoặc bị khóa chống copy (thường gặp ở bản tải từ Scribd/Studocu) nên chữ trích ra bị mã hóa lỗi. Hệ thống đã chặn không dán ký tự rác vào ô đề cương — bạn hãy copy text từ file gốc Word/Google Docs hoặc lưu sang .docx rồi tải lại."
+      };
+    }
+    return { ok: true, normalized: normalized };
+  }
+
+  function rebuildPdfPageLines(items) {
+    if (!Array.isArray(items) || !items.length) return [];
+    var lines = [];
+    var cur = "";
+    var lastY = null;
+    var lastXEnd = null;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (!it || typeof it.str !== "string") continue;
+      var s = it.str;
+      var tr = Array.isArray(it.transform) ? it.transform : [1, 0, 0, 1, 0, 0];
+      var x = Number(tr[4]) || 0;
+      var y = Number(tr[5]) || 0;
+      var w = Number(it.width) || 0;
+      if (lastY !== null && Math.abs(y - lastY) > 2.5) {
+        var flushed = cur.replace(/[ \t]+/g, " ").trim();
+        if (flushed && !/^\d{1,4}$/.test(flushed)) lines.push(flushed);
+        cur = "";
+        lastXEnd = null;
+      } else if (cur && lastXEnd !== null && s.trim() && x - lastXEnd > 1.5 && !/\s$/.test(cur) && !/^\s/.test(s)) {
+        cur += " ";
+      }
+      cur += s;
+      if (it.hasEOL) {
+        var eolLine = cur.replace(/[ \t]+/g, " ").trim();
+        if (eolLine && !/^\d{1,4}$/.test(eolLine)) lines.push(eolLine);
+        cur = "";
+        lastY = null;
+        lastXEnd = null;
       } else {
-        out += ch;
+        lastY = y;
+        lastXEnd = x + w;
       }
     }
-    return out;
+    var tail = cur.replace(/[ \t]+/g, " ").trim();
+    if (tail && !/^\d{1,4}$/.test(tail)) lines.push(tail);
+    return lines;
   }
 
-  function decodePdfHex(hexStr) {
-    var clean = hexStr.replace(/\s+/g, "");
-    if (clean.length % 2 === 1) clean += "0";
-    var arr = new Uint8Array(clean.length / 2);
-    for (var i = 0; i < arr.length; i++) arr[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16) || 0;
-    if (arr.length >= 2 && arr[0] === 0xFE && arr[1] === 0xFF) {
-      return new TextDecoder("utf-16be").decode(arr.slice(2));
-    }
-    return new TextDecoder("latin1").decode(arr);
-  }
-
-  async function extractPdfText(arrayBuffer) {
-    var bytes = new Uint8Array(arrayBuffer);
-    var latin = new TextDecoder("latin1").decode(bytes);
-    var chunks = [];
-    var streamRe = /stream\r?\n/g;
-    var m;
-    var guard = 0;
-    while ((m = streamRe.exec(latin)) && guard < 120) {
-      guard++;
-      var start = m.index + m[0].length;
-      var end = latin.indexOf("endstream", start);
-      if (end < 0) break;
-      var raw = bytes.slice(start, end);
-      var headerSlice = latin.slice(Math.max(0, m.index - 220), m.index);
-      var txt = "";
-      try {
-        if (/FlateDecode/i.test(headerSlice)) {
-          // Strip trailing CRLF before inflate
-          while (raw.length && (raw[raw.length - 1] === 10 || raw[raw.length - 1] === 13)) raw = raw.slice(0, -1);
-          var inf = await inflateBytes(raw, "deflate");
-          txt = new TextDecoder("latin1").decode(inf);
-        } else {
-          txt = new TextDecoder("latin1").decode(raw);
+  async function extractPdfText(arrayBuffer, onProgress) {
+    var pdfjsLib = await loadPdfJs();
+    var dataCopy = new Uint8Array(arrayBuffer.slice ? arrayBuffer.slice(0) : arrayBuffer);
+    var loadingTask = pdfjsLib.getDocument({
+      data: dataCopy,
+      isEvalSupported: false,
+      useSystemFonts: false,
+      disableFontFace: true,
+      verbosity: 0
+    });
+    var pdf = null;
+    try {
+      pdf = await loadingTask.promise;
+      var maxPages = Math.min(pdf.numPages || 0, 120);
+      var allLines = [];
+      var charCount = 0;
+      for (var p = 1; p <= maxPages; p++) {
+        if (typeof onProgress === "function") onProgress(p, maxPages, pdf.numPages);
+        var page = await pdf.getPage(p);
+        var tc = await page.getTextContent({ normalizeWhitespace: false });
+        var pLines = rebuildPdfPageLines(tc && tc.items);
+        for (var k = 0; k < pLines.length; k++) {
+          allLines.push(pLines[k]);
+          charCount += pLines[k].length + 1;
         }
-      } catch (_e) { continue; }
-      if (!/(Tj|TJ)/.test(txt)) continue;
-      var litRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj/g;
-      var lm;
-      while ((lm = litRe.exec(txt))) {
-        var s = decodePdfLiteral(lm[1]).trim();
-        if (s.length >= 2) chunks.push(s);
+        if (typeof page.cleanup === "function") page.cleanup();
+        if (charCount > 80000) break;
       }
-      var hexRe = /<([0-9A-Fa-f\s]{4,})>\s*Tj/g;
-      var hm;
-      while ((hm = hexRe.exec(txt))) {
-        var hs = decodePdfHex(hm[1]).trim();
-        if (hs.length >= 1) chunks.push(hs);
+      var joined = allLines.join("\n").normalize("NFC").trim();
+      var quality = assessExtractedTextQuality(joined);
+      if (!quality.ok) {
+        throw new Error(quality.message);
       }
-      var arrRe = /\[([^\]]+)\]\s*TJ/g;
-      var am;
-      while ((am = arrRe.exec(txt))) {
-        var part = am[1];
-        var innerLit = /\(([^()\\]*(?:\\.[^()\\]*)*)\)/g;
-        var im;
-        var buf = "";
-        while ((im = innerLit.exec(part))) buf += decodePdfLiteral(im[1]);
-        if (buf.trim().length >= 2) chunks.push(buf.trim());
+      return quality.normalized;
+    } finally {
+      if (pdf && typeof pdf.destroy === "function") {
+        try { await pdf.destroy(); } catch (_e) {}
       }
     }
-    var joined = chunks.join(" ").replace(/\s+/g, " ").trim();
-    if (joined.length < 30) {
-      throw new Error("Không trích được đủ chữ từ PDF (có thể là PDF ảnh scan hoặc font mã hóa riêng). Hãy copy văn bản đề cương rồi dán trực tiếp, hoặc chuyển sang tệp .docx/.txt.");
-    }
-    return joined;
   }
 
   // ==================== SYLLABUS PARSER & ROADMAP GENERATOR ====================
+  function mergeOrphanHeadingLines(lines) {
+    var orphanRe = /^(?:[IVX]{1,4}\.|(?:chương|phần|chủ đề|bài|chuyên đề|mục|unit|chapter|topic|lesson|part|module)\s*(?:\d+|[IVX]{1,4})[:.)]?)$/i;
+    var merged = [];
+    for (var i = 0; i < lines.length; i++) {
+      var cur = lines[i];
+      if (orphanRe.test(cur) && i + 1 < lines.length && lines[i + 1].length <= 160 && !orphanRe.test(lines[i + 1])) {
+        merged.push((cur + " " + lines[i + 1]).replace(/\s+/g, " ").trim());
+        i++;
+      } else {
+        merged.push(cur);
+      }
+    }
+    return merged;
+  }
+
+  function chunkTopicsIntoGroups(list, groupSize) {
+    var groups = [];
+    for (var i = 0; i < list.length; i += groupSize) {
+      var slice = list.slice(i, i + groupSize);
+      var firstShort = slice[0].title.replace(/\s+/g, " ").slice(0, 32);
+      var lastShort = slice[slice.length - 1].title.replace(/\s+/g, " ").slice(0, 32);
+      groups.push({
+        title: "Nhóm " + (groups.length + 1) + " (" + firstShort + " → " + lastShort + ")",
+        subItems: slice.map(function (item) { return item.title; })
+      });
+    }
+    return groups;
+  }
+
   function parseSyllabusTopics(rawText) {
-    var lines = String(rawText || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-    var headRe = /^(?:chương|phần|chủ đề|bài|chuyên đề|câu|mục|unit|chapter|topic|lesson|part)\s*(?:\d+|[IVX]{1,4})\b|^[IVX]{1,4}\.\s+.+|^\d+[.)]\s+[A-ZÀ-Ỹ]/i;
+    var rawLines = String(rawText || "").normalize("NFC").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var lines = mergeOrphanHeadingLines(rawLines);
+    var majorHeadRe = /^(?:chương|phần|chủ đề|chuyên đề|unit|chapter|part|module)\s*(?:\d+|[IVX]{1,4})\b|^[IVX]{1,4}\.\s+\S/i;
+    var minorHeadRe = /^(?:bài|câu|mục|topic|lesson)\s*(?:\d+|[IVX]{1,4})\b|^\d+[.)]\s+[A-ZÀ-Ỹ]/i;
+
+    var majorHits = lines.filter(function (line) {
+      return line.length <= 160 && !/^[-•*]/.test(line) && majorHeadRe.test(line);
+    }).length;
+    var useMajorOnly = majorHits >= 2;
+
     var topics = [];
     var current = null;
 
     lines.forEach(function (line) {
-      var isHead = headRe.test(line) && !/^[-•*]/.test(line);
+      var isBullet = /^[-•*]/.test(line);
+      var isMajor = !isBullet && line.length <= 160 && majorHeadRe.test(line);
+      var isMinor = !isBullet && line.length <= 160 && minorHeadRe.test(line);
+      var isHead = useMajorOnly ? isMajor : (isMajor || isMinor);
       if (isHead) {
         if (current) topics.push(current);
         current = { title: line.replace(/\s+/g, " ").trim(), subItems: [] };
@@ -261,6 +442,12 @@
       topics = sents.slice(0, 12).map(function (s, i) {
         return { title: "Chủ đề " + (i + 1) + ": " + s.slice(0, 90), subItems: [] };
       });
+    }
+
+    if (topics.length > 24) {
+      var targetGroups = Math.min(16, Math.max(12, Math.ceil(topics.length / 10)));
+      var groupSize = Math.ceil(topics.length / targetGroups);
+      topics = chunkTopicsIntoGroups(topics, groupSize);
     }
 
     return topics.map(function (t, idx) {
@@ -328,16 +515,19 @@
         var newBudget = Math.max(20, minsPerDay - reviewBudget);
 
         slice.forEach(function (t, idx) {
-          var unitMin = Math.max(15, Math.round(newBudget / Math.max(1, slice.length)));
+          var unitMin = Math.max(20, Math.round(newBudget / Math.max(1, slice.length)));
+          var hasEssayPart = (format === "essay" || format === "mixed");
+          var learnMin = hasEssayPart ? Math.max(12, Math.round(unitMin * 0.65)) : unitMin;
+          var essayMin = hasEssayPart ? Math.max(8, unitMin - learnMin) : 0;
           tasks.push({
             id: "d" + d + "-n" + idx,
             tag: "learn",
             tagLabel: "Học mới",
             label: t.title + (t.subItems.length ? (" (" + t.subItems.length + " ý nhỏ)") : ""),
             tip: tier.depth,
-            minutes: unitMin
+            minutes: learnMin
           });
-          if (format === "essay" || format === "mixed") {
+          if (hasEssayPart) {
             tasks.push({
               id: "d" + d + "-e" + idx,
               tag: "tip",
@@ -346,7 +536,7 @@
                 ? "Chốt mẹo nhớ nhanh, dẫn chứng thực tiễn & bẫy mất điểm cho: "
                 : "Viết nháp dàn ý 3 phần (Mở–Thân–Kết) cho: ") + t.title,
               tip: tierKey === "5-6" ? "Chỉ cần đủ các ý lớn đúng trọng tâm." : "Gạch chân từ khóa vàng bắt buộc có khi chấm.",
-              minutes: Math.max(10, Math.round(unitMin * 0.35))
+              minutes: essayMin
             });
           }
           if (d + 1 < days) reviewQueue.push({ topicTitle: t.title, dueDayIdx: d + 1 });
@@ -711,14 +901,28 @@
       var f = fileInp.files && fileInp.files[0];
       if (!f) return;
       var name = f.name.toLowerCase();
+      var uploadRow = fileInp.closest(".sp-upload-row");
+      var statusEl = document.getElementById("sp-upload-status");
+      if (!statusEl && uploadRow) {
+        statusEl = document.createElement("div");
+        statusEl.id = "sp-upload-status";
+        uploadRow.appendChild(statusEl);
+      }
+      if (statusEl) statusEl.textContent = "⏳ Đang đọc tệp " + f.name + "...";
       try {
         var extracted = "";
-        if (name.endsWith(".docx")) extracted = await extractDocxText(await f.arrayBuffer());
-        else if (name.endsWith(".pdf")) extracted = await extractPdfText(await f.arrayBuffer());
-        else extracted = await f.text();
+        if (name.endsWith(".docx")) {
+          extracted = await extractDocxText(await f.arrayBuffer());
+        } else if (name.endsWith(".pdf")) {
+          extracted = await extractPdfText(await f.arrayBuffer(), function (p, limit, total) {
+            if (statusEl) statusEl.textContent = "⏳ Đang đọc PDF trang " + p + "/" + limit + (total > limit ? " (trên " + total + " trang)" : "") + "...";
+          });
+        } else {
+          extracted = (await f.text()).normalize("NFC");
+        }
         state.syllabusText = extracted.trim();
         if (!state.subject) state.subject = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
-        state.msg = { type: "ok", text: "✓ Đã đọc thành công tệp " + f.name + " (" + state.syllabusText.length + " ký tự)." };
+        state.msg = { type: "ok", text: "✓ Đã đọc thành công tệp " + f.name + " (" + state.syllabusText.length.toLocaleString("vi-VN") + " ký tự)." };
       } catch (err) {
         state.msg = { type: "warn", text: err && err.message ? err.message : "Không đọc được tệp." };
       }

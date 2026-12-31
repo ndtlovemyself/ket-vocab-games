@@ -535,6 +535,14 @@ html[data-lms-editorial="1"]:not([data-theme="dark"]) .btn.active {
   color: #FFFFFF;
   box-shadow: 0 0 0 2px rgba(39, 196, 181, 0.35);
 }
+html[data-lms-editorial="1"][data-theme="dark"] .lt-btn.active,
+html[data-lms-editorial="1"][data-theme="dark"] .sp-btn.active,
+html[data-lms-editorial="1"][data-theme="dark"] .btn.active {
+  background: linear-gradient(180deg, #27C4B5, #149A8E);
+  border-color: #4CC8BB;
+  color: #052623;
+  box-shadow: 0 0 0 2px rgba(76, 200, 187, 0.32);
+}
 html[data-lms-editorial="1"]:not([data-theme="dark"]) .lv-tab {
   background: var(--surface);
   border-color: var(--line);
