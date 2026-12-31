@@ -27,15 +27,15 @@
   });
 
   window.LMS_SECURITY_MANIFEST = Object.freeze({
-    version: "2026.12.31-r1",
-    updatedDate: "2026-12-31",
-    shieldToken: "d999d1a4",
+    version: "2027.01.01-r1",
+    updatedDate: "2027-01-01",
+    shieldToken: "6ebc8029",
     autoUpgradeDaily: true,
     policy: policy,
-    protectedPages: Object.freeze(["ielts-listening","listening-tests","personal-hub","quiz-co-so-van-hoa","quiz-ctdl-gt","quiz-dia-ly-du-lich","quiz-kiem-toan","quiz-kinh-te-du-lich","quiz-quan-tri-hoc","quiz-tam-ly-giao-tiep","quiz-tam-ly-hoc-dai-cuong","quiz-triet-hoc","speaking-ta-12","speaking-ta-34","toeic-300"]),
+    protectedPages: Object.freeze(["ielts-listening","listening-tests","personal-hub","quiz-co-so-van-hoa","quiz-ctdl-gt","quiz-dia-ly-du-lich","quiz-kiem-toan","quiz-kinh-te-du-lich","quiz-quan-tri-hoc","quiz-tam-ly-giao-tiep","quiz-tam-ly-hoc-dai-cuong","quiz-triet-hoc","speaking-ta-12","speaking-ta-34","study-planner","toeic-300"]),
     auditSummary: Object.freeze({
       htmlChecked: 23,
-      protectedCount: 15,
+      protectedCount: 16,
       cspStrict: true,
       inlineScripts: 0
     })
