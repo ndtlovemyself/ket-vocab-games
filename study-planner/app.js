@@ -10,7 +10,73 @@
   if (!root) return;
 
   var STORAGE_KEY = "lms_study_planners_v1";
+  var FREE_USED_KEY = "lms_sp_free_used_v1";
   var DRAFT_KEY = "lms_personal_req_draft_v1";
+  var IDB_NAME = "lms_personal_draft_files_v1";
+  var IDB_STORE = "files";
+  var MAX_FILES_FREE = 2;
+  var MAX_FILES_VIP = 10;
+  var MAX_HANDOFF_BYTES = 12 * 1024 * 1024;
+
+  var pw = (window.LMSCoursePaywall && typeof window.LMSCoursePaywall.create === "function")
+    ? window.LMSCoursePaywall.create({
+        productKey: "study_planner",
+        entitlementFlag: "studyPlanner",
+        refScope: "study_planner",
+        txPrefix: "LOTRINH",
+        priceVnd: 50000,
+        title: "Tự Tạo Lộ Trình Đề Cương",
+        productLabel: "Tự Tạo Lộ Trình Đề Cương (50k)",
+        priceReasonHtml: "Mở khóa <strong>Tự Tạo Lộ Trình Đề Cương</strong> trọn đời: nạp <strong>nhiều tệp cùng lúc</strong> (tối đa 10 tệp PDF/DOCX/TXT) và tạo lộ trình không giới hạn số lần."
+      })
+    : {
+        getPrice: function () { return 50000; },
+        formatVnd: function (n) { return Math.round(Number(n) || 50000).toLocaleString("vi-VN") + "đ"; },
+        isUnlocked: function () { return false; },
+        onChange: function () {},
+        openUpgradeModal: function () {},
+        refresh: function () { return Promise.resolve(); }
+      };
+
+  function getPriceStr() {
+    return pw.formatVnd(pw.getPrice ? pw.getPrice() : 50000);
+  }
+  function isUnlocked() { return Boolean(pw.isUnlocked && pw.isUnlocked()); }
+  function getMaxFiles() { return isUnlocked() ? MAX_FILES_VIP : MAX_FILES_FREE; }
+  function readLocalFreeUsed() {
+    try { return Math.max(0, parseInt(localStorage.getItem(FREE_USED_KEY) || "0", 10) || 0); } catch (_e) { return 0; }
+  }
+  function formatFileSize(bytes) {
+    var b = Number(bytes) || 0;
+    if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
+    return Math.max(1, Math.round(b / 1024)) + " KB";
+  }
+  function saveDraftFilesToIdb(rawFiles) {
+    return new Promise(function (resolve) {
+      if (typeof indexedDB === "undefined" || !Array.isArray(rawFiles) || !rawFiles.length) {
+        resolve(false);
+        return;
+      }
+      try {
+        var req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () {
+          try {
+            var db = req.result;
+            var tx = db.transaction(IDB_STORE, "readwrite");
+            var st = tx.objectStore(IDB_STORE);
+            st.put(rawFiles, "handoff");
+            tx.oncomplete = function () { try { db.close(); } catch (_e) {} resolve(true); };
+            tx.onerror = function () { try { db.close(); } catch (_e) {} resolve(false); };
+          } catch (_e) { resolve(false); }
+        };
+        req.onerror = function () { resolve(false); };
+      } catch (_e) { resolve(false); }
+    });
+  }
 
   var SAMPLES = {
     csvh: {
@@ -403,7 +469,9 @@
   }
 
   function parseSyllabusTopics(rawText) {
-    var rawLines = String(rawText || "").normalize("NFC").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var rawLines = String(rawText || "").normalize("NFC").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) {
+      return Boolean(l) && !/^===\s*Tệp\s+\d+:/i.test(l);
+    });
     var lines = mergeOrphanHeadingLines(rawLines);
     var majorHeadRe = /^(?:chương|phần|chủ đề|chuyên đề|unit|chapter|part|module)\s*(?:\d+|[IVX]{1,4})\b|^[IVX]{1,4}\.\s+\S/i;
     var minorHeadRe = /^(?:bài|câu|mục|topic|lesson)\s*(?:\d+|[IVX]{1,4})\b|^\d+[.)]\s+[A-ZÀ-Ỹ]/i;
@@ -675,9 +743,62 @@
     startDate: todayIso(),
     msg: null,
     saved: loadSaved(),
-    activeId: null
+    activeId: null,
+    attachedFiles: [], // [{ name, size, text, file }]
+    cloudFreeUsed: 0
   };
   if (state.saved.length) state.activeId = state.saved[0].id;
+
+  function getFreeUsed() {
+    return Math.max(readLocalFreeUsed(), state.cloudFreeUsed, state.saved.length > 0 ? 1 : 0);
+  }
+
+  function markFreeUsed() {
+    try { localStorage.setItem(FREE_USED_KEY, "1"); } catch (_e) {}
+    state.cloudFreeUsed = Math.max(state.cloudFreeUsed, 1);
+    var api = window.KETAuth;
+    if (api && api.configured && api.getUser && api.getUser() && api._fb && api._fb.db) {
+      var u = api.getUser();
+      api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "users", u.uid), { plannerFreeUsed: 1 }, { merge: true }).catch(function () {});
+    }
+  }
+
+  function loadCloudFreeUsed() {
+    var api = window.KETAuth;
+    if (!api || !api.configured || !api.getUser || !api.getUser() || !api._fb || !api._fb.db) return;
+    var u = api.getUser();
+    api._fb.fsMod.getDoc(api._fb.fsMod.doc(api._fb.db, "users", u.uid)).then(function (snap) {
+      if (snap && snap.exists && snap.exists()) {
+        var d = snap.data() || {};
+        if (Number(d.plannerFreeUsed) > 0) {
+          state.cloudFreeUsed = Number(d.plannerFreeUsed);
+          render();
+        }
+      }
+    }).catch(function () {});
+  }
+
+  function rebuildTextFromFiles() {
+    if (!state.attachedFiles.length) return;
+    if (state.attachedFiles.length === 1) {
+      state.syllabusText = state.attachedFiles[0].text;
+      return;
+    }
+    state.syllabusText = state.attachedFiles.map(function (it, idx) {
+      return "=== Tệp " + (idx + 1) + ": " + it.name + " ===\n" + it.text;
+    }).join("\n\n");
+  }
+
+  function renderPlanBanner() {
+    var priceTxt = getPriceStr();
+    if (isUnlocked()) {
+      return '<div class="sp-plan-banner vip sp-no-print"><span>✅ <strong>Đã mở khóa VIP Tự Tạo Lộ Trình:</strong> nạp nhiều tệp cùng lúc (tối đa ' + MAX_FILES_VIP + ' tệp PDF/DOCX/TXT) và tạo lộ trình không giới hạn.</span></div>';
+    }
+    if (getFreeUsed() >= 1) {
+      return '<div class="sp-plan-banner locked sp-no-print"><span>🔒 <strong>Đã hết 1 lượt tạo miễn phí.</strong> Mở khóa trọn đời <strong>' + esc(priceTxt) + '</strong> (Ví MoMo) để nạp nhiều tệp (tối đa ' + MAX_FILES_VIP + ' tệp) và tạo lộ trình không giới hạn.</span><button type="button" class="sp-btn sm amber" data-sp-open-pw="1">🔓 Mở khóa ' + esc(priceTxt) + '</button></div>';
+    }
+    return '<div class="sp-plan-banner free sp-no-print"><span>🎁 <strong>Dùng thử miễn phí lần đầu (1 lượt · tối đa ' + MAX_FILES_FREE + ' tệp).</strong> Từ lần tạo thứ 2 hoặc nạp trên ' + MAX_FILES_FREE + ' tệp cần mở khóa <strong>' + esc(priceTxt) + '</strong>.</span><button type="button" class="sp-btn sm amber" data-sp-open-pw="1">🔓 Mở khóa ' + esc(priceTxt) + '</button></div>';
+  }
 
   function activePlan() {
     return state.saved.find(function (p) { return p.id === state.activeId; }) || null;
@@ -784,23 +905,29 @@
         '</div>' +
       '</header>' +
       '<section class="sp-hero sp-no-print">' +
-        '<span class="sp-kicker">Spaced Repetition · Không cần tải CDN ngoài</span>' +
+        '<span class="sp-kicker">Spaced Repetition · Nhiều tệp · Không cần tải CDN ngoài</span>' +
         '<h1>Nạp đề cương → Có ngay lộ trình học theo ngày &amp; mục tiêu điểm</h1>' +
-        '<p>Dán văn bản hoặc tải tệp <strong>.txt / .md / .csv / .docx / .pdf</strong>, chọn số ngày còn lại và mục tiêu điểm (<strong>5–6đ, 7–8đ, 9–10đ</strong>). Lộ trình tự phân bổ thời gian, chèn lịch ôn lặp D+1 / D+3 / D+7 và thi thử ngày cuối.</p>' +
+        '<p>Dán văn bản hoặc tải <strong>nhiều tệp .txt / .md / .csv / .docx / .pdf</strong> (Free lần đầu tối đa 2 tệp · VIP 50k không giới hạn), chọn số ngày còn lại và mục tiêu điểm (<strong>5–6đ, 7–8đ, 9–10đ</strong>).</p>' +
       '</section>' +
+      renderPlanBanner() +
       '<section class="sp-card sp-no-print">' +
         '<div class="sp-grid">' +
           '<div class="sp-field"><label for="sp-subject">Tên môn học</label><input id="sp-subject" class="sp-input" value="' + esc(state.subject) + '" placeholder="VD: Cơ sở văn hóa Việt Nam / Kinh tế vi mô" /></div>' +
           '<div class="sp-field"><label for="sp-start">Ngày bắt đầu học</label><input id="sp-start" type="date" class="sp-input" value="' + esc(state.startDate) + '" /></div>' +
           '<div class="sp-field full">' +
-            '<label for="sp-file">Tải tệp đề cương (xử lý trực tiếp trên máy bạn, bảo mật tuyệt đối)</label>' +
+            '<label for="sp-file">Tải tệp đề cương (tối đa ' + getMaxFiles() + ' tệp · đang có ' + state.attachedFiles.length + '/' + getMaxFiles() + ')</label>' +
             '<div class="sp-upload-row">' +
-              '<input id="sp-file" type="file" accept=".txt,.md,.csv,.docx,.pdf" />' +
+              '<input id="sp-file" type="file" multiple accept=".txt,.md,.csv,.docx,.pdf" />' +
               '<span style="font-size:.78rem;color:var(--sp-muted);">Hoặc thử đề cương mẫu:</span>' +
               '<button type="button" class="sp-btn sm" data-sp-sample="csvh">CSVHVN</button>' +
               '<button type="button" class="sp-btn sm" data-sp-sample="triet">Triết học</button>' +
               '<button type="button" class="sp-btn sm" data-sp-sample="tlhdc">Tâm lý học</button>' +
             '</div>' +
+            (state.attachedFiles.length
+              ? '<div class="sp-file-list">' + state.attachedFiles.map(function (it, idx) {
+                  return '<span class="sp-file-chip"><span class="sp-file-chip-name" title="' + esc(it.name) + '">📄 ' + esc(it.name) + '</span><span>(' + esc(formatFileSize(it.size)) + ')</span><button type="button" class="sp-file-rm" data-sp-rm-file="' + idx + '" aria-label="Gỡ tệp ' + esc(it.name) + '">✕</button></span>';
+                }).join("") + '</div>'
+              : '') +
           '</div>' +
           '<div class="sp-field full">' +
             '<label for="sp-text">Nội dung đề cương / danh sách chương</label>' +
@@ -898,9 +1025,39 @@
 
     var fileInp = document.getElementById("sp-file");
     if (fileInp) fileInp.addEventListener("change", async function () {
-      var f = fileInp.files && fileInp.files[0];
-      if (!f) return;
-      var name = f.name.toLowerCase();
+      var rawList = Array.from(fileInp.files || []);
+      if (!rawList.length) return;
+      if (!isUnlocked() && getFreeUsed() >= 1) {
+        state.msg = { type: "warn", text: "🔒 Bạn đã dùng hết 1 lượt tạo lộ trình miễn phí. Mở khóa " + getPriceStr() + " để nạp thêm tệp và tạo lộ trình mới." };
+        render();
+        if (pw.openUpgradeModal) pw.openUpgradeModal();
+        return;
+      }
+      var maxFiles = getMaxFiles();
+      var remainingSlots = Math.max(0, maxFiles - state.attachedFiles.length);
+      var hitFreeCap = false;
+      var toProcess = [];
+      for (var i = 0; i < rawList.length; i++) {
+        var cand = rawList[i];
+        var dup = state.attachedFiles.some(function (ex) { return ex.name === cand.name && ex.size === cand.size; });
+        if (dup) continue;
+        if (toProcess.length >= remainingSlots) {
+          hitFreeCap = true;
+          break;
+        }
+        toProcess.push(cand);
+      }
+      if (!toProcess.length) {
+        if (hitFreeCap && !isUnlocked()) {
+          state.msg = { type: "warn", text: "🎁 Bản dùng thử miễn phí lần đầu chỉ hỗ trợ tối đa " + MAX_FILES_FREE + " tệp. Mở khóa " + getPriceStr() + " để nạp nhiều tệp cùng lúc!" };
+          render();
+          if (pw.openUpgradeModal) pw.openUpgradeModal();
+        } else {
+          state.msg = { type: "info", text: hitFreeCap ? ("Đã đạt giới hạn tối đa " + maxFiles + " tệp/lần.") : "Tệp này đã có trong danh sách." };
+          render();
+        }
+        return;
+      }
       var uploadRow = fileInp.closest(".sp-upload-row");
       var statusEl = document.getElementById("sp-upload-status");
       if (!statusEl && uploadRow) {
@@ -908,29 +1065,84 @@
         statusEl.id = "sp-upload-status";
         uploadRow.appendChild(statusEl);
       }
-      if (statusEl) statusEl.textContent = "⏳ Đang đọc tệp " + f.name + "...";
-      try {
-        var extracted = "";
-        if (name.endsWith(".docx")) {
-          extracted = await extractDocxText(await f.arrayBuffer());
-        } else if (name.endsWith(".pdf")) {
-          extracted = await extractPdfText(await f.arrayBuffer(), function (p, limit, total) {
-            if (statusEl) statusEl.textContent = "⏳ Đang đọc PDF trang " + p + "/" + limit + (total > limit ? " (trên " + total + " trang)" : "") + "...";
-          });
-        } else {
-          extracted = (await f.text()).normalize("NFC");
+      var okNames = [];
+      var errors = [];
+      for (var k = 0; k < toProcess.length; k++) {
+        var f = toProcess[k];
+        var name = f.name.toLowerCase();
+        if (statusEl) statusEl.textContent = "⏳ (" + (k + 1) + "/" + toProcess.length + ") Đang đọc " + f.name + "...";
+        try {
+          var extracted = "";
+          if (name.endsWith(".docx")) {
+            extracted = await extractDocxText(await f.arrayBuffer());
+          } else if (name.endsWith(".pdf")) {
+            extracted = await extractPdfText(await f.arrayBuffer(), function (p, limit, total) {
+              if (statusEl) statusEl.textContent = "⏳ (" + (k + 1) + "/" + toProcess.length + ") Đang đọc PDF " + f.name + " trang " + p + "/" + limit + (total > limit ? " (trên " + total + " trang)" : "") + "...";
+            });
+          } else {
+            extracted = (await f.text()).normalize("NFC");
+          }
+          var cleanTxt = extracted.trim();
+          if (cleanTxt) {
+            state.attachedFiles.push({ name: f.name, size: f.size, text: cleanTxt, file: f });
+            okNames.push(f.name);
+          }
+        } catch (err) {
+          errors.push(f.name + ": " + (err && err.message ? err.message : "Không đọc được tệp."));
         }
-        state.syllabusText = extracted.trim();
-        if (!state.subject) state.subject = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
-        state.msg = { type: "ok", text: "✓ Đã đọc thành công tệp " + f.name + " (" + state.syllabusText.length.toLocaleString("vi-VN") + " ký tự)." };
-      } catch (err) {
-        state.msg = { type: "warn", text: err && err.message ? err.message : "Không đọc được tệp." };
+      }
+      if (okNames.length) {
+        rebuildTextFromFiles();
+        if (!state.subject) state.subject = okNames[0].replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+      }
+      if (hitFreeCap && !isUnlocked()) {
+        state.msg = {
+          type: "warn",
+          text: "🎁 Bản dùng thử miễn phí lần đầu chỉ hỗ trợ tối đa " + MAX_FILES_FREE + " tệp. Đã nạp " + state.attachedFiles.length + " tệp đầu" + (okNames.length ? (" (" + okNames.join(", ") + ")") : "") + " — mở khóa " + getPriceStr() + " để nạp nhiều tệp cùng lúc!"
+        };
+      } else if (errors.length && !okNames.length) {
+        state.msg = { type: "warn", text: errors[0] };
+      } else if (errors.length) {
+        state.msg = { type: "warn", text: "✓ Đã đọc " + okNames.length + " tệp (" + okNames.join(", ") + "). Lỗi: " + errors[0] };
+      } else {
+        state.msg = { type: "ok", text: "✓ Đã nạp " + okNames.length + " tệp (" + state.attachedFiles.length + "/" + maxFiles + " tệp · " + state.syllabusText.length.toLocaleString("vi-VN") + " ký tự)." };
       }
       render();
     });
 
+    root.querySelectorAll("[data-sp-rm-file]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var idx = Number(b.getAttribute("data-sp-rm-file"));
+        if (!isNaN(idx) && idx >= 0 && idx < state.attachedFiles.length) {
+          state.attachedFiles.splice(idx, 1);
+          if (state.attachedFiles.length) rebuildTextFromFiles();
+          else state.syllabusText = "";
+          state.msg = { type: "info", text: "Đã gỡ tệp. Hiện còn " + state.attachedFiles.length + "/" + getMaxFiles() + " tệp." };
+          render();
+        }
+      });
+    });
+
+    root.querySelectorAll("[data-sp-open-pw]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (pw.openUpgradeModal) pw.openUpgradeModal();
+      });
+    });
+
     var genBtn = document.getElementById("sp-btn-generate");
     if (genBtn) genBtn.addEventListener("click", function () {
+      if (!isUnlocked() && getFreeUsed() >= 1) {
+        state.msg = { type: "warn", text: "🔒 Bạn đã dùng hết 1 lượt tạo lộ trình miễn phí. Mở khóa " + getPriceStr() + " để tiếp tục tạo lộ trình không giới hạn." };
+        render();
+        if (pw.openUpgradeModal) pw.openUpgradeModal();
+        return;
+      }
+      if (!isUnlocked() && state.attachedFiles.length > MAX_FILES_FREE) {
+        state.msg = { type: "warn", text: "🎁 Bản dùng thử miễn phí lần đầu tối đa " + MAX_FILES_FREE + " tệp. Mở khóa " + getPriceStr() + " để nạp nhiều tệp!" };
+        render();
+        if (pw.openUpgradeModal) pw.openUpgradeModal();
+        return;
+      }
       if (!state.syllabusText.trim()) {
         state.msg = { type: "warn", text: "Hãy dán đề cương, tải tệp hoặc chọn 1 đề cương mẫu trước khi tạo lộ trình." };
         render();
@@ -950,7 +1162,13 @@
       state.saved = state.saved.slice(0, 12);
       state.activeId = plan.id;
       saveAll(state.saved);
-      state.msg = { type: "ok", text: "✓ Đã tạo lộ trình " + plan.days + " ngày (" + plan.coveredCount + "/" + plan.topicCount + " chủ đề) cho mục tiêu " + plan.targetLabel + "!" };
+      var wasFree = !isUnlocked();
+      if (wasFree) markFreeUsed();
+      state.msg = {
+        type: "ok",
+        text: "✓ Đã tạo lộ trình " + plan.days + " ngày (" + plan.coveredCount + "/" + plan.topicCount + " chủ đề) cho mục tiêu " + plan.targetLabel + "!" +
+          (wasFree ? (" (Đã sử dụng 1 lượt miễn phí đầu — từ lần sau mở khóa " + getPriceStr() + " dùng không giới hạn)") : "")
+      };
       render();
       var el = document.getElementById("sp-active-plan");
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -994,7 +1212,7 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
     var sendBtn = document.getElementById("sp-btn-send-personal");
-    if (sendBtn) sendBtn.addEventListener("click", function () {
+    if (sendBtn) sendBtn.addEventListener("click", async function () {
       var p = activePlan();
       if (!p) return;
       try {
@@ -1005,15 +1223,36 @@
           syllabusText: p.syllabusText
         }));
       } catch (_e) {}
+      var rawFiles = [];
+      var totalBytes = 0;
+      for (var i = 0; i < state.attachedFiles.length; i++) {
+        var f = state.attachedFiles[i].file;
+        if (f && totalBytes + (f.size || 0) <= MAX_HANDOFF_BYTES) {
+          totalBytes += f.size || 0;
+          rawFiles.push(f);
+        }
+      }
+      if (rawFiles.length) {
+        await saveDraftFilesToIdb(rawFiles);
+      }
       window.location.href = "../personal-hub/?tab=request&fromPlanner=1";
     });
   }
+
+  pw.onChange(render);
+  document.addEventListener("ket-auth-user", function () {
+    loadCloudFreeUsed();
+  });
+  loadCloudFreeUsed();
 
   window.LMSStudyPlanner = {
     extractDocxText: extractDocxText,
     extractPdfText: extractPdfText,
     parseSyllabusTopics: parseSyllabusTopics,
-    generateRoadmap: generateRoadmap
+    generateRoadmap: generateRoadmap,
+    paywall: pw,
+    getFreeUsed: getFreeUsed,
+    getMaxFiles: getMaxFiles
   };
 
   render();

@@ -13,7 +13,85 @@
 
   var ZALO_GROUP = "https://zalo.me/g/nk7upmyfxtf8oxzushj1";
   var DRAFT_KEY = "lms_personal_req_draft_v1";
+  var FREE_USED_KEY = "lms_ph_req_free_used_v1";
+  var IDB_NAME = "lms_personal_draft_files_v1";
+  var IDB_STORE = "files";
+  var MAX_FILES_FREE = 2;
+  var MAX_FILES_VIP = 8;
+  var MAX_FILE_BYTES = 8 * 1024 * 1024;
+  var MAX_TOTAL_BYTES = 12 * 1024 * 1024;
+  var ALLOWED_EXT_RE = /\.(pdf|doc|docx|ppt|pptx|xls|xlsx|txt|md|csv|png|jpg|jpeg|webp)$/i;
   var LETTERS = ["A", "B", "C", "D"];
+
+  var pw = (window.LMSCoursePaywall && typeof window.LMSCoursePaywall.create === "function")
+    ? window.LMSCoursePaywall.create({
+        productKey: "personal_hub",
+        entitlementFlag: "personalHub",
+        refScope: "personal_hub",
+        txPrefix: "BAICANHAN",
+        priceVnd: 50000,
+        title: "Đặt Làm Tài Liệu & Bài Cá Nhân Hóa",
+        productLabel: "Đặt Làm Bài Cá Nhân Hóa (50k)",
+        priceReasonHtml: "Mở khóa <strong>Đặt Làm Tài Liệu &amp; Bài Cá Nhân Hóa</strong> trọn đời: đính kèm <strong>nhiều tệp gửi thẳng về Gmail Admin</strong> (tối đa 8 tệp/lần) và gửi yêu cầu không giới hạn."
+      })
+    : {
+        getPrice: function () { return 50000; },
+        formatVnd: function (n) { return Math.round(Number(n) || 50000).toLocaleString("vi-VN") + "đ"; },
+        isUnlocked: function () { return false; },
+        onChange: function () {},
+        openUpgradeModal: function () {},
+        refresh: function () { return Promise.resolve(); }
+      };
+
+  function getPriceStr() { return pw.formatVnd(pw.getPrice ? pw.getPrice() : 50000); }
+  function formatFileSize(bytes) {
+    var b = Number(bytes) || 0;
+    if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
+    return Math.max(1, Math.round(b / 1024)) + " KB";
+  }
+  function readLocalFreeUsed() {
+    try { return Math.max(0, parseInt(localStorage.getItem(FREE_USED_KEY) || "0", 10) || 0); } catch (_e) { return 0; }
+  }
+  function fileToBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var res = String(fr.result || "");
+        var comma = res.indexOf(",");
+        resolve(comma >= 0 ? res.slice(comma + 1) : res);
+      };
+      fr.onerror = function () { reject(new Error("Không đọc được tệp " + file.name)); };
+      fr.readAsDataURL(file);
+    });
+  }
+  function popDraftFilesFromIdb() {
+    return new Promise(function (resolve) {
+      if (typeof indexedDB === "undefined") { resolve([]); return; }
+      try {
+        var req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () {
+          try {
+            var db = req.result;
+            var tx = db.transaction(IDB_STORE, "readwrite");
+            var st = tx.objectStore(IDB_STORE);
+            var getReq = st.get("handoff");
+            getReq.onsuccess = function () {
+              var out = Array.isArray(getReq.result) ? getReq.result : [];
+              try { st.delete("handoff"); } catch (_e) {}
+              try { db.close(); } catch (_e) {}
+              resolve(out);
+            };
+            getReq.onerror = function () { try { db.close(); } catch (_e) {} resolve([]); };
+          } catch (_e) { resolve([]); }
+        };
+        req.onerror = function () { resolve([]); };
+      } catch (_e) { resolve([]); }
+    });
+  }
 
   var params = new URLSearchParams(window.location.search || "");
   var targetPackId = (params.get("id") || "").trim();
@@ -101,8 +179,47 @@
     mcqIdx: 0,
     mcqAnswers: {},
     mcqRevealed: {},
-    reqMsg: null
+    reqMsg: null,
+    attachedFiles: [], // raw File objects
+    reqDraft: null,    // { subject, targetScore, examDate, format, syllabusText, note }
+    cloudFreeUsed: 0
   };
+
+  function isRequestUnlocked() {
+    return Boolean((pw.isUnlocked && pw.isUnlocked()) || (state.isDemo && state.isAdmin));
+  }
+  function getMaxFiles() {
+    return isRequestUnlocked() ? MAX_FILES_VIP : MAX_FILES_FREE;
+  }
+  function getRequestFreeUsed() {
+    if (state.isDemo && demoRole === "fresh") return state.requests.length;
+    return Math.max(state.requests.length, state.cloudFreeUsed, readLocalFreeUsed());
+  }
+  function totalAttachedBytes() {
+    return state.attachedFiles.reduce(function (s, f) { return s + (Number(f && f.size) || 0); }, 0);
+  }
+  function markReqFreeUsed() {
+    if (state.isDemo) return;
+    try { localStorage.setItem(FREE_USED_KEY, "1"); } catch (_e) {}
+    state.cloudFreeUsed = Math.max(state.cloudFreeUsed, 1);
+    var api = window.KETAuth;
+    if (api && api.configured && api.getUser && api.getUser() && api._fb && api._fb.db) {
+      var u = api.getUser();
+      api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "users", u.uid), { personalReqFreeUsed: 1 }, { merge: true }).catch(function () {});
+    }
+  }
+  function captureReqDraftFromDom() {
+    var s = document.getElementById("ph-req-subject");
+    if (!s) return;
+    state.reqDraft = {
+      subject: s.value,
+      targetScore: (document.getElementById("ph-req-target") || {}).value || "7-8",
+      examDate: (document.getElementById("ph-req-date") || {}).value || "",
+      format: (document.getElementById("ph-req-format") || {}).value || "Hỗn hợp (TN + Tự luận)",
+      syllabusText: (document.getElementById("ph-req-syllabus") || {}).value || "",
+      note: (document.getElementById("ph-req-note") || {}).value || ""
+    };
+  }
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -159,6 +276,9 @@
       } else if (demoRole === "admin") {
         state.user = { uid: "demo-uid-admin", email: "nguyenducthinh1128@gmail.com", displayName: "Admin (Demo)" };
         state.isAdmin = true;
+      } else if (demoRole === "fresh") {
+        state.user = { uid: "demo-uid-fresh", email: "tanbinh@gmail.com", displayName: "Tân binh (Demo)" };
+        state.isAdmin = false;
       } else {
         state.user = { uid: "demo-uid-owner", email: "minhanh@gmail.com", displayName: "Minh Anh (Demo)" };
         state.isAdmin = false;
@@ -211,6 +331,7 @@
             : "Không tìm thấy bài ôn này hoặc tài khoản của bạn không có quyền mở.";
         }
       }
+      if (params.get("fromPlanner") === "1") await restoreHandoffFiles();
       state.loading = false;
       render();
       return;
@@ -228,7 +349,10 @@
     var emailLower = String(state.user.email || "").trim().toLowerCase();
 
     if (targetPackId) {
-      await syncNotifyConfig(db, fs);
+      await Promise.all([
+        syncNotifyConfig(db, fs),
+        pw.refresh ? pw.refresh().catch(function () {}) : Promise.resolve()
+      ]);
       try {
         var ds = await fs.getDoc(fs.doc(db, "personal_packs", targetPackId));
         if (!ds.exists()) {
@@ -269,10 +393,18 @@
       var res = await Promise.all([
         fs.getDocs(pQuery).catch(function () { return { docs: [] }; }),
         fs.getDocs(rQuery).catch(function () { return { docs: [] }; }),
-        syncNotifyConfig(db, fs)
+        syncNotifyConfig(db, fs),
+        pw.refresh ? pw.refresh().catch(function () {}) : Promise.resolve(),
+        fs.getDoc(fs.doc(db, "users", state.user.uid)).catch(function () { return null; })
       ]);
       state.packs = res[0].docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
       state.requests = res[1].docs.map(function (d) { return Object.assign({ id: d.id }, d.data() || {}); });
+      var uSnap = res[4];
+      if (uSnap && uSnap.exists && uSnap.exists()) {
+        var ud = uSnap.data() || {};
+        if (Number(ud.personalReqFreeUsed) > 0) state.cloudFreeUsed = Number(ud.personalReqFreeUsed);
+      }
+      if (params.get("fromPlanner") === "1") await restoreHandoffFiles();
     } catch (_e) {
       state.packs = [];
       state.requests = [];
@@ -376,8 +508,38 @@
     '</section>';
   }
 
+  async function restoreHandoffFiles() {
+    var carried = await popDraftFilesFromIdb();
+    if (!carried.length) return;
+    var maxF = getMaxFiles();
+    var added = 0;
+    for (var i = 0; i < carried.length && state.attachedFiles.length < maxF; i++) {
+      var f = carried[i];
+      if (!f || !ALLOWED_EXT_RE.test(f.name || "")) continue;
+      if (f.size > MAX_FILE_BYTES || totalAttachedBytes() + (f.size || 0) > MAX_TOTAL_BYTES) continue;
+      state.attachedFiles.push(f);
+      added++;
+    }
+    if (added > 0) {
+      state.reqMsg = { type: "info", text: "📎 Đã chuyển sẵn " + added + " tệp từ công cụ Tạo Lộ Trình. Kiểm tra rồi bấm Gửi!" };
+    }
+  }
+
+  function renderRequestPlanBanner() {
+    var priceTxt = getPriceStr();
+    if (isRequestUnlocked()) {
+      return '<div class="ph-plan-banner vip"><span>✅ <strong>Đã mở khóa VIP Đặt Bài Cá Nhân:</strong> đính kèm tối đa ' + MAX_FILES_VIP + ' tệp (tổng ≤ 12 MB) gửi thẳng về Gmail Admin và không giới hạn số lần đặt.</span></div>';
+    }
+    if (getRequestFreeUsed() >= 1) {
+      return '<div class="ph-plan-banner locked"><span>🔒 <strong>Đã hết 1 lượt đặt miễn phí.</strong> Mở khóa trọn đời <strong>' + esc(priceTxt) + '</strong> (Ví MoMo) để đặt không giới hạn &amp; đính kèm tới ' + MAX_FILES_VIP + ' tệp gửi thẳng Gmail Admin.</span><button type="button" class="ph-btn sm amber" data-ph-open-pw="1">🔓 Mở khóa ' + esc(priceTxt) + '</button></div>';
+    }
+    return '<div class="ph-plan-banner free"><span>🎁 <strong>Dùng thử miễn phí lần đầu (1 lượt · tối đa ' + MAX_FILES_FREE + ' tệp).</strong> Từ lần đặt thứ 2 hoặc gửi trên ' + MAX_FILES_FREE + ' tệp cần mở khóa <strong>' + esc(priceTxt) + '</strong>.</span><button type="button" class="ph-btn sm amber" data-ph-open-pw="1">🔓 Mở khóa ' + esc(priceTxt) + '</button></div>';
+  }
+
   function renderRequestTab() {
-    var draft = getDraft() || {};
+    var draft = state.reqDraft || getDraft() || {};
+    var maxFiles = getMaxFiles();
+    var totalMb = (totalAttachedBytes() / (1024 * 1024)).toFixed(2);
     var statusMap = {
       pending: { lbl: "⏳ Chờ duyệt", cls: "amber" },
       doing: { lbl: "✍️ Đang soạn", cls: "" },
@@ -390,15 +552,16 @@
         : "";
       return '<div class="ph-req-row">' +
         '<div><strong>' + esc(r.subject || "Học phần") + '</strong> <span class="ph-pill ' + stMeta.cls + '">' + stMeta.lbl + '</span>' +
-          '<div style="font-size:.78rem;color:var(--ph-muted);">Mục tiêu: ' + esc(r.targetScore || "7-8") + 'đ · Hình thức: ' + esc(r.format || "Hỗn hợp") + (r.examDate ? (" · Ngày thi: " + esc(r.examDate)) : "") + '</div></div>' +
+          '<div style="font-size:.78rem;color:var(--ph-muted);">Mục tiêu: ' + esc(r.targetScore || "7-8") + 'đ · Hình thức: ' + esc(r.format || "Hỗn hợp") + (r.examDate ? (" · Ngày thi: " + esc(r.examDate)) : "") + (r.attachedFileNames ? (" · 📎 " + esc(r.attachedFileNames)) : "") + '</div></div>' +
         (openHref ? '<a class="ph-btn sm primary" href="' + openHref + '">▶ Mở bài ôn</a>' : '') +
       '</div>';
     }).join("");
 
     return '<section class="ph-card">' +
       '<h2 style="margin:0 0 6px;font-size:1.15rem;">📩 Gửi yêu cầu làm Bài Ôn Cá Nhân Hóa</h2>' +
-      '<p style="margin:0 0 14px;font-size:.86rem;color:var(--ph-muted);">Sau khi Admin hoàn tất biên soạn, bài sẽ được khóa độc quyền cho Gmail <strong>' + esc(state.user.email) + '</strong>.</p>' +
-      (draft.subject ? '<div class="ph-msg info" style="margin:0 0 12px;">✨ Đã tự động điền đề cương từ công cụ Tạo Lộ Trình! Bạn kiểm tra lại rồi bấm Gửi.</div>' : '') +
+      '<p style="margin:0 0 12px;font-size:.86rem;color:var(--ph-muted);">Tệp gốc và đề cương được gửi <strong>trực tiếp về Gmail Admin</strong> (không gửi CTV). Sau khi soạn xong, bài sẽ khóa độc quyền cho Gmail <strong>' + esc(state.user.email) + '</strong>.</p>' +
+      renderRequestPlanBanner() +
+      (draft.subject && !state.reqDraft ? '<div class="ph-msg info" style="margin:0 0 12px;">✨ Đã tự động điền đề cương từ công cụ Tạo Lộ Trình! Bạn kiểm tra lại rồi bấm Gửi.</div>' : '') +
       '<form id="ph-req-form">' +
         '<div class="ph-form-grid">' +
           '<div class="ph-field"><label for="ph-req-subject">Tên môn học *</label><input id="ph-req-subject" class="ph-input" required maxlength="160" value="' + esc(draft.subject || "") + '" placeholder="VD: Kinh tế vi mô / Pháp luật đại cương" /></div>' +
@@ -409,15 +572,27 @@
           '</select></div>' +
           '<div class="ph-field"><label for="ph-req-date">Ngày thi dự kiến</label><input id="ph-req-date" type="date" class="ph-input" value="' + esc(draft.examDate || "") + '" /></div>' +
           '<div class="ph-field"><label for="ph-req-format">Định dạng bài muốn làm</label><select id="ph-req-format" class="ph-select">' +
-            '<option value="Hỗn hợp (TN + Tự luận)">Hỗn hợp (TN + Tự luận)</option>' +
-            '<option value="Trắc nghiệm">Chuyên Trắc nghiệm</option>' +
-            '<option value="Tự luận">Chuyên Tự luận + Bổ trợ</option>' +
+            '<option value="Hỗn hợp (TN + Tự luận)"' + (!draft.format || draft.format === "Hỗn hợp (TN + Tự luận)" ? " selected" : "") + '>Hỗn hợp (TN + Tự luận)</option>' +
+            '<option value="Trắc nghiệm"' + (draft.format === "Trắc nghiệm" ? " selected" : "") + '>Chuyên Trắc nghiệm</option>' +
+            '<option value="Tự luận"' + (draft.format === "Tự luận" ? " selected" : "") + '>Chuyên Tự luận + Bổ trợ</option>' +
           '</select></div>' +
-          '<div class="ph-field full"><label for="ph-req-syllabus">Nội dung đề cương / danh sách chương cần ôn</label><textarea id="ph-req-syllabus" class="ph-textarea" data-allow-select="1" maxlength="25000" placeholder="Dán đề cương, câu hỏi trọng tâm hoặc nội dung bài giảng...">' + esc(draft.syllabusText || "") + '</textarea></div>' +
-          '<div class="ph-field full"><label for="ph-req-note">Ghi chú thêm (tùy chọn)</label><input id="ph-req-note" class="ph-input" maxlength="500" placeholder="VD: Cần nhiều mẹo nhớ ngắn, ưu tiên phần tự luận Chương 2–3" /></div>' +
+          '<div class="ph-field full">' +
+            '<label for="ph-req-files">Đính kèm nhiều tệp đề cương / giáo trình gửi thẳng về Gmail Admin (' + state.attachedFiles.length + '/' + maxFiles + ' tệp · ' + totalMb + ' MB / 12 MB)</label>' +
+            '<div class="ph-file-drop">' +
+              '<input id="ph-req-files" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv,.png,.jpg,.jpeg,.webp" />' +
+              '<span style="font-size:.76rem;color:var(--ph-muted);">Hỗ trợ PDF, Word, PPTX, Excel, ảnh, TXT (tối đa 8 MB/tệp). Các tệp đính kèm sẽ được gửi trực tiếp về Gmail Admin để soạn bài riêng cho bạn.</span>' +
+            '</div>' +
+            (state.attachedFiles.length
+              ? '<div class="ph-file-list">' + state.attachedFiles.map(function (f, idx) {
+                  return '<span class="ph-file-chip"><span class="ph-file-chip-name" title="' + esc(f.name) + '">📎 ' + esc(f.name) + '</span><span>(' + esc(formatFileSize(f.size)) + ')</span><button type="button" class="ph-file-rm" data-ph-rm-file="' + idx + '" aria-label="Gỡ tệp ' + esc(f.name) + '">✕</button></span>';
+                }).join("") + '</div>'
+              : '') +
+          '</div>' +
+          '<div class="ph-field full"><label for="ph-req-syllabus">Nội dung đề cương / danh sách chương cần ôn</label><textarea id="ph-req-syllabus" class="ph-textarea" data-allow-select="1" maxlength="25000" placeholder="Dán đề cương, câu hỏi trọng tâm hoặc ghi tóm tắt nếu đã đính kèm tệp phía trên...">' + esc(draft.syllabusText || "") + '</textarea></div>' +
+          '<div class="ph-field full"><label for="ph-req-note">Ghi chú thêm (tùy chọn)</label><input id="ph-req-note" class="ph-input" maxlength="500" value="' + esc(draft.note || "") + '" placeholder="VD: Cần nhiều mẹo nhớ ngắn, ưu tiên phần tự luận Chương 2–3" /></div>' +
         '</div>' +
         '<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<button type="submit" class="ph-btn primary">📤 Gửi yêu cầu cho Admin</button>' +
+          '<button type="submit" class="ph-btn primary">📤 Gửi yêu cầu &amp; tệp cho Admin</button>' +
           '<a class="ph-btn" href="../study-planner/">🗓 Tự tạo lộ trình trước</a>' +
         '</div>' +
       '</form>' +
@@ -616,9 +791,96 @@
       });
     }
 
+    root.querySelectorAll("[data-ph-open-pw]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        captureReqDraftFromDom();
+        if (pw.openUpgradeModal) pw.openUpgradeModal();
+      });
+    });
+
+    ["ph-req-subject", "ph-req-target", "ph-req-date", "ph-req-format", "ph-req-syllabus", "ph-req-note"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("input", captureReqDraftFromDom);
+      if (el) el.addEventListener("change", captureReqDraftFromDom);
+    });
+
+    var filesInp = document.getElementById("ph-req-files");
+    if (filesInp) filesInp.addEventListener("change", function () {
+      captureReqDraftFromDom();
+      var picked = Array.from(filesInp.files || []);
+      if (!picked.length) return;
+      if (!isRequestUnlocked() && getRequestFreeUsed() >= 1) {
+        state.reqMsg = { type: "warn", text: "🔒 Bạn đã dùng hết 1 lượt đặt miễn phí. Mở khóa " + getPriceStr() + " để tiếp tục đính kèm tệp và đặt bài." };
+        render();
+        if (pw.openUpgradeModal) pw.openUpgradeModal();
+        return;
+      }
+      var maxFiles = getMaxFiles();
+      var added = 0;
+      var skippedCap = false;
+      var skippedReason = "";
+      for (var i = 0; i < picked.length; i++) {
+        var f = picked[i];
+        if (!ALLOWED_EXT_RE.test(f.name || "")) {
+          skippedReason = "Chỉ hỗ trợ tệp PDF, Word, PPTX, Excel, ảnh hoặc TXT/MD/CSV.";
+          continue;
+        }
+        if (f.size > MAX_FILE_BYTES) {
+          skippedReason = "Tệp " + f.name + " vượt quá 8 MB.";
+          continue;
+        }
+        if (state.attachedFiles.some(function (ex) { return ex.name === f.name && ex.size === f.size; })) continue;
+        if (state.attachedFiles.length >= maxFiles) {
+          skippedCap = true;
+          break;
+        }
+        if (totalAttachedBytes() + (f.size || 0) > MAX_TOTAL_BYTES) {
+          skippedReason = "Tổng dung lượng đính kèm vượt quá 12 MB.";
+          continue;
+        }
+        state.attachedFiles.push(f);
+        added++;
+      }
+      if (skippedCap && !isRequestUnlocked()) {
+        state.reqMsg = { type: "warn", text: "🎁 Bản dùng thử miễn phí lần đầu chỉ hỗ trợ tối đa " + MAX_FILES_FREE + " tệp. Đã giữ " + state.attachedFiles.length + " tệp đầu — mở khóa " + getPriceStr() + " để gửi tối đa " + MAX_FILES_VIP + " tệp/lần!" };
+      } else if (skippedCap) {
+        state.reqMsg = { type: "info", text: "Đã đạt giới hạn tối đa " + maxFiles + " tệp/lần (tổng ≤ 12 MB)." };
+      } else if (skippedReason) {
+        state.reqMsg = { type: "warn", text: skippedReason };
+      } else if (added > 0) {
+        state.reqMsg = { type: "ok", text: "✓ Đã đính kèm " + added + " tệp (" + state.attachedFiles.length + "/" + maxFiles + " tệp · " + (totalAttachedBytes() / (1024 * 1024)).toFixed(2) + " MB)." };
+      }
+      render();
+    });
+
+    root.querySelectorAll("[data-ph-rm-file]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        captureReqDraftFromDom();
+        var idx = Number(b.getAttribute("data-ph-rm-file"));
+        if (!isNaN(idx) && idx >= 0 && idx < state.attachedFiles.length) {
+          state.attachedFiles.splice(idx, 1);
+          state.reqMsg = { type: "info", text: "Đã gỡ tệp. Còn " + state.attachedFiles.length + "/" + getMaxFiles() + " tệp." };
+          render();
+        }
+      });
+    });
+
     var form = document.getElementById("ph-req-form");
     if (form) form.addEventListener("submit", async function (ev) {
       ev.preventDefault();
+      captureReqDraftFromDom();
+      if (!isRequestUnlocked() && getRequestFreeUsed() >= 1) {
+        state.reqMsg = { type: "warn", text: "🔒 Bạn đã dùng hết 1 lượt đặt bài miễn phí. Mở khóa " + getPriceStr() + " để gửi yêu cầu không giới hạn." };
+        render();
+        if (pw.openUpgradeModal) pw.openUpgradeModal();
+        return;
+      }
+      if (!isRequestUnlocked() && state.attachedFiles.length > MAX_FILES_FREE) {
+        state.reqMsg = { type: "warn", text: "🎁 Bản miễn phí lần đầu chỉ hỗ trợ tối đa " + MAX_FILES_FREE + " tệp. Mở khóa " + getPriceStr() + " để gửi tối đa " + MAX_FILES_VIP + " tệp!" };
+        render();
+        if (pw.openUpgradeModal) pw.openUpgradeModal();
+        return;
+      }
       var submitBtn = form.querySelector('button[type="submit"]');
       var subject = document.getElementById("ph-req-subject").value.trim();
       var targetScore = document.getElementById("ph-req-target").value;
@@ -631,6 +893,7 @@
         render();
         return;
       }
+      var fileNamesStr = state.attachedFiles.map(function (f) { return f.name; }).join(", ").slice(0, 990);
       var payload = {
         uid: state.user.uid,
         email: state.user.email,
@@ -641,23 +904,57 @@
         format: format,
         syllabusText: syllabusText.slice(0, 25000),
         note: note.slice(0, 500),
+        attachedFileCount: state.attachedFiles.length,
+        attachedFileNames: fileNamesStr,
         status: "pending",
         createdAt: Date.now()
       };
       if (state.isDemo) {
+        var demoFileCount = state.attachedFiles.length;
         payload.id = "req-demo-" + Date.now();
         DEMO_REQS.unshift(payload);
         state.requests.unshift(payload);
+        state.attachedFiles = [];
+        state.reqDraft = null;
         clearDraft();
-        state.reqMsg = { type: "ok", text: "✓ (Demo) Đã gửi yêu cầu làm bài ôn cá nhân hóa (kèm thông báo Gmail tới Admin khi chạy bản thật)!" };
+        state.reqMsg = {
+          type: "ok",
+          text: "✓ (Demo) Đã gửi yêu cầu" + (demoFileCount ? (" kèm " + demoFileCount + " tệp (" + fileNamesStr + ")") : "") + " tới Gmail Admin!"
+        };
         render();
         return;
       }
       if (submitBtn) submitBtn.disabled = true;
       try {
+        var encodedFiles = [];
+        for (var i = 0; i < state.attachedFiles.length; i++) {
+          var rawF = state.attachedFiles[i];
+          var b64 = await fileToBase64(rawF);
+          encodedFiles.push({
+            name: rawF.name,
+            mimeType: rawF.type || "application/octet-stream",
+            size: rawF.size || 0,
+            base64: b64
+          });
+        }
         var api = window.KETAuth;
         var docRef = api._fb.fsMod.doc(api._fb.fsMod.collection(api._fb.db, "personal_requests"));
-        await api._fb.fsMod.setDoc(docRef, payload);
+        try {
+          await api._fb.fsMod.setDoc(docRef, payload);
+        } catch (firstErr) {
+          var em = String((firstErr && firstErr.code) || (firstErr && firstErr.message) || "");
+          if (/permission/i.test(em) && (payload.attachedFileCount > 0 || payload.attachedFileNames)) {
+            var fallbackPayload = Object.assign({}, payload);
+            delete fallbackPayload.attachedFileCount;
+            delete fallbackPayload.attachedFileNames;
+            if (fileNamesStr) {
+              fallbackPayload.note = (String(fallbackPayload.note || "") + (fallbackPayload.note ? " | " : "") + "[Đính kèm: " + fileNamesStr + "]").slice(0, 500);
+            }
+            await api._fb.fsMod.setDoc(docRef, fallbackPayload);
+          } else {
+            throw firstErr;
+          }
+        }
         var notifyOn = Boolean(window.KETOrderNotify && typeof window.KETOrderNotify.getConfig === "function" && window.KETOrderNotify.getConfig().enabled);
         if (window.KETOrderNotify && typeof window.KETOrderNotify.notifyPersonalRequest === "function") {
           window.KETOrderNotify.notifyPersonalRequest({
@@ -669,17 +966,22 @@
             examDate: payload.examDate,
             format: payload.format,
             syllabusText: payload.syllabusText,
-            note: payload.note
+            note: payload.note,
+            files: encodedFiles
           }).catch(function () {});
         }
         payload.id = docRef.id;
         state.requests.unshift(payload);
+        if (!isRequestUnlocked()) markReqFreeUsed();
+        var sentFilesCnt = encodedFiles.length;
+        state.attachedFiles = [];
+        state.reqDraft = null;
         clearDraft();
         state.reqMsg = {
           type: "ok",
           text: notifyOn
-            ? "✓ Đã gửi yêu cầu và báo về Gmail Admin thành công! Admin sẽ xem đề cương và tạo bài ôn riêng cho bạn."
-            : "✓ Đã gửi yêu cầu thành công! Admin sẽ xem đề cương và cấp quyền bài ôn riêng cho bạn."
+            ? ("✓ Đã gửi yêu cầu" + (sentFilesCnt ? (" kèm trực tiếp " + sentFilesCnt + " tệp") : "") + " và báo về Gmail Admin thành công!")
+            : ("✓ Đã gửi yêu cầu thành công" + (sentFilesCnt ? (" (" + sentFilesCnt + " tệp)") : "") + "! Admin sẽ xem đề cương và cấp quyền bài ôn riêng cho bạn.")
         };
       } catch (err) {
         state.reqMsg = { type: "err", text: "Chưa gửi được yêu cầu: " + (err && err.message ? err.message : "kiểm tra Publish Firestore Rules.") };
@@ -690,9 +992,16 @@
     });
   }
 
+  pw.onChange(render);
   document.addEventListener("ket-auth-user", function () {
     loadData();
   });
+
+  window.LMSPersonalHub = {
+    paywall: pw,
+    getMaxFiles: getMaxFiles,
+    getRequestFreeUsed: getRequestFreeUsed
+  };
 
   loadData();
 })();

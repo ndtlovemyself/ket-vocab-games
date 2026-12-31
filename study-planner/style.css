@@ -259,6 +259,73 @@ html[data-lms-editorial="1"][data-theme="dark"] .sp-btn.primary:hover:not(:disab
   overflow-wrap: anywhere;
 }
 
+.sp-plan-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  margin-bottom: 14px;
+  border: 1px solid var(--sp-line);
+  background: var(--sp-surface);
+  font-size: 0.85rem;
+}
+.sp-plan-banner.free {
+  background: var(--sp-info-bg);
+  border-color: rgba(3, 105, 161, 0.35);
+  color: var(--sp-ink);
+}
+.sp-plan-banner.locked {
+  background: var(--sp-amber-bg);
+  border-color: rgba(217, 119, 6, 0.42);
+  color: var(--sp-ink);
+}
+.sp-plan-banner.vip {
+  background: var(--sp-ok-bg);
+  border-color: rgba(22, 163, 74, 0.42);
+  color: var(--sp-ink);
+}
+
+.sp-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.sp-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--sp-accent-soft);
+  border: 1px solid var(--sp-accent);
+  color: var(--sp-ink);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+.sp-file-chip-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-file-rm {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--sp-rose);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 3px;
+  line-height: 1;
+}
+
 .sp-msg {
   padding: 10px 12px;
   border-radius: 10px;

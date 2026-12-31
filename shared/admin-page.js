@@ -210,7 +210,9 @@
         quiz_triet: { label: "📕 Triết học MLN 20k", short: "Triết học MLN", cls: "triet", patch: { quizTriet: true } },
         quiz_tlgt: { label: "🎭 Tâm lý & GT DL 25k", short: "Tâm lý & GT DL", cls: "tlgt", patch: { quizTlgt: true } },
         quiz_tlhdc: { label: "🧠 Tâm lý học ĐC 25k", short: "Tâm lý học ĐC", cls: "tlhdc", patch: { quizTlhdc: true } },
-        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true } }
+        study_planner: { label: "🗓 Lộ trình 50k", short: "Lộ trình đề cương", cls: "planner", patch: { studyPlanner: true } },
+        personal_hub: { label: "🔒 Bài cá nhân 50k", short: "Bài cá nhân hóa", cls: "personal", patch: { personalHub: true } },
+        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true, studyPlanner: true, personalHub: true } }
       };
 
       function getCoursePrice(key) {
@@ -243,7 +245,9 @@
         quiz_ctdl: "💻 CTDL&GT",
         quiz_triet: "📕 Triết học MLN",
         quiz_tlgt: "🎭 Tâm lý & GT DL",
-        quiz_tlhdc: "🧠 Tâm lý học ĐC"
+        quiz_tlhdc: "🧠 Tâm lý học ĐC",
+        study_planner: "🗓 Lộ trình đề cương",
+        personal_hub: "🔒 Bài cá nhân hóa"
       };
 
       function getProductMeta(product) {
@@ -271,7 +275,9 @@
         quiz_ctdl: "💻 CTDL&GT",
         quiz_triet: "📕 Triết học MLN",
         quiz_tlgt: "🎭 Tâm lý & GT DL",
-        quiz_tlhdc: "🧠 Tâm lý học ĐC"
+        quiz_tlhdc: "🧠 Tâm lý học ĐC",
+        study_planner: "🗓 Tự tạo lộ trình",
+        personal_hub: "🔒 Bài cá nhân hóa"
       };
 
       var REF_SCOPE_MAP = {
@@ -287,7 +293,9 @@
         ctdl: { name: "CTDL&GT", key: "quiz_ctdl" },
         triet: { name: "Triết học MLN", key: "quiz_triet" },
         tlgt: { name: "Tâm lý & GT DL", key: "quiz_tlgt" },
-        tlhdc: { name: "Tâm lý học ĐC", key: "quiz_tlhdc" }
+        tlhdc: { name: "Tâm lý học ĐC", key: "quiz_tlhdc" },
+        study_planner: { name: "Tự tạo lộ trình", key: "study_planner" },
+        personal_hub: { name: "Bài cá nhân hóa", key: "personal_hub" }
       };
 
       function syncDynamicPriceLabels() {
@@ -326,6 +334,8 @@
             " · QTH " + formatShortPrice(getCoursePrice("quiz_qth")) +
             " · Tâm lý GT " + formatShortPrice(getCoursePrice("quiz_tlgt")) +
             " · Tâm lý ĐC " + formatShortPrice(getCoursePrice("quiz_tlhdc")) +
+            " · Lộ trình " + formatShortPrice(getCoursePrice("study_planner")) +
+            " · Bài CN " + formatShortPrice(getCoursePrice("personal_hub")) +
             " · CTDL&GT " + formatShortPrice(getCoursePrice("quiz_ctdl")) +
             " · Triết " + formatShortPrice(getCoursePrice("quiz_triet")) +
             " · Listening " + formatShortPrice(getCoursePrice("listening_vip")) +
@@ -2377,6 +2387,8 @@
           var isTriet = Boolean(ent.quizTriet);
           var isTlgt = Boolean(ent.quizTlgt);
           var isTlhdc = Boolean(ent.quizTlhdc);
+          var isPlanner = Boolean(ent.studyPlanner);
+          var isPersonal = Boolean(ent.personalHub);
           var isVipAll = Boolean(ent.vipAll);
           var mvHit = findActiveMonthlyVip(u.email);
           var mvPerm = mvHit ? isMonthlyEntryPermanent(mvHit) : false;
@@ -2412,6 +2424,8 @@
                 '<button type="button" class="vp-btn triet ' + (isTriet ? "on" : "") + '" data-toggle-flag="quizTriet" data-uid="' + esc(u.uid) + '" data-next="' + (isTriet ? "0" : "1") + '" title="Bật/tắt Triết học MLN 20k">TR ' + (isTriet ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn tlgt ' + (isTlgt ? "on" : "") + '" data-toggle-flag="quizTlgt" data-uid="' + esc(u.uid) + '" data-next="' + (isTlgt ? "0" : "1") + '" title="Bật/tắt Tâm lý &amp; GT DL 25k">TLGT ' + (isTlgt ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn tlhdc ' + (isTlhdc ? "on" : "") + '" data-toggle-flag="quizTlhdc" data-uid="' + esc(u.uid) + '" data-next="' + (isTlhdc ? "0" : "1") + '" title="Bật/tắt Tâm lý học ĐC 25k">TLĐC ' + (isTlhdc ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn planner ' + (isPlanner ? "on" : "") + '" data-toggle-flag="studyPlanner" data-uid="' + esc(u.uid) + '" data-next="' + (isPlanner ? "0" : "1") + '" title="Bật/tắt Tự tạo lộ trình 50k">LTN ' + (isPlanner ? "✓" : "×") + '</button>' +
+                '<button type="button" class="vp-btn personal ' + (isPersonal ? "on" : "") + '" data-toggle-flag="personalHub" data-uid="' + esc(u.uid) + '" data-next="' + (isPersonal ? "0" : "1") + '" title="Bật/tắt Bài cá nhân hóa 50k">BCN ' + (isPersonal ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn ' + (isVipAll ? "on" : "") + '" data-toggle-flag="vipAll" data-uid="' + esc(u.uid) + '" data-next="' + (isVipAll ? "0" : "1") + '" title="Bật/tắt VIP Toàn Web Vĩnh Viễn (tự mở cả môn mới)">ALL ' + (isVipAll ? "✓" : "×") + '</button>' +
                 mvBadge +
                 ctvBadge +
@@ -2450,7 +2464,7 @@
             var patch = {};
             patch[flag] = next;
             if (flag === "active") patch.plan = next ? "vip_20k" : "free";
-            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", quizQth: "Quản trị học (25k)", quizKtcb: "Kiểm toán CB (30k)", quizCtdl: "CTDL&GT (20k)", quizTriet: "Triết học MLN (20k)", quizTlgt: "Tâm lý & GT DL (25k)", quizTlhdc: "Tâm lý học ĐC (25k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", quizQth: "Quản trị học (25k)", quizKtcb: "Kiểm toán CB (30k)", quizCtdl: "CTDL&GT (20k)", quizTriet: "Triết học MLN (20k)", quizTlgt: "Tâm lý & GT DL (25k)", quizTlhdc: "Tâm lý học ĐC (25k)", studyPlanner: "Tự tạo lộ trình (50k)", personalHub: "Bài cá nhân hóa (50k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
             setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
               showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
             }).catch(function (err) {
@@ -2484,7 +2498,8 @@
             var badgeTxt = r.status === "done" ? "✓ Đã xong" : (r.status === "doing" ? "✍ Đang soạn" : "⏳ Chờ duyệt");
             return '<tr>' +
               '<td><strong>' + esc(r.displayName || r.email) + '</strong><br><small style="color:#94A3B8;">' + esc(r.email) + '</small></td>' +
-              '<td><strong>' + esc(r.subject || "—") + '</strong><br><small style="color:#94A3B8;">Mục tiêu ' + esc(r.targetScore || "7-8") + 'đ · ' + esc(r.format || "Hỗn hợp") + '</small></td>' +
+              '<td><strong>' + esc(r.subject || "—") + '</strong><br><small style="color:#94A3B8;">Mục tiêu ' + esc(r.targetScore || "7-8") + 'đ · ' + esc(r.format || "Hỗn hợp") + '</small>' +
+                (r.attachedFileNames ? ('<br><small style="color:#5EEAD4;">📎 ' + esc(r.attachedFileNames) + '</small>') : '') + '</td>' +
               '<td>' + esc(r.examDate || "—") + '</td>' +
               '<td><span class="badge ' + badgeCls + '">' + badgeTxt + '</span></td>' +
               '<td><button type="button" class="btn xs primary" data-pp-from-req="' + esc(r.id) + '">✨ Tạo bài từ YC</button></td>' +
@@ -2633,7 +2648,7 @@
       }
 
       function exportCsv() {
-        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "TOEIC 0-300+", "Quan tri hoc", "Kiem toan CB", "CTDL&GT", "Triet hoc MLN", "Tam ly GT DL", "Tam ly hoc DC", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "TOEIC tu", "QTH cau", "KTCB cau", "CTDL cau", "Triet cau", "TLGT muc", "TLHDC cau", "Lan cuoi"];
+        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "TOEIC 0-300+", "Quan tri hoc", "Kiem toan CB", "CTDL&GT", "Triet hoc MLN", "Tam ly GT DL", "Tam ly hoc DC", "Tu tao lo trinh", "Bai ca nhan", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "TOEIC tu", "QTH cau", "KTCB cau", "CTDL cau", "Triet cau", "TLGT muc", "TLHDC cau", "Lan cuoi"];
         var lines = [header.join(",")];
         state.learners.forEach(function (u) {
           var ent = state.entitlements[u.uid] || {};
@@ -2653,7 +2668,7 @@
             u.displayName || "", u.email || "", u.referralCode || "",
             ent.active ? "VIP" : "FREE", ent.quizKtdl ? "FULL" : "FREE", ent.quizDldl ? "FULL" : "FREE",
             ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE", ent.quizCsvh ? "FULL" : "FREE",
-            ent.toeic300 ? "FULL" : "FREE", ent.quizQth ? "FULL" : "FREE", ent.quizKtcb ? "FULL" : "FREE", ent.quizCtdl ? "FULL" : "FREE", ent.quizTriet ? "FULL" : "FREE", ent.quizTlgt ? "FULL" : "FREE", ent.quizTlhdc ? "FULL" : "FREE",
+            ent.toeic300 ? "FULL" : "FREE", ent.quizQth ? "FULL" : "FREE", ent.quizKtcb ? "FULL" : "FREE", ent.quizCtdl ? "FULL" : "FREE", ent.quizTriet ? "FULL" : "FREE", ent.quizTlgt ? "FULL" : "FREE", ent.quizTlhdc ? "FULL" : "FREE", ent.studyPlanner ? "FULL" : "FREE", ent.personalHub ? "FULL" : "FREE",
             u.uniqueMastered || 0,
             (u.ketPlay && u.ketPlay.mastered) || 0, (u.ketFire && u.ketFire.mastered) || 0,
             (u.ketKrunker && u.ketKrunker.mastered) || 0, lt.testsCompleted || 0, lt.avgAccuracy || 0,
@@ -3333,7 +3348,7 @@
             updateQrPreview();
           }
           refreshPricesSummary();
-          showBoxMsg("prices-msg", "info", "Đã điền lại giá mặc định cho cả 14 gói — bấm '💾 Lưu tất cả giá mới' để áp dụng lên web.");
+          showBoxMsg("prices-msg", "info", "Đã điền lại giá mặc định cho cả " + cp.getCatalog().length + " gói — bấm '💾 Lưu tất cả giá mới' để áp dụng lên web.");
         });
       }
 
@@ -3365,7 +3380,7 @@
             renderPayments();
             updateQrPreview();
             refreshPricesSummary();
-            showBoxMsg("prices-msg", "ok", "✓ (Demo) Đã lưu bảng giá 14 gói! Toàn bộ nhãn Admin, dropdown & QR MoMo đã cập nhật.");
+            showBoxMsg("prices-msg", "ok", "✓ (Demo) Đã lưu bảng giá " + cat.length + " gói! Toàn bộ nhãn Admin, dropdown & QR MoMo đã cập nhật.");
             return;
           }
           try {

@@ -38,6 +38,8 @@
     quiz_triet: { short: "Triết học MLN", cls: "triet" },
     quiz_tlgt: { short: "Tâm lý & GT DL", cls: "tlgt" },
     quiz_tlhdc: { short: "Tâm lý học ĐC", cls: "tlhdc" },
+    study_planner: { short: "Lộ trình đề cương", cls: "planner" },
+    personal_hub: { short: "Bài cá nhân hóa", cls: "personal" },
     vip_all_lifetime: { short: "VIP Toàn Web VV", cls: "vip" }
   };
 

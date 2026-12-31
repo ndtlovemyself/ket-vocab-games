@@ -13,9 +13,9 @@
   "use strict";
 
   var STORAGE_KEY = "ket_referral_v1";
-  var ALL_SCOPES = ["listening", "ktdl", "dldl", "ta12", "ta34", "csvh", "toeic300", "qth", "ktcb", "ctdl", "triet", "tlgt", "tlhdc"];
+  var ALL_SCOPES = ["listening", "ktdl", "dldl", "ta12", "ta34", "csvh", "toeic300", "qth", "ktcb", "ctdl", "triet", "tlgt", "tlhdc", "study_planner", "personal_hub"];
   var SCOPE_LABELS = {
-    all: "Toàn bộ web (13 mục)",
+    all: "Toàn bộ web (15 mục)",
     listening: "Listening A1–C2",
     ktdl: "Kinh tế DL",
     dldl: "Địa lý DL VN",
@@ -28,7 +28,9 @@
     ctdl: "CTDL&GT (20k)",
     triet: "Triết học MLN (20k)",
     tlgt: "Tâm lý & GT DL (25k)",
-    tlhdc: "Tâm lý học ĐC (25k)"
+    tlhdc: "Tâm lý học ĐC (25k)",
+    study_planner: "Tự tạo lộ trình (50k)",
+    personal_hub: "Bài cá nhân hóa (50k)"
   };
 
   var _K = [

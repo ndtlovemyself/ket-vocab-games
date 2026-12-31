@@ -25,7 +25,9 @@
     { key: "quiz_tourism_combo", icon: "🔥", name: "Combo 2 môn Du lịch (KTDL + ĐLDL)", short: "Combo 2 môn DL", cls: "combo", defaultPrice: 15000, scopeKey: "tourism_combo", category: "Combo tiết kiệm" },
     { key: "speaking_ta12", icon: "🗣", name: "Speaking Tiếng Anh 1–2", short: "Speaking TA 1–2", cls: "sp12", defaultPrice: 10000, scopeKey: "ta12", category: "Tiếng Anh & TOEIC" },
     { key: "speaking_ta34", icon: "🎙", name: "Speaking Tiếng Anh 3–4", short: "Speaking TA 3–4", cls: "sp34", defaultPrice: 10000, scopeKey: "ta34", category: "Tiếng Anh & TOEIC" },
-    { key: "speaking_ta_combo", icon: "🔥", name: "Combo Speaking TA 1–4", short: "Combo Speaking 1–4", cls: "combo", defaultPrice: 15000, scopeKey: "speaking_combo", category: "Combo tiết kiệm" }
+    { key: "speaking_ta_combo", icon: "🔥", name: "Combo Speaking TA 1–4", short: "Combo Speaking 1–4", cls: "combo", defaultPrice: 15000, scopeKey: "speaking_combo", category: "Combo tiết kiệm" },
+    { key: "study_planner", icon: "🗓", name: "Tự Tạo Lộ Trình Đề Cương (Không giới hạn)", short: "Lộ trình đề cương", cls: "planner", defaultPrice: 50000, scopeKey: "study_planner", category: "Công cụ cá nhân hóa" },
+    { key: "personal_hub", icon: "🔒", name: "Đặt Làm Tài Liệu & Bài Cá Nhân Hóa", short: "Bài cá nhân hóa", cls: "personal", defaultPrice: 50000, scopeKey: "personal_hub", category: "Công cụ cá nhân hóa" }
   ];
 
   var BY_KEY = Object.create(null);

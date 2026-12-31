@@ -144,6 +144,26 @@
         return Promise.resolve({ sent: false, reason: "disabled" });
       }
       req = req || {};
+      var MAX_FILES = 8;
+      var MAX_B64_TOTAL = 17500000;
+      var cleanFiles = [];
+      var b64Used = 0;
+      if (Array.isArray(req.files)) {
+        for (var i = 0; i < req.files.length && cleanFiles.length < MAX_FILES; i++) {
+          var f = req.files[i];
+          if (!f || typeof f !== "object") continue;
+          var b64 = String(f.base64 || "").replace(/\s+/g, "");
+          if (!b64 || !/^[A-Za-z0-9+/=]+$/.test(b64)) continue;
+          if (b64Used + b64.length > MAX_B64_TOTAL) continue;
+          b64Used += b64.length;
+          cleanFiles.push({
+            name: String(f.name || ("tep-" + (i + 1))).slice(0, 120),
+            mimeType: String(f.mimeType || "application/octet-stream").slice(0, 120),
+            size: Number(f.size) || 0,
+            base64: b64
+          });
+        }
+      }
       var payload = {
         action: "new_personal_request",
         reqId: String(req.reqId || ""),
@@ -155,6 +175,7 @@
         format: String(req.format || "Hỗn hợp (TN + Tự luận)"),
         syllabusPreview: String(req.syllabusText || "").slice(0, 1500),
         note: String(req.note || "").slice(0, 500),
+        files: cleanFiles,
         sentAt: new Date().toISOString()
       };
 
@@ -167,7 +188,8 @@
       }).then(function (idToken) {
         if (idToken) payload.idToken = idToken;
         var ctrl = typeof AbortController === "function" ? new AbortController() : null;
-        var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, 8000) : null;
+        var timeoutMs = cleanFiles.length > 0 ? 25000 : 8000;
+        var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, timeoutMs) : null;
         var opts = {
           method: "POST",
           mode: "no-cors",
@@ -180,7 +202,7 @@
         return fetch(_cfg.webhookUrl, opts)
           .then(function () {
             if (timer) clearTimeout(timer);
-            return { sent: true };
+            return { sent: true, fileCount: cleanFiles.length };
           })
           .catch(function (err) {
             if (timer) clearTimeout(timer);
@@ -432,6 +454,80 @@
       "  return Utilities.newBlob(bytes, m[1].toLowerCase().replace('image/jpg', 'image/jpeg'), 'minh-chung-ck.jpg');",
       "}",
       "",
+      "function cleanFileName_(name) {",
+      "  var s = String(name || 'tep-dinh-kem').replace(/[\\u0000-\\u001F\\u007F/\\\\:*?\"<>|]+/g, '_').replace(/\\s+/g, ' ').trim();",
+      "  if (!s || s === '.' || s === '..') s = 'tep-dinh-kem';",
+      "  return s.slice(0, 100);",
+      "}",
+      "",
+      "function safeAttachmentMime_(mime, fileName) {",
+      "  var m = String(mime || '').toLowerCase().split(';')[0].trim();",
+      "  var allowed = {",
+      "    'application/pdf': true,",
+      "    'application/msword': true,",
+      "    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': true,",
+      "    'application/vnd.ms-powerpoint': true,",
+      "    'application/vnd.openxmlformats-officedocument.presentationml.presentation': true,",
+      "    'application/vnd.ms-excel': true,",
+      "    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': true,",
+      "    'text/plain': true,",
+      "    'text/markdown': true,",
+      "    'text/csv': true,",
+      "    'image/jpeg': true,",
+      "    'image/png': true,",
+      "    'image/webp': true",
+      "  };",
+      "  var extMap = {",
+      "    '.pdf': 'application/pdf',",
+      "    '.doc': 'application/msword',",
+      "    '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',",
+      "    '.ppt': 'application/vnd.ms-powerpoint',",
+      "    '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',",
+      "    '.xls': 'application/vnd.ms-excel',",
+      "    '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',",
+      "    '.txt': 'text/plain',",
+      "    '.md': 'text/markdown',",
+      "    '.csv': 'text/csv',",
+      "    '.jpg': 'image/jpeg',",
+      "    '.jpeg': 'image/jpeg',",
+      "    '.png': 'image/png',",
+      "    '.webp': 'image/webp'",
+      "  };",
+      "  var low = String(fileName || '').toLowerCase();",
+      "  var dot = low.lastIndexOf('.');",
+      "  var ext = dot >= 0 ? low.slice(dot) : '';",
+      "  if (!ext || !extMap[ext]) return '';",
+      "  if (m && allowed[m]) return m;",
+      "  return extMap[ext];",
+      "}",
+      "",
+      "function decodePersonalFiles_(rawFiles) {",
+      "  var blobs = [], meta = [];",
+      "  if (!Array.isArray(rawFiles) || !rawFiles.length) return { blobs: blobs, meta: meta };",
+      "  var maxFiles = 8;",
+      "  var maxTotalBytes = 14 * 1024 * 1024;",
+      "  var usedBytes = 0;",
+      "  for (var i = 0; i < rawFiles.length && blobs.length < maxFiles; i++) {",
+      "    var f = rawFiles[i];",
+      "    if (!f || typeof f !== 'object') continue;",
+      "    var safeName = cleanFileName_(f.name || ('tep-' + (i + 1)));",
+      "    var safeMime = safeAttachmentMime_(f.mimeType, safeName);",
+      "    if (!safeMime) continue;",
+      "    var b64 = String(f.base64 || '').replace(/\\s+/g, '');",
+      "    if (!b64 || !/^[A-Za-z0-9+/=]+$/.test(b64)) continue;",
+      "    var estBytes = Math.floor(b64.length * 0.75);",
+      "    if (estBytes <= 0 || usedBytes + estBytes > maxTotalBytes) continue;",
+      "    try {",
+      "      var bytes = Utilities.base64Decode(b64);",
+      "      if (!bytes || !bytes.length || usedBytes + bytes.length > maxTotalBytes) continue;",
+      "      usedBytes += bytes.length;",
+      "      blobs.push(Utilities.newBlob(bytes, safeMime, safeName));",
+      "      meta.push({ name: safeName, sizeKb: Math.max(1, Math.round(bytes.length / 1024)) });",
+      "    } catch (_e) {}",
+      "  }",
+      "  return { blobs: blobs, meta: meta };",
+      "}",
+      "",
       "function doGet() {",
       "  return jsonOut_({ ok: true, service: 'LMS CỦA NDT Mailer OK' });",
       "}",
@@ -563,6 +659,12 @@
       "      var replyEmail = cleanEmails_([pv.email])[0] || '';",
       "      var sylLen = pv.syllabusFull.length;",
       "      var sylPreview = sylLen > 2500 ? (pv.syllabusFull.slice(0, 2500) + '\\n... (Xem đầy đủ trong file đính kèm hoặc mục Bài cá nhân trên Admin)') : pv.syllabusFull;",
+      "      var decoded = decodePersonalFiles_(data.files);",
+      "      var allAttachments = decoded.blobs.slice();",
+      "      if (sylLen > 0) {",
+      "        allAttachments.push(Utilities.newBlob(pv.syllabusFull, 'text/plain; charset=utf-8', 'de-cuong-' + pReqId.slice(0, 12) + '.txt'));",
+      "      }",
+      "      var filesSummary = decoded.meta.map(function (fm) { return fm.name + ' (' + fm.sizeKb + ' KB)'; }).join(', ');",
       "",
       "      var pHtml = '<div style=\"font-family:Segoe UI,Arial,sans-serif;max-width:640px;margin:auto;padding:22px;background:#0F172A;color:#F8FAFC;border-radius:16px;\">' +",
       "        '<div style=\"font-size:12px;font-weight:800;letter-spacing:1px;color:#5EEAD4;\">LMS CỦA NDT · YÊU CẦU BÀI ÔN CÁ NHÂN HÓA</div>' +",
@@ -575,25 +677,24 @@
       "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Định dạng</td><td style=\"padding:6px 0;\">' + esc_(pv.format) + '</td></tr>' +",
       "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Ngày thi dự kiến</td><td style=\"padding:6px 0;\">' + esc_(pv.examDate || 'Chưa ghi') + '</td></tr>' +",
       "        '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Ghi chú thêm</td><td style=\"padding:6px 0;\">' + esc_(pv.note || '—') + '</td></tr>' +",
+      "        (decoded.meta.length ? '<tr><td style=\"padding:6px 0;color:#94A3B8;\">Tệp đính kèm (' + decoded.meta.length + ')</td><td style=\"padding:6px 0;color:#FDE68A;font-weight:700;\">📎 ' + esc_(filesSummary) + '</td></tr>' : '') +",
       "        '</table>' +",
-      "        (sylLen ? '<div style=\"margin:12px 0;\"><div style=\"font-size:12px;color:#94A3B8;margin-bottom:6px;\">Nội dung đề cương (' + sylLen + ' ký tự' + (sylLen > 0 ? ', có file .txt đính kèm' : '') + '):</div><pre style=\"white-space:pre-wrap;word-break:break-word;margin:0;padding:12px;border-radius:10px;background:#1E293B;color:#E2E8F0;border:1px solid #334155;font-size:12.5px;line-height:1.5;\">' + esc_(sylPreview) + '</pre></div>' : '<div style=\"margin:12px 0;color:#94A3B8;font-size:13px;\">Học viên chưa dán nội dung đề cương.</div>') +",
+      "        (sylLen ? '<div style=\"margin:12px 0;\"><div style=\"font-size:12px;color:#94A3B8;margin-bottom:6px;\">Nội dung đề cương (' + sylLen + ' ký tự, có file .txt đính kèm):</div><pre style=\"white-space:pre-wrap;word-break:break-word;margin:0;padding:12px;border-radius:10px;background:#1E293B;color:#E2E8F0;border:1px solid #334155;font-size:12.5px;line-height:1.5;\">' + esc_(sylPreview) + '</pre></div>' : '<div style=\"margin:12px 0;color:#94A3B8;font-size:13px;\">Học viên chưa dán nội dung đề cương văn bản.</div>') +",
       "        '<div style=\"margin-top:16px;\"><a href=\"' + esc_(FIXED_PERSONAL_ADMIN_URL) + '\" style=\"display:inline-block;padding:11px 18px;border-radius:10px;background:#14B8A6;color:#042F2E;font-weight:800;text-decoration:none;\">🔒 Mở Admin tạo bài cá nhân ngay</a></div></div>';",
       "",
-      "      var plainPersonal = 'LMS CUA NDT - Yeu cau Bai ca nhan moi: ' + pv.subject + ' | Muc tieu: ' + pv.targetScore + 'd | Dinh dang: ' + pv.format + ' | Ngay thi: ' + (pv.examDate || 'Chua ghi') + ' | Hoc vien: ' + pv.displayName + ' (' + (pv.email || '-') + ') | Ghi chu: ' + (pv.note || '-') + ' | De cuong: ' + sylLen + ' ky tu | Mo Admin tao bai: ' + FIXED_PERSONAL_ADMIN_URL;",
+      "      var plainPersonal = 'LMS CUA NDT - Yeu cau Bai ca nhan moi: ' + pv.subject + ' | Muc tieu: ' + pv.targetScore + 'd | Dinh dang: ' + pv.format + ' | Ngay thi: ' + (pv.examDate || 'Chua ghi') + ' | Hoc vien: ' + pv.displayName + ' (' + (pv.email || '-') + ') | Ghi chu: ' + (pv.note || '-') + (decoded.meta.length ? (' | Tep dinh kem (' + decoded.meta.length + '): ' + filesSummary) : '') + ' | De cuong: ' + sylLen + ' ky tu | Mo Admin tao bai: ' + FIXED_PERSONAL_ADMIN_URL;",
       "      var pOpts = {",
       "        to: pr.adminEmail,",
       "        name: 'LMS CỦA NDT',",
-      "        subject: '[LMS CỦA NDT] 🔒 Yêu cầu Bài cá nhân: ' + pv.subject + ' (' + pv.displayName + ')',",
+      "        subject: '[LMS CỦA NDT] 🔒 Yêu cầu Bài cá nhân: ' + pv.subject + ' (' + pv.displayName + (decoded.meta.length ? (' · ' + decoded.meta.length + ' tệp') : '') + ')',",
       "        body: plainPersonal,",
       "        htmlBody: pHtml",
       "      };",
       "      if (extraOnly.length) pOpts.bcc = extraOnly.join(',');",
       "      if (replyEmail) pOpts.replyTo = replyEmail;",
-      "      if (sylLen > 0) {",
-      "        pOpts.attachments = [Utilities.newBlob(pv.syllabusFull, 'text/plain; charset=utf-8', 'de-cuong-' + pReqId.slice(0, 12) + '.txt')];",
-      "      }",
+      "      if (allAttachments.length > 0) pOpts.attachments = allAttachments;",
       "      MailApp.sendEmail(pOpts);",
-      "      return jsonOut_({ ok: true, notified: 1 + extraOnly.length, routedTo: 'admin_personal_request', reqId: pReqId });",
+      "      return jsonOut_({ ok: true, notified: 1 + extraOnly.length, routedTo: 'admin_personal_request', reqId: pReqId, attachedCount: allAttachments.length, userFileCount: decoded.blobs.length });",
       "    }",
       "",
       "    return jsonOut_({ ok: false, error: 'Action không hợp lệ' });",

@@ -404,3 +404,80 @@ html, body {
   .ph-form-grid { grid-template-columns: 1fr; }
   .ph-grid { grid-template-columns: 1fr; }
 }
+
+.ph-plan-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  margin-bottom: 14px;
+  border: 1px solid var(--ph-line);
+  background: var(--ph-soft);
+  font-size: 0.85rem;
+}
+.ph-plan-banner.free {
+  background: rgba(14, 165, 233, 0.14);
+  border-color: rgba(14, 165, 233, 0.35);
+}
+.ph-plan-banner.locked {
+  background: var(--ph-amber-bg);
+  border-color: rgba(217, 119, 6, 0.42);
+}
+.ph-plan-banner.vip {
+  background: var(--ph-ok-bg);
+  border-color: rgba(22, 163, 74, 0.42);
+}
+
+.ph-file-drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 2px dashed var(--ph-line);
+  background: var(--ph-soft);
+}
+.ph-file-drop input[type="file"] {
+  max-width: 100%;
+  min-width: 0;
+}
+.ph-file-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.ph-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ph-accent-soft);
+  border: 1px solid var(--ph-accent);
+  color: var(--ph-ink);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+.ph-file-chip-name {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ph-file-rm {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ph-err);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 3px;
+  line-height: 1;
+}
