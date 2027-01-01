@@ -1682,6 +1682,7 @@ service cloud.firestore {
         </div>
         <div class="nf-checks">
           <label><input type="checkbox" id="nf-enabled" /> Bật gửi Gmail tự động khi có đơn mới &amp; yêu cầu Bài cá nhân</label>
+          <label><input type="checkbox" id="nf-notify-student-approve" checked /> Tự gửi Gmail báo học viên ngay khi duyệt mua khóa / tặng VIP</label>
           <label><input type="checkbox" id="nf-include-ctv" checked /> Gửi kèm tất cả CTV đang hoạt động</label>
           <label><input type="checkbox" id="nf-test-ctv" /> Khi bấm Test cũng gửi thử tới CTV</label>
           <label><input type="checkbox" id="nf-drive-inbox" checked /> Tự lưu tệp gốc vào Google Drive (LMS_Personal_Inbox) để Antigravity kéo về soạn sâu</label>
@@ -1912,6 +1913,84 @@ service cloud.firestore {
         </div>
       </section>
 
+      <!-- STUDENT BROADCAST: NEW COURSES & UPDATES (0đ · BCC BATCHED) -->
+      <section class="panel" id="student-broadcast-section" data-admin-tab="content" aria-label="Gửi thông báo Gmail môn mới tới học viên">
+        <div class="sec-head">
+          <h2>📣 Gửi Gmail thông báo Môn mới &amp; Tin tức cho học viên</h2>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+            <span class="badge ktdl" id="bc-audience-badge">0 học viên</span>
+            <span class="badge free" id="bc-quota-badge">Quota: chưa kiểm tra</span>
+          </div>
+        </div>
+        <div id="bc-msg" class="banner hidden"></div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.75rem;align-items:center;">
+          <small style="color:#94A3B8;font-weight:700;">Mẫu nhanh:</small>
+          <button type="button" class="btn xs" data-bc-preset="new_course">🆕 Ra mắt môn mới</button>
+          <button type="button" class="btn xs" data-bc-preset="update_docs">📚 Cập nhật đề cương / audio</button>
+          <button type="button" class="btn xs" data-bc-preset="event_bxh">🏆 Đua Top BXH tháng</button>
+        </div>
+        <div class="nf-grid">
+          <div class="field">
+            <label for="bc-audience">Nhóm học viên nhận</label>
+            <select id="bc-audience" class="input" aria-label="Chọn nhóm học viên nhận email">
+              <option value="all">👥 Tất cả học viên đã đăng nhập</option>
+              <option value="vip">👑 Học viên VIP / đã mở ít nhất 1 môn</option>
+              <option value="free">🆓 Học viên chưa mua gói VIP nào</option>
+              <option value="custom">✉ Danh sách Gmail tự nhập</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bc-course-link">Nút &ldquo;Vào học ngay&rdquo; dẫn tới</label>
+            <select id="bc-course-link" class="input" aria-label="Chọn link môn học đính kèm email">
+              <option value="https://lmsndt.ap.vn/">🏠 Trang chủ LMS CỦA NDT</option>
+              <option value="https://lmsndt.ap.vn/quiz-tam-ly-hoc-dai-cuong/">🧠 Tâm lý học đại cương</option>
+              <option value="https://lmsndt.ap.vn/quiz-tam-ly-giao-tiep/">🎭 Tâm lý &amp; GT du lịch</option>
+              <option value="https://lmsndt.ap.vn/quiz-triet-hoc/">📕 Triết học Mác – Lênin</option>
+              <option value="https://lmsndt.ap.vn/quiz-quan-tri-hoc/">📊 Quản trị học</option>
+              <option value="https://lmsndt.ap.vn/quiz-kiem-toan/">📑 Kiểm toán căn bản</option>
+              <option value="https://lmsndt.ap.vn/quiz-ctdl-gt/">💻 CTDL &amp; Giải thuật</option>
+              <option value="https://lmsndt.ap.vn/quiz-co-so-van-hoa/">🏛️ Cơ sở văn hóa VN</option>
+              <option value="https://lmsndt.ap.vn/quiz-kinh-te-du-lich/">📘 Kinh tế du lịch</option>
+              <option value="https://lmsndt.ap.vn/quiz-dia-ly-du-lich/">🗺 Địa lý du lịch</option>
+              <option value="https://lmsndt.ap.vn/ielts-listening/">🎧 IELTS Listening (Tests 1–10)</option>
+              <option value="https://lmsndt.ap.vn/toeic-300/">🎯 TOEIC 0–300+</option>
+              <option value="https://lmsndt.ap.vn/listening-tests/">🎧 Listening A1–C2</option>
+              <option value="https://lmsndt.ap.vn/speaking-ta-12/">🗣 Speaking TA 1–2</option>
+              <option value="https://lmsndt.ap.vn/speaking-ta-34/">🎙 Speaking TA 3–4</option>
+              <option value="https://lmsndt.ap.vn/study-planner/">🗓 Tự tạo lộ trình đề cương</option>
+              <option value="https://lmsndt.ap.vn/personal-hub/">🔒 Bài ôn cá nhân hóa</option>
+            </select>
+          </div>
+          <div class="field nf-full">
+            <label for="bc-subject">Tiêu đề email *</label>
+            <input type="text" id="bc-subject" class="input" maxlength="160" placeholder="VD: 🆕 Môn mới trên LMS CỦA NDT: Pháp luật đại cương (đủ trắc nghiệm &amp; tự luận)" />
+          </div>
+          <div class="field">
+            <label for="bc-cta-label">Chữ trên nút hành động</label>
+            <input type="text" id="bc-cta-label" class="input" maxlength="60" value="🚀 Vào học môn mới ngay" />
+          </div>
+          <div class="field">
+            <label for="bc-offset">Gửi từ học viên thứ (dùng khi gửi tiếp qua ngày hôm sau)</label>
+            <input type="number" id="bc-offset" class="input" min="0" step="1" value="0" />
+          </div>
+          <div class="field nf-full hidden" id="bc-custom-wrap">
+            <label for="bc-custom-emails">Danh sách Gmail tự nhập (cách bởi dấu phẩy hoặc xuống dòng)</label>
+            <textarea id="bc-custom-emails" class="input" placeholder="sv1@gmail.com, sv2@gmail.com"></textarea>
+          </div>
+          <div class="field nf-full">
+            <label for="bc-body">Nội dung thông báo *</label>
+            <textarea id="bc-body" class="input" placeholder="Nhập thông tin môn mới, nội dung cập nhật, hướng dẫn học hoặc ưu đãi..."></textarea>
+          </div>
+        </div>
+        <div class="nf-actions" style="margin-top:0.65rem;">
+          <button type="button" class="btn" id="btn-bc-test">👁 Gửi thử về Gmail Admin</button>
+          <button type="button" class="btn primary" id="btn-bc-send">📣 Gửi thông báo tới học viên</button>
+          <button type="button" class="btn xs" id="btn-bc-quota">↻ Kiểm tra quota hôm nay</button>
+        </div>
+        <small style="display:block;margin-top:0.45rem;color:#94A3B8;font-size:0.74rem;">🔒 Gửi ẩn danh theo nhóm BCC (35 người/lô) để bảo mật Gmail học viên. Tự chừa tối thiểu <strong>10 lượt/ngày</strong> cho mail duyệt đơn &amp; bài cá nhân (quota Gmail miễn phí ~100 lượt/ngày).</small>
+        <div id="bc-history" style="margin-top:0.75rem;"></div>
+      </section>
+
       <!-- CUSTOM LISTENING TESTS IMPORTER -->
       <section class="panel" id="custom-tests-section" data-admin-tab="content" aria-label="Nạp đề nghe / MP3 riêng">
         <div class="sec-head">
@@ -2002,7 +2081,7 @@ service cloud.firestore {
   <script src="./shared/course-prices.js?v=20261231i1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
-  <script src="./shared/order-notify.js?v=20270101h4"></script>
-  <script src="./shared/admin-page.js?v=20270101h3"></script>
+  <script src="./shared/order-notify.js?v=20270101s1"></script>
+  <script src="./shared/admin-page.js?v=20270101s1"></script>
 </body>
 </html>

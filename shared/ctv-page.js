@@ -95,6 +95,7 @@
         ctvCodes: [],            // All promo_codes docs (for global uniqueness check & finding my personal refCode)
         adminReservedCodes: [],  // All uppercase admin codes (incl. hidden free codes) to prevent collision
         adminReservedHashes: [], // SHA-256 hashes of hidden free admin codes to prevent collision
+        notifyCfg: { enabled: false, webhookUrl: "" },
         payFilter: "pending",
         _fullLoadedAt: 0
       };
@@ -389,7 +390,20 @@
           state.orders = state.orders.map(function (o) {
             return o.id === reqId ? Object.assign({}, o, { status: "approved", reviewedMs: now, reviewedBy: reviewer }) : o;
           });
-          showMsg("ctv-pay-msg", "ok", "✓ Đã duyệt và mở khóa " + pm.short + " thành công!");
+          var mailNote = "";
+          if (window.KETOrderNotify && state.notifyCfg.enabled && window.KETOrderNotify.isValidWebhookUrl(state.notifyCfg.webhookUrl)) {
+            var idToken = (api && typeof api.getIdToken === "function")
+              ? await api.getIdToken().catch(function () { return ""; })
+              : "";
+            var mRes = await window.KETOrderNotify.notifyOrderApproved(state.notifyCfg.webhookUrl, {
+              reqId: reqId,
+              idToken: idToken
+            }).catch(function () { return { ok: false }; });
+            if (mRes && mRes.ok && (mRes.notifiedStudent || mRes.deduped)) {
+              mailNote = mRes.deduped ? " (Mail học viên đã gửi trước đó)" : " · 📧 Đã gửi Gmail báo học viên!";
+            }
+          }
+          showMsg("ctv-pay-msg", "ok", "✓ Đã duyệt và mở khóa " + pm.short + " thành công!" + mailNote);
           renderAll();
           return { ok: true };
         } catch (err) {
@@ -951,6 +965,10 @@
             if (window.LMSCoursePrices && typeof window.LMSCoursePrices.applyPaymentConfig === "function") {
               window.LMSCoursePrices.applyPaymentConfig(pCfg);
             }
+            state.notifyCfg = {
+              enabled: Boolean(pCfg.notifyEnabled),
+              webhookUrl: String(pCfg.notifyWebhookUrl || "").trim()
+            };
             var rawRefs = Array.isArray(pCfg.referralCodes) ? pCfg.referralCodes : [];
             rawRefs.forEach(function (c) {
               if (!c || typeof c !== "object") return;
