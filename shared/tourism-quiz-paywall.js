@@ -23,7 +23,6 @@
   var _simulateFree = false;
   var _listeners = [];
   var _activeProofState = null;
-  var _stopAutoPoll = null;
 
   function esc(s) {
     return String(s || "")
@@ -327,10 +326,6 @@
   }
 
   function closeModal() {
-    if (typeof _stopAutoPoll === "function") {
-      _stopAutoPoll();
-      _stopAutoPoll = null;
-    }
     if (_activeProofState && typeof _activeProofState._cleanupPaste === "function") {
       _activeProofState._cleanupPaste();
       _activeProofState._cleanupPaste = null;
@@ -375,10 +370,6 @@
     document.body.appendChild(overlay);
 
     function draw() {
-      if (typeof _stopAutoPoll === "function") {
-        _stopAutoPoll();
-        _stopAutoPoll = null;
-      }
       var curSingleAmt = getSinglePrice(dataCfg);
       var curComboAmt = getComboPrice(dataCfg);
       var otherPid = dataCfg.otherSubjectKey === "dldl" ? "quiz_dldl" : "quiz_ktdl";
@@ -489,7 +480,6 @@
           loginWarn +
           statusHtml +
           refHtml +
-          (window.KETProof && typeof window.KETProof.renderAutoBanner === "function" ? window.KETProof.renderAutoBanner(rc) : '') +
           '<div class="pw-qr-grid">' +
             '<div class="pw-qr-box">' +
               '<img id="tq-qr-img" src="' + esc(qrUrl) + '" alt="Mã QR ' + esc(rc.bankName) + ' ' + esc(formatVnd(finalAmount)) + '" width="192" height="220" />' +
@@ -637,22 +627,6 @@
           fbBox.textContent = "Tài khoản hiện vẫn ở gói Free 50%. Nếu vừa chuyển khoản, vui lòng chờ Admin bấm duyệt.";
         }
       });
-
-      if (rc.sepayAutoEnabled && user && !isSubjectUnlocked(dataCfg.subjectKey) && window.KETProof && typeof window.KETProof.startAutoPoll === "function") {
-        _stopAutoPoll = window.KETProof.startAutoPoll({
-          enabled: true,
-          isLoggedIn: true,
-          isUnlocked: function () { return isSubjectUnlocked(dataCfg.subjectKey); },
-          refresh: refresh,
-          onUnlocked: function () {
-            if (fbBox) {
-              fbBox.className = "tq-banner ok";
-              fbBox.textContent = "🎉 SePay đã xác nhận chuyển khoản & mở khóa tự động!";
-            }
-            setTimeout(closeModal, 1200);
-          }
-        });
-      }
     }
 
     overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });

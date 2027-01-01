@@ -178,7 +178,7 @@
         transferFromUid: null,
         entitlements: {},     // { [uid]: { active, plan, grantedAt } }
         paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
-        payCfg: { payMethod: "momo", bankId: "MOMO", bankName: "Ví điện tử MoMo", accountNo: "", accountName: "NGUYEN DUC THINH", momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, sepayAutoEnabled: false, amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
+        payCfg: { payMethod: "momo", bankId: "MOMO", bankName: "Ví điện tử MoMo", accountNo: "", accountName: "NGUYEN DUC THINH", momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
         coursePrices: window.LMSCoursePrices ? window.LMSCoursePrices.getAll() : {},
         referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
         ctvPromoCodes: [],
@@ -611,7 +611,7 @@
             { id: "req-demo-hist1", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo 2 môn DL (15k)", txCode: "COMBODL DEMO01 CTV20", referralCode: "CTV20", amount: 15000, note: "[MoMo] Đã duyệt qua CTV", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01 CTV20", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "Ví MoMo", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "ctv.demo@gmail.com", reviewedByRole: "ctv", commissionSettled: false },
             { id: "req-demo-hist2", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Kinh tế DL (10k)", txCode: "KTDL DEMO02 UHL50", referralCode: "UHL50", amount: 10000, note: "Đơn tháng trước", status: "approved", createdMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedBy: "admin" }
           ],
-          payCfg: { payMethod: "momo", bankId: "MOMO", bankName: "Ví điện tử MoMo", accountNo: "", accountName: "NGUYEN DUC THINH", momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, sepayAutoEnabled: false, amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 0876526310" },
+          payCfg: { payMethod: "momo", bankId: "MOMO", bankName: "Ví điện tử MoMo", accountNo: "", accountName: "NGUYEN DUC THINH", momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 0876526310" },
           referralCodes: [
             { code: "DAIHOCHALONGUHL", type: "free", discountPct: 100, scopes: ["listening"], active: true, note: "Sinh viên Đại học Hạ Long (UHL) — Mở FREE 100% Listening A1–C2" },
             { code: "UHL50", type: "discount", discountPct: 50, scopes: ["ktdl", "dldl", "ta12", "ta34"], active: true, note: "Giảm 50% cho 4 môn Đại học" }
@@ -2199,9 +2199,6 @@
             : r.status === "rejected"
               ? '<span class="badge rejected">✕ Từ chối</span>'
               : '<span class="badge pending">⏳ Chờ duyệt</span>';
-          if (r.approvedVia === "sepay_auto" || r.reviewedByRole === "sepay_auto") {
-            stBadge += '<span class="badge approved" style="margin-left:4px;">⚡ SePay</span>';
-          }
           if (r.reviewedBy) {
             stBadge += '<br><small style="color:#94A3B8;">bởi ' + esc(r.reviewedBy) + '</small>';
           }
@@ -2529,8 +2526,6 @@
           if (previewBox) previewBox.style.borderColor = "rgba(37,99,235,0.55)";
           if (previewEmpty) previewEmpty.style.color = "#1E40AF";
           if (previewLbl) previewLbl.style.color = "#1D4ED8";
-          if ($("cfg-sepay-auto")) $("cfg-sepay-auto").disabled = false;
-          if ($("sepay-momo-warn")) $("sepay-momo-warn").classList.add("hidden");
         } else {
           if (accLbl) accLbl.textContent = "SĐT Ví MoMo nhận tiền (9–12 chữ số)";
           if (accInp) {
@@ -2541,11 +2536,6 @@
           if (previewBox) previewBox.style.borderColor = "rgba(216,45,139,0.55)";
           if (previewEmpty) previewEmpty.style.color = "#831843";
           if (previewLbl) previewLbl.style.color = "#9D174D";
-          if ($("cfg-sepay-auto")) {
-            $("cfg-sepay-auto").disabled = true;
-            $("cfg-sepay-auto").checked = false;
-          }
-          if ($("sepay-momo-warn")) $("sepay-momo-warn").classList.remove("hidden");
         }
       }
 
@@ -2582,9 +2572,6 @@
         $("cfg-prefix").value = c.notePrefix || "KETVIP";
         $("cfg-zalo").value = c.contactZalo || "";
         syncQrModeLabels(rc.isBank ? rc.bankId : "MOMO");
-        if ($("cfg-sepay-auto")) {
-          $("cfg-sepay-auto").checked = Boolean(rc.isBank && c.sepayAutoEnabled);
-        }
         updateQrPreview();
       }
 
@@ -3929,28 +3916,6 @@
       });
       $("btn-preview-qr").addEventListener("click", updateQrPreview);
 
-      if ($("btn-copy-sepay-worker")) {
-        $("btn-copy-sepay-worker").addEventListener("click", async function () {
-          var btn = this;
-          var orig = btn.textContent;
-          btn.disabled = true;
-          btn.textContent = "Đang tải code...";
-          try {
-            var res = await fetch("./sepay-worker/src/index.js?v=20270102s1");
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            var code = await res.text();
-            btn.disabled = false;
-            btn.textContent = orig;
-            copyTextWithFeedback(btn, code, orig);
-            showBoxMsg("qr-msg", "ok", "✓ Đã copy code Cloudflare Worker SePay (" + code.length.toLocaleString("vi-VN") + " ký tự). Dán vào dash.cloudflare.com → Workers → Edit code.");
-          } catch (err) {
-            btn.disabled = false;
-            btn.textContent = orig;
-            showBoxMsg("qr-msg", "warn", "Không tải được file ./sepay-worker/src/index.js: " + (err && err.message ? err.message : "kiểm tra mạng"));
-          }
-        });
-      }
-
       if ($("btn-reset-prices")) {
         $("btn-reset-prices").addEventListener("click", function () {
           var cp = window.LMSCoursePrices;
@@ -4337,7 +4302,6 @@
 
         var listeningAmt = Math.max(1000, Math.min(500000, Math.round(Number($("cfg-amount").value) || 20000)));
         var mergedPrices = Object.assign({}, state.coursePrices, { listening_vip: listeningAmt });
-        var sepayOn = Boolean(isBank && $("cfg-sepay-auto") && $("cfg-sepay-auto").checked);
         var cfgObj = {
           payMethod: isBank ? "bank" : "momo",
           bankId: isBank ? bankId : "MOMO",
@@ -4347,7 +4311,6 @@
           momoPhone: isBank ? prevMomoPhone : accClean,
           momoName: isBank ? prevMomoName : holderUpper,
           momoEnabled: true,
-          sepayAutoEnabled: sepayOn,
           amount: listeningAmt,
           coursePrices: mergedPrices,
           notePrefix: ($("cfg-prefix").value.trim() || "KETVIP").toUpperCase(),

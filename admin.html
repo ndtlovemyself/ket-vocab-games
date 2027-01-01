@@ -1472,28 +1472,6 @@ service cloud.firestore {
             <small id="momo-preview-lbl" style="color:#9D174D;">Chưa có SĐT MoMo</small>
           </div>
         </div>
-        <div class="mv-note-box" id="sepay-auto-box" style="margin-top:0.85rem;">
-          <label for="cfg-sepay-auto" style="display:flex;align-items:center;gap:0.5rem;font-weight:700;cursor:pointer;">
-            <input type="checkbox" id="cfg-sepay-auto" />
-            <span>⚡ Bật chế độ tự duyệt đơn tự động qua SePay (15–45 giây)</span>
-          </label>
-          <div id="sepay-momo-warn" class="hidden" style="margin-top:0.35rem;color:#B45309;font-size:0.79rem;font-weight:600;">
-            ⚠ SePay chỉ hỗ trợ tài khoản ngân hàng (VietQR), không hỗ trợ Ví MoMo. Hãy chọn ngân hàng ở trên để bật tự duyệt.
-          </div>
-          <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;margin-top:0.55rem;">
-            <button type="button" class="btn" id="btn-copy-sepay-worker">📋 Copy code Cloudflare Worker SePay</button>
-            <small style="color:var(--lms-text-muted,#64748B);">0đ trên Cloudflare Workers + SePay Free (~50 GD/tháng)</small>
-          </div>
-          <details style="margin-top:0.55rem;">
-            <summary style="cursor:pointer;font-weight:700;font-size:0.82rem;">📖 Hướng dẫn cài SePay Free (0đ · 3 phút)</summary>
-            <ol style="margin:0.45rem 0 0 1.2rem;font-size:0.8rem;line-height:1.55;">
-              <li>Đăng ký <code>my.sepay.vn</code> (gói Free ~50 giao dịch/tháng) và liên kết tài khoản ngân hàng nhận tiền ở trên.</li>
-              <li>Vào <strong>Firebase Console → Project settings → Service accounts → Generate new private key</strong> để tải file JSON.</li>
-              <li>Tạo Worker miễn phí trên <code>dash.cloudflare.com</code>, bấm <strong>Copy code Cloudflare Worker SePay</strong> dán vào và đặt 2 Secret: <code>SEPAY_API_KEY</code> (tự đặt &ge; 16 ký tự) và <code>FIREBASE_SERVICE_ACCOUNT_JSON</code> (nội dung file JSON).</li>
-              <li>Vào <strong>SePay → Webhooks → Thêm webhook</strong>, dán URL <code>https://&lt;worker&gt;.workers.dev/webhook/sepay</code> (sự kiện: <em>Có tiền vào</em>, xác thực: <em>API Key</em> trùng <code>SEPAY_API_KEY</code>), sau đó tích bật ô trên và bấm <strong>Lưu tài khoản nhận tiền</strong>.</li>
-            </ol>
-          </details>
-        </div>
       </section>
 
       <!-- REFERRAL CODES MANAGEMENT -->
@@ -2090,9 +2068,9 @@ service cloud.firestore {
   <script src="./shared/referral.js?v=20270101p1"></script>
   <script src="./shared/course-prices.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
-  <script src="./shared/payment-proof.js?v=20270102s1"></script>
+  <script src="./shared/payment-proof.js?v=20270102b1"></script>
   <script src="./shared/order-notify.js?v=20270102p1"></script>
   <script src="./shared/private-courses.js?v=20270102p1"></script>
-  <script src="./shared/admin-page.js?v=20270102s1"></script>
+  <script src="./shared/admin-page.js?v=20270102b1"></script>
 </body>
 </html>

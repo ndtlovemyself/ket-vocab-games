@@ -1,9 +1,0 @@
-name = "lmsndt-sepay-webhook"
-main = "src/index.js"
-compatibility_date = "2026-01-01"
-
-# Set secrets via Cloudflare Dashboard or CLI (NEVER put real secrets in this file):
-#   wrangler secret put SEPAY_API_KEY
-#   wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
-# Optional:
-#   wrangler secret put NOTIFY_ADMIN_KEY

@@ -25,7 +25,6 @@
   var _simulateFree = false;
   var _onUpdateCbs = [];
   var _activeProofState = null;
-  var _stopAutoPoll = null;
 
   function esc(s) {
     return String(s || "")
@@ -309,8 +308,6 @@
         email: contactEmail,
         displayName: (effProf && effProf.displayName) || user.displayName || (contactEmail ? contactEmail.split("@")[0] : "Học viên"),
         amount: amt,
-        product: "listening_vip",
-        productLabel: "Listening A1–C2 VIP",
         txCode: getTxCode() + (referralCode ? (" " + referralCode) : ""),
         referralCode: String(referralCode || ""),
         note: String(noteText || "").trim().slice(0, 200),
@@ -373,10 +370,6 @@
   }
 
   function closeModal() {
-    if (typeof _stopAutoPoll === "function") {
-      _stopAutoPoll();
-      _stopAutoPoll = null;
-    }
     if (_activeProofState && typeof _activeProofState._cleanupPaste === "function") {
       _activeProofState._cleanupPaste();
       _activeProofState._cleanupPaste = null;
@@ -407,10 +400,6 @@
       : 'Mỗi cấp độ có <strong>2 đề miễn phí</strong> (tổng 12 đề free từ A1 đến C2).';
 
     function draw() {
-      if (typeof _stopAutoPoll === "function") {
-        _stopAutoPoll();
-        _stopAutoPoll = null;
-      }
       var basePrice = getLivePrice();
       var user = getUser();
       var refApi = window.KETReferral;
@@ -519,7 +508,6 @@
           loginNotice +
           reqStatusHtml +
           refHtml +
-          (window.KETProof && typeof window.KETProof.renderAutoBanner === "function" ? window.KETProof.renderAutoBanner(rc) : '') +
           bankBlock +
           '<div class="pw-form">' +
             '<div id="lt-proof-slot"></div>' +
@@ -650,22 +638,6 @@
           fbBox.textContent = "Tài khoản hiện vẫn ở gói Miễn phí (2 đề/cấp). Nếu vừa CK, vui lòng chờ Admin duyệt.";
         }
       });
-
-      if (rc.sepayAutoEnabled && user && !isVipActive() && window.KETProof && typeof window.KETProof.startAutoPoll === "function") {
-        _stopAutoPoll = window.KETProof.startAutoPoll({
-          enabled: true,
-          isLoggedIn: true,
-          isUnlocked: isVipActive,
-          refresh: refreshFromCloud,
-          onUnlocked: function () {
-            if (fbBox) {
-              fbBox.className = "lt-banner ok";
-              fbBox.textContent = "🎉 SePay đã xác nhận chuyển khoản & mở khóa tự động!";
-            }
-            setTimeout(closeModal, 1200);
-          }
-        });
-      }
     }
 
     overlay.addEventListener("click", function (e) {

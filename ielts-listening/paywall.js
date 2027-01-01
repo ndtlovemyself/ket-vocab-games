@@ -43,7 +43,6 @@
   var _simulateFree = false;
   var _listeners = [];
   var _activeProofState = null;
-  var _stopAutoPoll = null;
 
   function esc(s) {
     return String(s || "")
@@ -350,10 +349,6 @@
   }
 
   function closeModal() {
-    if (typeof _stopAutoPoll === "function") {
-      _stopAutoPoll();
-      _stopAutoPoll = null;
-    }
     if (_activeProofState && typeof _activeProofState._cleanupPaste === "function") {
       _activeProofState._cleanupPaste();
       _activeProofState._cleanupPaste = null;
@@ -385,10 +380,6 @@
       : 'Bạn đang học thử miễn phí trọn bộ <strong>Test 1 (40 câu + 4 file MP3 phòng thu)</strong>.';
 
     function draw() {
-      if (typeof _stopAutoPoll === "function") {
-        _stopAutoPoll();
-        _stopAutoPoll = null;
-      }
       var baseTxCode = getTxCode();
       var refApi = window.KETReferral;
       var curPrice = getPrice();
@@ -465,7 +456,6 @@
             '</div>' +
             (refBannerText ? '<div id="il-ref-msg" class="il-banner ' + esc(refBannerKind) + '" style="margin-top:0.45rem;margin-bottom:0;">' + esc(refBannerText) + '</div>' : '<div id="il-ref-msg"></div>') +
           '</div>' +
-          (window.KETProof && typeof window.KETProof.renderAutoBanner === "function" ? window.KETProof.renderAutoBanner(rc) : '') +
           '<div class="il-pw-qr-grid">' +
             '<div class="il-pw-qr-box">' +
               '<img id="il-qr-img" src="' + esc(qrUrl) + '" alt="Mã QR ' + esc(rc.bankName) + ' ' + esc(formatVnd(finalAmount)) + '" width="184" height="210" />' +
@@ -606,22 +596,6 @@
           fbBox.textContent = "Tài khoản hiện đang ở gói Học thử (Test 1 miễn phí). Nếu vừa chuyển khoản " + formatVnd(getPrice()) + ", vui lòng chờ Admin/CTV bấm duyệt.";
         }
       });
-
-      if (rc.sepayAutoEnabled && user && !isUnlocked() && window.KETProof && typeof window.KETProof.startAutoPoll === "function") {
-        _stopAutoPoll = window.KETProof.startAutoPoll({
-          enabled: true,
-          isLoggedIn: true,
-          isUnlocked: isUnlocked,
-          refresh: refresh,
-          onUnlocked: function () {
-            if (fbBox) {
-              fbBox.className = "il-banner ok";
-              fbBox.textContent = "🎉 SePay đã xác nhận chuyển khoản & mở khóa tự động!";
-            }
-            setTimeout(closeModal, 1200);
-          }
-        });
-      }
     }
 
     overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
