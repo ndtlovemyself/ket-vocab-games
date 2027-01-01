@@ -581,9 +581,21 @@
     return setTheme(cur === "dark" ? "light" : "dark");
   }
 
+  var _themeClickBound = false;
+  function bindThemeDelegation() {
+    if (_themeClickBound) return;
+    _themeClickBound = true;
+    document.addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest("[data-lms-theme-toggle]") : null;
+      if (!btn) return;
+      toggleTheme();
+    });
+  }
+
   // Apply immediately on parse to avoid FOUC
   applyTheme(readTheme());
   applyFontScale(readFontScale());
+  bindThemeDelegation();
   bindFontDelegation();
   bindQuickNavDelegation();
   recordCurrentPageVisit();
@@ -648,12 +660,6 @@
     syncAll();
     recordCurrentPageVisit();
     initReadingUtilities();
-    var btns = document.querySelectorAll("[data-lms-theme-toggle]");
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].addEventListener("click", function () {
-        toggleTheme();
-      });
-    }
   });
 
   window.LMSTheme = {

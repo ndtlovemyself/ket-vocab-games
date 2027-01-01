@@ -1469,6 +1469,9 @@
     else if (state.view === "result") renderResultView(main);
     else renderListView(main);
     root.appendChild(main);
+    if (window.LMSTheme && typeof window.LMSTheme.syncButtons === "function") {
+      window.LMSTheme.syncButtons();
+    }
   }
 
   if (pw() && typeof pw().onChange === "function") pw().onChange(render);
