@@ -1021,6 +1021,8 @@
         if (notifyOn && window.KETOrderNotify && typeof window.KETOrderNotify.notifyPersonalRequest === "function") {
           notifyRes = await window.KETOrderNotify.notifyPersonalRequest({
             reqId: docRef.id,
+            uid: payload.uid,
+            isPaidTier: isRequestUnlocked(),
             displayName: payload.displayName,
             email: payload.email,
             subject: payload.subject,
@@ -1041,10 +1043,17 @@
         clearDraft();
         if (notifyOn && notifyRes && notifyRes.sent) {
           var emailedFiles = notifyRes.fileCount != null ? notifyRes.fileCount : sentFilesCnt;
-          state.reqMsg = {
-            type: "ok",
-            text: "✓ Đã gửi yêu cầu" + (emailedFiles ? (" kèm trực tiếp " + emailedFiles + " tệp") : "") + " và báo về Gmail Admin thành công!"
-          };
+          if (notifyRes.draftReady) {
+            state.reqMsg = {
+              type: "ok",
+              text: "✓ Đã gửi yêu cầu" + (emailedFiles ? (" kèm " + emailedFiles + " tệp") : "") + " — hệ thống AI đã tạo sẵn bản nháp chờ Admin duyệt mở khóa!"
+            };
+          } else {
+            state.reqMsg = {
+              type: "ok",
+              text: "✓ Đã gửi yêu cầu" + (emailedFiles ? (" kèm trực tiếp " + emailedFiles + " tệp") : "") + " và báo về Gmail Admin thành công!"
+            };
+          }
         } else if (!savedToFirestore) {
           state.reqMsg = {
             type: "err",

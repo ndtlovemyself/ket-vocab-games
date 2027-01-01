@@ -175,7 +175,11 @@
           adminEmail: "nguyenducthinh1128@gmail.com",
           extraEmails: "",
           includeCtvs: true,
-          adminKey: loadDraftAdminKey()
+          adminKey: loadDraftAdminKey(),
+          geminiApiKey: "",
+          geminiModel: "gemini-2.5-flash",
+          autoDraftEnabled: true,
+          driveInboxEnabled: true
         },
         revMonth: "",
         monthlyVip: { cycleMode: "30days", entries: [] },
@@ -183,6 +187,7 @@
         lbMonth: "",
         personalPacks: [],
         personalRequests: [],
+        personalInbox: [],
         customTests: [],
         expandedUid: null,
         activeTab: null,
@@ -648,6 +653,54 @@
               status: "pending"
             }
           ],
+          personalInbox: [
+            {
+              reqId: "req-demo-inbox-ready",
+              createdAt: new Date(now - 20 * 60000).toISOString(),
+              status: "antigravity_ready",
+              tier: "deep_antigravity",
+              isPaidTier: true,
+              displayName: "Nguyễn Minh Anh",
+              email: "minhanh@gmail.com",
+              uid: "demo-1",
+              subject: "Triết học Mác – Lênin",
+              draftTitle: "Bộ ôn Triết học MLN (Bản nháp Antigravity)",
+              draftSubject: "Triết học Mác – Lênin",
+              targetScore: "9-10",
+              files: [{ name: "Giao-trinh-Triet.pdf", sizeKb: 1420 }],
+              driveFolderUrl: "https://drive.google.com/drive/my-drive",
+              draftSummary: { notes: 2, mcqs: 2, essays: 1 },
+              draftPack: {
+                note: "Bản nháp Antigravity từ giao-trinh-Triet.pdf (chờ Admin kiểm tra bill 50k trước khi mở khóa).",
+                studyNotes: [
+                  { title: "Trục trọng tâm Chương 2", body: "Vật chất – Ý thức và 3 quy luật cơ bản của phép biện chứng duy vật." },
+                  { title: "Phân bổ 3 ngày cuối", body: "Ngày 1: Khái niệm. Ngày 2: Quy luật. Ngày 3: Luyện tự luận." }
+                ],
+                mcqs: [
+                  { id: "ag-q1", q: "Thuộc tính chung nhất của vật chất theo V.I.Lênin là gì?", options: ["Thực tại khách quan", "Có khối lượng", "Có thể cân đo", "Đứng yên"], answer: 0, explain: "Tồn tại khách quan độc lập với ý thức." },
+                  { id: "ag-q2", q: "Hạt nhân của phép biện chứng duy vật là quy luật nào?", options: ["Lượng – Chất", "Mâu thuẫn", "Phủ định của phủ định", "Giá trị"], answer: 1, explain: "Quy luật thống nhất và đấu tranh của các mặt đối lập." }
+                ],
+                essays: [
+                  { id: "ag-e1", ch: 2, tag: "Trọng tâm", title: "Mối quan hệ biện chứng giữa vật chất và ý thức", content: "I. Khái niệm\nII. Vai trò quyết định của vật chất\nIII. Tính độc lập tương đối của ý thức\nIV. Ý nghĩa phương pháp luận", memoryTip: { formula: "VC quyết định 4 mặt ↔ YT qua Thực tiễn", hook: "Tôn trọng khách quan + Năng động chủ quan.", trap: "Ý thức không tự đổi vật chất trực tiếp." } }
+                ]
+              }
+            },
+            {
+              reqId: "req-demo-inbox-pending",
+              createdAt: new Date(now - 5 * 60000).toISOString(),
+              status: "pending",
+              tier: "quick_draft",
+              isPaidTier: false,
+              displayName: "Trần Quốc Bảo",
+              email: "quocbao@gmail.com",
+              uid: "demo-2",
+              subject: "Kinh tế vi mô",
+              targetScore: "7-8",
+              files: [{ name: "De-cuong-KTVM.pdf", sizeKb: 380 }],
+              driveFolderUrl: "https://drive.google.com/drive/my-drive",
+              draftSummary: null
+            }
+          ],
           leaderboardPublic: (function () {
             var curYm = window.KETAuth && window.KETAuth.getCurrentMonthKey ? window.KETAuth.getCurrentMonthKey() : revMonthKeyFromMs(now);
             var prevYm = revShiftMonth(curYm, -1);
@@ -764,6 +817,7 @@
         renderLeaderboardAdmin();
         renderTable();
         renderPersonalPacks();
+        renderPersonalInbox();
         renderCustomTests();
         updateTabBadges();
       }
@@ -1216,8 +1270,12 @@
         if ($("nf-extra-emails") && document.activeElement !== $("nf-extra-emails")) $("nf-extra-emails").value = nf.extraEmails || "";
         if ($("nf-webhook-url") && document.activeElement !== $("nf-webhook-url")) $("nf-webhook-url").value = nf.webhookUrl || "";
         if ($("nf-admin-key") && document.activeElement !== $("nf-admin-key")) $("nf-admin-key").value = nf.adminKey || "";
+        if ($("nf-gemini-key") && document.activeElement !== $("nf-gemini-key")) $("nf-gemini-key").value = nf.geminiApiKey || "";
+        if ($("nf-gemini-model") && document.activeElement !== $("nf-gemini-model")) $("nf-gemini-model").value = nf.geminiModel || "gemini-2.5-flash";
         if ($("nf-enabled")) $("nf-enabled").checked = Boolean(nf.enabled);
         if ($("nf-include-ctv")) $("nf-include-ctv").checked = nf.includeCtvs !== false;
+        if ($("nf-drive-inbox")) $("nf-drive-inbox").checked = nf.driveInboxEnabled !== false;
+        if ($("nf-auto-draft")) $("nf-auto-draft").checked = nf.autoDraftEnabled !== false;
       }
 
       function renderNotifyPanel() {
@@ -1253,7 +1311,12 @@
         var api = window.KETOrderNotify;
         var nf = state.notifyCfg || {};
         if (state.demo || !api || !nf.enabled || !api.isValidWebhookUrl(nf.webhookUrl)) return;
-        api.syncRecipients(nf.webhookUrl, nf.adminKey, getNotifyRecipients()).catch(function () {});
+        var rec = getNotifyRecipients();
+        api.syncRecipients(nf.webhookUrl, nf.adminKey, Object.assign({}, rec, {
+          geminiModel: nf.geminiModel || "gemini-2.5-flash",
+          autoDraftEnabled: nf.autoDraftEnabled !== false,
+          driveInboxEnabled: nf.driveInboxEnabled !== false
+        })).catch(function () {});
       }
 
       function getStaffPersonalRefCode(c) {
@@ -2809,6 +2872,155 @@
         }
       }
 
+      function applyInboxDraftToForm(reqObj, draftPack) {
+        var req = reqObj || {};
+        $("pp-linked-req-id").value = String(req.reqId || "");
+        var slugBase = String(req.subject || "mon").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "bai-rieng";
+        var userPart = String(req.email || "hv").split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 14) || "hv";
+        $("pp-id").value = userPart + "-" + slugBase;
+        $("pp-owner-email").value = String(req.email || "").toLowerCase();
+        $("pp-owner-uid").value = String(req.uid || "");
+        $("pp-subject").value = String(req.draftSubject || req.subject || "");
+        $("pp-title").value = String(req.draftTitle || ("Bài ôn cá nhân: " + (req.subject || "")));
+        // Security invariant: NEVER auto-unlock paid/draft packs without explicit Admin confirmation
+        $("pp-active").checked = false;
+        $("pp-json").value = JSON.stringify(draftPack || { note: "", studyNotes: [], mcqs: [], essays: [] }, null, 2);
+        showBoxMsg("pp-msg", "warn", "⚡ Đã nạp bản nháp cho " + esc(req.email || "") + ". Đã giữ tắt ô 'Đang mở khóa' — hãy kiểm tra bill / nội dung rồi tự tick mở khóa trước khi bấm Lưu!");
+        var titleEl = $("pp-title");
+        if (titleEl && titleEl.scrollIntoView) titleEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function renderPersonalInbox() {
+        var tbody = $("pp-inbox-tbody");
+        var badge = $("pp-inbox-status");
+        if (!tbody) return;
+        var items = state.personalInbox || [];
+        if (badge) {
+          var readyCnt = items.filter(function (x) { return x && (x.status === "draft_ready" || x.status === "antigravity_ready"); }).length;
+          badge.className = "badge " + (readyCnt > 0 ? "approved" : (items.length > 0 ? "pending" : "free"));
+          badge.textContent = items.length ? (items.length + " mục · " + readyCnt + " sẵn sàng") : "Trống / Chưa tải";
+        }
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-row">Chưa có mục Drive Inbox nào. Bấm <strong>↻ Tải Drive Inbox</strong> sau khi cập nhật <code>Code.gs</code> v5.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items.map(function (it) {
+          var filesTxt = Array.isArray(it.files) && it.files.length
+            ? it.files.map(function (f) { return f.name + " (" + (f.sizeKb || 0) + " KB)"; }).join(", ")
+            : "Chỉ đề cương chữ";
+          var tierBadge = it.tier === "quick_draft"
+            ? '<span class="badge ktdl">🤖 Nháp nhanh 24/7</span>'
+            : '<span class="badge vip">🧠 Soạn sâu Antigravity</span>';
+          var stBadge = it.status === "done"
+            ? '<span class="badge approved">✓ Đã cấp</span>'
+            : it.status === "antigravity_ready"
+              ? '<span class="badge approved">✨ Antigravity xong</span>'
+              : it.status === "draft_ready"
+                ? '<span class="badge approved">🤖 Nháp AI xong</span>'
+                : '<span class="badge pending">⏳ Chờ soạn</span>';
+          var sum = it.draftSummary
+            ? ('<small style="color:#0f766e;font-weight:700;">' + (it.draftSummary.notes || 0) + ' TL · ' + (it.draftSummary.mcqs || 0) + ' TN · ' + (it.draftSummary.essays || 0) + ' Tự luận</small>')
+            : (it.draftError ? ('<small style="color:#FCA5A5;">' + esc(it.draftError) + '</small>') : '<small style="color:#94A3B8;">Chưa có bản nháp</small>');
+          var driveHref = (it.driveFolderUrl && /^https:\/\/drive\.google\.com\//i.test(it.driveFolderUrl)) ? it.driveFolderUrl : "";
+          var loadBtn = (it.status === "draft_ready" || it.status === "antigravity_ready")
+            ? ('<button type="button" class="btn xs primary" data-ppi-load="' + esc(it.reqId) + '">⚡ Nạp bản nháp</button> ')
+            : "";
+          var aiBtn = (it.status === "pending")
+            ? ('<button type="button" class="btn xs amber" data-ppi-ai="' + esc(it.reqId) + '">🤖 Tạo nháp AI</button> ')
+            : "";
+          var drvBtn = driveHref
+            ? ('<a class="btn xs" href="' + esc(driveHref) + '" target="_blank" rel="noopener noreferrer">↗ Drive</a>')
+            : "";
+          return '<tr>' +
+            '<td><strong>' + esc(it.displayName || it.email || "—") + '</strong><br><small style="color:#64748b;">' + esc(it.email || "") + '</small><br><small style="color:#0f766e;font-weight:600;">📎 ' + esc(filesTxt) + '</small></td>' +
+            '<td><strong>' + esc(it.subject || "—") + '</strong><br>' + tierBadge + (it.isPaidTier ? ' <span class="badge vip">50k</span>' : ' <span class="badge free">Free</span>') + '</td>' +
+            '<td>' + stBadge + '<br>' + sum + '</td>' +
+            '<td style="white-space:nowrap;">' + loadBtn + aiBtn + drvBtn + '</td>' +
+          '</tr>';
+        }).join("");
+
+        tbody.querySelectorAll("[data-ppi-load]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var reqId = btn.getAttribute("data-ppi-load");
+            var row = items.find(function (x) { return x.reqId === reqId; });
+            if (!row) return;
+            if (state.demo) {
+              applyInboxDraftToForm(row, row.draftPack);
+              return;
+            }
+            var api = window.KETOrderNotify;
+            var nf = state.notifyCfg || {};
+            if (!api || !api.isValidWebhookUrl(nf.webhookUrl)) {
+              showBoxMsg("pp-inbox-msg", "warn", "Chưa cấu hình URL Apps Script hợp lệ.");
+              return;
+            }
+            showBoxMsg("pp-inbox-msg", "info", "⏳ Đang tải bản nháp từ Drive Inbox...");
+            var res = await api.getPersonalInboxItem(nf.webhookUrl, nf.adminKey, reqId);
+            if (res && res.ok && res.draftPack) {
+              showBoxMsg("pp-inbox-msg", "ok", "✓ Đã nạp bản nháp từ Google Drive.");
+              applyInboxDraftToForm(res.request || row, res.draftPack);
+            } else {
+              showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không đọc được bản nháp."));
+            }
+          });
+        });
+
+        tbody.querySelectorAll("[data-ppi-ai]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var reqId = btn.getAttribute("data-ppi-ai");
+            var row = items.find(function (x) { return x.reqId === reqId; });
+            if (!row) return;
+            if (state.demo) {
+              row.status = "draft_ready";
+              row.draftSource = "gemini";
+              row.draftSummary = { notes: 2, mcqs: 2, essays: 1 };
+              row.draftPack = {
+                note: "Bản nháp Gemini Demo cho " + (row.email || ""),
+                studyNotes: [{ title: "Tóm tắt " + (row.subject || ""), body: "Nội dung tóm tắt mẫu từ tệp đính kèm." }],
+                mcqs: [{ id: "g-q1", q: "Câu hỏi mẫu " + (row.subject || "") + "?", options: ["A", "B", "C", "D"], answer: 0, explain: "Giải thích mẫu." }],
+                essays: [{ id: "g-e1", ch: 1, tag: "Trọng tâm", title: "Câu tự luận mẫu", content: "Dàn ý chuẩn gồm 3 phần...", memoryTip: { formula: "3 phần", hook: "Nhớ ý chính.", trap: "Tránh lan man." } }]
+              };
+              renderPersonalInbox();
+              showBoxMsg("pp-inbox-msg", "ok", "✓ (Demo) Đã tạo nháp AI cho " + (row.subject || reqId) + ".");
+              return;
+            }
+            var api = window.KETOrderNotify;
+            var nf = state.notifyCfg || {};
+            showBoxMsg("pp-inbox-msg", "info", "⏳ Đang gọi Gemini API tạo nháp nhanh từ Drive...");
+            var res = await api.triggerQuickDraft(nf.webhookUrl, nf.adminKey, reqId);
+            if (res && res.ok) {
+              showBoxMsg("pp-inbox-msg", "ok", "✓ Đã tạo nháp AI thành công (" + ((res.draftSummary && res.draftSummary.mcqs) || 0) + " TN). Đang làm mới danh sách...");
+              await loadPersonalInbox();
+            } else {
+              showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Tạo nháp AI thất bại."));
+            }
+          });
+        });
+      }
+
+      async function loadPersonalInbox() {
+        if (state.demo) {
+          renderPersonalInbox();
+          showBoxMsg("pp-inbox-msg", "ok", "✓ (Demo) Đã tải " + (state.personalInbox || []).length + " mục mẫu từ Drive Inbox.");
+          return;
+        }
+        var api = window.KETOrderNotify;
+        var nf = state.notifyCfg || {};
+        if (!api || !api.isValidWebhookUrl(nf.webhookUrl)) {
+          showBoxMsg("pp-inbox-msg", "warn", "Chưa cấu hình URL Apps Script v5. Mở tab Hệ thống để cập nhật Code.gs.");
+          return;
+        }
+        showBoxMsg("pp-inbox-msg", "info", "⏳ Đang tải danh sách từ Google Drive (LMS_Personal_Inbox)...");
+        var res = await api.listPersonalInbox(nf.webhookUrl, nf.adminKey, { statusFilter: "all" });
+        if (res && res.ok && Array.isArray(res.items)) {
+          state.personalInbox = res.items;
+          renderPersonalInbox();
+          showBoxMsg("pp-inbox-msg", "ok", "✓ Đã tải " + res.items.length + " yêu cầu từ Drive Inbox.");
+        } else {
+          showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không tải được Drive Inbox (kiểm tra đã cập nhật Code.gs v5 & cấp quyền Drive chưa)."));
+        }
+      }
+
       function renderCustomTests() {
         var list = state.customTests || [];
         if (!list.length) {
@@ -3162,7 +3374,11 @@
             adminEmail: (notifyDoc && notifyDoc.adminEmail) || "nguyenducthinh1128@gmail.com",
             extraEmails: (notifyDoc && notifyDoc.extraEmails) || "",
             includeCtvs: notifyDoc ? notifyDoc.includeCtvs !== false : true,
-            adminKey: saveDraftAdminKey((notifyDoc && notifyDoc.adminKey) || loadDraftAdminKey())
+            adminKey: saveDraftAdminKey((notifyDoc && notifyDoc.adminKey) || loadDraftAdminKey()),
+            geminiApiKey: (notifyDoc && notifyDoc.geminiApiKey) || "",
+            geminiModel: (notifyDoc && notifyDoc.geminiModel) || "gemini-2.5-flash",
+            autoDraftEnabled: notifyDoc ? notifyDoc.autoDraftEnabled !== false : true,
+            driveInboxEnabled: notifyDoc ? notifyDoc.driveInboxEnabled !== false : true
           };
 
           var loadedMvMode = mvDoc && (mvDoc.cycleMode === "calendar_month" || mvDoc.cycleMode === "lifetime") ? mvDoc.cycleMode : "30days";
@@ -3868,12 +4084,22 @@
         });
       }
 
+      if ($("btn-nf-toggle-gemini")) {
+        $("btn-nf-toggle-gemini").addEventListener("click", function () {
+          var inp = $("nf-gemini-key");
+          if (!inp) return;
+          var show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          this.textContent = show ? "🙈 Ẩn" : "👁 Hiện";
+        });
+      }
+
       $("btn-nf-check").addEventListener("click", async function () {
         var api = window.KETOrderNotify;
         var webhookUrl = $("nf-webhook-url").value.trim();
         var adminKey = saveDraftAdminKey($("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey());
         if (state.demo) {
-          showBoxMsg("nf-msg", "ok", "✓ (Demo) Kết nối Apps Script OK (LMS CỦA NDT Mailer OK · còn 100 email/ngày).");
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Kết nối Apps Script OK (v5-hybrid · Drive Inbox: BẬT · Gemini nháp 24/7: sẵn sàng · còn 100 email/ngày).");
           return;
         }
         if (!api || !api.isValidWebhookUrl(webhookUrl)) {
@@ -3884,7 +4110,8 @@
         var res = await api.checkWebhookHealth(webhookUrl, adminKey);
         if (res.ok) {
           var quotaTxt = (typeof res.quotaLeft === "number" && res.quotaLeft >= 0) ? " · còn " + res.quotaLeft + " email/ngày" : "";
-          showBoxMsg("nf-msg", "ok", "✓ Kết nối Apps Script OK (" + (res.service || "Mailer OK") + quotaTxt + ").");
+          var hybridTxt = res.version ? (" · " + res.version + " · Drive Inbox: " + (res.driveInboxEnabled ? "BẬT" : "TẮT") + " · Gemini Key: " + (res.hasGeminiKey ? ("CÓ (" + (res.geminiModel || "gemini-2.5-flash") + ")") : "Chưa nhập")) : "";
+          showBoxMsg("nf-msg", "ok", "✓ Kết nối Apps Script OK (" + (res.service || "Mailer OK") + quotaTxt + hybridTxt + ").");
         } else {
           showBoxMsg("nf-msg", "err", "✕ " + (res.error || res.message || "Không kết nối được /exec."));
         }
@@ -3896,6 +4123,10 @@
         var extraEmails = $("nf-extra-emails").value.trim();
         var webhookUrl = $("nf-webhook-url").value.trim();
         var adminKey = saveDraftAdminKey($("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey());
+        var geminiApiKey = $("nf-gemini-key") ? $("nf-gemini-key").value.trim() : "";
+        var geminiModel = $("nf-gemini-model") ? $("nf-gemini-model").value : "gemini-2.5-flash";
+        var driveInboxEnabled = $("nf-drive-inbox") ? Boolean($("nf-drive-inbox").checked) : true;
+        var autoDraftEnabled = $("nf-auto-draft") ? Boolean($("nf-auto-draft").checked) : true;
         var enabled = Boolean($("nf-enabled").checked);
         var includeCtvs = Boolean($("nf-include-ctv").checked);
 
@@ -3910,14 +4141,18 @@
           adminEmail: adminEmail,
           extraEmails: extraEmails,
           includeCtvs: includeCtvs,
-          adminKey: adminKey
+          adminKey: adminKey,
+          geminiApiKey: geminiApiKey,
+          geminiModel: geminiModel,
+          driveInboxEnabled: driveInboxEnabled,
+          autoDraftEnabled: autoDraftEnabled
         });
         if ($("nf-admin-key")) $("nf-admin-key").value = adminKey;
         if (api) api.setConfigFromPayment({ notifyEnabled: enabled, notifyWebhookUrl: webhookUrl });
         renderNotifyPanel();
 
         if (state.demo) {
-          showBoxMsg("nf-msg", "ok", "✓ (Demo) Đã lưu cấu hình thông báo Gmail" + (enabled ? " (Đang bật)." : " (Đang tắt)."));
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Đã lưu cấu hình thông báo Gmail & Hybrid v5" + (enabled ? " (Đang bật)." : " (Đang tắt)."));
           return;
         }
         try {
@@ -3934,16 +4169,26 @@
               adminEmail: adminEmail,
               extraEmails: extraEmails,
               includeCtvs: includeCtvs,
+              geminiApiKey: geminiApiKey,
+              geminiModel: geminiModel,
+              driveInboxEnabled: driveInboxEnabled,
+              autoDraftEnabled: autoDraftEnabled,
               lastSyncAt: fs.serverTimestamp()
             }, { merge: true })
           ]);
           if (authApi.invalidateCache) authApi.invalidateCache("payment");
           var syncRes = { ok: true, skipped: true };
           if (enabled && api && api.isValidWebhookUrl(webhookUrl)) {
-            syncRes = await api.syncRecipients(webhookUrl, adminKey, getNotifyRecipients());
+            syncRes = await api.syncRecipients(webhookUrl, adminKey, Object.assign({}, getNotifyRecipients(), {
+              geminiApiKey: geminiApiKey,
+              clearGeminiKey: !geminiApiKey,
+              geminiModel: geminiModel,
+              driveInboxEnabled: driveInboxEnabled,
+              autoDraftEnabled: autoDraftEnabled
+            }));
           }
           if (syncRes.ok) {
-            showBoxMsg("nf-msg", "ok", "✓ Đã lưu cấu hình Gmail và đồng bộ " + getNotifyRecipients().ctvEmails.length + " CTV!");
+            showBoxMsg("nf-msg", "ok", "✓ Đã lưu cấu hình Gmail, Hybrid v5 và đồng bộ " + getNotifyRecipients().ctvEmails.length + " CTV!");
           } else {
             var syncErr = String(syncRes.error || syncRes.message || "");
             if (syncErr.indexOf("ADMIN_KEY") >= 0) {
@@ -4177,6 +4422,9 @@
           }, null, 2);
         });
       }
+      if ($("btn-pp-refresh-inbox")) {
+        $("btn-pp-refresh-inbox").addEventListener("click", loadPersonalInbox);
+      }
       if ($("btn-pp-reset-form")) {
         $("btn-pp-reset-form").addEventListener("click", function () {
           $("pp-linked-req-id").value = "";
@@ -4253,10 +4501,26 @@
                 return r.id === linkedReqId ? Object.assign({}, r, { status: "done", packId: id }) : r;
               });
             }
+            var notifyStudentOn = Boolean($("pp-notify-student") && $("pp-notify-student").checked && active);
+            var nfSave = state.notifyCfg || {};
+            if (linkedReqId && window.KETOrderNotify && nfSave.enabled && window.KETOrderNotify.isValidWebhookUrl(nfSave.webhookUrl)) {
+              window.KETOrderNotify.markPersonalDone(nfSave.webhookUrl, nfSave.adminKey, {
+                reqId: linkedReqId,
+                packId: id,
+                studentEmail: ownerEmail,
+                subject: title || subject,
+                notifyStudent: notifyStudentOn
+              }).then(function () {
+                state.personalInbox = (state.personalInbox || []).map(function (it) {
+                  return it.reqId === linkedReqId ? Object.assign({}, it, { status: "done", publishedPackId: id }) : it;
+                });
+                renderPersonalInbox();
+              }).catch(function () {});
+            }
             $("pp-linked-req-id").value = "";
             state.personalPacks = state.personalPacks.filter(function (x) { return x.id !== id; }).concat([docData]);
             renderPersonalPacks();
-            showBoxMsg("pp-msg", "ok", "✓ Đã lưu & cấp quyền độc quyền bài " + id + " cho duy nhất Gmail " + ownerEmail);
+            showBoxMsg("pp-msg", "ok", "✓ Đã lưu & cấp quyền độc quyền bài " + id + " cho duy nhất Gmail " + ownerEmail + (notifyStudentOn && linkedReqId ? " (đang gửi Gmail báo học viên)" : ""));
           } catch (err) {
             handleFirestoreErr("pp-msg", "Lỗi lưu bài cá nhân", err);
           }
