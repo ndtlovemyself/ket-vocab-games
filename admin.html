@@ -1390,25 +1390,63 @@ service cloud.firestore {
           </table>
         </div>
         <div class="mv-note-box">
-          💡 <strong>Đồng bộ tức thì (không cần Publish lại Firestore Rules):</strong> Giới hạn hợp lệ <code>1.000đ – 500.000đ</code> (khớp Firestore Rules). Sau khi bấm <strong>Lưu tất cả giá mới</strong>, toàn bộ <strong>Trang chủ (Hub)</strong>, <strong>12 trang học phần</strong> và <strong>mã QR Ví MoMo</strong> tự cập nhật ngay. Chỉ Admin tổng có quyền đổi giá (<code>ctv.html</code> không sửa được giá); các đơn cũ giữ nguyên số tiền lịch sử. Mã giảm giá <code>%</code> tự tính trên giá mới.
+          💡 <strong>Đồng bộ tức thì (không cần Publish lại Firestore Rules):</strong> Giới hạn hợp lệ <code>1.000đ – 500.000đ</code> (khớp Firestore Rules). Sau khi bấm <strong>Lưu tất cả giá mới</strong>, toàn bộ <strong>Trang chủ (Hub)</strong>, <strong>12 trang học phần</strong> và <strong>mã QR nhận tiền</strong> tự cập nhật ngay. Chỉ Admin tổng có quyền đổi giá (<code>ctv.html</code> không sửa được giá); các đơn cũ giữ nguyên số tiền lịch sử. Mã giảm giá <code>%</code> tự tính trên giá mới.
         </div>
       </section>
 
-      <!-- VIETQR CONFIG (MOMO ONLY) -->
-      <section class="panel" id="vietqr-section" data-admin-tab="pricing" aria-label="Cấu hình Ví MoMo nhận tiền học viên">
+      <!-- VIETQR CONFIG (BANK / MOMO) -->
+      <section class="panel" id="vietqr-section" data-admin-tab="pricing" aria-label="Cấu hình tài khoản nhận tiền">
         <div class="sec-head">
-          <h2>📱 Cấu hình Ví MoMo nhận tiền học viên</h2>
-          <small>Học viên trên toàn bộ 12 môn học có trả phí chỉ thanh toán qua mã QR Ví MoMo này</small>
+          <h2>🏦 Cấu hình tài khoản nhận tiền (Ngân hàng / MoMo)</h2>
+          <small>Chọn ngân hàng VietQR hoặc Ví MoMo — toàn bộ học phần trả phí trên web sẽ tự đổi mã QR và thông tin nhận tiền ngay</small>
         </div>
         <div id="qr-msg" class="banner hidden"></div>
         <div class="qr-admin-grid">
           <div class="form-grid">
-            <div class="field">
-              <label for="cfg-momo-phone">SĐT Ví MoMo nhận tiền (9–12 chữ số)</label>
-              <input type="tel" id="cfg-momo-phone" class="input" inputmode="numeric" maxlength="15" placeholder="VD: 0876526310" />
+            <div class="field" style="grid-column:1/-1;">
+              <label for="cfg-bank-id">Ngân hàng / Ví nhận tiền học viên</label>
+              <select id="cfg-bank-id" class="input">
+                <option value="MOMO">💜 Ví điện tử MoMo</option>
+                <optgroup label="Ngân hàng Việt Nam (VietQR 24/7)">
+                  <option value="MB">MBBank — Ngân hàng TMCP Quân đội (MB)</option>
+                  <option value="VCB">Vietcombank — Ngoại thương Việt Nam (VCB)</option>
+                  <option value="TCB">Techcombank — Kỹ thương Việt Nam (TCB)</option>
+                  <option value="ACB">ACB — Ngân hàng Á Châu</option>
+                  <option value="BIDV">BIDV — Đầu tư và Phát triển Việt Nam</option>
+                  <option value="ICB">VietinBank — Công thương Việt Nam (ICB)</option>
+                  <option value="VPB">VPBank — Việt Nam Thịnh Vượng</option>
+                  <option value="TPB">TPBank — Tiên Phong</option>
+                  <option value="STB">Sacombank — Sài Gòn Thương Tín</option>
+                  <option value="VBA">Agribank — Nông nghiệp &amp; PTNT</option>
+                  <option value="MSB">MSB — Hàng Hải Việt Nam</option>
+                  <option value="OCB">OCB — Phương Đông</option>
+                  <option value="SHB">SHB — Sài Gòn - Hà Nội</option>
+                  <option value="VIB">VIB — Quốc Tế Việt Nam</option>
+                  <option value="HDB">HDBank — Phát triển TP.HCM</option>
+                  <option value="LPB">LPBank — Lộc Phát Việt Nam</option>
+                  <option value="CAKE">CAKE by VPBank</option>
+                  <option value="TIMO">Timo by BVBank</option>
+                  <option value="SCB">SCB — Sài Gòn</option>
+                  <option value="EIB">Eximbank — Xuất Nhập Khẩu</option>
+                  <option value="NAB">Nam A Bank — Nam Á</option>
+                  <option value="BAB">Bac A Bank — Bắc Á</option>
+                  <option value="SEAB">SeABank — Đông Nam Á</option>
+                  <option value="VIETBANK">VietBank — Việt Nam Thương Tín</option>
+                  <option value="ABB">ABBank — An Bình</option>
+                  <option value="KLB">KienlongBank — Kiên Long</option>
+                  <option value="PVCB">PVcomBank — Đại Chúng Việt Nam</option>
+                  <option value="WVN">Woori Bank Việt Nam</option>
+                  <option value="SHBVN">Shinhan Bank Việt Nam</option>
+                  <option value="OCEANBANK">MBV / OceanBank</option>
+                </optgroup>
+              </select>
             </div>
             <div class="field">
-              <label for="cfg-momo-name">Tên chủ Ví MoMo (không dấu)</label>
+              <label for="cfg-momo-phone" id="lbl-cfg-account">SĐT Ví MoMo nhận tiền (9–12 chữ số)</label>
+              <input type="text" id="cfg-momo-phone" class="input" inputmode="numeric" maxlength="30" placeholder="VD: 0876526310" />
+            </div>
+            <div class="field">
+              <label for="cfg-momo-name" id="lbl-cfg-holder">Tên chủ Ví MoMo (không dấu)</label>
               <input type="text" id="cfg-momo-name" class="input" maxlength="80" placeholder="VD: NGUYEN DUC THINH" />
             </div>
             <div class="field">
@@ -1424,12 +1462,12 @@ service cloud.firestore {
               <input type="text" id="cfg-zalo" class="input" placeholder="VD: Zalo 0876526310" />
             </div>
             <div style="grid-column:1/-1;display:flex;gap:0.55rem;flex-wrap:wrap;margin-top:0.25rem;">
-              <button type="button" class="btn primary" id="btn-save-qr">💾 Lưu cấu hình Ví MoMo</button>
-              <button type="button" class="btn" id="btn-preview-qr">👁 Cập nhật xem trước QR MoMo</button>
+              <button type="button" class="btn primary" id="btn-save-qr">💾 Lưu tài khoản nhận tiền</button>
+              <button type="button" class="btn" id="btn-preview-qr">👁 Cập nhật xem trước QR</button>
             </div>
           </div>
           <div class="qr-preview-box" id="momo-preview-box" style="border:2px solid rgba(216,45,139,0.55);">
-            <img id="momo-preview-img" alt="Xem trước mã QR Ví MoMo" class="hidden" />
+            <img id="momo-preview-img" alt="Xem trước mã QR nhận tiền" class="hidden" />
             <div id="momo-preview-empty" style="padding:1.8rem 0.5rem;font-size:0.76rem;color:#831843;">Nhập SĐT Ví MoMo (9–12 chữ số) để xem trước mã QR</div>
             <small id="momo-preview-lbl" style="color:#9D174D;">Chưa có SĐT MoMo</small>
           </div>
@@ -2030,9 +2068,9 @@ service cloud.firestore {
   <script src="./shared/referral.js?v=20270101p1"></script>
   <script src="./shared/course-prices.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
-  <script src="./shared/payment-proof.js?v=202612gh2"></script>
+  <script src="./shared/payment-proof.js?v=20270102b1"></script>
   <script src="./shared/order-notify.js?v=20270102p1"></script>
   <script src="./shared/private-courses.js?v=20270102p1"></script>
-  <script src="./shared/admin-page.js?v=20270102p1"></script>
+  <script src="./shared/admin-page.js?v=20270102b1"></script>
 </body>
 </html>

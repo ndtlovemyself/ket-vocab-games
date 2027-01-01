@@ -178,7 +178,7 @@
         transferFromUid: null,
         entitlements: {},     // { [uid]: { active, plan, grantedAt } }
         paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
-        payCfg: { momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
+        payCfg: { payMethod: "momo", bankId: "MOMO", bankName: "Ví điện tử MoMo", accountNo: "", accountName: "NGUYEN DUC THINH", momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
         coursePrices: window.LMSCoursePrices ? window.LMSCoursePrices.getAll() : {},
         referralCodes: window.KETReferral ? window.KETReferral.getDefaultCodes() : [],
         ctvPromoCodes: [],
@@ -611,7 +611,7 @@
             { id: "req-demo-hist1", uid: "demo-1", displayName: "Nguyễn Minh Anh", email: "minhanh.demo@gmail.com", product: "quiz_tourism_combo", productLabel: "Combo 2 môn DL (15k)", txCode: "COMBODL DEMO01 CTV20", referralCode: "CTV20", amount: 15000, note: "[MoMo] Đã duyệt qua CTV", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL DEMO01 CTV20", amount: 15000, displayName: "Nguyễn Minh Anh", bank: "Ví MoMo", time: "3 ngày trước" }) : "", status: "approved", createdMs: now - 3 * 86400000, reviewedMs: now - 3 * 86400000, reviewedBy: "ctv.demo@gmail.com", reviewedByRole: "ctv", commissionSettled: false },
             { id: "req-demo-hist2", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "quiz_ktdl", productLabel: "Kinh tế DL (10k)", txCode: "KTDL DEMO02 UHL50", referralCode: "UHL50", amount: 10000, note: "Đơn tháng trước", status: "approved", createdMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedMs: (function () { var vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() - 1, 15, 5, 0, 0); })(), reviewedBy: "admin" }
           ],
-          payCfg: { momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 0876526310" },
+          payCfg: { payMethod: "momo", bankId: "MOMO", bankName: "Ví điện tử MoMo", accountNo: "", accountName: "NGUYEN DUC THINH", momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, amount: 20000, notePrefix: "KETVIP", contactZalo: "Zalo 0876526310" },
           referralCodes: [
             { code: "DAIHOCHALONGUHL", type: "free", discountPct: 100, scopes: ["listening"], active: true, note: "Sinh viên Đại học Hạ Long (UHL) — Mở FREE 100% Listening A1–C2" },
             { code: "UHL50", type: "discount", discountPct: 50, scopes: ["ktdl", "dldl", "ta12", "ta34"], active: true, note: "Giảm 50% cho 4 môn Đại học" }
@@ -2489,15 +2489,89 @@
         applyPricesSearchFilter();
       }
 
+      var qrFormDraft = {
+        lastMode: "momo",
+        momoPhone: "0876526310",
+        momoName: "NGUYEN DUC THINH",
+        bankAccountNo: "",
+        bankAccountName: "NGUYEN DUC THINH"
+      };
+
+      function getBankLabelById(bankId) {
+        var id = String(bankId || "").trim().toUpperCase();
+        if (!id || id === "MOMO") return "Ví điện tử MoMo";
+        if (window.KETProof && typeof window.KETProof.getBankName === "function") {
+          return window.KETProof.getBankName(id);
+        }
+        return id;
+      }
+
+      function syncQrModeLabels(bankId) {
+        var id = String(bankId || "MOMO").trim().toUpperCase();
+        var isBank = id !== "MOMO";
+        var bankName = getBankLabelById(id);
+        var accLbl = $("lbl-cfg-account");
+        var holderLbl = $("lbl-cfg-holder");
+        var accInp = $("cfg-momo-phone");
+        var previewBox = $("momo-preview-box");
+        var previewEmpty = $("momo-preview-empty");
+        var previewLbl = $("momo-preview-lbl");
+        if (isBank) {
+          if (accLbl) accLbl.textContent = "Số tài khoản " + bankName + " (4–30 ký tự)";
+          if (accInp) {
+            accInp.placeholder = "VD: 0123456789 hoặc STK ngân hàng";
+            accInp.setAttribute("inputmode", "text");
+          }
+          if (holderLbl) holderLbl.textContent = "Tên chủ tài khoản (không dấu)";
+          if (previewBox) previewBox.style.borderColor = "rgba(37,99,235,0.55)";
+          if (previewEmpty) previewEmpty.style.color = "#1E40AF";
+          if (previewLbl) previewLbl.style.color = "#1D4ED8";
+        } else {
+          if (accLbl) accLbl.textContent = "SĐT Ví MoMo nhận tiền (9–12 chữ số)";
+          if (accInp) {
+            accInp.placeholder = "VD: 0876526310";
+            accInp.setAttribute("inputmode", "numeric");
+          }
+          if (holderLbl) holderLbl.textContent = "Tên chủ Ví MoMo (không dấu)";
+          if (previewBox) previewBox.style.borderColor = "rgba(216,45,139,0.55)";
+          if (previewEmpty) previewEmpty.style.color = "#831843";
+          if (previewLbl) previewLbl.style.color = "#9D174D";
+        }
+      }
+
       function fillQrForm() {
         var c = state.payCfg || {};
+        var kp = window.KETProof;
         var momoPhone = getCleanMomoDigits(c.momoPhone || "");
         if (momoPhone.length < 9 || momoPhone.length > 12) momoPhone = "0876526310";
-        $("cfg-momo-phone").value = momoPhone;
-        $("cfg-momo-name").value = String(c.momoName || c.accountName || "NGUYEN DUC THINH").trim();
+        var momoName = String(c.momoName || c.accountName || "NGUYEN DUC THINH").trim();
+        var rc = (kp && typeof kp.normalizeReceiveConfig === "function")
+          ? kp.normalizeReceiveConfig(c)
+          : { isBank: false, bankId: "MOMO", accountNo: momoPhone, accountName: momoName };
+
+        qrFormDraft.momoPhone = momoPhone;
+        qrFormDraft.momoName = momoName;
+        qrFormDraft.bankAccountNo = rc.isBank ? rc.accountNo : String(c.accountNo || "");
+        qrFormDraft.bankAccountName = String(c.accountName || momoName || "NGUYEN DUC THINH").trim();
+        qrFormDraft.lastMode = rc.isBank ? "bank" : "momo";
+
+        var sel = $("cfg-bank-id");
+        if (sel) {
+          var targetVal = rc.isBank ? rc.bankId : "MOMO";
+          if (rc.isBank && !Array.prototype.some.call(sel.options, function (o) { return o.value === targetVal; })) {
+            var extraOpt = document.createElement("option");
+            extraOpt.value = targetVal;
+            extraOpt.textContent = getBankLabelById(targetVal) + " (" + targetVal + ")";
+            sel.appendChild(extraOpt);
+          }
+          sel.value = targetVal;
+        }
+        $("cfg-momo-phone").value = rc.isBank ? rc.accountNo : momoPhone;
+        $("cfg-momo-name").value = rc.isBank ? (rc.accountName || qrFormDraft.bankAccountName) : momoName;
         $("cfg-amount").value = getCoursePrice("listening_vip");
         $("cfg-prefix").value = c.notePrefix || "KETVIP";
         $("cfg-zalo").value = c.contactZalo || "";
+        syncQrModeLabels(rc.isBank ? rc.bankId : "MOMO");
         updateQrPreview();
       }
 
@@ -2506,29 +2580,59 @@
         var momoEmpty = $("momo-preview-empty");
         var momoLbl = $("momo-preview-lbl");
         if (!momoImg || !momoEmpty || !momoLbl) return;
-        var momoDigits = getCleanMomoDigits($("cfg-momo-phone").value);
-        var momoName = $("cfg-momo-name").value.trim();
+        var kp = window.KETProof;
+        var bankId = ($("cfg-bank-id") && $("cfg-bank-id").value ? $("cfg-bank-id").value : "MOMO").trim().toUpperCase();
+        var isBank = bankId !== "MOMO";
+        var bankName = getBankLabelById(bankId);
+        var rawAcc = $("cfg-momo-phone").value;
+        var accClean = (kp && typeof kp.cleanAccountNo === "function")
+          ? kp.cleanAccountNo(rawAcc, bankId)
+          : (isBank ? String(rawAcc || "").replace(/[^0-9A-Za-z]/g, "").slice(0, 30) : getCleanMomoDigits(rawAcc));
+        var holderUpper = (kp && typeof kp.toAsciiUpper === "function")
+          ? kp.toAsciiUpper($("cfg-momo-name").value)
+          : $("cfg-momo-name").value.trim().toUpperCase();
         var amt = Number($("cfg-amount").value) || 20000;
         var prefix = $("cfg-prefix").value.trim() || "KETVIP";
-        var momoValid = momoDigits.length >= 9 && momoDigits.length <= 12;
-        if (!momoValid) {
+        var accValid = (kp && typeof kp.isValidAccountNo === "function")
+          ? kp.isValidAccountNo(accClean, bankId)
+          : (isBank ? /^[0-9A-Za-z]{4,30}$/.test(accClean) : (accClean.length >= 9 && accClean.length <= 12));
+
+        if (!accValid) {
           momoImg.classList.add("hidden");
           momoImg.removeAttribute("src");
           momoEmpty.classList.remove("hidden");
-          momoEmpty.textContent = momoDigits
-            ? "SĐT Ví MoMo cần 9–12 chữ số (hiện có " + momoDigits.length + ")"
-            : "Nhập SĐT Ví MoMo (9–12 chữ số) để xem trước mã QR";
-          momoLbl.textContent = momoDigits ? "SĐT chưa hợp lệ" : "Chưa có SĐT MoMo";
+          if (isBank) {
+            momoEmpty.textContent = accClean
+              ? "Số tài khoản " + bankName + " cần 4–30 ký tự chữ/số (hiện có " + accClean.length + ")"
+              : "Nhập số tài khoản " + bankName + " để xem trước mã VietQR";
+            momoLbl.textContent = accClean ? "STK chưa hợp lệ" : ("Chưa có STK " + bankId);
+          } else {
+            momoEmpty.textContent = accClean
+              ? "SĐT Ví MoMo cần 9–12 chữ số (hiện có " + accClean.length + ")"
+              : "Nhập SĐT Ví MoMo (9–12 chữ số) để xem trước mã QR";
+            momoLbl.textContent = accClean ? "SĐT chưa hợp lệ" : "Chưa có SĐT MoMo";
+          }
           return;
         }
-        var momoCfg = { momoPhone: momoDigits, momoName: momoName, momoEnabled: true };
-        var momoUrl = window.KETProof && typeof window.KETProof.buildMomoQrUrl === "function"
-          ? window.KETProof.buildMomoQrUrl(momoCfg, amt, prefix + " DEMO")
-          : ("https://img.vietqr.io/image/MOMO-" + encodeURIComponent(momoDigits) + "-compact2.png?amount=" + encodeURIComponent(String(amt)) + "&addInfo=" + encodeURIComponent(prefix + " DEMO") + (momoName ? "&accountName=" + encodeURIComponent(momoName) : ""));
-        momoImg.src = momoUrl;
+
+        var previewCfg = {
+          payMethod: isBank ? "bank" : "momo",
+          bankId: bankId,
+          bankName: bankName,
+          accountNo: isBank ? accClean : "",
+          accountName: holderUpper,
+          momoPhone: isBank ? "" : accClean,
+          momoName: isBank ? "" : holderUpper,
+          momoEnabled: true
+        };
+        var qrUrl = (kp && typeof kp.buildReceiveQrUrl === "function")
+          ? kp.buildReceiveQrUrl(previewCfg, amt, prefix + " DEMO")
+          : ("https://img.vietqr.io/image/" + encodeURIComponent(bankId) + "-" + encodeURIComponent(accClean) + "-compact2.png?amount=" + encodeURIComponent(String(amt)) + "&addInfo=" + encodeURIComponent(prefix + " DEMO") + (holderUpper ? "&accountName=" + encodeURIComponent(holderUpper) : ""));
+        momoImg.src = qrUrl;
+        momoImg.alt = "Xem trước mã QR " + (isBank ? bankName : "Ví MoMo");
         momoImg.classList.remove("hidden");
         momoEmpty.classList.add("hidden");
-        momoLbl.textContent = "MoMo · " + momoDigits + " · " + formatVnd(amt);
+        momoLbl.textContent = (isBank ? (bankName + " (" + bankId + ")") : "MoMo") + " · " + accClean + " · " + formatVnd(amt);
       }
 
       function renderChart(todayKey) {
@@ -3233,6 +3337,9 @@
           if (results[5].exists()) {
             var pCfg = results[5].data() || {};
             state.payCfg = Object.assign({}, state.payCfg, pCfg);
+            if (window.KETProof && typeof window.KETProof.applyReceiveConfig === "function") {
+              window.KETProof.applyReceiveConfig(state.payCfg, pCfg);
+            }
             var loadedMomoDigits = getCleanMomoDigits(state.payCfg.momoPhone);
             state.payCfg.momoPhone = (loadedMomoDigits.length >= 9 && loadedMomoDigits.length <= 12) ? loadedMomoDigits : "0876526310";
             if (!String(state.payCfg.momoName || "").trim()) {
@@ -3754,8 +3861,43 @@
         saveMonthlyVip(keptPerm, $("mv-cycle-mode").value, "Đã reset " + monthlyOnly.length + " Gmail đợt tháng!" + (keptPerm.length ? (" Giữ nguyên " + keptPerm.length + " Gmail Vĩnh viễn.") : " Người mua vĩnh viễn không bị ảnh hưởng."));
       });
 
+      if ($("cfg-bank-id")) {
+        $("cfg-bank-id").addEventListener("change", function () {
+          var nextBankId = ($("cfg-bank-id").value || "MOMO").trim().toUpperCase();
+          var nextMode = nextBankId === "MOMO" ? "momo" : "bank";
+          var prevMode = qrFormDraft.lastMode || "momo";
+          if (prevMode === "bank") {
+            qrFormDraft.bankAccountNo = $("cfg-momo-phone").value.trim();
+            qrFormDraft.bankAccountName = $("cfg-momo-name").value.trim();
+          } else {
+            qrFormDraft.momoPhone = $("cfg-momo-phone").value.trim();
+            qrFormDraft.momoName = $("cfg-momo-name").value.trim();
+          }
+          if (nextMode !== prevMode) {
+            if (nextMode === "bank") {
+              $("cfg-momo-phone").value = qrFormDraft.bankAccountNo || "";
+              $("cfg-momo-name").value = qrFormDraft.bankAccountName || qrFormDraft.momoName || "";
+            } else {
+              $("cfg-momo-phone").value = qrFormDraft.momoPhone || "0876526310";
+              $("cfg-momo-name").value = qrFormDraft.momoName || "NGUYEN DUC THINH";
+            }
+          }
+          qrFormDraft.lastMode = nextMode;
+          syncQrModeLabels(nextBankId);
+          updateQrPreview();
+        });
+      }
+
       ["cfg-momo-phone", "cfg-momo-name", "cfg-amount", "cfg-prefix"].forEach(function (id) {
         $(id).addEventListener("input", function () {
+          var curBankId = ($("cfg-bank-id") && $("cfg-bank-id").value ? $("cfg-bank-id").value : "MOMO").trim().toUpperCase();
+          if (id === "cfg-momo-phone") {
+            if (curBankId === "MOMO") qrFormDraft.momoPhone = $(id).value.trim();
+            else qrFormDraft.bankAccountNo = $(id).value.trim();
+          } else if (id === "cfg-momo-name") {
+            if (curBankId === "MOMO") qrFormDraft.momoName = $(id).value.trim();
+            else qrFormDraft.bankAccountName = $(id).value.trim();
+          }
           if (id === "cfg-amount" && window.LMSCoursePrices) {
             var ltInp = document.querySelector('[data-price-input="listening_vip"]');
             var n = window.LMSCoursePrices.normalizePrice($(id).value);
@@ -4126,17 +4268,48 @@
       });
 
       $("btn-save-qr").addEventListener("click", async function () {
-        var rawMomoPhone = $("cfg-momo-phone").value.trim();
-        var momoDigits = getCleanMomoDigits(rawMomoPhone);
-        if (!momoDigits || momoDigits.length < 9 || momoDigits.length > 12) {
+        var kp = window.KETProof;
+        var bankId = ($("cfg-bank-id") && $("cfg-bank-id").value ? $("cfg-bank-id").value : "MOMO").trim().toUpperCase();
+        var isBank = bankId !== "MOMO";
+        var bankName = getBankLabelById(bankId);
+        var rawAcc = $("cfg-momo-phone").value.trim();
+        var accClean = (kp && typeof kp.cleanAccountNo === "function")
+          ? kp.cleanAccountNo(rawAcc, bankId)
+          : (isBank ? rawAcc.replace(/[^0-9A-Za-z]/g, "").slice(0, 30) : getCleanMomoDigits(rawAcc));
+        var holderUpper = (kp && typeof kp.toAsciiUpper === "function")
+          ? kp.toAsciiUpper($("cfg-momo-name").value)
+          : $("cfg-momo-name").value.trim().toUpperCase();
+        var accValid = (kp && typeof kp.isValidAccountNo === "function")
+          ? kp.isValidAccountNo(accClean, bankId)
+          : (isBank ? /^[0-9A-Za-z]{4,30}$/.test(accClean) : (accClean.length >= 9 && accClean.length <= 12));
+
+        if (isBank && !accValid) {
+          showBoxMsg("qr-msg", "warn", "Vui lòng nhập số tài khoản ngân hàng hợp lệ (4–30 ký tự chữ/số, không dấu cách).");
+          return;
+        }
+        if (!isBank && !accValid) {
           showBoxMsg("qr-msg", "warn", "Vui lòng nhập SĐT Ví MoMo hợp lệ (9–12 chữ số).");
           return;
         }
+        if (isBank && !holderUpper) {
+          showBoxMsg("qr-msg", "warn", "Vui lòng nhập Tên chủ tài khoản (không dấu).");
+          return;
+        }
+
+        var prevMomoPhone = getCleanMomoDigits((state.payCfg && state.payCfg.momoPhone) || qrFormDraft.momoPhone || "");
+        if (prevMomoPhone.length < 9 || prevMomoPhone.length > 12) prevMomoPhone = "0876526310";
+        var prevMomoName = String((state.payCfg && state.payCfg.momoName) || qrFormDraft.momoName || "NGUYEN DUC THINH").trim().toUpperCase();
+
         var listeningAmt = Math.max(1000, Math.min(500000, Math.round(Number($("cfg-amount").value) || 20000)));
         var mergedPrices = Object.assign({}, state.coursePrices, { listening_vip: listeningAmt });
         var cfgObj = {
-          momoPhone: momoDigits,
-          momoName: $("cfg-momo-name").value.trim().toUpperCase(),
+          payMethod: isBank ? "bank" : "momo",
+          bankId: isBank ? bankId : "MOMO",
+          bankName: isBank ? bankName : "Ví điện tử MoMo",
+          accountNo: isBank ? accClean : String((state.payCfg && state.payCfg.accountNo) || ""),
+          accountName: isBank ? holderUpper : String((state.payCfg && state.payCfg.accountName) || holderUpper),
+          momoPhone: isBank ? prevMomoPhone : accClean,
+          momoName: isBank ? prevMomoName : holderUpper,
           momoEnabled: true,
           amount: listeningAmt,
           coursePrices: mergedPrices,
@@ -4145,7 +4318,13 @@
         };
         state.coursePrices = mergedPrices;
         state.payCfg = Object.assign({}, state.payCfg, cfgObj);
-        $("cfg-momo-phone").value = momoDigits;
+        qrFormDraft.lastMode = isBank ? "bank" : "momo";
+        qrFormDraft.momoPhone = cfgObj.momoPhone;
+        qrFormDraft.momoName = cfgObj.momoName;
+        qrFormDraft.bankAccountNo = cfgObj.accountNo;
+        qrFormDraft.bankAccountName = cfgObj.accountName;
+        $("cfg-momo-phone").value = accClean;
+        $("cfg-momo-name").value = holderUpper;
         if (window.LMSCoursePrices) {
           window.LMSCoursePrices.applyPaymentConfig(cfgObj, { persist: !state.demo });
         }
@@ -4153,17 +4332,18 @@
         updatePriceRowUi("listening_vip", listeningAmt);
         refreshPricesSummary();
         updateQrPreview();
+        var labelDesc = isBank ? (bankName + " (" + bankId + ")") : "Ví MoMo";
         if (state.demo) {
-          showBoxMsg("qr-msg", "ok", "✓ (Demo) Đã lưu cấu hình Ví MoMo · " + cfgObj.momoPhone + " · " + formatVnd(cfgObj.amount));
+          showBoxMsg("qr-msg", "ok", "✓ (Demo) Đã lưu tài khoản nhận tiền · " + labelDesc + " · " + accClean + " · " + formatVnd(cfgObj.amount));
           return;
         }
         try {
           var api = window.KETAuth;
           await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "config", "payment"), cfgObj, { merge: true });
           if (api.invalidateCache) api.invalidateCache("payment");
-          showBoxMsg("qr-msg", "ok", "✓ Đã lưu cấu hình Ví MoMo (" + cfgObj.momoPhone + ") lên Firestore! Học viên sẽ thấy mã QR mới ngay.");
+          showBoxMsg("qr-msg", "ok", "✓ Đã lưu tài khoản nhận tiền " + labelDesc + " (" + accClean + ") lên Firestore! Học viên trên toàn bộ web sẽ thấy mã QR mới ngay.");
         } catch (err) {
-          handleFirestoreErr("qr-msg", "Lỗi lưu Ví MoMo", err);
+          handleFirestoreErr("qr-msg", "Lỗi lưu tài khoản nhận tiền", err);
         }
       });
 

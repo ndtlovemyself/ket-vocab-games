@@ -85,7 +85,8 @@
       ".kp-method-tab.active{border-color:#38BDF8;background:rgba(14,165,233,0.22);color:#FFFFFF;box-shadow:0 0 0 1px rgba(56,189,248,0.35);}",
       ".kp-method-tab.momo:hover{border-color:#D82D8B;background:rgba(165,0,100,0.18);}",
       ".kp-method-tab.momo.active{border-color:#EC4899;background:linear-gradient(135deg,#A50064,#D82D8B);color:#FFFFFF;box-shadow:0 0 0 1px rgba(244,114,182,0.45);}",
-      ".kp-momo-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;background:#A50064;color:#FFFFFF;}"
+      ".kp-momo-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;background:#A50064;color:#FFFFFF;}",
+      ".kp-bank-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;background:#1D4ED8;color:#FFFFFF;letter-spacing:0.02em;}"
     ].join("\n");
     document.head.appendChild(style);
   }
@@ -324,6 +325,17 @@
 
     function render() {
       var hasImg = isSafeDataUrl(stateRef.dataUrl);
+      var isBank = Boolean(opts && opts.isBank);
+      var bankLabel = String((opts && opts.bankName) || "").trim();
+      var lblText = isBank
+        ? ("📸 Minh chứng chuyển khoản" + (bankLabel ? (" (" + esc(bankLabel) + ")") : ""))
+        : "📸 Minh chứng chuyển tiền MoMo";
+      var dropAria = isBank
+        ? "Chọn ảnh minh chứng chuyển khoản ngân hàng"
+        : "Chọn ảnh minh chứng chuyển tiền MoMo";
+      var dropMain = isBank
+        ? "Chọn ảnh bill chuyển khoản ngân hàng, kéo thả hoặc nhấn Ctrl+V để dán"
+        : "Chọn ảnh bill chuyển tiền MoMo, kéo thả hoặc nhấn Ctrl+V để dán";
       var bodyHtml;
       if (hasImg) {
         bodyHtml =
@@ -339,16 +351,16 @@
           '</div>';
       } else {
         bodyHtml =
-          '<div class="kp-drop' + (stateRef.error ? " err" : "") + '" id="' + esc(idPrefix) + '-proof-drop" role="button" tabindex="0" aria-label="Chọn ảnh minh chứng chuyển tiền MoMo">' +
+          '<div class="kp-drop' + (stateRef.error ? " err" : "") + '" id="' + esc(idPrefix) + '-proof-drop" role="button" tabindex="0" aria-label="' + esc(dropAria) + '">' +
             '<div class="kp-drop-ico" aria-hidden="true">🧾</div>' +
-            '<div class="kp-drop-main">Chọn ảnh bill chuyển tiền MoMo, kéo thả hoặc nhấn Ctrl+V để dán</div>' +
+            '<div class="kp-drop-main">' + esc(dropMain) + '</div>' +
             '<div class="kp-drop-sub">Hỗ trợ JPG, PNG, WEBP · Tự động nén nhẹ để duyệt nhanh</div>' +
           '</div>';
       }
 
       containerEl.innerHTML =
         '<div class="kp-wrap">' +
-          '<label class="kp-label" for="' + esc(inputId) + '">📸 Minh chứng chuyển tiền MoMo <span class="kp-req">*Bắt buộc</span></label>' +
+          '<label class="kp-label" for="' + esc(inputId) + '">' + lblText + ' <span class="kp-req">*Bắt buộc</span></label>' +
           '<input type="file" accept="image/*" id="' + esc(inputId) + '" class="kp-file-input" />' +
           bodyHtml +
           (stateRef.busy ? '<div class="kp-busy-txt">⏳ Đang nén ảnh...</div>' : '') +
@@ -534,8 +546,169 @@
     return url;
   }
 
+  var BANK_LIST = [
+    { id: "MOMO", name: "Ví điện tử MoMo", shortName: "MoMo", isWallet: true },
+    { id: "MB", name: "MBBank", shortName: "MBBank" },
+    { id: "VCB", name: "Vietcombank", shortName: "Vietcombank" },
+    { id: "TCB", name: "Techcombank", shortName: "Techcombank" },
+    { id: "ACB", name: "ACB", shortName: "ACB" },
+    { id: "BIDV", name: "BIDV", shortName: "BIDV" },
+    { id: "ICB", name: "VietinBank", shortName: "VietinBank" },
+    { id: "VPB", name: "VPBank", shortName: "VPBank" },
+    { id: "TPB", name: "TPBank", shortName: "TPBank" },
+    { id: "STB", name: "Sacombank", shortName: "Sacombank" },
+    { id: "VBA", name: "Agribank", shortName: "Agribank" },
+    { id: "MSB", name: "MSB", shortName: "MSB" },
+    { id: "OCB", name: "OCB", shortName: "OCB" },
+    { id: "SHB", name: "SHB", shortName: "SHB" },
+    { id: "VIB", name: "VIB", shortName: "VIB" },
+    { id: "HDB", name: "HDBank", shortName: "HDBank" },
+    { id: "LPB", name: "LPBank", shortName: "LPBank" },
+    { id: "CAKE", name: "CAKE by VPBank", shortName: "CAKE" },
+    { id: "TIMO", name: "Timo by BVBank", shortName: "Timo" },
+    { id: "SCB", name: "SCB", shortName: "SCB" },
+    { id: "EIB", name: "Eximbank", shortName: "Eximbank" },
+    { id: "NAB", name: "Nam A Bank", shortName: "Nam A Bank" },
+    { id: "BAB", name: "Bac A Bank", shortName: "Bac A Bank" },
+    { id: "SEAB", name: "SeABank", shortName: "SeABank" },
+    { id: "VIETBANK", name: "VietBank", shortName: "VietBank" },
+    { id: "ABB", name: "ABBank", shortName: "ABBank" },
+    { id: "KLB", name: "KienlongBank", shortName: "KienlongBank" },
+    { id: "PVCB", name: "PVcomBank", shortName: "PVcomBank" },
+    { id: "WVN", name: "Woori Bank", shortName: "Woori Bank" },
+    { id: "SHBVN", name: "Shinhan Bank", shortName: "Shinhan Bank" },
+    { id: "OCEANBANK", name: "MBV / OceanBank", shortName: "MBV / OceanBank" }
+  ];
+
+  var BANK_NAMES = {};
+  BANK_LIST.forEach(function (b) { BANK_NAMES[b.id] = b.name; });
+
+  function getBankName(bankId) {
+    var id = String(bankId || "").trim().toUpperCase();
+    return BANK_NAMES[id] || id;
+  }
+
+  function toAsciiUpper(raw) {
+    var s = String(raw || "");
+    if (typeof s.normalize === "function") {
+      s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    return s
+      .replace(/[đĐ]/g, "D")
+      .toUpperCase()
+      .replace(/[^A-Z0-9 ]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 80);
+  }
+
   function cleanMomoPhone(raw) {
     return String(raw || "").replace(/\D+/g, "");
+  }
+
+  function cleanAccountNo(raw, bankId) {
+    var id = String(bankId || "").trim().toUpperCase();
+    if (!id || id === "MOMO") return cleanMomoPhone(raw);
+    return String(raw || "").replace(/[^0-9A-Za-z]/g, "").slice(0, 30);
+  }
+
+  function isValidAccountNo(raw, bankId) {
+    var id = String(bankId || "").trim().toUpperCase();
+    var cleaned = cleanAccountNo(raw, id);
+    if (!id || id === "MOMO") {
+      return cleaned.length >= 9 && cleaned.length <= 12;
+    }
+    return /^[0-9A-Za-z]{4,30}$/.test(cleaned);
+  }
+
+  function applyReceiveConfig(targetCfg, rawDoc) {
+    if (!targetCfg || typeof targetCfg !== "object" || !rawDoc || typeof rawDoc !== "object") {
+      return targetCfg;
+    }
+    if (rawDoc.contactZalo !== undefined) targetCfg.contactZalo = String(rawDoc.contactZalo || "");
+    if (rawDoc.momoPhone !== undefined) {
+      var cleanPhone = cleanMomoPhone(rawDoc.momoPhone);
+      if (cleanPhone.length >= 9 && cleanPhone.length <= 12) {
+        targetCfg.momoPhone = cleanPhone;
+      }
+    }
+    if (rawDoc.momoName !== undefined && String(rawDoc.momoName || "").trim()) {
+      targetCfg.momoName = String(rawDoc.momoName).trim();
+    } else if (!String(targetCfg.momoName || "").trim() && rawDoc.accountName) {
+      targetCfg.momoName = String(rawDoc.accountName).trim();
+    }
+    targetCfg.momoEnabled = true;
+
+    if (rawDoc.payMethod === "bank" || rawDoc.payMethod === "momo") {
+      targetCfg.payMethod = rawDoc.payMethod;
+    }
+    if (rawDoc.bankId !== undefined) {
+      targetCfg.bankId = String(rawDoc.bankId || "").trim().toUpperCase();
+    }
+    if (rawDoc.bankName !== undefined) {
+      targetCfg.bankName = String(rawDoc.bankName || "").trim();
+    }
+    if (rawDoc.accountNo !== undefined) {
+      targetCfg.accountNo = cleanAccountNo(
+        rawDoc.accountNo,
+        targetCfg.bankId || (targetCfg.payMethod === "bank" ? "BANK" : "MOMO")
+      );
+    }
+    if (rawDoc.accountName !== undefined) {
+      targetCfg.accountName = toAsciiUpper(rawDoc.accountName);
+    }
+    return targetCfg;
+  }
+
+  function normalizeReceiveConfig(cfg) {
+    cfg = cfg || {};
+    var explicitMethod = String(cfg.payMethod || "").trim().toLowerCase();
+    var rawBankId = String(cfg.bankId || "").trim().toUpperCase();
+    var wantBank = (explicitMethod === "bank") || (!explicitMethod && Boolean(rawBankId) && rawBankId !== "MOMO");
+    if (wantBank && rawBankId && rawBankId !== "MOMO") {
+      var bankAcc = cleanAccountNo(cfg.accountNo, rawBankId);
+      if (isValidAccountNo(bankAcc, rawBankId)) {
+        var resolvedName = String(cfg.bankName || "").trim() || getBankName(rawBankId);
+        return {
+          method: "bank",
+          isBank: true,
+          bankId: rawBankId,
+          bankName: resolvedName,
+          accountNo: bankAcc,
+          accountName: toAsciiUpper(cfg.accountName || cfg.momoName || ""),
+          badgeClass: "kp-bank-badge",
+          badgeText: rawBankId,
+          methodText: resolvedName,
+          accountLabel: "Số tài khoản",
+          holderLabel: "Chủ tài khoản",
+          scanHint: "Quét mã bằng app Ngân hàng (VietQR)",
+          kickerSuffix: "VIETQR TỰ ĐỘNG",
+          noteLabel: "Ghi chú chuyển khoản (tùy chọn):",
+          notePlaceholder: "VD: Tên người chuyển, ngân hàng, giờ chuyển",
+          submitVerb: "chuyển khoản",
+          orderTag: rawBankId
+        };
+      }
+    }
+    return {
+      method: "momo",
+      isBank: false,
+      bankId: "MOMO",
+      bankName: "Ví điện tử MoMo",
+      accountNo: cleanMomoPhone(cfg.momoPhone),
+      accountName: toAsciiUpper(cfg.momoName || cfg.accountName || ""),
+      badgeClass: "kp-momo-badge",
+      badgeText: "MoMo",
+      methodText: "Ví điện tử MoMo",
+      accountLabel: "SĐT MoMo",
+      holderLabel: "Chủ ví MoMo",
+      scanHint: "Quét mã bằng ứng dụng Ví MoMo",
+      kickerSuffix: "VÍ MOMO TỰ ĐỘNG",
+      noteLabel: "Ghi chú chuyển tiền MoMo (tùy chọn):",
+      notePlaceholder: "VD: Tên người chuyển MoMo, giờ chuyển",
+      submitVerb: "chuyển MoMo",
+      orderTag: "momo"
+    };
   }
 
   function isMomoReady(cfg) {
@@ -544,36 +717,55 @@
     return p.length >= 9 && p.length <= 12;
   }
 
-  function buildMomoQrUrl(cfg, amount, txCode) {
+  function buildReceiveQrUrl(cfg, amount, txCode) {
     if (!cfg) return "";
-    var p = cleanMomoPhone(cfg.momoPhone);
-    if (p.length < 9 || p.length > 12) return "";
+    var rc = normalizeReceiveConfig(cfg);
+    if (!isValidAccountNo(rc.accountNo, rc.bankId)) return "";
     var params = [
       "amount=" + encodeURIComponent(String(Number(amount) || 0)),
       "addInfo=" + encodeURIComponent(String(txCode || ""))
     ];
-    var name = String(cfg.momoName || cfg.accountName || "").trim();
-    if (name) params.push("accountName=" + encodeURIComponent(name));
-    return "https://img.vietqr.io/image/MOMO-" + encodeURIComponent(p) + "-compact2.png?" + params.join("&");
+    if (rc.accountName) params.push("accountName=" + encodeURIComponent(rc.accountName));
+    return "https://img.vietqr.io/image/" + encodeURIComponent(rc.bankId) + "-" + encodeURIComponent(rc.accountNo) + "-compact2.png?" + params.join("&");
+  }
+
+  function buildMomoQrUrl(cfg, amount, txCode) {
+    return buildReceiveQrUrl(cfg, amount, txCode);
   }
 
   function renderPayMethodTabs() {
-    // Student checkout is MoMo-only; never render bank/MoMo switcher tabs.
+    // Active payment method is managed centrally by Admin in config/payment.
     return "";
   }
 
   function formatOrderNote(noteText, payMethod) {
     var clean = String(noteText || "").trim();
-    if (payMethod === "momo") {
+    var m = String(payMethod || "").trim();
+    if (!m) return clean.slice(0, 200);
+    if (m.toLowerCase() === "momo") {
       if (!/^\[MoMo\]/i.test(clean)) {
         clean = clean ? ("[MoMo] " + clean) : "[MoMo]";
       }
+    } else if (!/^\[[^\]]+\]/.test(clean)) {
+      var tag = m.toLowerCase() === "bank"
+        ? "VietQR"
+        : m.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+      if (tag) clean = clean ? ("[" + tag + "] " + clean) : ("[" + tag + "]");
     }
     return clean.slice(0, 200);
   }
 
   window.KETProof = {
     MAX_DATA_URL_LEN: MAX_DATA_URL_LEN,
+    BANK_LIST: BANK_LIST,
+    BANK_NAMES: BANK_NAMES,
+    getBankName: getBankName,
+    toAsciiUpper: toAsciiUpper,
+    cleanAccountNo: cleanAccountNo,
+    isValidAccountNo: isValidAccountNo,
+    applyReceiveConfig: applyReceiveConfig,
+    normalizeReceiveConfig: normalizeReceiveConfig,
+    buildReceiveQrUrl: buildReceiveQrUrl,
     isSafeDataUrl: isSafeDataUrl,
     compressFile: compressFile,
     mountUploader: mountUploader,
