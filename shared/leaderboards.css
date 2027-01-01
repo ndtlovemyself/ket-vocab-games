@@ -1,8 +1,6 @@
 /*
- * LMS Của NDT — 3 Live Public Boards on Hub
- * 1. Top Chăm Học Nhất (Top 1 Free gói tài liệu vĩnh viễn)
- * 2. Hội Ngủ Đông — Chẳng Bao Giờ Vào Học (Bảng vui)
- * 3. Camera Theo Dõi Chụp / Quay Màn Hình
+ * LMS Của NDT — Public Hub Leaderboard
+ * Top Chăm Học Nhất theo tháng (Top 1 Free gói tài liệu vĩnh viễn)
  */
 
 .lms-boards-shell {
@@ -14,8 +12,7 @@
   margin-bottom: 1rem;
 }
 
-.lms-boards-shell.is-collapsed .lms-boards-grid,
-.lms-boards-shell.is-collapsed .lms-boards-mob-tabs {
+.lms-boards-shell.is-collapsed .lms-boards-grid {
   display: none !important;
 }
 
@@ -23,42 +20,6 @@
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: 0;
-}
-
-.lms-boards-mob-tabs {
-  display: none;
-  align-items: center;
-  gap: 0.38rem;
-  margin-bottom: 0.72rem;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
-.lms-mob-board-btn {
-  flex: 1 0 auto;
-  min-height: 34px;
-  padding: 0.34rem 0.68rem;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong, #D8C7C4);
-  background: var(--page, #FAF6F4);
-  color: var(--ink-soft, #463539);
-  font-family: inherit;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.lms-mob-board-btn.active {
-  background: #9B1C2C;
-  border-color: #9B1C2C;
-  color: #FFFFFF;
-}
-
-:root[data-theme="dark"] .lms-mob-board-btn.active {
-  background: #C8233A;
-  border-color: #FB7185;
-  color: #FFFFFF;
 }
 
 .lms-boards-head {
@@ -175,10 +136,10 @@
   border-color: rgba(148, 163, 184, 0.3);
 }
 
-/* 3-column grid visible immediately on desktop */
+/* Single-board full-width layout */
 .lms-boards-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 1rem;
   align-items: stretch;
 }
@@ -199,18 +160,17 @@
 }
 
 .lms-board-top {
-  padding: 0.72rem 0.85rem 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  padding: 0.68rem 0.9rem;
   border-bottom: 1px solid var(--line, #EAE0DE);
 }
 
 .lms-board-card.study .lms-board-top {
   background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(16, 185, 129, 0.11));
-}
-.lms-board-card.sleep .lms-board-top {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.13), rgba(245, 158, 11, 0.11));
-}
-.lms-board-card.capture .lms-board-top {
-  background: linear-gradient(135deg, rgba(225, 29, 72, 0.14), rgba(249, 115, 22, 0.1));
 }
 
 .lms-board-head-row {
@@ -218,7 +178,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.38rem;
+  margin-bottom: 0;
 }
 
 .lms-board-h3 {
@@ -263,36 +223,15 @@
   border-color: rgba(251, 191, 36, 0.35);
 }
 
-.lms-board-card.sleep .lms-board-banner {
-  background: #EEF2FF;
-  color: #3730A3;
-  border: 1px solid rgba(99, 102, 241, 0.28);
-}
-:root[data-theme="dark"] .lms-board-card.sleep .lms-board-banner {
-  background: rgba(99, 102, 241, 0.16);
-  color: #C7D2FE;
-  border-color: rgba(129, 140, 248, 0.32);
-}
-
-.lms-board-card.capture .lms-board-banner {
-  background: #FFE4E6;
-  color: #881337;
-  border: 1px solid rgba(225, 29, 72, 0.3);
-}
-:root[data-theme="dark"] .lms-board-card.capture .lms-board-banner {
-  background: rgba(225, 29, 72, 0.18);
-  color: #FECDD3;
-  border-color: rgba(251, 113, 133, 0.35);
-}
-
 .lms-board-list {
   list-style: none;
   padding: 0.55rem 0.65rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.42rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 0.5rem;
   flex: 1;
-  max-height: 215px;
+  max-height: 255px;
   overflow-y: auto;
 }
 
@@ -313,6 +252,7 @@
 }
 
 .lms-board-row.top1 {
+  grid-column: 1 / -1;
   border-color: #D97706;
   background: linear-gradient(135deg, #FFFBEB, #FFFFFF);
   box-shadow: 0 4px 14px rgba(217, 119, 6, 0.14);
@@ -447,26 +387,6 @@
   color: #86EFAC;
 }
 
-.lms-b-chip.sleep {
-  background: #EEF2FF;
-  color: #4338CA;
-  border-color: rgba(99, 102, 241, 0.3);
-}
-:root[data-theme="dark"] .lms-b-chip.sleep {
-  background: rgba(99, 102, 241, 0.2);
-  color: #C7D2FE;
-}
-
-.lms-b-chip.danger {
-  background: #FFE4E6;
-  color: #9F1239;
-  border-color: rgba(225, 29, 72, 0.32);
-}
-:root[data-theme="dark"] .lms-b-chip.danger {
-  background: rgba(225, 29, 72, 0.22);
-  color: #FECDD3;
-}
-
 .lms-b-metric {
   text-align: right;
   flex-shrink: 0;
@@ -481,12 +401,6 @@
   line-height: 1.15;
 }
 :root[data-theme="dark"] .lms-b-score { color: #FDA4AF; }
-
-.lms-board-card.capture .lms-b-score { color: #BE123C; }
-:root[data-theme="dark"] .lms-board-card.capture .lms-b-score { color: #FDA4AF; }
-
-.lms-board-card.sleep .lms-b-score { color: #4338CA; }
-:root[data-theme="dark"] .lms-board-card.sleep .lms-b-score { color: #A5B4FC; }
 
 .lms-b-unit {
   font-size: 0.65rem;
@@ -509,6 +423,7 @@
 }
 
 .lms-board-empty {
+  grid-column: 1 / -1;
   padding: 1.5rem 0.85rem;
   text-align: center;
   font-size: 0.8rem;
@@ -516,12 +431,10 @@
   line-height: 1.5;
 }
 
-@media (max-width: 1020px) {
-  .lms-boards-grid {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 760px) {
   .lms-board-list {
-    max-height: 310px;
+    grid-template-columns: 1fr;
+    max-height: 290px;
   }
 }
 
@@ -529,12 +442,6 @@
   .lms-boards-shell {
     padding: 0.85rem 0.8rem 0.9rem;
     border-radius: 18px;
-  }
-  .lms-boards-mob-tabs {
-    display: flex;
-  }
-  .lms-boards-grid[data-mob-active] .lms-board-card:not(.mob-active) {
-    display: none;
   }
   .lms-board-top {
     padding: 0.7rem 0.78rem 0.62rem;

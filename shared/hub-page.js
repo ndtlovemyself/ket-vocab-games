@@ -75,8 +75,6 @@
   var densityBtn = document.getElementById("btn-hub-density");
   var boardsShell = document.getElementById("lms-boards-section");
   var boardsCollapseBtn = document.getElementById("btn-boards-collapse");
-  var boardsGrid = document.querySelector(".lms-boards-grid");
-  var mobBoardBtns = Array.from(document.querySelectorAll(".lms-mob-board-btn[data-mob-board]"));
   var recentStrip = document.getElementById("hub-recent-strip");
 
   var DENSITY_KEY = "lms_hub_density_v1";
@@ -251,28 +249,6 @@
       try { localStorage.setItem(BOARDS_COLLAPSE_KEY, next ? "1" : "0"); } catch (_e) {}
     });
   }
-
-  // Mobile 1-board tab switcher
-  var BOARD_ID_MAP = {
-    study: "board-top-study",
-    sleep: "board-sleepers",
-    capture: "board-captures"
-  };
-  mobBoardBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var key = btn.getAttribute("data-mob-board") || "study";
-      mobBoardBtns.forEach(function (b) {
-        var act = b === btn;
-        b.classList.toggle("active", act);
-        b.setAttribute("aria-selected", String(act));
-      });
-      if (boardsGrid) boardsGrid.setAttribute("data-mob-active", key);
-      Object.keys(BOARD_ID_MAP).forEach(function (k) {
-        var card = document.getElementById(BOARD_ID_MAP[k]);
-        if (card) card.classList.toggle("mob-active", k === key);
-      });
-    });
-  });
 
   // Pinned / favorite courses (1-tap strip above recent strip)
   var pinnedStrip = document.getElementById("hub-pinned-strip");

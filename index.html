@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="./shared/lms-theme.css?v=20270101red1" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=20270101red1" />
   <link rel="stylesheet" href="./shared/academic-guard.css?v=20270101red1" />
-  <link rel="stylesheet" href="./shared/leaderboards.css?v=20270101red1" />
+  <link rel="stylesheet" href="./shared/leaderboards.css?v=20270101lb1" />
   <script src="./shared/theme-toggle.js?v=20270101chibi1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -849,11 +849,11 @@
       </div>
     </header>
 
-    <section id="lms-boards-section" class="lms-boards-shell" aria-label="3 Bảng xếp hạng tiến độ học tập và theo dõi chụp quay màn hình">
+    <section id="lms-boards-section" class="lms-boards-shell" aria-label="Bảng xếp hạng chăm học theo tháng">
       <div class="lms-boards-head">
         <div>
-          <div class="lms-sec-eyebrow">Bảng vinh danh &amp; theo dõi theo tháng (từ trước tới nay · ẩn Gmail)</div>
-          <h2 class="lms-boards-title">Top chăm học tháng · Hội ngủ đông · Chụp/quay màn hình</h2>
+          <div class="lms-sec-eyebrow">Bảng vinh danh theo tháng (ẩn Gmail)</div>
+          <h2 class="lms-boards-title">🏆 Top chăm học tháng</h2>
         </div>
         <div class="lms-boards-meta">
           <select id="lms-boards-month" class="lms-boards-month-select" aria-label="Chọn tháng xếp hạng"><option value="">Đang tải tháng...</option></select>
@@ -863,14 +863,8 @@
         </div>
       </div>
 
-      <div class="lms-boards-mob-tabs" role="tablist" aria-label="Chuyển bảng xếp hạng trên điện thoại">
-        <button type="button" class="lms-mob-board-btn active" data-mob-board="study" role="tab" aria-selected="true">🏆 Chăm học</button>
-        <button type="button" class="lms-mob-board-btn" data-mob-board="sleep" role="tab" aria-selected="false">😴 Ngủ đông</button>
-        <button type="button" class="lms-mob-board-btn" data-mob-board="capture" role="tab" aria-selected="false">🚨 Chụp/Quay</button>
-      </div>
-
-      <div class="lms-boards-grid" data-mob-active="study">
-        <article id="board-top-study" class="lms-board-card study mob-active" aria-label="Bảng xếp hạng người chăm học nhất theo tháng">
+      <div class="lms-boards-grid">
+        <article id="board-top-study" class="lms-board-card study" aria-label="Bảng xếp hạng người chăm học nhất theo tháng">
           <div class="lms-board-top">
             <div class="lms-board-head-row">
               <h3 id="board-top-study-title" class="lms-board-h3">🏆 Top Chăm Học Tháng</h3>
@@ -882,34 +876,6 @@
           </div>
           <ol id="board-top-study-list" class="lms-board-list"></ol>
           <div id="board-top-study-foot" class="lms-board-foot"></div>
-        </article>
-
-        <article id="board-sleepers" class="lms-board-card sleep" aria-label="Bảng vui những người chẳng bao giờ vào học theo tháng">
-          <div class="lms-board-top">
-            <div class="lms-board-head-row">
-              <h3 id="board-sleepers-title" class="lms-board-h3">😴 Hội Ngủ Đông Tháng</h3>
-              <span id="board-sleepers-count" class="lms-board-count">0 người</span>
-            </div>
-            <div class="lms-board-banner">
-              😂 Bảng vui điểm danh người truy cập web nhưng <strong>chẳng bao giờ vào học trong tháng</strong>, học 1 bài là thoát bảng!
-            </div>
-          </div>
-          <ol id="board-sleepers-list" class="lms-board-list"></ol>
-          <div id="board-sleepers-foot" class="lms-board-foot"></div>
-        </article>
-
-        <article id="board-captures" class="lms-board-card capture" aria-label="Bảng theo dõi người hay chụp hoặc quay màn hình theo tháng">
-          <div class="lms-board-top">
-            <div class="lms-board-head-row">
-              <h3 id="board-captures-title" class="lms-board-h3">🚨 Hay Chụp / Quay Màn Hình</h3>
-              <span id="board-captures-count" class="lms-board-count">0 người</span>
-            </div>
-            <div class="lms-board-banner">
-              🛡️ Tự ghi nhận thao tác bấm <strong>PrintScreen, phím tắt chụp, quay màn hình &amp; in PDF</strong> theo từng tháng.
-            </div>
-          </div>
-          <ol id="board-captures-list" class="lms-board-list"></ol>
-          <div id="board-captures-foot" class="lms-board-foot"></div>
         </article>
       </div>
     </section>
@@ -1385,7 +1351,7 @@
   <script src="./shared/referral.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/course-prices.js?v=20270101p1"></script>
-  <script src="./shared/hub-page.js?v=20270101red1"></script>
+  <script src="./shared/hub-page.js?v=20270101lb1"></script>
   <script src="./shared/leaderboards.js?v=20270101p1"></script>
   <script src="./shared/security-manifest.js?v=20270101p1"></script>
   <script src="./shared/academic-guard.js?v=20261230z1"></script>
