@@ -27,9 +27,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=20270101red1" />
-  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270101red1" />
-  <script src="./shared/theme-toggle.js?v=20270101fav2"></script>
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20270102v1" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270102v1" />
+  <script src="./shared/theme-toggle.js?v=20270102v1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -388,20 +388,33 @@
       box-shadow: 0 8px 22px rgba(155, 28, 44, 0.08);
     }
     html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn { color: #4A373C; }
-    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn:hover { background: #F3ECE9; color: #9B1C2C; }
-    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.active { background: #9B1C2C; border-color: #9B1C2C; color: #FFFFFF; box-shadow: 0 4px 12px rgba(155, 28, 44, 0.18); }
-    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.admin-tab-all { border-color: #EAE0DE; }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn:hover { background: var(--surface-soft, #F3ECE9); color: var(--brand, #9B1C2C); }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.active { background: var(--brand, #9B1C2C); border-color: var(--brand, #9B1C2C); color: #FFFFFF; box-shadow: 0 4px 12px var(--brand-border, rgba(155, 28, 44, 0.18)); }
+    html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.admin-tab-all { border-color: var(--line, #EAE0DE); }
     html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.admin-tab-all.active { background: #FEF3C7; border-color: #D97706; color: #92400E; }
-    html[data-lms-editorial="1"][data-theme="light"] .tab-badge:not(.alert) { background: #EAE0DE; color: #3D2C30; }
+    html[data-lms-editorial="1"][data-theme="light"] .tab-badge:not(.alert) { background: var(--line, #EAE0DE); color: #3D2C30; }
     html[data-lms-editorial="1"][data-theme="light"] .admin-tab-btn.active .tab-badge:not(.alert) { background: rgba(255, 255, 255, 0.24); color: #FFFFFF; }
-    html[data-lms-editorial="1"][data-theme="light"] .pay-pill { background: #F7F1EF; border-color: #EAE0DE; color: #4A373C; }
-    html[data-lms-editorial="1"][data-theme="light"] .pay-pill:hover { border-color: #C92A3E; color: #9B1C2C; }
-    html[data-lms-editorial="1"][data-theme="light"] .pay-pill.active { background: #9B1C2C; border-color: #9B1C2C; color: #FFFFFF; }
-    html[data-lms-editorial="1"][data-theme="light"] .manual-grant-box { background: #F6F0EE; border-color: #D8C7C4; }
-    html[data-lms-editorial="1"][data-theme="light"] .ref-scopes label { background: #F7F1EF; border-color: #EAE0DE; color: #4A373C; }
-    html[data-lms-editorial="1"][data-theme="light"] .ref-scopes label:has(input:checked) { background: #FDF0F2; border-color: #C92A3E; color: #9B1C2C; }
+    html[data-lms-editorial="1"][data-theme="light"] .pay-pill { background: var(--surface-soft, #F7F1EF); border-color: var(--line, #EAE0DE); color: #4A373C; }
+    html[data-lms-editorial="1"][data-theme="light"] .pay-pill:hover { border-color: var(--brand-2, #C92A3E); color: var(--brand, #9B1C2C); }
+    html[data-lms-editorial="1"][data-theme="light"] .pay-pill.active { background: var(--brand, #9B1C2C); border-color: var(--brand, #9B1C2C); color: #FFFFFF; }
+    html[data-lms-editorial="1"][data-theme="light"] .manual-grant-box { background: var(--surface-soft, #F6F0EE); border-color: var(--line-strong, #D8C7C4); }
+    html[data-lms-editorial="1"][data-theme="light"] .ref-scopes label { background: var(--surface-soft, #F7F1EF); border-color: var(--line, #EAE0DE); color: #4A373C; }
+    html[data-lms-editorial="1"][data-theme="light"] .ref-scopes label:has(input:checked) { background: var(--brand-soft, #FDF0F2); border-color: var(--brand-2, #C92A3E); color: var(--brand, #9B1C2C); }
     html[data-lms-editorial="1"][data-theme="light"] .system-info-card { background: var(--surface-soft, #F6F0EE); border-color: var(--line, #EAE0DE); color: #4A373C; }
-    html[data-lms-editorial="1"][data-theme="light"] .kpi-card[data-kpi-jump]:hover { border-color: var(--mint, #C92A3E); box-shadow: 0 8px 20px rgba(155, 28, 44, 0.1); }
+    html[data-lms-editorial="1"][data-theme="light"] .kpi-card[data-kpi-jump]:hover { border-color: var(--brand-2, #C92A3E); box-shadow: 0 8px 20px var(--brand-border, rgba(155, 28, 44, 0.1)); }
+    .nick-filter-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+    .nick-filter-pill { padding: 0.34rem 0.72rem; border-radius: 999px; border: 1px solid rgba(148,163,184,0.28); background: rgba(15,23,42,0.45); color: #CBD5E1; font-size: 0.76rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .nick-filter-pill.active { background: var(--brand, #9B1C2C); border-color: var(--brand, #9B1C2C); color: #FFFFFF; }
+    html[data-lms-editorial="1"][data-theme="light"] .nick-filter-pill { background: var(--surface-soft, #F7F1EF); border-color: var(--line, #EAE0DE); color: #4A373C; }
+    html[data-lms-editorial="1"][data-theme="light"] .nick-filter-pill.active { background: var(--brand, #9B1C2C); border-color: var(--brand, #9B1C2C); color: #FFFFFF; }
+    .nick-transfer-box { margin-top: 0.85rem; padding: 0.85rem 1rem; border-radius: 12px; border: 1px dashed var(--brand-border, rgba(242,102,120,0.45)); background: rgba(15,23,42,0.45); display: flex; flex-direction: column; gap: 0.6rem; }
+    html[data-lms-editorial="1"][data-theme="light"] .nick-transfer-box { background: var(--surface-soft, #F7F1EF); color: #1B1214; }
+    .nick-transfer-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .dos-shield-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+    .dos-badge { display: inline-flex; align-items: center; gap: 5px; padding: 0.3rem 0.68rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: rgba(16,185,129,0.14); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.35); }
+    html[data-lms-editorial="1"][data-theme="light"] .dos-badge { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+    .dos-steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    @media (max-width: 900px) { .dos-steps-grid { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 1024px) {
       .kpi-grid, .rev-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .rev-split-grid, .system-quick-grid { grid-template-columns: minmax(0, 1fr); }
@@ -829,14 +842,45 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if request.auth != null
         &amp;&amp; (request.auth.uid == uid || isAdmin());
-      allow create, update: if request.auth != null
+      allow create: if request.auth != null
         &amp;&amp; (isAdmin() || (
           request.auth.uid == uid
           &amp;&amp; (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+          &amp;&amp; (!('disabled' in request.resource.data) || request.resource.data.disabled == false)
           &amp;&amp; (!('photoURL' in request.resource.data)
             || request.resource.data.photoURL == ''
-            || request.resource.data.photoURL.matches('^https://lh[0-9]+\\.googleusercontent\\.com/.*'))
+            || request.resource.data.photoURL.matches('^https://(lh[0-9]+\\.googleusercontent\\.com|[\\w.-]+\\.gstatic\\.com)/.*')
+            || request.resource.data.photoURL.matches('^preset:[a-z0-9_-]{2,24}$')
+            || (request.resource.data.photoURL.size() &lt;= 48000 &amp;&amp; request.resource.data.photoURL.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$')))
           &amp;&amp; (!('displayName' in request.resource.data) || request.resource.data.displayName.size() &lt;= 80)
+          &amp;&amp; (!('nickname' in request.resource.data) || request.resource.data.nickname.size() &lt;= 40)
+          &amp;&amp; (!('usernameSlug' in request.resource.data) || request.resource.data.usernameSlug.matches('^[a-z0-9._-]{3,24}$'))
+          &amp;&amp; (!('authProvider' in request.resource.data) || request.resource.data.authProvider in ['google', 'nickname'])
+          &amp;&amp; (!('linkedEmail' in request.resource.data) || request.resource.data.linkedEmail.size() &lt;= 120)
+          &amp;&amp; (!('themeAccent' in request.resource.data) || request.resource.data.themeAccent in ['crimson', 'emerald', 'cobalt', 'violet', 'amber', 'plum'])
+          &amp;&amp; (!('recoveryHint' in request.resource.data) || request.resource.data.recoveryHint.size() &lt;= 8)
+          &amp;&amp; (!('recoveryCodeHash' in request.resource.data) || request.resource.data.recoveryCodeHash.size() &lt;= 128)
+          &amp;&amp; (!('createdAtMs' in request.resource.data) || request.resource.data.createdAtMs is int)
+        ));
+      allow update: if request.auth != null
+        &amp;&amp; (isAdmin() || (
+          request.auth.uid == uid
+          &amp;&amp; (!('email' in request.resource.data) || request.resource.data.email == request.auth.token.email)
+          &amp;&amp; !('disabled' in request.resource.data.diff(resource.data).affectedKeys())
+          &amp;&amp; (!('photoURL' in request.resource.data)
+            || request.resource.data.photoURL == ''
+            || request.resource.data.photoURL.matches('^https://(lh[0-9]+\\.googleusercontent\\.com|[\\w.-]+\\.gstatic\\.com)/.*')
+            || request.resource.data.photoURL.matches('^preset:[a-z0-9_-]{2,24}$')
+            || (request.resource.data.photoURL.size() &lt;= 48000 &amp;&amp; request.resource.data.photoURL.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$')))
+          &amp;&amp; (!('displayName' in request.resource.data) || request.resource.data.displayName.size() &lt;= 80)
+          &amp;&amp; (!('nickname' in request.resource.data) || request.resource.data.nickname.size() &lt;= 40)
+          &amp;&amp; (!('usernameSlug' in request.resource.data) || request.resource.data.usernameSlug.matches('^[a-z0-9._-]{3,24}$'))
+          &amp;&amp; (!('authProvider' in request.resource.data) || request.resource.data.authProvider in ['google', 'nickname'])
+          &amp;&amp; (!('linkedEmail' in request.resource.data) || request.resource.data.linkedEmail.size() &lt;= 120)
+          &amp;&amp; (!('themeAccent' in request.resource.data) || request.resource.data.themeAccent in ['crimson', 'emerald', 'cobalt', 'violet', 'amber', 'plum'])
+          &amp;&amp; (!('recoveryHint' in request.resource.data) || request.resource.data.recoveryHint.size() &lt;= 8)
+          &amp;&amp; (!('recoveryCodeHash' in request.resource.data) || request.resource.data.recoveryCodeHash.size() &lt;= 128)
+          &amp;&amp; (!('createdAtMs' in request.resource.data) || request.resource.data.createdAtMs is int)
         ));
       allow delete: if isAdmin();
     }
@@ -906,9 +950,17 @@ service cloud.firestore {
           || isAdmin()
           || (isCTV() &amp;&amp; (resource.data.status == 'pending' || resource.data.reviewedBy == request.auth.token.email.lower())));
       allow create: if request.auth != null
-        &amp;&amp; request.auth.token.email_verified == true
+        &amp;&amp; (
+          (request.auth.token.email_verified == true &amp;&amp; request.resource.data.email == request.auth.token.email)
+          || (
+            request.resource.data.email is string
+            &amp;&amp; !request.resource.data.email.matches('.*@nick\\.lmsndt\\.local$')
+            &amp;&amp; request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+            &amp;&amp; exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            &amp;&amp; get(/databases/$(database)/documents/users/$(request.auth.uid)).data.linkedEmail.lower() == request.resource.data.email.lower()
+          )
+        )
         &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.email == request.auth.token.email
         &amp;&amp; request.resource.data.status == 'pending'
         &amp;&amp; request.resource.data.keys().hasAll(['uid', 'email', 'amount', 'txCode', 'status', 'proofImage'])
         &amp;&amp; request.resource.data.keys().hasOnly([
@@ -986,14 +1038,16 @@ service cloud.firestore {
           .hasOnly(['totalVisits', 'uniqueBrowsers', 'pages', 'lastVisitAt'])
         &amp;&amp; request.resource.data.totalVisits is int
         &amp;&amp; request.resource.data.totalVisits &gt;= 1
-        &amp;&amp; request.resource.data.totalVisits &lt;= 5;
+        &amp;&amp; request.resource.data.totalVisits &lt;= 5
+        &amp;&amp; (!('pages' in request.resource.data) || request.resource.data.pages.size() &lt;= 25);
       allow update: if request.resource.data.keys()
           .hasOnly(['totalVisits', 'uniqueBrowsers', 'pages', 'lastVisitAt'])
         &amp;&amp; request.resource.data.totalVisits is int
         &amp;&amp; request.resource.data.totalVisits == resource.data.totalVisits + 1
         &amp;&amp; request.resource.data.uniqueBrowsers is int
         &amp;&amp; request.resource.data.uniqueBrowsers &gt;= resource.data.uniqueBrowsers
-        &amp;&amp; request.resource.data.uniqueBrowsers &lt;= resource.data.uniqueBrowsers + 1;
+        &amp;&amp; request.resource.data.uniqueBrowsers &lt;= resource.data.uniqueBrowsers + 1
+        &amp;&amp; (!('pages' in request.resource.data) || request.resource.data.pages.size() &lt;= 25);
     }
 
     match /analytics_daily/{day} {
@@ -1004,7 +1058,8 @@ service cloud.firestore {
           .hasOnly(['date', 'total', 'uniqueBrowsers', 'pages', 'updatedAt'])
         &amp;&amp; request.resource.data.total is int
         &amp;&amp; request.resource.data.total &gt;= 1
-        &amp;&amp; request.resource.data.total &lt;= 5;
+        &amp;&amp; request.resource.data.total &lt;= 5
+        &amp;&amp; (!('pages' in request.resource.data) || request.resource.data.pages.size() &lt;= 25);
       allow update: if day.matches('^\\d{4}-\\d{2}-\\d{2}$')
         &amp;&amp; request.resource.data.date == day
         &amp;&amp; request.resource.data.keys()
@@ -1013,7 +1068,8 @@ service cloud.firestore {
         &amp;&amp; request.resource.data.total == resource.data.total + 1
         &amp;&amp; request.resource.data.uniqueBrowsers is int
         &amp;&amp; request.resource.data.uniqueBrowsers &gt;= resource.data.uniqueBrowsers
-        &amp;&amp; request.resource.data.uniqueBrowsers &lt;= resource.data.uniqueBrowsers + 1;
+        &amp;&amp; request.resource.data.uniqueBrowsers &lt;= resource.data.uniqueBrowsers + 1
+        &amp;&amp; (!('pages' in request.resource.data) || request.resource.data.pages.size() &lt;= 25);
     }
 
     match /leaderboard_public/{uid} {
@@ -1035,7 +1091,9 @@ service cloud.firestore {
           &amp;&amp; (!('displayName' in request.resource.data) || (request.resource.data.displayName.size() &lt;= 80 &amp;&amp; !request.resource.data.displayName.matches('.*@.*')))
           &amp;&amp; (!('photoURL' in request.resource.data)
             || request.resource.data.photoURL == ''
-            || request.resource.data.photoURL.matches('^https://lh[0-9]+\\.googleusercontent\\.com/.*'))
+            || request.resource.data.photoURL.matches('^https://(lh[0-9]+\\.googleusercontent\\.com|[\\w.-]+\\.gstatic\\.com)/.*')
+            || request.resource.data.photoURL.matches('^preset:[a-z0-9_-]{2,24}$')
+            || (request.resource.data.photoURL.size() &lt;= 48000 &amp;&amp; request.resource.data.photoURL.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$')))
           &amp;&amp; (!('visitCount' in request.resource.data) || (request.resource.data.visitCount is int &amp;&amp; request.resource.data.visitCount &gt;= 0 &amp;&amp; request.resource.data.visitCount &lt;= 100000))
           &amp;&amp; (!('studyPoints' in request.resource.data) || (request.resource.data.studyPoints is int &amp;&amp; request.resource.data.studyPoints &gt;= 0 &amp;&amp; request.resource.data.studyPoints &lt;= 500000))
           &amp;&amp; (!('captureCount' in request.resource.data) || (request.resource.data.captureCount is int &amp;&amp; request.resource.data.captureCount &gt;= 0 &amp;&amp; request.resource.data.captureCount &lt;= 100000)));
@@ -1056,7 +1114,9 @@ service cloud.firestore {
           &amp;&amp; (!('displayName' in request.resource.data) || (request.resource.data.displayName.size() &lt;= 80 &amp;&amp; !request.resource.data.displayName.matches('.*@.*')))
           &amp;&amp; (!('photoURL' in request.resource.data)
             || request.resource.data.photoURL == ''
-            || request.resource.data.photoURL.matches('^https://lh[0-9]+\\.googleusercontent\\.com/.*'))
+            || request.resource.data.photoURL.matches('^https://(lh[0-9]+\\.googleusercontent\\.com|[\\w.-]+\\.gstatic\\.com)/.*')
+            || request.resource.data.photoURL.matches('^preset:[a-z0-9_-]{2,24}$')
+            || (request.resource.data.photoURL.size() &lt;= 48000 &amp;&amp; request.resource.data.photoURL.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$')))
           &amp;&amp; (!('visitCount' in request.resource.data) || (request.resource.data.visitCount is int &amp;&amp; request.resource.data.visitCount &gt;= 0 &amp;&amp; request.resource.data.visitCount &lt;= 100000))
           &amp;&amp; (!('studyPoints' in request.resource.data) || (request.resource.data.studyPoints is int &amp;&amp; request.resource.data.studyPoints &gt;= 0 &amp;&amp; request.resource.data.studyPoints &lt;= 500000))
           &amp;&amp; (!('captureCount' in resource.data) || request.resource.data.captureCount &gt;= resource.data.captureCount)
@@ -1678,6 +1738,54 @@ service cloud.firestore {
         </div>
       </section>
 
+      <!-- NICKNAME & PROFILE ACCOUNTS -->
+      <section class="panel" id="nick-accounts-section" data-admin-tab="vip" aria-label="Quản lý tài khoản Nickname và hồ sơ">
+        <div class="sec-head">
+          <h2>👤 Tài khoản Nickname &amp; Hồ sơ</h2>
+          <small id="nick-acc-count">0 tài khoản</small>
+        </div>
+        <div class="banner info" style="margin-bottom:0.7rem;">
+          <span>🔒 Bảo mật chuẩn: mật khẩu và mã khôi phục chỉ lưu dạng băm (SHA-256 + muối), không lưu chữ thường. Khi học viên quên mật khẩu, hãy dùng <strong>Chuyển VIP</strong> sang nick mới và khóa nick cũ.</span>
+        </div>
+        <div class="tbl-tools" style="justify-content:space-between;">
+          <input type="search" id="nick-acc-search" class="input search" placeholder="Tìm theo nickname, @slug, UID hoặc Gmail liên kết..." />
+          <div class="nick-filter-row" role="group" aria-label="Lọc tài khoản">
+            <button type="button" class="nick-filter-pill active" data-nick-filter="all">Tất cả</button>
+            <button type="button" class="nick-filter-pill" data-nick-filter="nick">Chỉ Nickname</button>
+            <button type="button" class="nick-filter-pill" data-nick-filter="linked">Đã gắn Gmail</button>
+            <button type="button" class="nick-filter-pill" data-nick-filter="disabled">Đang khóa</button>
+          </div>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tài khoản</th>
+                <th>@slug</th>
+                <th>Loại TK &amp; Gmail</th>
+                <th>Màu &amp; mã KH</th>
+                <th>Tạo &amp; cuối</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="nick-acc-tbody"></tbody>
+          </table>
+        </div>
+        <div id="nick-transfer-box" class="nick-transfer-box hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>🔁 Chuyển quyền VIP &amp; tiến độ sang nick mới</strong>
+            <button type="button" class="btn xs" id="btn-nick-transfer-cancel">Đóng</button>
+          </div>
+          <div id="nick-transfer-desc" style="font-size:0.84rem;"></div>
+          <div class="nick-transfer-row">
+            <input type="text" id="nick-transfer-target" class="input" list="nick-transfer-list" placeholder="Chọn hoặc nhập UID / @slug nick nhận..." style="flex:1;min-width:220px;" />
+            <datalist id="nick-transfer-list"></datalist>
+            <button type="button" class="btn primary xs" id="btn-nick-transfer-confirm">Xác nhận chuyển &amp; khóa nick cũ</button>
+          </div>
+        </div>
+        <div id="nick-acc-msg" class="banner hidden" style="margin-top:0.65rem;margin-bottom:0;"></div>
+      </section>
+
       <!-- LEARNERS TABLE -->
       <section class="panel" id="learners-section" data-admin-tab="vip" aria-label="Danh sách học viên Google">
         <div class="sec-head">
@@ -1805,6 +1913,45 @@ service cloud.firestore {
         <div class="custom-list" id="custom-tests-list"></div>
       </section>
 
+      <!-- DOS & INFRASTRUCTURE SETUP -->
+      <section class="panel" id="dos-infra-section" data-admin-tab="system" aria-label="Lá chắn chống DoS và cấu hình hạ tầng">
+        <div class="sec-head">
+          <h2>🛡 Lá chắn chống DoS &amp; Thiết lập hạ tầng</h2>
+          <small>6 lớp bảo vệ ứng dụng đang bật</small>
+        </div>
+        <div class="dos-shield-badges">
+          <span class="dos-badge">✓ Khóa thử sai ĐN 5/8/10 lần</span>
+          <span class="dos-badge">✓ Ngắt mạch 429 (5 phút)</span>
+          <span class="dos-badge">✓ Đồng bộ cache đa tab</span>
+          <span class="dos-badge">✓ BXH limit(35) + cache 10p</span>
+          <span class="dos-badge">✓ Analytics 1 lần/ngày + ≤25 trang</span>
+          <span class="dos-badge">✓ Apps Script v5.4 burst &amp; lock</span>
+        </div>
+        <div class="dos-steps-grid">
+          <div class="system-info-card">
+            <div>
+              <strong>1. Bật Email/Password trên Firebase</strong>
+              <p style="margin-top:4px;">Vào <em>Authentication → Sign-in method</em> → bật <strong>Email/Password</strong> để học viên tự tạo nickname &amp; mật khẩu.</p>
+            </div>
+            <a class="btn xs" href="https://console.firebase.google.com/project/ket-vocab-games/authentication/providers" target="_blank" rel="noopener noreferrer">↗ Mở Firebase Auth</a>
+          </div>
+          <div class="system-info-card">
+            <div>
+              <strong>2. Publish Firestore Rules v5.4</strong>
+              <p style="margin-top:4px;">Copy bản Rules mới nhất (có luật avatar preset/data URL, nick không tự mở khóa, và chặn phình map pages) rồi bấm Publish.</p>
+            </div>
+            <button type="button" class="btn primary xs" id="btn-dos-open-rules">📋 Mở &amp; Copy Rules</button>
+          </div>
+          <div class="system-info-card">
+            <div>
+              <strong>3. Bật proxy Cloudflare Free</strong>
+              <p style="margin-top:4px;">Hiện <code>lmsndt.ap.vn</code> đang trỏ thẳng A record GitHub Pages (<code>185.199.108–111.153</code>). Bật proxy đám mây cam trên Cloudflare để chặn DDoS lớp mạng.</p>
+            </div>
+            <a class="btn xs" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">↗ Mở Cloudflare</a>
+          </div>
+        </div>
+      </section>
+
       <!-- SYSTEM & RULES QUICK CARD -->
       <section class="panel" id="system-rules-card" data-admin-tab="system" aria-label="Quy tắc Firestore và cấu hình hệ thống">
         <div class="sec-head">
@@ -1875,12 +2022,12 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20270101p1"></script>
+  <script src="./shared/auth-sync.js?v=20270102v1"></script>
   <script src="./shared/referral.js?v=20270101p1"></script>
   <script src="./shared/course-prices.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
-  <script src="./shared/order-notify.js?v=20270101p1"></script>
-  <script src="./shared/admin-page.js?v=20270101p1"></script>
+  <script src="./shared/order-notify.js?v=20270102v1"></script>
+  <script src="./shared/admin-page.js?v=20270102v1"></script>
 </body>
 </html>

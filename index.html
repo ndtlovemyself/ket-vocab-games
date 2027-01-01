@@ -30,11 +30,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=20270101red1" />
-  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270101red1" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20270102v1" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270102v1" />
   <link rel="stylesheet" href="./shared/academic-guard.css?v=20270101red1" />
-  <link rel="stylesheet" href="./shared/leaderboards.css?v=20270101lb1" />
-  <script src="./shared/theme-toggle.js?v=20270101chibi1"></script>
+  <link rel="stylesheet" href="./shared/leaderboards.css?v=20270102v1" />
+  <script src="./shared/theme-toggle.js?v=20270102v1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -95,13 +95,13 @@
       flex-shrink: 0;
       overflow: hidden;
       padding: 0;
-      border: 2px solid #9B1C2C;
+      border: 2px solid var(--brand, #9B1C2C);
       background: #FDF3EB;
-      box-shadow: 0 6px 16px rgba(155, 28, 44, 0.24);
+      box-shadow: 0 6px 16px var(--brand-border, rgba(155, 28, 44, 0.24));
     }
     :root[data-theme="dark"] .lms-logo-mark {
-      border-color: #E03E54;
-      box-shadow: 0 6px 18px rgba(200, 35, 58, 0.34);
+      border-color: var(--brand-2, #E03E54);
+      box-shadow: 0 6px 18px var(--brand-border-dark, rgba(200, 35, 58, 0.34));
     }
     .lms-logo-mark img {
       width: 100%;
@@ -117,7 +117,7 @@
       font-weight: 800;
       line-height: 1.08;
       letter-spacing: -0.03em;
-      color: #9B1C2C;
+      color: var(--brand, #9B1C2C);
     }
     :root[data-theme="dark"] .lms-brand-name { color: #F8F1F2; }
     .lms-brand-sub {
@@ -153,16 +153,16 @@
       font-size: 0.76rem;
       font-weight: 700;
       color: #FFFFFF;
-      background: #9B1C2C;
-      border: 1px solid #7A1422;
+      background: var(--brand, #9B1C2C);
+      border: 1px solid var(--brand-hover, #7A1422);
       text-decoration: none;
       white-space: nowrap;
       transition: transform 0.12s ease, background 0.14s ease;
     }
-    .lms-admin-btn:hover { background: #7A1422; transform: translateY(-1px); }
+    .lms-admin-btn:hover { background: var(--brand-hover, #7A1422); transform: translateY(-1px); }
     :root[data-theme="dark"] .lms-admin-btn {
-      background: #C8233A;
-      border-color: #FB7185;
+      background: var(--brand-cta-a, #C8233A);
+      border-color: var(--brand-ink-dark, #FB7185);
       color: #FFFFFF;
     }
     .lms-zalo-top-btn {
@@ -187,21 +187,25 @@
       color: #FFFFFF;
     }
 
-    /* Editorial Hero (Compact) */
+    /* Editorial Hero (1-row compact) */
     .lms-hero {
-      padding: 0.95rem 0 0.85rem;
+      padding: 0.72rem 0 0.68rem;
       text-align: left;
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: 1rem;
+      display: flex;
+      justify-content: space-between;
       align-items: center;
+      gap: 0.85rem 1.2rem;
+      flex-wrap: wrap;
     }
+    .lms-hero-main { min-width: 0; flex: 1 1 280px; max-width: 100%; }
     .lms-hero-cta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.5rem;
-      margin-top: 0.72rem;
+      margin-top: 0;
+      min-width: 0;
+      max-width: 100%;
     }
     .lms-cta-primary,
     .lms-cta-ghost {
@@ -210,26 +214,28 @@
       justify-content: center;
       gap: 6px;
       min-height: 38px;
+      max-width: 100%;
       padding: 0.48rem 0.95rem;
       border-radius: 11px;
       font-family: var(--ff-body);
       font-size: 0.84rem;
       font-weight: 700;
       text-decoration: none;
+      text-align: center;
       cursor: pointer;
       transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
       white-space: nowrap;
     }
     .lms-cta-primary {
-      background: #9B1C2C;
+      background: var(--brand, #9B1C2C);
       color: #FFFFFF;
-      border: 1px solid #7A1422;
+      border: 1px solid var(--brand-hover, #7A1422);
       box-shadow: var(--shadow-sm);
     }
-    .lms-cta-primary:hover { background: #7A1422; transform: translateY(-1px); }
+    .lms-cta-primary:hover { background: var(--brand-hover, #7A1422); transform: translateY(-1px); }
     :root[data-theme="dark"] .lms-cta-primary {
-      background: linear-gradient(180deg, #D42C44, #AF1C31);
-      border-color: #FB7185;
+      background: linear-gradient(180deg, var(--brand-cta-a, #D42C44), var(--brand-cta-b, #AF1C31));
+      border-color: var(--brand-ink-dark, #FB7185);
       color: #FFFFFF;
     }
     .lms-cta-ghost {
@@ -237,47 +243,28 @@
       color: var(--ink);
       border: 1px solid var(--line-strong);
     }
-    .lms-cta-ghost:hover { border-color: var(--mint); background: var(--mint-soft); }
-    .kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: #C92A3E;
-      margin-bottom: 0.4rem;
-    }
-    :root[data-theme="dark"] .kicker { color: #FB7185; }
-    .kicker::before {
-      content: "";
-      width: 18px;
-      height: 2px;
-      border-radius: 999px;
-      background: currentColor;
-    }
+    .lms-cta-ghost:hover { border-color: var(--brand-2, var(--mint)); background: var(--brand-soft, var(--mint-soft)); }
     h1 {
       font-family: var(--ff-display);
-      font-size: clamp(1.9rem, 3.6vw, 2.55rem);
+      font-size: clamp(1.62rem, 3vw, 2.05rem);
       font-weight: 800;
-      line-height: 1.05;
+      line-height: 1.06;
       letter-spacing: -0.04em;
-      color: #9B1C2C;
-      margin-bottom: 0.4rem;
+      color: var(--brand, #9B1C2C);
+      margin-bottom: 0.2rem;
     }
     :root[data-theme="dark"] h1 { color: #F8F1F2; }
     h1 span {
-      color: #C92A3E;
+      color: var(--brand-2, #C92A3E);
       position: relative;
       display: inline-block;
     }
-    :root[data-theme="dark"] h1 span { color: #FB7185; }
+    :root[data-theme="dark"] h1 span { color: var(--brand-ink-dark, #FB7185); }
     .sub {
       color: var(--ink-soft);
-      font-size: 0.92rem;
-      max-width: 600px;
-      line-height: 1.5;
+      font-size: 0.88rem;
+      max-width: 620px;
+      line-height: 1.42;
     }
     .sub strong { color: var(--ink); font-weight: 700; }
 
@@ -355,7 +342,7 @@
     }
     .hub-search-input:focus {
       border-color: var(--focus);
-      box-shadow: 0 0 0 3px rgba(201, 42, 62, 0.14);
+      box-shadow: 0 0 0 3px var(--brand-border, rgba(201, 42, 62, 0.14));
     }
     .hub-search-count {
       font-family: var(--ff-mono);
@@ -377,14 +364,14 @@
       padding: 0.6rem 0.8rem;
       margin-bottom: 0.9rem;
       border-radius: 14px;
-      background: var(--mint-soft);
-      border: 1px solid rgba(201, 42, 62, 0.24);
+      background: var(--brand-soft, var(--mint-soft));
+      border: 1px solid var(--brand-border, rgba(201, 42, 62, 0.24));
       font-size: 0.78rem;
     }
     .hub-recent-strip.hidden,
     .hub-empty-state.hidden { display: none !important; }
-    .hub-recent-lbl { font-weight: 800; color: #9B1C2C; margin-right: 2px; }
-    :root[data-theme="dark"] .hub-recent-lbl { color: #FECDD3; }
+    .hub-recent-lbl { font-weight: 800; color: var(--brand, #9B1C2C); margin-right: 2px; }
+    :root[data-theme="dark"] .hub-recent-lbl { color: var(--brand-ink-dark, #FECDD3); }
     .hub-recent-chip {
       display: inline-flex;
       align-items: center;
@@ -451,19 +438,19 @@
       transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
     .lms-filter-btn:hover {
-      border-color: var(--mint);
-      background: var(--mint-soft);
-      color: #9B1C2C;
+      border-color: var(--brand-2, var(--mint));
+      background: var(--brand-soft, var(--mint-soft));
+      color: var(--brand, #9B1C2C);
     }
     :root[data-theme="dark"] .lms-filter-btn:hover { color: #F8F1F2; }
     .lms-filter-btn.active {
-      background: #9B1C2C;
-      border-color: #9B1C2C;
+      background: var(--brand, #9B1C2C);
+      border-color: var(--brand, #9B1C2C);
       color: #FFFFFF;
     }
     :root[data-theme="dark"] .lms-filter-btn.active {
-      background: #C8233A;
-      border-color: #FB7185;
+      background: var(--brand-cta-a, #C8233A);
+      border-color: var(--brand-ink-dark, #FB7185);
       color: #FFFFFF;
     }
 
@@ -486,18 +473,18 @@
     .mv-hub-banner strong { color: #451A03; }
     :root[data-theme="dark"] .mv-hub-banner strong { color: #FEF3C7; }
     .mv-hub-banner.ctv-banner {
-      background: var(--mint-soft);
-      border-color: rgba(201, 42, 62, 0.38);
-      color: #9B1C2C;
+      background: var(--brand-soft, var(--mint-soft));
+      border-color: var(--brand-border, rgba(201, 42, 62, 0.38));
+      color: var(--brand, #9B1C2C);
     }
     :root[data-theme="dark"] .mv-hub-banner.ctv-banner { color: #A7F3D0; }
     .ed-banner-link {
       margin-left: auto;
       font-weight: 800;
-      color: #9B1C2C;
+      color: var(--brand, #9B1C2C);
       text-decoration: none;
     }
-    :root[data-theme="dark"] .ed-banner-link { color: #FB7185; }
+    :root[data-theme="dark"] .ed-banner-link { color: var(--brand-ink-dark, #FB7185); }
 
     /* Course Grid — Clean Editorial Cards (3 cols desktop, compact default) */
     .grid {
@@ -761,22 +748,21 @@
       line-height: 1.6;
     }
     footer a {
-      color: #9B1C2C;
+      color: var(--brand, #9B1C2C);
       font-weight: 700;
       text-decoration: none;
-      border-bottom: 1px solid rgba(155, 28, 44, 0.3);
+      border-bottom: 1px solid var(--brand-border, rgba(155, 28, 44, 0.3));
     }
     :root[data-theme="dark"] footer a {
-      color: #FB7185;
-      border-bottom-color: rgba(242, 102, 120, 0.35);
+      color: var(--brand-ink-dark, #FB7185);
+      border-bottom-color: var(--brand-border-dark, rgba(242, 102, 120, 0.35));
     }
 
     @media (max-width: 1079px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 920px) {
-      .lms-hero { grid-template-columns: 1fr; padding-top: 0.9rem; }
-      .lms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lms-hero { padding-top: 0.7rem; gap: 0.55rem; }
       .lms-flow-shell { padding: 1rem; border-radius: 20px; }
     }
     @media (max-width: 719px) {
@@ -787,6 +773,8 @@
       .lms-topbar { gap: 0.4rem 0.48rem; padding-block: 0.48rem; min-height: 0; }
       .lms-top-actions { gap: 0.34rem; width: 100%; }
       .lms-hero { padding: 0.75rem 0 0.75rem; gap: 0.75rem; }
+      .lms-hero-main, .lms-hero-cta { flex-basis: 100%; width: 100%; }
+      .lms-cta-primary, .lms-cta-ghost { white-space: normal; word-break: break-word; }
       .lms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.48rem; }
       .lms-stat { padding: 0.62rem 0.72rem; }
       .lms-stat strong { font-size: 1.26rem; }
@@ -822,7 +810,6 @@
         </span>
       </a>
       <div class="lms-top-actions">
-        <span class="lms-pill">18 học phần</span>
         <a class="lms-zalo-top-btn" href="https://zalo.me/g/nk7upmyfxtf8oxzushj1" target="_blank" rel="noopener noreferrer">💬 Nhóm Zalo</a>
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <a class="lms-admin-btn" href="./admin.html">📊 Quản trị</a>
@@ -832,27 +819,19 @@
 
   <div class="wrap">
     <header class="lms-hero">
-      <div>
-        <span class="kicker">Hệ thống quản lý học tập · LMS</span>
+      <div class="lms-hero-main">
         <h1>LMS Của <span>NDT</span></h1>
-        <p class="sub"><strong>18 học phần Đại học</strong>, <strong>IELTS Listening (10 đề)</strong>, <strong>TOEIC 0–300+</strong>, <strong>40 đề Listening</strong> &amp; <strong>Game từ vựng</strong> · Đồng bộ Google, tự nhắc nghỉ mắt <strong>30 phút</strong>.</p>
-        <div class="lms-hero-cta">
-          <a class="lms-cta-primary" href="#main-courses">Chọn học phần ↓</a>
-          <button type="button" class="lms-cta-ghost" data-lms-qnav-open="1">🔍 Tra cứu nhanh (Ctrl+K)</button>
-        </div>
+        <p class="sub">18 học phần Đại học · IELTS · TOEIC · Listening · Game từ vựng</p>
       </div>
-      <div class="lms-stats" aria-label="Thống kê nhanh LMS Của NDT">
-        <div class="lms-stat"><strong>18</strong><span>Học phần mở</span></div>
-        <div class="lms-stat"><strong>4.732</strong><span>Từ vựng CEFR</span></div>
-        <div class="lms-stat"><strong>40 đề</strong><span>Listening A1–C2</span></div>
-        <div class="lms-stat"><strong>4.145+</strong><span>Câu TN &amp; 98 đề nói</span></div>
+      <div class="lms-hero-cta">
+        <a class="lms-cta-primary" href="#main-courses">Chọn học phần ↓</a>
+        <button type="button" class="lms-cta-ghost" data-lms-qnav-open="1">🔍 Tra cứu nhanh (Ctrl+K)</button>
       </div>
     </header>
 
     <section id="lms-boards-section" class="lms-boards-shell" aria-label="Bảng xếp hạng chăm học theo tháng">
       <div class="lms-boards-head">
         <div>
-          <div class="lms-sec-eyebrow">Bảng vinh danh theo tháng (ẩn Gmail)</div>
           <h2 class="lms-boards-title">🏆 Top chăm học tháng</h2>
         </div>
         <div class="lms-boards-meta">
@@ -883,8 +862,7 @@
     <section class="lms-flow-shell" aria-label="Chọn nội dung học">
       <div class="lms-flow-head">
         <div>
-          <div class="lms-sec-eyebrow">Danh mục học phần</div>
-          <div class="lms-flow-title">Chọn học phần để bắt đầu</div>
+          <div class="lms-flow-title">Học phần</div>
         </div>
         <div class="lms-filter-bar" role="tablist" aria-label="Lọc học phần">
           <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (18)</button>
@@ -1342,17 +1320,17 @@
     </section>
 
     <footer>
-      LMS Của NDT · Học trực tiếp trên PC &amp; Điện thoại · Đồng bộ tiến độ bằng Google (Firebase) · <a href="./admin.html">Quản trị &amp; Lượt truy cập</a>
+      LMS Của NDT · PC &amp; Điện thoại · <a href="./admin.html">Quản trị</a>
     </footer>
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20270101p1"></script>
+  <script src="./shared/auth-sync.js?v=20270102v1"></script>
   <script src="./shared/referral.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/course-prices.js?v=20270101p1"></script>
   <script src="./shared/hub-page.js?v=20270101lb1"></script>
-  <script src="./shared/leaderboards.js?v=20270101p1"></script>
+  <script src="./shared/leaderboards.js?v=20270102v1"></script>
   <script src="./shared/security-manifest.js?v=20270101p1"></script>
   <script src="./shared/academic-guard.js?v=20261230z1"></script>
   <script src="./shared/pomodoro-companion.js?v=202612c3"></script>

@@ -263,15 +263,28 @@
       }
       var fb = getFb();
       var user = getUser();
+      var authApi = getAuth();
       if (!fb || !user) {
-        return { ok: false, message: "Bạn cần đăng nhập Google trước khi gửi yêu cầu duyệt thanh toán." };
+        return { ok: false, message: "Bạn cần đăng nhập / tạo nick trước khi gửi yêu cầu duyệt thanh toán." };
       }
+      if (window.LMSDosGuard && typeof window.LMSDosGuard.checkActionCooldown === "function") {
+        var cd = window.LMSDosGuard.checkActionCooldown("payment_submit", 45000);
+        if (!cd.ok) {
+          return { ok: false, message: "Bạn gửi hơi nhanh. Vui lòng thử lại sau " + cd.retryAfterSec + " giây." };
+        }
+      }
+      var contactEmail = (authApi && typeof authApi.getContactEmail === "function") ? authApi.getContactEmail(user) : (user.email || "");
+      var needsGmail = Boolean(authApi && typeof authApi.hasLinkedGmail === "function" && !authApi.hasLinkedGmail(user));
+      if (needsGmail || !contactEmail) {
+        return { ok: false, needGmailLink: true, message: "Bạn cần liên kết Gmail để nhận thông báo xác nhận khi đơn VIP được duyệt." };
+      }
+      var effProf = (authApi && typeof authApi.getEffectiveProfile === "function") ? authApi.getEffectiveProfile(user) : null;
       try {
         var fs = fb.fsMod;
         var payload = {
           uid: user.uid,
-          email: user.email || "",
-          displayName: user.displayName || (user.email ? user.email.split("@")[0] : "Học viên"),
+          email: contactEmail,
+          displayName: (effProf && effProf.displayName) || user.displayName || (contactEmail ? contactEmail.split("@")[0] : "Học viên"),
           amount: Number(finalAmount) || getPrice(),
           txCode: txCode,
           referralCode: String(referralCode || ""),
@@ -379,9 +392,13 @@
           statusHtml = '<div class="ac-pw-banner warn">⚠ Yêu cầu gần nhất bị từ chối: ' + esc(rejected.rejectReason || "Vui lòng kiểm tra lại ảnh bill chuyển tiền MoMo.") + '</div>';
         }
 
-        var loginWarn = (!user && getAuth() && getAuth().configured)
-          ? '<div class="ac-pw-banner warn">⚠ Hãy đăng nhập Google trước để hệ thống gắn quyền mở khóa vào đúng tài khoản của bạn.</div>'
-          : '';
+        var authApi = getAuth();
+        var needsGmailLink = Boolean(user && authApi && typeof authApi.hasLinkedGmail === "function" && !authApi.hasLinkedGmail(user));
+        var loginWarn = (!user && authApi && authApi.configured)
+          ? '<div class="ac-pw-banner warn">⚠ Hãy đăng nhập / tạo nick trước để hệ thống gắn quyền mở khóa vào đúng tài khoản của bạn.</div>'
+          : needsGmailLink
+            ? '<div class="ac-pw-banner info" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>📧 Liên kết Gmail để nhận thông báo tự động khi đơn được duyệt.</span><button type="button" class="ac-btn sm primary" data-pw-link-gmail="1">Liên kết Gmail</button></div>'
+            : '';
 
         var refBannerText = refMsgText;
         var refBannerKind = refMsgKind;
@@ -439,6 +456,16 @@
           '</div>';
 
         overlay.querySelector("#ac-pw-close").addEventListener("click", closeModal);
+        var linkGmailBtn = overlay.querySelector("[data-pw-link-gmail]");
+        if (linkGmailBtn) {
+          linkGmailBtn.addEventListener("click", function () {
+            var a = getAuth();
+            if (a && typeof a.linkGoogleAccount === "function") {
+              linkGmailBtn.disabled = true;
+              a.linkGoogleAccount().then(function () { draw(); }).catch(function () { linkGmailBtn.disabled = false; });
+            }
+          });
+        }
         overlay.querySelector("#ac-pw-note").addEventListener("input", function () { draftNote = this.value; });
         overlay.querySelectorAll("[data-copy]").forEach(function (b) {
           b.addEventListener("click", function () { copyText(b.getAttribute("data-copy"), b); });

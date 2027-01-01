@@ -149,7 +149,22 @@
         return fresh;
       }
       function isSafePhotoUrl(url) {
-        return typeof url === "string" && /^https:\/\/(lh\d+\.googleusercontent\.com|[\w.-]+\.gstatic\.com)\//i.test(url);
+        if (typeof url !== "string" || !url) return false;
+        if (/^https:\/\/(lh\d+\.googleusercontent\.com|[\w.-]+\.gstatic\.com)\//i.test(url)) return true;
+        if (/^preset:[a-z0-9_-]{2,24}$/i.test(url)) return true;
+        if (url.length <= 48000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url)) return true;
+        return false;
+      }
+      function renderAdminAvatar(photoURL, name, cls) {
+        var c = cls || "u-ava";
+        if (window.KETAuth && typeof window.KETAuth.renderAvatarMarkup === "function") {
+          return window.KETAuth.renderAvatarMarkup(photoURL, name, c);
+        }
+        var p = String(photoURL || "");
+        if (isSafePhotoUrl(p) && !/^preset:/i.test(p)) {
+          return '<img class="' + esc(c) + '" src="' + esc(p) + '" alt="" referrerpolicy="no-referrer" />';
+        }
+        return '<span class="' + esc(c) + '">' + esc(String(name || "H").charAt(0).toUpperCase()) + "</span>";
       }
 
       var state = {
@@ -158,6 +173,9 @@
         summary: { totalVisits: 0, uniqueBrowsers: 0, pages: {} },
         daily: [],
         learners: [],
+        nickFilter: "all",
+        nickSearch: "",
+        transferFromUid: null,
         entitlements: {},     // { [uid]: { active, plan, grantedAt } }
         paymentRequests: [],  // [{ id, uid, email, displayName, amount, txCode, note, status, createdMs }]
         payCfg: { momoPhone: "0876526310", momoName: "NGUYEN DUC THINH", momoEnabled: true, amount: 20000, notePrefix: "KETVIP", contactZalo: "0876526310" },
@@ -560,10 +578,26 @@
               quizDldl: { mastered: 88, wrong: 5, bestAvg: 86, attempts: 4 },
               speakingTa12: { learned: 32, bookmarked: 8 },
               speakingTa34: { learned: 28, bookmarked: 6 }
+            },
+            {
+              uid: "demo-nick-1", authProvider: "nickname", nickname: "Minh Quân 2K6", usernameSlug: "minhquan2k6",
+              displayName: "Minh Quân 2K6", email: "minhquan2k6@nick.lmsndt.local", linkedEmail: "",
+              photoURL: "preset:cat", themeAccent: "emerald", recoveryHint: "7K2P", disabled: false,
+              uniqueMastered: 120, lastPage: "quiz-csvh", createdAtMs: now - 5 * 86400000, lastSeenMs: now - 25 * 60000,
+              rawJson: JSON.stringify({ ketPlay: { mastered: 120 } }),
+              ketPlay: { mastered: 120, score: 3100, bestStreak: 11, mistakes: 4 }
+            },
+            {
+              uid: "demo-nick-2", authProvider: "nickname", nickname: "Linh Chi", usernameSlug: "linhchi",
+              displayName: "Linh Chi", email: "linhchi@nick.lmsndt.local", linkedEmail: "linhchi.nick@gmail.com",
+              photoURL: "preset:owl", themeAccent: "cobalt", recoveryHint: "4M9X", disabled: false,
+              uniqueMastered: 45, lastPage: "hub", createdAtMs: now - 2 * 86400000, lastSeenMs: now - 10 * 60000,
+              ketPlay: { mastered: 45, score: 920, bestStreak: 6, mistakes: 2 }
             }
           ],
           entitlements: {
-            "demo-3": { active: true, plan: "vip_20k", quizKtdl: true, quizDldl: false, speakingTa12: true, speakingTa34: false }
+            "demo-3": { active: true, plan: "vip_20k", quizKtdl: true, quizDldl: false, speakingTa12: true, speakingTa34: false },
+            "demo-nick-1": { quizCsvh: true, plan: "csvh_35k" }
           },
           paymentRequests: [
             { id: "req-demo-sp-combo", uid: "demo-2", displayName: "Trần Quốc Bảo", email: "quocbao.demo@gmail.com", product: "speaking_ta_combo", productLabel: "Combo Full Speaking TA 1–4", txCode: "COMBOTA DEMO02", amount: 15000, note: "[MoMo] Chuyển MoMo combo Speaking 15k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOTA DEMO02", amount: 15000, displayName: "Trần Quốc Bảo", bank: "Ví MoMo", time: "Hôm nay · 10:12" }) : "", status: "pending", createdMs: now - 2 * 60000 },
@@ -730,6 +764,7 @@
         renderNotifyPanel();
         renderBroadcastPanel();
         renderLeaderboardAdmin();
+        renderNickAccounts();
         renderTable();
         renderCustomTests();
         updateTabBadges();
@@ -2517,6 +2552,189 @@
         return Number(u.uniqueMastered) || 0;
       }
 
+      function isNickAccount(u) {
+        if (!u) return false;
+        if (u.authProvider === "nickname") return true;
+        return /@nick\.lmsndt\.local$/i.test(String(u.email || ""));
+      }
+
+      function formatShortDate(ms) {
+        var n = Number(ms) || 0;
+        if (!n) return "—";
+        try { return new Date(n).toLocaleDateString("vi-VN"); } catch (_e) { return "—"; }
+      }
+
+      function renderNickAccounts() {
+        var tbody = $("nick-acc-tbody");
+        if (!tbody) return;
+        var countEl = $("nick-acc-count");
+        var filter = state.nickFilter || "all";
+        var q = String(state.nickSearch || "").trim().toLowerCase();
+        var all = state.learners || [];
+        var filtered = all.filter(function (u) {
+          var isNick = isNickAccount(u);
+          if (filter === "nick" && !isNick) return false;
+          if (filter === "linked" && !(isNick && Boolean(u.linkedEmail))) return false;
+          if (filter === "disabled" && !u.disabled) return false;
+          if (!q) return true;
+          var hay = [u.nickname, u.displayName, u.usernameSlug, u.uid, u.linkedEmail, u.email].join(" ").toLowerCase();
+          return hay.indexOf(q) >= 0;
+        });
+        if (countEl) {
+          var nickCnt = all.filter(isNickAccount).length;
+          countEl.textContent = filtered.length + " hiển thị · " + nickCnt + " nickname";
+        }
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-row">Chưa có tài khoản nào khớp bộ lọc.</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map(function (u) {
+            var isNick = isNickAccount(u);
+            var label = u.nickname || u.displayName || u.usernameSlug || "Học viên";
+            var slug = u.usernameSlug ? ("@" + u.usernameSlug) : (isNick ? "@" + String(u.email || "").split("@")[0] : "—");
+            var gmail = isNick ? (u.linkedEmail || "") : (u.email || "");
+            var typeBadge = isNick
+              ? ('<span class="badge ktdl">Nickname</span>' + (gmail ? ('<br><small style="color:#86EFAC;">✓ ' + esc(gmail) + "</small>") : '<br><small style="color:#94A3B8;">Chưa gắn Gmail</small>'))
+              : ('<span class="badge approved">Google</span><br><small style="color:#94A3B8;">' + esc(gmail) + "</small>");
+            var statusTag = u.disabled ? ' <span class="badge rejected">Đang khóa</span>' : "";
+            var accent = u.themeAccent || "crimson";
+            var hint = u.recoveryHint ? ("••••" + u.recoveryHint) : "—";
+            return (
+              '<tr data-nick-uid="' + esc(u.uid) + '">' +
+                '<td><div class="user-cell">' + renderAdminAvatar(u.photoURL, label, "u-ava") + '<div><span class="u-name">' + esc(label) + statusTag + '</span><span class="u-mail">' + esc(u.uid) + "</span></div></div></td>" +
+                '<td><code>' + esc(slug) + "</code></td>" +
+                "<td>" + typeBadge + "</td>" +
+                '<td><span class="badge">' + esc(accent) + '</span><br><small style="font-family:monospace;">' + esc(hint) + "</small></td>" +
+                "<td>" + esc(formatShortDate(u.createdAtMs)) + "<br><small>" + esc(formatAgo(u.lastSeenMs)) + "</small></td>" +
+                '<td><div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn xs" data-nick-transfer="' + esc(u.uid) + '">🔁 Chuyển VIP</button>' +
+                  '<button type="button" class="btn xs" data-nick-toggle-lock="' + esc(u.uid) + '" data-next-lock="' + (u.disabled ? "0" : "1") + '">' + (u.disabled ? "🔓 Mở" : "🔒 Khóa") + "</button>" +
+                  '<button type="button" class="btn xs red" data-nick-del="' + esc(u.uid) + '">🗑 Xóa</button>' +
+                "</div></td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+
+        var tBox = $("nick-transfer-box");
+        var tList = $("nick-transfer-list");
+        if (tList) {
+          tList.innerHTML = all.filter(function (x) { return x.uid !== state.transferFromUid; }).map(function (x) {
+            var lbl = (x.nickname || x.displayName || x.uid) + (x.usernameSlug ? " (@" + x.usernameSlug + ")" : "");
+            return '<option value="' + esc(x.uid) + '">' + esc(lbl) + "</option>";
+          }).join("");
+        }
+        if (tBox) {
+          var srcU = state.transferFromUid ? all.find(function (x) { return x.uid === state.transferFromUid; }) : null;
+          if (srcU) {
+            tBox.classList.remove("hidden");
+            var srcEnt = state.entitlements[srcU.uid] || {};
+            var entKeys = Object.keys(srcEnt).filter(function (k) { return srcEnt[k] === true; });
+            $("nick-transfer-desc").textContent = "Từ: " + (srcU.nickname || srcU.displayName || srcU.uid) + " (" + srcU.uid + ") · Quyền VIP: " + (entKeys.length ? entKeys.join(", ") : "chưa có");
+          } else {
+            tBox.classList.add("hidden");
+          }
+        }
+
+        tbody.querySelectorAll("[data-nick-transfer]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            state.transferFromUid = b.getAttribute("data-nick-transfer");
+            renderNickAccounts();
+          });
+        });
+        tbody.querySelectorAll("[data-nick-toggle-lock]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var uid = b.getAttribute("data-nick-toggle-lock");
+            var nextLock = b.getAttribute("data-next-lock") === "1";
+            var target = (state.learners || []).find(function (x) { return x.uid === uid; });
+            if (!target) return;
+            try {
+              if (!state.demo) {
+                var api = window.KETAuth;
+                var fs = api._fb.fsMod;
+                await fs.setDoc(fs.doc(api._fb.db, "users", uid), { disabled: nextLock, updatedAt: fs.serverTimestamp() }, { merge: true });
+              }
+              target.disabled = nextLock;
+              showBoxMsg("nick-acc-msg", "ok", (nextLock ? "🔒 Đã khóa " : "🔓 Đã mở khóa ") + (target.nickname || target.displayName || uid) + ".");
+              renderNickAccounts();
+            } catch (err) {
+              handleFirestoreErr("nick-acc-msg", "Lỗi cập nhật trạng thái khóa", err);
+            }
+          });
+        });
+        tbody.querySelectorAll("[data-nick-del]").forEach(function (b) {
+          b.addEventListener("click", async function () {
+            var uid = b.getAttribute("data-nick-del");
+            var target = (state.learners || []).find(function (x) { return x.uid === uid; });
+            if (!target) return;
+            try {
+              if (!state.demo) {
+                var api = window.KETAuth;
+                var fs = api._fb.fsMod;
+                await fs.deleteDoc(fs.doc(api._fb.db, "users", uid));
+              }
+              state.learners = state.learners.filter(function (x) { return x.uid !== uid; });
+              delete state.entitlements[uid];
+              if (state.transferFromUid === uid) state.transferFromUid = null;
+              showBoxMsg("nick-acc-msg", "ok", "🗑 Đã xóa hồ sơ " + (target.nickname || target.displayName || uid) + ".");
+              renderNickAccounts();
+              renderTable();
+            } catch (err) {
+              handleFirestoreErr("nick-acc-msg", "Lỗi xóa hồ sơ", err);
+            }
+          });
+        });
+      }
+
+      async function confirmNickTransfer() {
+        var fromUid = state.transferFromUid;
+        var rawTarget = String(($("nick-transfer-target") && $("nick-transfer-target").value) || "").trim();
+        if (!fromUid || !rawTarget) {
+          showBoxMsg("nick-acc-msg", "err", "Hãy chọn nick nhận hợp lệ.");
+          return;
+        }
+        var all = state.learners || [];
+        var src = all.find(function (x) { return x.uid === fromUid; });
+        var q = rawTarget.replace(/^@/, "").toLowerCase();
+        var dst = all.find(function (x) {
+          return x.uid !== fromUid && (x.uid === rawTarget || String(x.usernameSlug || "").toLowerCase() === q);
+        });
+        if (!src || !dst) {
+          showBoxMsg("nick-acc-msg", "err", "Không tìm thấy tài khoản nhận khớp UID hoặc @slug.");
+          return;
+        }
+        try {
+          var srcEnt = Object.assign({}, state.entitlements[src.uid] || {});
+          var dstEnt = Object.assign({}, state.entitlements[dst.uid] || {}, srcEnt);
+          var progressPatch = {};
+          if (src.rawJson) progressPatch.rawJson = src.rawJson;
+          if (Number(src.uniqueMastered) > Number(dst.uniqueMastered || 0)) progressPatch.uniqueMastered = src.uniqueMastered;
+          if (!state.demo) {
+            var api = window.KETAuth;
+            var fs = api._fb.fsMod;
+            var db = api._fb.db;
+            var ops = [
+              fs.setDoc(fs.doc(db, "entitlements", dst.uid), Object.assign({}, dstEnt, { updatedAt: fs.serverTimestamp(), transferredFrom: src.uid }), { merge: true }),
+              fs.setDoc(fs.doc(db, "users", src.uid), { disabled: true, updatedAt: fs.serverTimestamp() }, { merge: true })
+            ];
+            if (Object.keys(progressPatch).length) {
+              ops.push(fs.setDoc(fs.doc(db, "users", dst.uid), Object.assign({}, progressPatch, { updatedAt: fs.serverTimestamp() }), { merge: true }));
+            }
+            await Promise.all(ops);
+          }
+          state.entitlements[dst.uid] = dstEnt;
+          src.disabled = true;
+          if (progressPatch.rawJson) dst.rawJson = progressPatch.rawJson;
+          if (progressPatch.uniqueMastered) dst.uniqueMastered = progressPatch.uniqueMastered;
+          state.transferFromUid = null;
+          if ($("nick-transfer-target")) $("nick-transfer-target").value = "";
+          showBoxMsg("nick-acc-msg", "ok", "✓ Đã chuyển VIP & tiến độ từ " + (src.nickname || src.uid) + " sang " + (dst.nickname || dst.uid) + " và khóa nick cũ.");
+          renderNickAccounts();
+          renderTable();
+        } catch (err) {
+          handleFirestoreErr("nick-acc-msg", "Lỗi chuyển VIP", err);
+        }
+      }
+
       function renderTable() {
         var q = String($("search-learner").value || "").trim().toLowerCase();
         var rows = state.learners.filter(function (u) {
@@ -2538,9 +2756,7 @@
         var html = "";
         rows.forEach(function (u) {
           var name = u.displayName || (u.email ? u.email.split("@")[0] : "Học viên");
-          var ava = isSafePhotoUrl(u.photoURL)
-            ? '<img class="u-ava" src="' + esc(u.photoURL) + '" alt="" referrerpolicy="no-referrer" />'
-            : '<span class="u-ava">' + esc(String(name).charAt(0).toUpperCase()) + "</span>";
+          var ava = renderAdminAvatar(u.photoURL, name, "u-ava");
           var um = Number(u.uniqueMastered) || 0;
           var pct = Math.min(100, Math.round((um / TOTAL_VOCAB) * 100));
           var p = u.ketPlay || {};
@@ -3213,6 +3429,29 @@
         renderRevenue();
       });
       $("btn-signout").addEventListener("click", function () { if (window.KETAuth) window.KETAuth.signOut(); });
+      var nickSearchEl = $("nick-acc-search");
+      if (nickSearchEl) {
+        nickSearchEl.addEventListener("input", function () {
+          state.nickSearch = this.value || "";
+          renderNickAccounts();
+        });
+      }
+      document.querySelectorAll("[data-nick-filter]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.nickFilter = b.getAttribute("data-nick-filter") || "all";
+          document.querySelectorAll("[data-nick-filter]").forEach(function (x) { x.classList.toggle("active", x === b); });
+          renderNickAccounts();
+        });
+      });
+      var cancelTr = $("btn-nick-transfer-cancel");
+      if (cancelTr) cancelTr.addEventListener("click", function () { state.transferFromUid = null; renderNickAccounts(); });
+      var confirmTr = $("btn-nick-transfer-confirm");
+      if (confirmTr) confirmTr.addEventListener("click", confirmNickTransfer);
+      var dosOpenRules = $("btn-dos-open-rules");
+      if (dosOpenRules) dosOpenRules.addEventListener("click", function () {
+        var sysBtn = $("btn-sys-open-rules");
+        if (sysBtn) sysBtn.click();
+      });
       $("search-learner").addEventListener("input", renderTable);
       $("sort-learner").addEventListener("change", function () {
         var p = this.value.split(":"); state.sortKey = p[0]; state.sortDir = p[1] || "desc"; renderTable();

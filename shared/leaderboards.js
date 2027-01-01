@@ -27,14 +27,36 @@
   }
 
   function writeLbCache(rows, siteStats) {
+    var entry = {
+      ts: Date.now(),
+      rows: Array.isArray(rows) ? rows : [],
+      siteStats: siteStats || null
+    };
     try {
-      localStorage.setItem(LB_CACHE_KEY, JSON.stringify({
-        ts: Date.now(),
-        rows: Array.isArray(rows) ? rows : [],
-        siteStats: siteStats || null
-      }));
+      localStorage.setItem(LB_CACHE_KEY, JSON.stringify(entry));
+    } catch (_e) {}
+    try {
+      if (_lbBc) _lbBc.postMessage({ type: "lb_cache", entry: entry });
     } catch (_e) {}
   }
+  var _lbBc = null;
+  try {
+    if (typeof BroadcastChannel === "function") {
+      _lbBc = new BroadcastChannel("lms_ndt_sync_v1");
+      _lbBc.onmessage = function (ev) {
+        var msg = ev && ev.data;
+        if (msg && msg.type === "lb_cache" && msg.entry && Array.isArray(msg.entry.rows)) {
+          state.rows = msg.entry.rows;
+          state.siteStats = msg.entry.siteStats || null;
+          state.lastUpdatedMs = Number(msg.entry.ts) || Date.now();
+          state.loading = false;
+          state.demo = false;
+          state.error = "";
+          if (document.getElementById("lms-boards-section")) renderBoards();
+        }
+      };
+    }
+  } catch (_e) {}
   var PAGE_NAMES = {
     hub: "Trang chủ",
     "quiz-csvh": "Cơ sở VH VN",
@@ -105,7 +127,14 @@
   }
 
   function isSafeAvatar(url) {
-    return typeof url === "string" && /^https:\/\/(lh\d+\.googleusercontent\.com|[\w.-]+\.gstatic\.com)\//i.test(url);
+    if (window.KETAuth && typeof window.KETAuth.isSafePhotoUrl === "function") {
+      return window.KETAuth.isSafePhotoUrl(url);
+    }
+    if (typeof url !== "string" || !url) return false;
+    if (/^https:\/\/(lh\d+\.googleusercontent\.com|[\w.-]+\.gstatic\.com)\//i.test(url)) return true;
+    if (/^preset:[a-z0-9_-]{2,24}$/i.test(url)) return true;
+    if (url.length <= 48000 && /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(url)) return true;
+    return false;
   }
 
   function safeName(r) {
@@ -337,10 +366,15 @@
   }
 
   function renderAvatar(r) {
-    if (isSafeAvatar(r.photoURL)) {
-      return '<img class="lms-b-ava" src="' + esc(r.photoURL) + '" alt="" referrerpolicy="no-referrer" loading="lazy" />';
+    var name = safeName(r);
+    if (window.KETAuth && typeof window.KETAuth.renderAvatarMarkup === "function") {
+      return window.KETAuth.renderAvatarMarkup(r && r.photoURL, name, "lms-b-ava");
     }
-    return '<span class="lms-b-ava" aria-hidden="true">' + esc(initialLetter(safeName(r))) + "</span>";
+    var pUrl = r && r.photoURL;
+    if (isSafeAvatar(pUrl) && !/^preset:/i.test(String(pUrl || ""))) {
+      return '<img class="lms-b-ava" src="' + esc(pUrl) + '" alt="" referrerpolicy="no-referrer" loading="lazy" />';
+    }
+    return '<span class="lms-b-ava" aria-hidden="true">' + esc(initialLetter(name)) + "</span>";
   }
 
   function computeRankings(rows, ym) {
@@ -634,7 +668,25 @@
     }
     var opts = (arguments[0] && typeof arguments[0] === "object") ? arguments[0] : {};
     var force = Boolean(opts.force);
+    var fromButton = Boolean(opts.fromButton);
     var cached = readLbCache();
+    if (window.LMSDosGuard && typeof window.LMSDosGuard.isCircuitOpen === "function" && window.LMSDosGuard.isCircuitOpen()) {
+      state.loading = false;
+      state.demo = false;
+      if (cached && cached.rows.length) {
+        state.rows = cached.rows;
+        state.siteStats = cached.siteStats || null;
+        state.lastUpdatedMs = cached.ts;
+        state.error = "";
+      } else if (!state.rows.length) {
+        state.error = "Hệ thống đang tạm nghỉ bảo vệ quota, thử lại sau ít phút";
+      }
+      renderBoards();
+      return;
+    }
+    if (fromButton && _lbLastFetchMs > 0 && (Date.now() - _lbLastFetchMs) < LB_MIN_COOLDOWN_MS && state.rows.length) {
+      return;
+    }
     if (!force && cached && (Date.now() - cached.ts) < LB_CACHE_TTL_MS) {
       state.demo = false;
       state.error = "";
@@ -666,18 +718,35 @@
       try {
         var fs = api._fb.fsMod;
         var db = api._fb.db;
-        var snap = await fs.getDocs(fs.collection(db, "leaderboard_public"));
         var list = [];
         var siteStats = null;
-        snap.forEach(function (ds) {
-          var d = ds.data() || {};
-          if (ds.id === "_site_stats") {
-            siteStats = d;
-            return;
+        if (typeof fs.query === "function" && typeof fs.orderBy === "function" && typeof fs.limit === "function" && typeof fs.getDoc === "function" && typeof fs.doc === "function") {
+          var qTop = fs.query(fs.collection(db, "leaderboard_public"), fs.orderBy("studyPoints", "desc"), fs.limit(35));
+          var resPair = await Promise.all([
+            fs.getDocs(qTop),
+            fs.getDoc(fs.doc(db, "leaderboard_public", "_site_stats")).catch(function () { return null; })
+          ]);
+          resPair[0].forEach(function (ds) {
+            if (ds.id === "_site_stats") return;
+            var d = ds.data() || {};
+            d.uid = d.uid || ds.id;
+            list.push(d);
+          });
+          if (resPair[1] && typeof resPair[1].exists === "function" && resPair[1].exists()) {
+            siteStats = resPair[1].data() || null;
           }
-          d.uid = d.uid || ds.id;
-          list.push(d);
-        });
+        } else {
+          var snap = await fs.getDocs(fs.collection(db, "leaderboard_public"));
+          snap.forEach(function (ds) {
+            var d = ds.data() || {};
+            if (ds.id === "_site_stats") {
+              siteStats = d;
+              return;
+            }
+            d.uid = d.uid || ds.id;
+            list.push(d);
+          });
+        }
         _lbLastFetchMs = Date.now();
         state.rows = list;
         state.siteStats = siteStats;
@@ -686,6 +755,9 @@
         writeLbCache(list, siteStats);
         renderBoards();
       } catch (_err) {
+        if (window.LMSDosGuard && typeof window.LMSDosGuard.tripCircuitBreaker === "function") {
+          window.LMSDosGuard.tripCircuitBreaker(_err);
+        }
         state.loading = false;
         if (cached && cached.rows.length) {
           state.rows = cached.rows;
@@ -707,7 +779,7 @@
     var btn = document.getElementById("btn-boards-refresh");
     if (btn) {
       btn.addEventListener("click", function () {
-        loadLiveBoards({ force: true });
+        loadLiveBoards({ force: true, fromButton: true });
       });
     }
     var sel = document.getElementById("lms-boards-month");

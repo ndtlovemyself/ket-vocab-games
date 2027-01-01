@@ -2,13 +2,175 @@
 (function () {
   "use strict";
   var KEY = "lms_ndt_theme_v1";
+  var ACCENT_KEY = "lms_ndt_accent_v1";
+  var ACCENT_PRESETS = [
+    { id: "crimson", label: "Đỏ Sơn Mài", lightHex: "#9B1C2C", darkHex: "#F26678" },
+    { id: "emerald", label: "Ngọc Lục Bảo", lightHex: "#047857", darkHex: "#34D399" },
+    { id: "cobalt", label: "Xanh Đại Học", lightHex: "#1D4ED8", darkHex: "#60A5FA" },
+    { id: "violet", label: "Tím Thạch Anh", lightHex: "#6D28D9", darkHex: "#C4B5FD" },
+    { id: "amber", label: "Hổ Phách", lightHex: "#B45309", darkHex: "#FBBF24" },
+    { id: "plum", label: "Hồng Mận", lightHex: "#9D174D", darkHex: "#F472B6" }
+  ];
   var FONT_KEY = "lms_ndt_font_scale_v1";
   var FONT_STEPS = [90, 100, 112, 125, 138, 150];
   var _fontClickBound = false;
+  var _accentClickBound = false;
   var _lastToggleMs = 0;
   var _lastFaviconHref = "";
   var _favObsQueued = false;
   var _favObserver = null;
+
+  function normalizeAccent(raw) {
+    var id = String(raw || "").trim().toLowerCase();
+    for (var i = 0; i < ACCENT_PRESETS.length; i++) {
+      if (ACCENT_PRESETS[i].id === id) return id;
+    }
+    return "crimson";
+  }
+
+  function readAccent() {
+    try {
+      return normalizeAccent(localStorage.getItem(ACCENT_KEY));
+    } catch (_e) {
+      return "crimson";
+    }
+  }
+
+  function getAccentPreset(id) {
+    var clean = normalizeAccent(id);
+    for (var i = 0; i < ACCENT_PRESETS.length; i++) {
+      if (ACCENT_PRESETS[i].id === clean) return ACCENT_PRESETS[i];
+    }
+    return ACCENT_PRESETS[0];
+  }
+
+  function applyAccent(id) {
+    var clean = normalizeAccent(id);
+    if (document.documentElement) {
+      document.documentElement.setAttribute("data-accent", clean);
+    }
+    try {
+      var swatches = document.querySelectorAll(".lms-accent-swatch[data-lms-accent]");
+      for (var i = 0; i < swatches.length; i++) {
+        var sw = swatches[i];
+        var isAct = sw.getAttribute("data-lms-accent") === clean;
+        sw.classList.toggle("active", isAct);
+        sw.setAttribute("aria-pressed", String(isAct));
+      }
+      syncDynamicFavicon(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    } catch (_e) {}
+    return clean;
+  }
+
+  function setAccent(id, opts) {
+    var clean = normalizeAccent(id);
+    try { localStorage.setItem(ACCENT_KEY, clean); } catch (_e) {}
+    applyAccent(clean);
+    if (!(opts && opts.silent)) {
+      try {
+        document.dispatchEvent(new CustomEvent("lms-accent-change", { detail: { accent: clean, preset: getAccentPreset(clean) } }));
+      } catch (_e) {}
+    }
+    return clean;
+  }
+
+  function closeAllAccentPops() {
+    var pops = document.querySelectorAll(".lms-accent-pop");
+    for (var i = 0; i < pops.length; i++) pops[i].classList.add("hidden");
+    var btns = document.querySelectorAll(".lms-accent-btn");
+    for (var j = 0; j < btns.length; j++) btns[j].setAttribute("aria-expanded", "false");
+  }
+
+  function buildAccentControl() {
+    var wrap = document.createElement("div");
+    wrap.className = "lms-accent-wrap";
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "lms-accent-btn";
+    btn.setAttribute("aria-label", "Đổi màu giao diện");
+    btn.setAttribute("title", "Đổi màu giao diện");
+    btn.setAttribute("aria-expanded", "false");
+
+    var dot = document.createElement("span");
+    dot.className = "lms-accent-dot";
+    dot.setAttribute("aria-hidden", "true");
+    btn.appendChild(dot);
+
+    var pop = document.createElement("div");
+    pop.className = "lms-accent-pop hidden";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Chọn màu giao diện");
+
+    var ttl = document.createElement("div");
+    ttl.className = "lms-accent-pop-ttl";
+    ttl.textContent = "Màu giao diện";
+    pop.appendChild(ttl);
+
+    var grid = document.createElement("div");
+    grid.className = "lms-accent-grid";
+    var cur = readAccent();
+    ACCENT_PRESETS.forEach(function (p) {
+      var sw = document.createElement("button");
+      sw.type = "button";
+      sw.className = "lms-accent-swatch" + (p.id === cur ? " active" : "");
+      sw.setAttribute("data-lms-accent", p.id);
+      sw.setAttribute("aria-pressed", String(p.id === cur));
+      sw.setAttribute("title", p.label);
+
+      var c = document.createElement("span");
+      c.className = "lms-accent-swatch-c";
+      c.style.background = p.lightHex;
+      c.setAttribute("aria-hidden", "true");
+
+      var lb = document.createElement("span");
+      lb.textContent = p.label.split(" ").slice(-2).join(" ");
+
+      sw.appendChild(c);
+      sw.appendChild(lb);
+      grid.appendChild(sw);
+    });
+    pop.appendChild(grid);
+
+    wrap.appendChild(btn);
+    wrap.appendChild(pop);
+    return wrap;
+  }
+
+  function bindAccentDelegation() {
+    if (_accentClickBound) return;
+    _accentClickBound = true;
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      var sw = t && t.closest ? t.closest(".lms-accent-swatch[data-lms-accent]") : null;
+      if (sw) {
+        e.stopPropagation();
+        setAccent(sw.getAttribute("data-lms-accent"));
+        closeAllAccentPops();
+        return;
+      }
+      var btn = t && t.closest ? t.closest(".lms-accent-btn") : null;
+      if (btn) {
+        e.stopPropagation();
+        var wrap = btn.parentNode;
+        var pop = wrap && wrap.querySelector ? wrap.querySelector(".lms-accent-pop") : null;
+        if (!pop) return;
+        var willOpen = pop.classList.contains("hidden");
+        closeAllAccentPops();
+        if (willOpen) {
+          pop.classList.remove("hidden");
+          btn.setAttribute("aria-expanded", "true");
+        }
+        return;
+      }
+      if (!(t && t.closest && t.closest(".lms-accent-wrap"))) {
+        closeAllAccentPops();
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeAllAccentPops();
+    });
+  }
 
   function clampByte(n) {
     return Math.max(0, Math.min(255, Math.round(n)));
@@ -214,7 +376,7 @@
       });
       _favObserver.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ["data-theme", "style", "class"]
+        attributeFilter: ["data-theme", "data-accent", "style", "class"]
       });
     } catch (_e) {}
   }
@@ -304,6 +466,10 @@
         var beforeFc = prev.previousElementSibling;
         if (!beforeFc || !beforeFc.classList || !beforeFc.classList.contains("lms-qnav-trigger")) {
           b.parentNode.insertBefore(buildQuickNavTrigger(), prev);
+        }
+        var afterTheme = b.nextElementSibling;
+        if (!afterTheme || !afterTheme.classList || !afterTheme.classList.contains("lms-accent-wrap")) {
+          b.parentNode.insertBefore(buildAccentControl(), b.nextSibling);
         }
       }
     } catch (_e) {}
@@ -775,6 +941,7 @@
 
   function syncAll() {
     applyTheme(readTheme());
+    applyAccent(readAccent());
     applyFontScale(readFontScale());
   }
 
@@ -804,9 +971,11 @@
   }
 
   // Apply immediately on parse to avoid FOUC
+  applyAccent(readAccent());
   applyTheme(readTheme());
   applyFontScale(readFontScale());
   bindThemeDelegation();
+  bindAccentDelegation();
   bindFontDelegation();
   bindQuickNavDelegation();
   bindFaviconObserver();
@@ -895,6 +1064,15 @@
     reset: function () { return setFontScale(100); },
     steps: FONT_STEPS.slice(),
     sync: function () { return applyFontScale(readFontScale()); }
+  };
+
+  window.LMSAccent = {
+    get: readAccent,
+    set: setAccent,
+    normalize: normalizeAccent,
+    getPreset: getAccentPreset,
+    list: function () { return ACCENT_PRESETS.slice(); },
+    presets: ACCENT_PRESETS
   };
 
   window.LMSQuickNav = {
