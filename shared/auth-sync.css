@@ -3,7 +3,7 @@
 .ka-gate-overlay {
   position: fixed;
   inset: 0;
-  z-index: 99990;
+  z-index: 99993;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -87,6 +87,83 @@
   background: rgba(245, 158, 11, 0.16);
   border: 1px solid rgba(251, 191, 36, 0.42);
   margin-bottom: 0.6rem;
+}
+
+.ka-limit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  color: #FED7AA;
+  background: rgba(234, 88, 12, 0.22);
+  border: 1px solid rgba(251, 146, 60, 0.55);
+  margin-bottom: 0.62rem;
+}
+
+.ka-gate-home-link {
+  color: #7DD3FC;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.ka-gate-home-link:hover {
+  text-decoration: underline;
+}
+
+.ka-guest-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 4px 12px 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #F8FAFC;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+  white-space: nowrap;
+}
+
+.ka-guest-pill:hover {
+  transform: translateY(-1px);
+  border-color: rgba(56, 189, 248, 0.8);
+}
+
+.ka-guest-pill svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.ka-guest-timer {
+  font-variant-numeric: tabular-nums;
+  color: #FDE68A;
+  font-weight: 800;
+}
+
+.ka-guest-pill-cta {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #E0F2FE;
+  font-size: 0.73rem;
+  font-weight: 800;
+}
+
+.ka-guest-pill-txt {
+  color: #F8FAFC;
 }
 
 .ka-gate-logo {
@@ -510,6 +587,20 @@
     right: 8px;
     bottom: 8px;
   }
+  .ka-guest-pill {
+    height: 34px;
+    gap: 6px;
+    padding: 3px 9px 3px 7px;
+    font-size: 0.72rem;
+  }
+  .ka-guest-pill svg {
+    width: 15px;
+    height: 15px;
+  }
+  .ka-guest-pill-cta {
+    padding: 2px 7px;
+    font-size: 0.68rem;
+  }
 }
 
 /* ===== Editorial Light Mode Overrides (ForumFlash-inspired) ===== */
@@ -557,6 +648,34 @@ html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-preview-badge {
   background: #FDF3E2;
   border-color: #D9A63A;
   color: #854D0E;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-limit-badge {
+  background: #FEF3C7;
+  border-color: #D97706;
+  color: #92400E;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-gate-home-link {
+  color: #004646;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-guest-pill {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(10, 125, 116, 0.38);
+  color: #0F172A;
+  box-shadow: 0 10px 26px rgba(0, 70, 70, 0.14);
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-guest-pill:hover {
+  border-color: #004646;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-guest-timer {
+  color: #92400E;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-guest-pill-cta {
+  background: #004646;
+  border-color: #004646;
+  color: #FFFFFF;
+}
+html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-guest-pill-txt {
+  color: #004646;
 }
 html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-user-pill,
 html[data-lms-editorial="1"]:not([data-theme="dark"]) .ka-setup-pill,

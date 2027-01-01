@@ -60,6 +60,11 @@
   var settings = window.KET_AUTH_SETTINGS || {};
   var firebaseVersion = settings.firebaseVersion || "10.14.1";
   var requireLogin = settings.requireLogin !== false;
+  var guestPreviewEnabled = settings.guestPreview !== false;
+  var GUEST_PREVIEW_KEY = "lms_guest_preview_v1";
+  var GUEST_PREVIEW_SECONDS = Math.max(5, Number(settings.guestPreviewSeconds) || 45);
+  var GUEST_PREVIEW_SCROLL_PCT = Math.min(95, Math.max(20, Number(settings.guestPreviewScrollPct) || 60));
+  var GUEST_PREVIEW_SCROLL_MIN_SEC = Math.max(0, settings.guestPreviewScrollMinSec !== undefined ? Number(settings.guestPreviewScrollMinSec) : 6);
   var rawSiteName = String(settings.siteName || "").trim();
   var siteName = (!rawSiteName || rawSiteName === "A2 & KET Vocab Games") ? "LMS Của NDT" : rawSiteName;
 
@@ -76,6 +81,13 @@
   var gateEl = null;
   var gateKeyHandler = null;
   var prevBodyOverflow = "";
+  var guestTickTimer = null;
+  var guestScrollHandler = null;
+  var guestVisHandler = null;
+  var guestGateObserver = null;
+  var guestHasScrolled = false;
+  var guestLockedReason = "";
+  var guestReRendering = false;
   var pillWrapEl = null;
   var syncDotEl = null;
   var syncStatusTextEl = null;
@@ -144,6 +156,15 @@
 
   function isPortalPage(k) {
     return k === "admin" || k === "ctv" || k === "payroll";
+  }
+
+  function isStudyPreviewPage(k) {
+    return Boolean(k && k !== "hub" && !isPortalPage(k));
+  }
+
+  function getHomeUrl() {
+    if (pageKey === "hub" || isPortalPage(pageKey)) return "./index.html";
+    return "../index.html";
   }
 
   function getAdminUrl() {
@@ -268,6 +289,11 @@
       if (off.entry && off.entry.payload) return Promise.resolve(off.entry.payload);
       return Promise.resolve({ exists: false, data: {} });
     }
+    if (afb.auth && !afb.auth.currentUser) {
+      var guestPay = _readCachedEntry(localStorage, CACHE_CFG_PAYMENT_KEY, CACHE_CFG_PAYMENT_TTL);
+      if (guestPay.entry && guestPay.entry.payload) return Promise.resolve(guestPay.entry.payload);
+      return Promise.resolve({ exists: false, data: {} });
+    }
     var cached = _readCachedEntry(localStorage, CACHE_CFG_PAYMENT_KEY, CACHE_CFG_PAYMENT_TTL);
     if (!force && cached.fresh && cached.entry && cached.entry.payload) {
       return Promise.resolve(cached.entry.payload);
@@ -298,6 +324,11 @@
     if (!afb || !afb.fsMod || !afb.db) {
       var off = _readCachedEntry(localStorage, CACHE_PROMO_KEY, CACHE_PROMO_TTL);
       if (off.entry && Array.isArray(off.entry.list)) return Promise.resolve(off.entry.list);
+      return Promise.resolve([]);
+    }
+    if (afb.auth && !afb.auth.currentUser) {
+      var guestPromo = _readCachedEntry(localStorage, CACHE_PROMO_KEY, CACHE_PROMO_TTL);
+      if (guestPromo.entry && Array.isArray(guestPromo.entry.list)) return Promise.resolve(guestPromo.entry.list);
       return Promise.resolve([]);
     }
     var cached = _readCachedEntry(localStorage, CACHE_PROMO_KEY, CACHE_PROMO_TTL);
@@ -335,6 +366,11 @@
     if (!afb || !afb.fsMod || !afb.db) {
       var off = _readCachedEntry(localStorage, CACHE_CUSTOM_TESTS_KEY, CACHE_CUSTOM_TESTS_TTL);
       if (off.entry && Array.isArray(off.entry.list)) return Promise.resolve(off.entry.list);
+      return Promise.resolve([]);
+    }
+    if (afb.auth && !afb.auth.currentUser) {
+      var guestTests = _readCachedEntry(localStorage, CACHE_CUSTOM_TESTS_KEY, CACHE_CUSTOM_TESTS_TTL);
+      if (guestTests.entry && Array.isArray(guestTests.entry.list)) return Promise.resolve(guestTests.entry.list);
       return Promise.resolve([]);
     }
     var cached = _readCachedEntry(localStorage, CACHE_CUSTOM_TESTS_KEY, CACHE_CUSTOM_TESTS_TTL);
@@ -1702,7 +1738,10 @@
     if (!gateEl) return;
     if (gateEl.contains(e.target)) return;
     e.stopPropagation();
-    if (e.key === " " || e.key === "Tab" || e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "F1") {
+    if (
+      e.key === " " || e.key === "Tab" || e.key === "ArrowUp" || e.key === "ArrowDown" ||
+      e.key === "PageUp" || e.key === "PageDown" || e.key === "Home" || e.key === "End" || e.key === "F1"
+    ) {
       e.preventDefault();
     }
   }
@@ -1718,10 +1757,284 @@
     document.body.style.overflow = prevBodyOverflow;
   }
 
+  function readGuestPreviewStore() {
+    var l = null;
+    var s = null;
+    try { l = safeParse(localStorage.getItem(GUEST_PREVIEW_KEY)); } catch (_e1) {}
+    try { s = safeParse(sessionStorage.getItem(GUEST_PREVIEW_KEY)); } catch (_e2) {}
+    l = l || {};
+    s = s || {};
+    var elapsedMs = Math.max(0, Number(l.elapsedMs) || 0, Number(s.elapsedMs) || 0);
+    var locked = Boolean(l.locked || s.locked);
+    var reason = String(l.reason || s.reason || "");
+    var lockedAt = Math.max(0, Number(l.lockedAt) || 0, Number(s.lockedAt) || 0);
+    return { elapsedMs: elapsedMs, locked: locked, reason: reason, lockedAt: lockedAt };
+  }
+
+  function writeGuestPreviewStore(st) {
+    var clean = {
+      elapsedMs: Math.max(0, Math.round(Number(st && st.elapsedMs) || 0)),
+      locked: Boolean(st && st.locked),
+      reason: String((st && st.reason) || ""),
+      lockedAt: Math.max(0, Math.round(Number(st && st.lockedAt) || 0))
+    };
+    var raw = JSON.stringify(clean);
+    internalWrite = true;
+    try {
+      rawSetItem.call(localStorage, GUEST_PREVIEW_KEY, raw);
+    } catch (_e1) {}
+    finally {
+      internalWrite = false;
+    }
+    try { sessionStorage.setItem(GUEST_PREVIEW_KEY, raw); } catch (_e2) {}
+    return clean;
+  }
+
+  function isGuestPreviewExhausted(st) {
+    var cur = st || readGuestPreviewStore();
+    return Boolean(cur.locked || cur.elapsedMs >= GUEST_PREVIEW_SECONDS * 1000);
+  }
+
+  function formatCountdown(sec) {
+    var s = Math.max(0, Math.floor(Number(sec) || 0));
+    var mm = String(Math.floor(s / 60)).padStart(2, "0");
+    var ss = String(s % 60).padStart(2, "0");
+    return mm + ":" + ss;
+  }
+
+  function getGuestPreviewState() {
+    var st = readGuestPreviewStore();
+    var limitMs = GUEST_PREVIEW_SECONDS * 1000;
+    return {
+      enabled: Boolean(requireLogin && guestPreviewEnabled),
+      isStudyPage: isStudyPreviewPage(pageKey),
+      pageKey: pageKey,
+      signedIn: Boolean(currentUser),
+      elapsedMs: st.elapsedMs,
+      remainingSec: Math.max(0, Math.ceil((limitMs - st.elapsedMs) / 1000)),
+      limitSec: GUEST_PREVIEW_SECONDS,
+      scrollPctThreshold: GUEST_PREVIEW_SCROLL_PCT,
+      locked: isGuestPreviewExhausted(st),
+      reason: st.reason || guestLockedReason || ""
+    };
+  }
+
+  function updateGuestTimerUi() {
+    var el = document.getElementById("ka-guest-timer");
+    if (!el) return;
+    var st = readGuestPreviewStore();
+    var rem = Math.max(0, Math.ceil((GUEST_PREVIEW_SECONDS * 1000 - st.elapsedMs) / 1000));
+    el.textContent = "Xem thử " + formatCountdown(rem);
+  }
+
+  function pauseActiveMediaBehindGate() {
+    try {
+      var media = document.querySelectorAll("audio, video");
+      for (var i = 0; i < media.length; i++) {
+        try { media[i].pause(); } catch (_e1) {}
+      }
+    } catch (_e2) {}
+    try {
+      if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+        window.speechSynthesis.cancel();
+      }
+    } catch (_e3) {}
+  }
+
+  function clearGuestTimersAndListeners() {
+    if (guestTickTimer) {
+      window.clearInterval(guestTickTimer);
+      guestTickTimer = null;
+    }
+    if (guestScrollHandler) {
+      window.removeEventListener("scroll", guestScrollHandler);
+      guestScrollHandler = null;
+    }
+    if (guestVisHandler) {
+      document.removeEventListener("visibilitychange", guestVisHandler);
+      guestVisHandler = null;
+    }
+  }
+
+  function disconnectGuestGateObserver() {
+    if (guestGateObserver) {
+      try { guestGateObserver.disconnect(); } catch (_e) {}
+      guestGateObserver = null;
+    }
+  }
+
+  function stopGuestExperience() {
+    clearGuestTimersAndListeners();
+    disconnectGuestGateObserver();
+    guestHasScrolled = false;
+    guestLockedReason = "";
+  }
+
+  function installGuestGateSelfHeal() {
+    if (typeof MutationObserver !== "function" || !document.body) return;
+    disconnectGuestGateObserver();
+    var observer = new MutationObserver(function () {
+      if (guestReRendering || currentUser || !isStudyPreviewPage(pageKey)) return;
+      var st = readGuestPreviewStore();
+      if (!isGuestPreviewExhausted(st)) return;
+      var existing = document.querySelector(".ka-gate-overlay");
+      var hiddenViaStyle = false;
+      if (existing) {
+        var inlineOp = String(existing.style && existing.style.opacity || "").trim();
+        var cs = null;
+        try { cs = window.getComputedStyle(existing); } catch (_e) {}
+        if (
+          existing.hidden ||
+          inlineOp === "0" ||
+          existing.style.display === "none" ||
+          existing.style.visibility === "hidden" ||
+          !cs || cs.display === "none" || cs.visibility === "hidden"
+        ) {
+          hiddenViaStyle = true;
+        }
+      }
+      if (!existing || hiddenViaStyle) {
+        guestReRendering = true;
+        try {
+          observer.disconnect();
+          renderLoginGate(false, { allowClose: false, mode: "preview_limit", reason: st.reason || guestLockedReason || "time" });
+          observer.observe(document.body, { childList: true });
+          if (gateEl) observer.observe(gateEl, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+        } finally {
+          guestReRendering = false;
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true });
+    if (gateEl) observer.observe(gateEl, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
+    guestGateObserver = observer;
+  }
+
+  function triggerGuestPreviewLock(reason) {
+    if (currentUser || !isStudyPreviewPage(pageKey)) return;
+    var cleanReason = reason === "scroll" ? "scroll" : "time";
+    guestLockedReason = cleanReason;
+    var st = readGuestPreviewStore();
+    writeGuestPreviewStore({
+      elapsedMs: Math.max(st.elapsedMs, cleanReason === "time" ? GUEST_PREVIEW_SECONDS * 1000 : st.elapsedMs),
+      locked: true,
+      reason: st.reason || cleanReason,
+      lockedAt: st.lockedAt || Date.now()
+    });
+    clearGuestTimersAndListeners();
+    if (pillWrapEl && pillWrapEl.parentNode) {
+      pillWrapEl.parentNode.removeChild(pillWrapEl);
+      pillWrapEl = null;
+    }
+    pauseActiveMediaBehindGate();
+    guestReRendering = true;
+    try {
+      renderLoginGate(false, { allowClose: false, mode: "preview_limit", reason: cleanReason });
+    } finally {
+      guestReRendering = false;
+    }
+    installGuestGateSelfHeal();
+  }
+
+  function renderGuestPill() {
+    if (isPortalPage(pageKey)) return;
+    if (pillWrapEl && pillWrapEl.parentNode) pillWrapEl.parentNode.removeChild(pillWrapEl);
+
+    var wrap = document.createElement("div");
+    wrap.className = "ka-user-pill-wrap";
+    var isStudy = isStudyPreviewPage(pageKey);
+    var st = readGuestPreviewStore();
+    var rem = Math.max(0, Math.ceil((GUEST_PREVIEW_SECONDS * 1000 - st.elapsedMs) / 1000));
+    wrap.innerHTML =
+      '<button type="button" class="ka-guest-pill" id="ka-guest-signin-pill" aria-label="Đăng nhập Google">' +
+      GOOGLE_SVG +
+      (isStudy
+        ? '<span class="ka-guest-timer" id="ka-guest-timer">Xem thử ' + formatCountdown(rem) + '</span><span class="ka-guest-pill-cta">Đăng nhập</span>'
+        : '<span class="ka-guest-pill-txt">Đăng nhập Google</span>') +
+      "</button>";
+
+    document.body.appendChild(wrap);
+    pillWrapEl = wrap;
+
+    var btn = wrap.querySelector("#ka-guest-signin-pill");
+    if (btn) {
+      btn.addEventListener("click", function () {
+        renderLoginGate(false, { allowClose: true, mode: "voluntary" });
+      });
+    }
+    updatePillVisibility();
+    watchGameplayVisibility();
+  }
+
+  function startGuestExperience() {
+    stopGuestExperience();
+    if (isPortalPage(pageKey) || !requireLogin) return;
+    if (!guestPreviewEnabled) {
+      renderLoginGate(false);
+      return;
+    }
+    if (pageKey === "hub") {
+      renderGuestPill();
+      return;
+    }
+
+    var st = readGuestPreviewStore();
+    if (isGuestPreviewExhausted(st)) {
+      triggerGuestPreviewLock(st.reason || "time");
+      return;
+    }
+
+    renderGuestPill();
+    updateGuestTimerUi();
+
+    guestTickTimer = window.setInterval(function () {
+      if (currentUser || gateEl || document.visibilityState !== "visible") return;
+      var cur = readGuestPreviewStore();
+      if (isGuestPreviewExhausted(cur)) {
+        triggerGuestPreviewLock(cur.reason || "time");
+        return;
+      }
+      cur.elapsedMs = Math.min(GUEST_PREVIEW_SECONDS * 1000, cur.elapsedMs + 1000);
+      writeGuestPreviewStore(cur);
+      updateGuestTimerUi();
+      if (cur.elapsedMs >= GUEST_PREVIEW_SECONDS * 1000) {
+        triggerGuestPreviewLock("time");
+      }
+    }, 1000);
+
+    guestVisHandler = function () {
+      if (!currentUser && !gateEl && document.visibilityState === "visible") {
+        var cur = readGuestPreviewStore();
+        if (isGuestPreviewExhausted(cur)) {
+          triggerGuestPreviewLock(cur.reason || "time");
+        } else {
+          updateGuestTimerUi();
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", guestVisHandler);
+
+    guestScrollHandler = function () {
+      if (currentUser || gateEl) return;
+      var docH = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
+      var maxScroll = docH - window.innerHeight;
+      if (maxScroll < 320) return;
+      var y = window.scrollY || window.pageYOffset || 0;
+      if (y >= 240) guestHasScrolled = true;
+      var pct = (y / maxScroll) * 100;
+      var curSt = readGuestPreviewStore();
+      if (guestHasScrolled && pct >= GUEST_PREVIEW_SCROLL_PCT && curSt.elapsedMs >= GUEST_PREVIEW_SCROLL_MIN_SEC * 1000) {
+        triggerGuestPreviewLock("scroll");
+      }
+    };
+    window.addEventListener("scroll", guestScrollHandler, { passive: true });
+  }
+
   function renderLoginGate(previewMode, opts) {
     removeLoginGate();
     opts = opts || {};
-    var allowClose = Boolean(previewMode || opts.allowClose);
+    var isLimitMode = opts.mode === "preview_limit";
+    var allowClose = isLimitMode ? false : Boolean(previewMode || opts.allowClose);
 
     var overlay = document.createElement("div");
     overlay.className = "ka-gate-overlay";
@@ -1741,24 +2054,40 @@
         '<button type="button" class="ka-ext-btn" id="ka-copy-cur-url">📋 Copy link</button></div>'
       : "";
 
-    var previewTop = previewMode
-      ? '<div class="ka-preview-badge">👁 Bản xem thử giao diện cổng Google</div>'
-      : "";
+    var previewTop = isLimitMode
+      ? ('<div class="ka-limit-badge">' + (opts.reason === "scroll" ? "📖 Đã xem hết đoạn đọc thử miễn phí" : "⏱ Hết lượt xem thử miễn phí") + "</div>")
+      : (previewMode ? '<div class="ka-preview-badge">👁 Bản xem thử giao diện cổng Google</div>' : "");
 
-    var footHtml = previewMode
-      ? 'Đang ở chế độ xem thử (chưa khóa web thật). <a href="' + escapeHtml(getAdminUrl()) + '">⚙ Hướng dẫn bật Firebase thật</a>'
-      : 'Đăng nhập bảo mật bằng Google · Dữ liệu học tập chỉ thuộc về tài khoản của bạn. <a href="' + escapeHtml(getAdminUrl()) + '">Quản trị</a>';
+    var titleText = isLimitMode
+      ? "Đăng nhập Google để xem tiếp miễn phí"
+      : ("Đăng nhập " + escapeHtml(siteName));
+
+    var subHtml = isLimitMode
+      ? ("Bạn đã xem hết phần đọc thử tài liệu Free trên <strong>" + escapeHtml(siteName) + "</strong>. Đăng nhập Google 1 chạm (0đ) để mở tiếp toàn bộ tài liệu miễn phí và lưu tiến độ học.")
+      : ('Vào <strong>' + escapeHtml(siteName) + '</strong> bằng tài khoản Google để tự động lưu và đồng bộ tiến độ học tập (các học phần Đại học, TOEIC 0–300+, Listening A1–C2, Văn hóa, Du lịch &amp; Speaking) trên mọi thiết bị.');
+
+    var perksHtml = isLimitMode
+      ? ('<div class="ka-perk"><span>🔓</span>Mở tiếp 100% mục Free</div>' +
+         '<div class="ka-perk"><span>☁️</span>Lưu tiến độ đám mây</div>' +
+         '<div class="ka-perk"><span>📱</span>Đồng bộ PC &amp; ĐT</div>')
+      : ('<div class="ka-perk"><span>☁️</span>Lưu tiến độ đám mây</div>' +
+         '<div class="ka-perk"><span>📚</span>Đủ 17 học phần</div>' +
+         '<div class="ka-perk"><span>📱</span>Học chéo PC &amp; ĐT</div>');
+
+    var footHtml = isLimitMode
+      ? ('<a class="ka-gate-home-link" href="' + escapeHtml(getHomeUrl()) + '">← Quay lại Trang chủ</a> · Miễn phí 0đ · Bảo mật bằng Google.')
+      : (previewMode
+        ? 'Đang ở chế độ xem thử (chưa khóa web thật). <a href="' + escapeHtml(getAdminUrl()) + '">⚙ Hướng dẫn bật Firebase thật</a>'
+        : 'Đăng nhập bảo mật bằng Google · Dữ liệu học tập chỉ thuộc về tài khoản của bạn. <a href="' + escapeHtml(getAdminUrl()) + '">Quản trị</a>');
 
     card.innerHTML =
       (allowClose ? '<button type="button" class="ka-gate-close" id="ka-gate-close" aria-label="Đóng">✕</button>' : "") +
       previewTop +
       '<div class="ka-gate-logo" aria-hidden="true">🎓</div>' +
-      '<h1 class="ka-gate-title" id="ka-gate-title">Đăng nhập ' + escapeHtml(siteName) + '</h1>' +
-      '<p class="ka-gate-sub">Vào <strong>' + escapeHtml(siteName) + '</strong> bằng tài khoản Google để tự động lưu và đồng bộ tiến độ học tập (các học phần Đại học, TOEIC 0–300+, Listening A1–C2, Văn hóa, Du lịch &amp; Speaking) trên mọi thiết bị.</p>' +
+      '<h1 class="ka-gate-title" id="ka-gate-title">' + titleText + "</h1>" +
+      '<p class="ka-gate-sub">' + subHtml + "</p>" +
       '<div class="ka-gate-perks">' +
-      '<div class="ka-perk"><span>☁️</span>Lưu tiến độ đám mây</div>' +
-      '<div class="ka-perk"><span>📚</span>Đủ 17 học phần</div>' +
-      '<div class="ka-perk"><span>📱</span>Học chéo PC &amp; ĐT</div>' +
+      perksHtml +
       "</div>" +
       '<button type="button" class="ka-google-btn" id="ka-google-signin-btn">' +
       GOOGLE_SVG +
@@ -2339,6 +2668,8 @@
     if (!fb) throw new Error("Chưa kết nối xong Firebase. Hãy đợi 1–2 giây rồi bấm lại.");
     var provider = new fb.authMod.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
+    var prevAllowBlur = window.__LMS_GUARD_ALLOW_BLUR;
+    window.__LMS_GUARD_ALLOW_BLUR = true;
     try {
       return await fb.authMod.signInWithPopup(fb.auth, provider);
     } catch (err) {
@@ -2353,6 +2684,8 @@
         return signInGoogleRedirect();
       }
       throw err;
+    } finally {
+      window.__LMS_GUARD_ALLOW_BLUR = prevAllowBlur;
     }
   }
 
@@ -2459,15 +2792,19 @@
           lastAuthDetail = { user: null, isAdmin: false, isCtv: false, ctvStaff: null, ctvError: null, redirectNotice: lastRedirectNotice };
           document.dispatchEvent(new CustomEvent("ket-auth-user", { detail: lastAuthDetail }));
           if (requireLogin && !isPortalPage(pageKey)) {
-            renderLoginGate(false);
+            startGuestExperience();
           }
           return;
         }
 
         lastRedirectNotice = "";
+        stopGuestExperience();
         removeLoginGate();
         await refreshCtvStatus(user);
         renderUserPill(user);
+        if (window.LMSCoursePrices && typeof window.LMSCoursePrices.refresh === "function") {
+          window.LMSCoursePrices.refresh().catch(function () {});
+        }
 
         // On Admin & CTV portals, dispatch ket-auth-user immediately without blocking
         // on full game localStorage/Firestore sync (critical on slow mobile 4G/5G networks!)
@@ -2524,6 +2861,10 @@
       if (params.get("preview_auth") === "1" && !isPortalPage(pageKey)) {
         renderLoginGate(true);
       }
+      if (settings.simulateGuestPreview === true && requireLogin && !isPortalPage(pageKey)) {
+        startGuestExperience();
+        return;
+      }
       renderSetupPill();
       return;
     }
@@ -2568,6 +2909,8 @@
     recordCaptureAttempt: recordCaptureAttempt,
     getLocalCaptureLog: readLocalCaptureLog,
     openPreviewGate: function () { renderLoginGate(true); },
+    openLoginGate: function (opts) { renderLoginGate(false, Object.assign({ allowClose: true, mode: "voluntary" }, opts || {})); },
+    getGuestPreviewState: getGuestPreviewState,
     signIn: signInGoogle,
     signInRedirect: signInGoogleRedirect,
     signOut: signOutGoogle,
