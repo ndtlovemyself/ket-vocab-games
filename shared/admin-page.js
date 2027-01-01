@@ -176,20 +176,12 @@
           extraEmails: "",
           includeCtvs: true,
           notifyStudentOnApprove: true,
-          adminKey: loadDraftAdminKey(),
-          geminiApiKey: "",
-          geminiModel: "gemini-3.5-flash-lite",
-          autoDraftEnabled: true,
-          driveInboxEnabled: true
+          adminKey: loadDraftAdminKey()
         },
         revMonth: "",
         monthlyVip: { cycleMode: "30days", entries: [] },
         leaderboardPublic: [],
         lbMonth: "",
-        personalPacks: [],
-        personalRequests: [],
-        personalInbox: [],
-        autoPublishingReqs: {},
         customTests: [],
         expandedUid: null,
         activeTab: null,
@@ -250,8 +242,7 @@
         }).length;
         setTabBadgeCount("ctv", unpaidCtvOrders);
 
-        var pendingPersonal = (state.personalRequests || []).filter(function (r) { return r && r.status !== "done"; }).length;
-        setTabBadgeCount("content", pendingPersonal);
+        setTabBadgeCount("content", 0);
       }
 
       function resolveTabForSection(sectionId) {
@@ -338,9 +329,7 @@
         quiz_triet: { label: "📕 Triết học MLN 20k", short: "Triết học MLN", cls: "triet", patch: { quizTriet: true } },
         quiz_tlgt: { label: "🎭 Tâm lý & GT DL 25k", short: "Tâm lý & GT DL", cls: "tlgt", patch: { quizTlgt: true } },
         quiz_tlhdc: { label: "🧠 Tâm lý học ĐC 25k", short: "Tâm lý học ĐC", cls: "tlhdc", patch: { quizTlhdc: true } },
-        study_planner: { label: "🗓 Lộ trình 50k", short: "Lộ trình đề cương", cls: "planner", patch: { studyPlanner: true } },
-        personal_hub: { label: "🔒 Bài cá nhân 50k", short: "Bài cá nhân hóa", cls: "personal", patch: { personalHub: true } },
-        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, ieltsListening: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true, studyPlanner: true, personalHub: true } }
+        vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, ieltsListening: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true } }
       };
 
       function getCoursePrice(key) {
@@ -374,9 +363,7 @@
         quiz_ctdl: "💻 CTDL&GT",
         quiz_triet: "📕 Triết học MLN",
         quiz_tlgt: "🎭 Tâm lý & GT DL",
-        quiz_tlhdc: "🧠 Tâm lý học ĐC",
-        study_planner: "🗓 Lộ trình đề cương",
-        personal_hub: "🔒 Bài cá nhân hóa"
+        quiz_tlhdc: "🧠 Tâm lý học ĐC"
       };
 
       function getProductMeta(product) {
@@ -405,9 +392,7 @@
         quiz_ctdl: "💻 CTDL&GT",
         quiz_triet: "📕 Triết học MLN",
         quiz_tlgt: "🎭 Tâm lý & GT DL",
-        quiz_tlhdc: "🧠 Tâm lý học ĐC",
-        study_planner: "🗓 Tự tạo lộ trình",
-        personal_hub: "🔒 Bài cá nhân hóa"
+        quiz_tlhdc: "🧠 Tâm lý học ĐC"
       };
 
       var REF_SCOPE_MAP = {
@@ -424,9 +409,7 @@
         ctdl: { name: "CTDL&GT", key: "quiz_ctdl" },
         triet: { name: "Triết học MLN", key: "quiz_triet" },
         tlgt: { name: "Tâm lý & GT DL", key: "quiz_tlgt" },
-        tlhdc: { name: "Tâm lý học ĐC", key: "quiz_tlhdc" },
-        study_planner: { name: "Tự tạo lộ trình", key: "study_planner" },
-        personal_hub: { name: "Bài cá nhân hóa", key: "personal_hub" }
+        tlhdc: { name: "Tâm lý học ĐC", key: "quiz_tlhdc" }
       };
 
       function syncDynamicPriceLabels() {
@@ -627,83 +610,6 @@
           customTests: [
             { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
           ],
-          personalPacks: [
-            {
-              id: "pack-demo-triet",
-              title: "Bộ ôn cấp tốc Triết học Mác – Lênin (Cá nhân hóa)",
-              subject: "Triết học Mác – Lênin",
-              ownerEmail: "minhanh@gmail.com",
-              ownerUid: "demo-1",
-              active: true,
-              note: "Dành riêng cho Minh Anh ôn thi giữa kỳ mục tiêu 9,0đ.",
-              studyNotes: [{ title: "Trục ôn tập 3 ngày", body: "Ngày 1: Vật chất – Ý thức. Ngày 2: 3 quy luật. Ngày 3: Luyện đề." }],
-              mcqs: [{ id: "dm-q1", q: "Thuộc tính chung nhất của vật chất theo Lênin?", options: ["Thực tại khách quan", "Có khối lượng", "Nhìn thấy", "Đứng yên"], answer: 0, explain: "Tồn tại khách quan độc lập với ý thức." }],
-              essays: [{ id: "dm-e1", ch: 2, tag: "Trọng tâm", title: "Mối quan hệ biện chứng giữa vật chất và ý thức", content: "I. Mở bài\nII. VC quyết định YT\nIII. YT tác động lại VC qua thực tiễn\nIV. Ý nghĩa phương pháp luận", memoryTip: { formula: "VC quyết định 4 mặt ↔ YT qua Thực tiễn", hook: "Tôn trọng khách quan + Năng động chủ quan.", trap: "YT không tự đổi VC trực tiếp." } }]
-            }
-          ],
-          personalRequests: [
-            {
-              id: "req-demo-1",
-              uid: "demo-1",
-              email: "minhanh@gmail.com",
-              displayName: "Nguyễn Minh Anh",
-              subject: "Triết học Mác – Lênin",
-              examDate: "2027-01-12",
-              targetScore: "9-10",
-              format: "Hỗn hợp (TN + Tự luận)",
-              syllabusText: "Chương 2: Vật chất & ý thức, 2 nguyên lý, 3 quy luật cơ bản.",
-              note: "Cần thêm mẹo nhớ ngắn.",
-              status: "pending"
-            }
-          ],
-          personalInbox: [
-            {
-              reqId: "req-demo-inbox-ready",
-              createdAt: new Date(now - 20 * 60000).toISOString(),
-              status: "antigravity_ready",
-              tier: "deep_antigravity",
-              isPaidTier: true,
-              displayName: "Nguyễn Minh Anh",
-              email: "minhanh@gmail.com",
-              uid: "demo-1",
-              subject: "Triết học Mác – Lênin",
-              draftTitle: "Bộ ôn Triết học MLN (Bản nháp Antigravity)",
-              draftSubject: "Triết học Mác – Lênin",
-              targetScore: "9-10",
-              files: [{ name: "Giao-trinh-Triet.pdf", sizeKb: 1420 }],
-              driveFolderUrl: "https://drive.google.com/drive/my-drive",
-              draftSummary: { notes: 2, mcqs: 2, essays: 1 },
-              draftPack: {
-                note: "Bản nháp Antigravity từ giao-trinh-Triet.pdf (chờ Admin kiểm tra bill 50k trước khi mở khóa).",
-                studyNotes: [
-                  { title: "Trục trọng tâm Chương 2", body: "Vật chất – Ý thức và 3 quy luật cơ bản của phép biện chứng duy vật." },
-                  { title: "Phân bổ 3 ngày cuối", body: "Ngày 1: Khái niệm. Ngày 2: Quy luật. Ngày 3: Luyện tự luận." }
-                ],
-                mcqs: [
-                  { id: "ag-q1", q: "Thuộc tính chung nhất của vật chất theo V.I.Lênin là gì?", options: ["Thực tại khách quan", "Có khối lượng", "Có thể cân đo", "Đứng yên"], answer: 0, explain: "Tồn tại khách quan độc lập với ý thức." },
-                  { id: "ag-q2", q: "Hạt nhân của phép biện chứng duy vật là quy luật nào?", options: ["Lượng – Chất", "Mâu thuẫn", "Phủ định của phủ định", "Giá trị"], answer: 1, explain: "Quy luật thống nhất và đấu tranh của các mặt đối lập." }
-                ],
-                essays: [
-                  { id: "ag-e1", ch: 2, tag: "Trọng tâm", title: "Mối quan hệ biện chứng giữa vật chất và ý thức", content: "I. Khái niệm\nII. Vai trò quyết định của vật chất\nIII. Tính độc lập tương đối của ý thức\nIV. Ý nghĩa phương pháp luận", memoryTip: { formula: "VC quyết định 4 mặt ↔ YT qua Thực tiễn", hook: "Tôn trọng khách quan + Năng động chủ quan.", trap: "Ý thức không tự đổi vật chất trực tiếp." } }
-                ]
-              }
-            },
-            {
-              reqId: "req-demo-inbox-pending",
-              createdAt: new Date(now - 5 * 60000).toISOString(),
-              status: "pending",
-              tier: "quick_draft",
-              isPaidTier: false,
-              displayName: "Trần Quốc Bảo",
-              email: "quocbao@gmail.com",
-              uid: "demo-2",
-              subject: "Kinh tế vi mô",
-              targetScore: "7-8",
-              files: [{ name: "De-cuong-KTVM.pdf", sizeKb: 380 }],
-              driveFolderUrl: "https://drive.google.com/drive/my-drive",
-              draftSummary: null
-            }
-          ],
           leaderboardPublic: (function () {
             var curYm = window.KETAuth && window.KETAuth.getCurrentMonthKey ? window.KETAuth.getCurrentMonthKey() : revMonthKeyFromMs(now);
             var prevYm = revShiftMonth(curYm, -1);
@@ -792,7 +698,7 @@
         var tlhdcVip = entIds.filter(function (uid) { return state.entitlements[uid] && state.entitlements[uid].quizTlhdc; }).length;
         var vipUserCount = entIds.filter(function (uid) {
           var e = state.entitlements[uid];
-          return Boolean(e && (e.active || e.quizKtdl || e.quizDldl || e.speakingTa12 || e.speakingTa34 || e.quizCsvh || e.toeic300 || e.ieltsListening || e.quizQth || e.quizKtcb || e.quizCtdl || e.quizTriet || e.quizTlgt || e.quizTlhdc || e.studyPlanner || e.personalHub || e.vipAll || e.allLifetime));
+          return Boolean(e && (e.active || e.quizKtdl || e.quizDldl || e.speakingTa12 || e.speakingTa34 || e.quizCsvh || e.toeic300 || e.ieltsListening || e.quizQth || e.quizKtcb || e.quizCtdl || e.quizTriet || e.quizTlgt || e.quizTlhdc || e.vipAll || e.allLifetime));
         }).length;
         var mvActiveCount = getActiveMonthlyVipEntries().length;
         var fullVipTitle = "7n: " + active7 + " · LT:" + ltVip + " KT:" + ktVip + " ĐL:" + dlVip + " S12:" + s12Vip + " S34:" + s34Vip + " VH:" + csvhVip + " T3:" + t3Vip + " IL:" + ilVip + " QT:" + qthVip + " KT2:" + ktcbVip + " CT:" + ctdlVip + " TR:" + trietVip + " TL:" + tlgtVip + " TLĐC:" + tlhdcVip + " · VIP tháng:" + mvActiveCount;
@@ -820,8 +726,6 @@
         renderBroadcastPanel();
         renderLeaderboardAdmin();
         renderTable();
-        renderPersonalPacks();
-        renderPersonalInbox();
         renderCustomTests();
         updateTabBadges();
       }
@@ -1274,13 +1178,9 @@
         if ($("nf-extra-emails") && document.activeElement !== $("nf-extra-emails")) $("nf-extra-emails").value = nf.extraEmails || "";
         if ($("nf-webhook-url") && document.activeElement !== $("nf-webhook-url")) $("nf-webhook-url").value = nf.webhookUrl || "";
         if ($("nf-admin-key") && document.activeElement !== $("nf-admin-key")) $("nf-admin-key").value = nf.adminKey || "";
-        if ($("nf-gemini-key") && document.activeElement !== $("nf-gemini-key")) $("nf-gemini-key").value = nf.geminiApiKey || "";
-        if ($("nf-gemini-model") && document.activeElement !== $("nf-gemini-model")) $("nf-gemini-model").value = nf.geminiModel || "gemini-3.5-flash-lite";
         if ($("nf-enabled")) $("nf-enabled").checked = Boolean(nf.enabled);
         if ($("nf-notify-student-approve")) $("nf-notify-student-approve").checked = nf.notifyStudentOnApprove !== false;
         if ($("nf-include-ctv")) $("nf-include-ctv").checked = nf.includeCtvs !== false;
-        if ($("nf-drive-inbox")) $("nf-drive-inbox").checked = nf.driveInboxEnabled !== false;
-        if ($("nf-auto-draft")) $("nf-auto-draft").checked = nf.autoDraftEnabled !== false;
       }
 
       function renderNotifyPanel() {
@@ -1317,11 +1217,7 @@
         var nf = state.notifyCfg || {};
         if (state.demo || !api || !nf.enabled || !api.isValidWebhookUrl(nf.webhookUrl)) return;
         var rec = getNotifyRecipients();
-        api.syncRecipients(nf.webhookUrl, nf.adminKey, Object.assign({}, rec, {
-          geminiModel: nf.geminiModel || "gemini-3.5-flash-lite",
-          autoDraftEnabled: nf.autoDraftEnabled !== false,
-          driveInboxEnabled: nf.driveInboxEnabled !== false
-        })).catch(function () {});
+        api.syncRecipients(nf.webhookUrl, nf.adminKey, rec).catch(function () {});
       }
 
       function getStaffPersonalRefCode(c) {
@@ -2672,8 +2568,6 @@
           var isTriet = Boolean(ent.quizTriet);
           var isTlgt = Boolean(ent.quizTlgt);
           var isTlhdc = Boolean(ent.quizTlhdc);
-          var isPlanner = Boolean(ent.studyPlanner);
-          var isPersonal = Boolean(ent.personalHub);
           var isVipAll = Boolean(ent.vipAll);
           var mvHit = findActiveMonthlyVip(u.email);
           var mvPerm = mvHit ? isMonthlyEntryPermanent(mvHit) : false;
@@ -2710,8 +2604,6 @@
                 '<button type="button" class="vp-btn triet ' + (isTriet ? "on" : "") + '" data-toggle-flag="quizTriet" data-uid="' + esc(u.uid) + '" data-next="' + (isTriet ? "0" : "1") + '" title="Bật/tắt Triết học MLN 20k">TR ' + (isTriet ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn tlgt ' + (isTlgt ? "on" : "") + '" data-toggle-flag="quizTlgt" data-uid="' + esc(u.uid) + '" data-next="' + (isTlgt ? "0" : "1") + '" title="Bật/tắt Tâm lý &amp; GT DL 25k">TLGT ' + (isTlgt ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn tlhdc ' + (isTlhdc ? "on" : "") + '" data-toggle-flag="quizTlhdc" data-uid="' + esc(u.uid) + '" data-next="' + (isTlhdc ? "0" : "1") + '" title="Bật/tắt Tâm lý học ĐC 25k">TLĐC ' + (isTlhdc ? "✓" : "×") + '</button>' +
-                '<button type="button" class="vp-btn planner ' + (isPlanner ? "on" : "") + '" data-toggle-flag="studyPlanner" data-uid="' + esc(u.uid) + '" data-next="' + (isPlanner ? "0" : "1") + '" title="Bật/tắt Tự tạo lộ trình 50k">LTN ' + (isPlanner ? "✓" : "×") + '</button>' +
-                '<button type="button" class="vp-btn personal ' + (isPersonal ? "on" : "") + '" data-toggle-flag="personalHub" data-uid="' + esc(u.uid) + '" data-next="' + (isPersonal ? "0" : "1") + '" title="Bật/tắt Bài cá nhân hóa 50k">BCN ' + (isPersonal ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn ' + (isVipAll ? "on" : "") + '" data-toggle-flag="vipAll" data-uid="' + esc(u.uid) + '" data-next="' + (isVipAll ? "0" : "1") + '" title="Bật/tắt VIP Toàn Web Vĩnh Viễn (tự mở cả môn mới)">ALL ' + (isVipAll ? "✓" : "×") + '</button>' +
                 mvBadge +
                 ctvBadge +
@@ -2750,7 +2642,7 @@
             var patch = {};
             patch[flag] = next;
             if (flag === "active") patch.plan = next ? "vip_20k" : "free";
-            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", ieltsListening: "IELTS Listening (60k)", quizQth: "Quản trị học (25k)", quizKtcb: "Kiểm toán CB (30k)", quizCtdl: "CTDL&GT (20k)", quizTriet: "Triết học MLN (20k)", quizTlgt: "Tâm lý & GT DL (25k)", quizTlhdc: "Tâm lý học ĐC (25k)", studyPlanner: "Tự tạo lộ trình (50k)", personalHub: "Bài cá nhân hóa (50k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", ieltsListening: "IELTS Listening (60k)", quizQth: "Quản trị học (25k)", quizKtcb: "Kiểm toán CB (30k)", quizCtdl: "CTDL&GT (20k)", quizTriet: "Triết học MLN (20k)", quizTlgt: "Tâm lý & GT DL (25k)", quizTlhdc: "Tâm lý học ĐC (25k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
             setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
               showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
             }).catch(function (err) {
@@ -2765,591 +2657,6 @@
             renderTable();
           });
         });
-      }
-
-      function renderPersonalPacks() {
-        var reqBody = $("pp-req-tbody");
-        var listBody = $("pp-list-tbody");
-        var countLbl = $("pp-count-lbl");
-        if (!reqBody || !listBody) return;
-        var packs = state.personalPacks || [];
-        var reqs = state.personalRequests || [];
-        if (countLbl) countLbl.textContent = packs.length + " bài · " + reqs.length + " yêu cầu";
-        setTabBadgeCount("content", reqs.filter(function (r) { return r && r.status !== "done"; }).length);
-
-        if (!reqs.length) {
-          reqBody.innerHTML = '<tr><td colspan="5" class="empty-row">Chưa có yêu cầu bài cá nhân nào.</td></tr>';
-        } else {
-          reqBody.innerHTML = reqs.map(function (r) {
-            var badgeCls = (r.status === "done" || r.status === "approved") ? "approved" : (r.status === "doing" ? "pending" : "vip");
-            var badgeTxt = r.status === "done" ? "✓ Đã gửi HV" : (r.status === "approved" ? "✓ Đã duyệt · Đang tạo đề" : (r.status === "doing" ? "✍ Đang soạn" : "⏳ Chờ duyệt CK"));
-            var approveBtn = (r.status !== "done" && r.status !== "approved")
-              ? ('<button type="button" class="btn xs green" data-pp-approve-req="' + esc(r.id) + '">✓ Đã duyệt</button> ')
-              : "";
-            return '<tr>' +
-              '<td><strong>' + esc(r.displayName || r.email) + '</strong><br><small style="color:#94A3B8;">' + esc(r.email) + '</small></td>' +
-              '<td><strong>' + esc(r.subject || "—") + '</strong><br><small style="color:#94A3B8;">Mục tiêu ' + esc(r.targetScore || "7-8") + 'đ · ' + esc(r.format || "Hỗn hợp") + '</small>' +
-                (r.attachedFileNames ? ('<br><small style="color:#5EEAD4;">📎 ' + esc(r.attachedFileNames) + '</small>') : '') + '</td>' +
-              '<td>' + esc(r.examDate || "—") + '</td>' +
-              '<td><span class="badge ' + badgeCls + '">' + badgeTxt + '</span></td>' +
-              '<td style="white-space:nowrap;">' + approveBtn + '<button type="button" class="btn xs primary" data-pp-from-req="' + esc(r.id) + '">✨ Tạo tay</button></td>' +
-            '</tr>';
-          }).join("");
-          reqBody.querySelectorAll("[data-pp-approve-req]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              var rid = btn.getAttribute("data-pp-approve-req");
-              var req = reqs.find(function (x) { return x.id === rid; });
-              if (!req) return;
-              approvePersonalStudyRequest(rid, {
-                reqId: req.id,
-                uid: req.uid || "",
-                email: req.email || "",
-                displayName: req.displayName || "",
-                subject: req.subject || "",
-                targetScore: req.targetScore || "7-8",
-                examDate: req.examDate || "",
-                format: req.format || "Hỗn hợp (TN + Tự luận)",
-                note: req.note || "",
-                syllabusText: req.syllabusText || ""
-              }, btn);
-            });
-          });
-          reqBody.querySelectorAll("[data-pp-from-req]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              var rid = btn.getAttribute("data-pp-from-req");
-              var req = reqs.find(function (x) { return x.id === rid; });
-              if (!req) return;
-              $("pp-linked-req-id").value = req.id;
-              var slugBase = String(req.subject || "mon").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "bai-rieng";
-              var userPart = String(req.email || "hv").split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 14) || "hv";
-              $("pp-id").value = userPart + "-" + slugBase;
-              $("pp-owner-email").value = String(req.email || "").toLowerCase();
-              $("pp-owner-uid").value = String(req.uid || "");
-              $("pp-subject").value = String(req.subject || "");
-              $("pp-title").value = "Bài ôn cá nhân: " + String(req.subject || "");
-              $("pp-active").checked = true;
-              $("pp-json").value = JSON.stringify({
-                note: "Biên soạn riêng theo đề cương của " + (req.email || "") + " (mục tiêu " + (req.targetScore || "7-8") + "đ).",
-                studyNotes: [{ title: "Đề cương gốc", body: String(req.syllabusText || "Tóm tắt trọng tâm bài học...").slice(0, 2000) }],
-                mcqs: [],
-                essays: []
-              }, null, 2);
-              showBoxMsg("pp-msg", "info", "Đã điền sẵn thông tin từ yêu cầu của " + esc(req.email) + ". Dán câu hỏi/tự luận vào JSON rồi bấm Lưu.");
-            });
-          });
-        }
-
-        if (!packs.length) {
-          listBody.innerHTML = '<tr><td colspan="5" class="empty-row">Chưa có bài ôn cá nhân nào được cấp.</td></tr>';
-        } else {
-          listBody.innerHTML = packs.map(function (p) {
-            var nNotes = Array.isArray(p.studyNotes) ? p.studyNotes.length : 0;
-            var nMcq = Array.isArray(p.mcqs) ? p.mcqs.length : 0;
-            var nEssay = Array.isArray(p.essays) ? p.essays.length : 0;
-            return '<tr>' +
-              '<td><strong>' + esc(p.title || p.id) + '</strong><br><small style="color:#94A3B8;">' + esc(p.subject || "—") + ' · <code>' + esc(p.id) + '</code></small></td>' +
-              '<td><strong>' + esc(p.ownerEmail || "—") + '</strong>' + (p.ownerUid ? '<br><small style="color:#94A3B8;">UID: ' + esc(p.ownerUid) + '</small>' : '') + '</td>' +
-              '<td>' + nNotes + ' TL · ' + nMcq + ' TN · ' + nEssay + ' Tự luận</td>' +
-              '<td><span class="badge ' + (p.active !== false ? "approved" : "rejected") + '">' + (p.active !== false ? "Đang mở" : "Đã khóa") + '</span></td>' +
-              '<td style="display:flex;gap:4px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn xs" data-pp-copy="' + esc(p.id) + '">🔗 Link</button>' +
-                (p.active !== false && p.ownerEmail ? '<button type="button" class="btn xs primary" data-pp-mail="' + esc(p.id) + '">📧 Báo mail</button>' : '') +
-                '<button type="button" class="btn xs" data-pp-edit="' + esc(p.id) + '">✏ Sửa</button>' +
-                '<button type="button" class="btn xs ' + (p.active !== false ? "amber" : "green") + '" data-pp-toggle="' + esc(p.id) + '">' + (p.active !== false ? "🔒 Khóa" : "🔓 Mở") + '</button>' +
-                '<button type="button" class="btn xs red" data-pp-del="' + esc(p.id) + '">🗑 Xóa</button>' +
-              '</td>' +
-            '</tr>';
-          }).join("");
-
-          listBody.querySelectorAll("[data-pp-copy]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              var id = btn.getAttribute("data-pp-copy");
-              var link = location.origin + location.pathname.replace(/admin\.html$/i, "") + "personal-hub/?id=" + encodeURIComponent(id);
-              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(function () {});
-              showBoxMsg("pp-msg", "ok", "✓ Đã copy link riêng (chỉ đúng Gmail chủ sở hữu mở được): " + link);
-            });
-          });
-          listBody.querySelectorAll("[data-pp-mail]").forEach(function (btn) {
-            btn.addEventListener("click", async function () {
-              var p = packs.find(function (x) { return x.id === btn.getAttribute("data-pp-mail"); });
-              if (!p || !p.ownerEmail) return;
-              if (state.demo) {
-                showBoxMsg("pp-msg", "ok", "✓ (Demo) Đã giả lập gửi Gmail bài " + p.id + " tới " + p.ownerEmail + ".");
-                return;
-              }
-              var nfM = state.notifyCfg || {};
-              if (!window.KETOrderNotify || !nfM.enabled || !window.KETOrderNotify.isValidWebhookUrl(nfM.webhookUrl)) {
-                showBoxMsg("pp-msg", "warn", "Chưa bật thông báo Gmail hoặc thiếu URL Apps Script trong tab Hệ thống.");
-                return;
-              }
-              btn.disabled = true;
-              try {
-                var sumTxt = (Array.isArray(p.studyNotes) ? p.studyNotes.length : 0) + " ghi chú · " +
-                  (Array.isArray(p.mcqs) ? p.mcqs.length : 0) + " trắc nghiệm · " +
-                  (Array.isArray(p.essays) ? p.essays.length : 0) + " tự luận";
-                var mRes = await window.KETOrderNotify.markPersonalDone(nfM.webhookUrl, nfM.adminKey, {
-                  reqId: "",
-                  packId: p.id,
-                  studentEmail: p.ownerEmail,
-                  subject: p.title || p.subject || p.id,
-                  summaryText: sumTxt,
-                  notifyStudent: true
-                });
-                if (mRes && mRes.ok && mRes.notifiedStudent) {
-                  showBoxMsg("pp-msg", "ok", "✓ 📧 Đã gửi Gmail bài " + p.id + " tới " + p.ownerEmail + "!");
-                } else {
-                  showBoxMsg("pp-msg", "err", "✕ " + ((mRes && mRes.error) || "Không gửi được Gmail báo học viên."));
-                }
-              } finally {
-                btn.disabled = false;
-              }
-            });
-          });
-          listBody.querySelectorAll("[data-pp-edit]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              var p = packs.find(function (x) { return x.id === btn.getAttribute("data-pp-edit"); });
-              if (!p) return;
-              $("pp-linked-req-id").value = "";
-              $("pp-id").value = p.id;
-              $("pp-owner-email").value = p.ownerEmail || "";
-              $("pp-owner-uid").value = p.ownerUid || "";
-              $("pp-title").value = p.title || "";
-              $("pp-subject").value = p.subject || "";
-              $("pp-active").checked = p.active !== false;
-              $("pp-json").value = JSON.stringify({
-                note: p.note || "",
-                studyNotes: p.studyNotes || [],
-                mcqs: p.mcqs || [],
-                essays: p.essays || []
-              }, null, 2);
-              showBoxMsg("pp-msg", "info", "Đang sửa bài " + p.id + ". Chỉnh xong bấm Lưu để cập nhật.");
-            });
-          });
-          listBody.querySelectorAll("[data-pp-toggle]").forEach(function (btn) {
-            btn.addEventListener("click", async function () {
-              var p = packs.find(function (x) { return x.id === btn.getAttribute("data-pp-toggle"); });
-              if (!p) return;
-              var nextActive = p.active === false;
-              p.active = nextActive;
-              if (!state.demo) {
-                try {
-                  var api = window.KETAuth;
-                  await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_packs", p.id), { active: nextActive, updatedAt: Date.now() }, { merge: true });
-                } catch (err) {
-                  handleFirestoreErr("pp-msg", "Lỗi đổi trạng thái", err);
-                  return;
-                }
-              }
-              renderPersonalPacks();
-              showBoxMsg("pp-msg", "ok", (nextActive ? "✓ Đã mở khóa " : "🔒 Đã khóa tạm ") + p.id);
-            });
-          });
-          listBody.querySelectorAll("[data-pp-del]").forEach(function (btn) {
-            btn.addEventListener("click", async function () {
-              var id = btn.getAttribute("data-pp-del");
-              if (!confirm("Xóa bài ôn cá nhân " + id + "?")) return;
-              if (!state.demo) {
-                try {
-                  var api = window.KETAuth;
-                  await api._fb.fsMod.deleteDoc(api._fb.fsMod.doc(api._fb.db, "personal_packs", id));
-                } catch (err) {
-                  handleFirestoreErr("pp-msg", "Lỗi xóa bài cá nhân", err);
-                  return;
-                }
-              }
-              state.personalPacks = state.personalPacks.filter(function (x) { return x.id !== id; });
-              renderPersonalPacks();
-              showBoxMsg("pp-msg", "ok", "✓ Đã xóa bài cá nhân " + id);
-            });
-          });
-        }
-      }
-
-      function buildPersonalPackSlug(email, subject, reqId) {
-        var slugBase = String(subject || "mon").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "bai-rieng";
-        var userPart = String(email || "hv").split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 14) || "hv";
-        var tail = String(reqId || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(-4);
-        return (userPart + "-" + slugBase + (tail ? ("-" + tail) : "")).slice(0, 60).replace(/-+$/, "");
-      }
-
-      async function publishAndDeliverPersonalPack(reqObj, packData, opts) {
-        opts = opts || {};
-        var req = reqObj || {};
-        var reqId = String(req.reqId || req.id || "").trim();
-        var ownerEmail = String(req.email || "").trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) {
-          showBoxMsg("pp-msg", "err", "Không thể xuất bản tự động: Gmail học viên không hợp lệ.");
-          return { ok: false, error: "invalid_email" };
-        }
-        var p = (packData && typeof packData === "object") ? packData : {};
-        var notes = Array.isArray(p.studyNotes) ? p.studyNotes : [];
-        var mcqs = Array.isArray(p.mcqs) ? p.mcqs : [];
-        var essays = Array.isArray(p.essays) ? p.essays : [];
-        if (!notes.length && !mcqs.length && !essays.length) {
-          showBoxMsg("pp-msg", "warn", "Bản soạn rỗng nên chưa gửi cho " + ownerEmail + ".");
-          return { ok: false, error: "empty_pack" };
-        }
-        var packId = String(opts.packId || buildPersonalPackSlug(ownerEmail, req.subject, reqId));
-        var ownerUid = String(req.uid || "").trim();
-        if (!ownerUid) {
-          var matched = (state.learners || []).find(function (l) { return String(l.email || "").toLowerCase() === ownerEmail; });
-          if (matched && matched.uid) ownerUid = matched.uid;
-        }
-        var title = String(req.draftTitle || ("Bài ôn cá nhân: " + (req.subject || "Tổng hợp"))).trim().slice(0, 140);
-        var subject = String(req.draftSubject || req.subject || "Tổng hợp").trim().slice(0, 100);
-        var docData = {
-          id: packId,
-          title: title,
-          subject: subject,
-          ownerEmail: ownerEmail,
-          ownerUid: ownerUid,
-          active: true,
-          note: String(p.note || ("Biên soạn độc quyền cho " + ownerEmail)).slice(0, 500),
-          studyNotes: notes,
-          mcqs: mcqs,
-          essays: essays,
-          updatedAt: Date.now()
-        };
-        var notifyStudent = opts.notifyStudent !== false;
-        if (state.demo) {
-          state.personalPacks = (state.personalPacks || []).filter(function (x) { return x.id !== packId; }).concat([docData]);
-          if (reqId) {
-            state.personalRequests = (state.personalRequests || []).map(function (r) {
-              return r.id === reqId ? Object.assign({}, r, { status: "done", packId: packId }) : r;
-            });
-            state.personalInbox = (state.personalInbox || []).map(function (it) {
-              return it.reqId === reqId ? Object.assign({}, it, { status: "done", publishedPackId: packId }) : it;
-            });
-          }
-          renderPersonalPacks();
-          renderPersonalInbox();
-          showBoxMsg("pp-msg", "ok", "✓ (Demo) Đã duyệt CK, tự tạo bài " + packId + " và gửi link riêng tới " + ownerEmail + "!");
-          return { ok: true, packId: packId };
-        }
-        try {
-          var api = window.KETAuth;
-          await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_packs", packId), docData);
-          if (reqId) {
-            var hasReqDoc = (state.personalRequests || []).some(function (r) { return r.id === reqId; });
-            if (hasReqDoc) {
-              await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_requests", reqId), { status: "done", packId: packId, updatedAt: Date.now() }, { merge: true }).catch(function () {});
-            }
-            state.personalRequests = (state.personalRequests || []).map(function (r) {
-              return r.id === reqId ? Object.assign({}, r, { status: "done", packId: packId }) : r;
-            });
-          }
-          var nfSave = state.notifyCfg || {};
-          if (window.KETOrderNotify && nfSave.enabled && window.KETOrderNotify.isValidWebhookUrl(nfSave.webhookUrl)) {
-            await window.KETOrderNotify.markPersonalDone(nfSave.webhookUrl, nfSave.adminKey, {
-              reqId: reqId,
-              packId: packId,
-              studentEmail: ownerEmail,
-              subject: title,
-              notifyStudent: notifyStudent
-            }).catch(function () {});
-          }
-          state.personalInbox = (state.personalInbox || []).map(function (it) {
-            return it.reqId === reqId ? Object.assign({}, it, { status: "done", publishedPackId: packId }) : it;
-          });
-          state.personalPacks = (state.personalPacks || []).filter(function (x) { return x.id !== packId; }).concat([docData]);
-          renderPersonalPacks();
-          renderPersonalInbox();
-          showBoxMsg("pp-msg", "ok", "✓ Đã xuất bản & gửi link riêng bài " + packId + " tới duy nhất Gmail " + ownerEmail + "!");
-          return { ok: true, packId: packId };
-        } catch (err) {
-          handleFirestoreErr("pp-msg", "Lỗi tự xuất bản bài cá nhân", err);
-          return { ok: false, error: err && err.message ? err.message : "firestore_error" };
-        }
-      }
-
-      async function autoDeliverApprovedReadyInbox() {
-        if (state.demo) return;
-        var autoCb = $("pp-auto-deliver-approved");
-        if (autoCb && !autoCb.checked) return;
-        var api = window.KETOrderNotify;
-        var nf = state.notifyCfg || {};
-        if (!api || !nf.enabled || !api.isValidWebhookUrl(nf.webhookUrl)) return;
-        var items = (state.personalInbox || []).filter(function (it) {
-          return it && it.autoDeliverApproved === true &&
-            (it.status === "antigravity_ready" || it.status === "draft_ready") &&
-            it.reqId && !state.autoPublishingReqs[it.reqId];
-        });
-        for (var i = 0; i < items.length; i++) {
-          var row = items[i];
-          state.autoPublishingReqs[row.reqId] = true;
-          try {
-            var res = await api.getPersonalInboxItem(nf.webhookUrl, nf.adminKey, row.reqId);
-            if (res && res.ok && res.draftPack) {
-              await publishAndDeliverPersonalPack(res.request || row, res.draftPack, { notifyStudent: true });
-            }
-          } catch (_e) {
-          } finally {
-            delete state.autoPublishingReqs[row.reqId];
-          }
-        }
-      }
-
-      async function approvePersonalStudyRequest(reqId, reqMeta, btnEl) {
-        if (!reqId || state.autoPublishingReqs[reqId]) return;
-        state.autoPublishingReqs[reqId] = true;
-        var origTxt = btnEl ? btnEl.textContent : "";
-        if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳ Đang duyệt..."; }
-        try {
-          var meta = Object.assign({ reqId: reqId }, reqMeta || {});
-          if (state.demo) {
-            state.personalRequests = (state.personalRequests || []).map(function (r) {
-              return r.id === reqId ? Object.assign({}, r, { status: "approved", approvedAt: Date.now() }) : r;
-            });
-            var ibRow = (state.personalInbox || []).find(function (x) { return x.reqId === reqId; });
-            if (ibRow) {
-              ibRow.status = "approved";
-              ibRow.autoDeliverApproved = true;
-            }
-            renderPersonalPacks();
-            renderPersonalInbox();
-            var isQuickDemo = !ibRow || ibRow.tier === "quick_draft";
-            if (isQuickDemo) {
-              var demoPack = {
-                note: "Tự tạo sau khi Admin bấm ✓ Đã duyệt CK cho " + (meta.email || "học viên"),
-                studyNotes: [{ title: "Trọng tâm " + (meta.subject || "môn học"), body: "Tóm tắt cốt lõi sau khi xác nhận chuyển khoản." }],
-                mcqs: [{ id: "auto-q1", q: "Câu hỏi ôn tập " + (meta.subject || "") + "?", options: ["Đáp án đúng", "Nhiễu 1", "Nhiễu 2", "Nhiễu 3"], answer: 0, explain: "Giải thích chuẩn đề cương." }],
-                essays: [{ id: "auto-e1", ch: 1, tag: "Trọng tâm", title: "Câu tự luận trọng tâm", content: "I. Mở bài\nII. Thân bài\nIII. Kết luận", memoryTip: { formula: "3 phần", hook: "Ghi nhớ ý chính.", trap: "Tránh lan man." } }]
-              };
-              await publishAndDeliverPersonalPack(ibRow || meta, demoPack, { notifyStudent: true });
-            } else {
-              showBoxMsg("pp-inbox-msg", "ok", "✓ (Demo) Đã duyệt CK! Đơn nặng đã vào hàng đợi approved chờ Antigravity soạn sâu.");
-            }
-            return;
-          }
-          var api = window.KETOrderNotify;
-          var authApi = window.KETAuth;
-          var nf = state.notifyCfg || {};
-          var adminEmail = getCurrentAdminEmail();
-          var hasReqDoc = (state.personalRequests || []).some(function (r) { return r.id === reqId; });
-          if (hasReqDoc && authApi && authApi._fb && authApi._fb.fsMod) {
-            await authApi._fb.fsMod.setDoc(
-              authApi._fb.fsMod.doc(authApi._fb.db, "personal_requests", reqId),
-              { status: "approved", approvedAt: Date.now(), approvedBy: adminEmail },
-              { merge: true }
-            ).catch(function () {});
-            state.personalRequests = (state.personalRequests || []).map(function (r) {
-              return r.id === reqId ? Object.assign({}, r, { status: "approved", approvedAt: Date.now(), approvedBy: adminEmail }) : r;
-            });
-            renderPersonalPacks();
-          }
-          if (!api || !api.isValidWebhookUrl(nf.webhookUrl)) {
-            showBoxMsg("pp-msg", "warn", "Đã đánh dấu Đã duyệt trên Firestore, nhưng chưa cấu hình URL Apps Script v5.2 để tự tạo đề.");
-            return;
-          }
-          showBoxMsg("pp-inbox-msg", "info", "⏳ Đã duyệt CK! Đang kiểm tra & tự tạo đề ôn cho " + esc(meta.email || reqId) + "...");
-          var res = await api.approvePersonalRequest(nf.webhookUrl, nf.adminKey, {
-            reqId: reqId,
-            approvedBy: adminEmail,
-            runQuickDraftIfEligible: true,
-            fallbackRequest: meta
-          });
-          if (!res || !res.ok) {
-            showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không gọi được approve_personal_request (kiểm tra đã cập nhật Code.gs v5.2 chưa)."));
-            return;
-          }
-          if (res.draftReady && res.draftPack) {
-            await publishAndDeliverPersonalPack(res.request || meta, res.draftPack, { notifyStudent: true });
-            showBoxMsg("pp-inbox-msg", "ok", "✓ Đã duyệt CK, tự tạo đề ôn (" + ((res.draftSummary && res.draftSummary.mcqs) || 0) + " TN) và gửi link riêng tới Gmail " + esc((res.request && res.request.email) || meta.email || "") + "!");
-          } else {
-            showBoxMsg("pp-inbox-msg", "ok", "✓ Đã duyệt CK! Đơn đã vào hàng đợi approved chờ Antigravity (lịch 15 phút) kéo tệp soạn sâu và tự gửi riêng cho " + esc((res.request && res.request.email) || meta.email || "") + (res.draftError ? (" (AI nhanh tạm lỗi: " + esc(res.draftError) + ")") : "") + ".");
-            await loadPersonalInbox();
-          }
-        } finally {
-          delete state.autoPublishingReqs[reqId];
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || "✓ Đã duyệt"; }
-        }
-      }
-
-      function applyInboxDraftToForm(reqObj, draftPack) {
-        var req = reqObj || {};
-        $("pp-linked-req-id").value = String(req.reqId || "");
-        var slugBase = String(req.subject || "mon").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "bai-rieng";
-        var userPart = String(req.email || "hv").split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 14) || "hv";
-        $("pp-id").value = userPart + "-" + slugBase;
-        $("pp-owner-email").value = String(req.email || "").toLowerCase();
-        $("pp-owner-uid").value = String(req.uid || "");
-        $("pp-subject").value = String(req.draftSubject || req.subject || "");
-        $("pp-title").value = String(req.draftTitle || ("Bài ôn cá nhân: " + (req.subject || "")));
-        // Security invariant: NEVER auto-unlock paid/draft packs without explicit Admin confirmation
-        $("pp-active").checked = false;
-        $("pp-json").value = JSON.stringify(draftPack || { note: "", studyNotes: [], mcqs: [], essays: [] }, null, 2);
-        showBoxMsg("pp-msg", "warn", "⚡ Đã nạp bản nháp cho " + esc(req.email || "") + ". Đã giữ tắt ô 'Đang mở khóa' — hãy kiểm tra bill / nội dung rồi tự tick mở khóa trước khi bấm Lưu!");
-        var titleEl = $("pp-title");
-        if (titleEl && titleEl.scrollIntoView) titleEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-
-      function renderPersonalInbox() {
-        var tbody = $("pp-inbox-tbody");
-        var badge = $("pp-inbox-status");
-        if (!tbody) return;
-        var items = state.personalInbox || [];
-        if (badge) {
-          var readyCnt = items.filter(function (x) { return x && (x.status === "draft_ready" || x.status === "antigravity_ready"); }).length;
-          badge.className = "badge " + (readyCnt > 0 ? "approved" : (items.length > 0 ? "pending" : "free"));
-          badge.textContent = items.length ? (items.length + " mục · " + readyCnt + " sẵn sàng") : "Trống / Chưa tải";
-        }
-        if (!items.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="empty-row">Chưa có mục Drive Inbox nào. Bấm <strong>↻ Tải Drive Inbox</strong> sau khi cập nhật <code>Code.gs</code> v5.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = items.map(function (it) {
-          var filesTxt = Array.isArray(it.files) && it.files.length
-            ? it.files.map(function (f) { return f.name + " (" + (f.sizeKb || 0) + " KB)"; }).join(", ")
-            : "Chỉ đề cương chữ";
-          var tierBadge = it.tier === "quick_draft"
-            ? '<span class="badge ktdl">🤖 Nháp nhanh 24/7</span>'
-            : '<span class="badge vip">🧠 Soạn sâu Antigravity</span>';
-          var stBadge = it.status === "done"
-            ? '<span class="badge approved">✓ Đã gửi HV</span>'
-            : it.status === "antigravity_ready"
-              ? '<span class="badge approved">✨ Antigravity xong</span>'
-              : it.status === "draft_ready"
-                ? '<span class="badge approved">🤖 Nháp AI xong</span>'
-                : it.status === "approved"
-                  ? '<span class="badge approved">✓ Đã duyệt · Chờ tạo đề</span>'
-                  : '<span class="badge pending">⏳ Chờ duyệt CK</span>';
-          var sum = it.draftSummary
-            ? ('<small style="color:#0f766e;font-weight:700;">' + (it.draftSummary.notes || 0) + ' TL · ' + (it.draftSummary.mcqs || 0) + ' TN · ' + (it.draftSummary.essays || 0) + ' Tự luận</small>')
-            : (it.draftError ? ('<small style="color:#FCA5A5;">' + esc(it.draftError) + '</small>') : (it.status === "pending" ? '<small style="color:#94A3B8;">Chưa duyệt CK</small>' : '<small style="color:#94A3B8;">Chưa có bản nháp</small>'));
-          var driveHref = (it.driveFolderUrl && /^https:\/\/drive\.google\.com\//i.test(it.driveFolderUrl)) ? it.driveFolderUrl : "";
-          var approveBtn = (it.status === "pending")
-            ? ('<button type="button" class="btn xs green" data-ppi-approve="' + esc(it.reqId) + '">✓ Đã duyệt</button> ')
-            : "";
-          var loadBtn = (it.status === "draft_ready" || it.status === "antigravity_ready")
-            ? ('<button type="button" class="btn xs primary" data-ppi-publish="' + esc(it.reqId) + '">📤 Gửi HV</button> ' +
-               '<button type="button" class="btn xs" data-ppi-load="' + esc(it.reqId) + '">⚡ Nạp bản nháp</button> ')
-            : "";
-          var aiBtn = (it.status === "approved")
-            ? ('<button type="button" class="btn xs amber" data-ppi-ai="' + esc(it.reqId) + '">🤖 Tạo ngay (AI)</button> ')
-            : "";
-          var drvBtn = driveHref
-            ? ('<a class="btn xs" href="' + esc(driveHref) + '" target="_blank" rel="noopener noreferrer">↗ Drive</a>')
-            : "";
-          return '<tr>' +
-            '<td><strong>' + esc(it.displayName || it.email || "—") + '</strong><br><small style="color:#64748b;">' + esc(it.email || "") + '</small><br><small style="color:#0f766e;font-weight:600;">📎 ' + esc(filesTxt) + '</small></td>' +
-            '<td><strong>' + esc(it.subject || "—") + '</strong><br>' + tierBadge + (it.isPaidTier ? ' <span class="badge vip">50k</span>' : ' <span class="badge free">Free</span>') + '</td>' +
-            '<td>' + stBadge + '<br>' + sum + '</td>' +
-            '<td style="white-space:nowrap;">' + approveBtn + loadBtn + aiBtn + drvBtn + '</td>' +
-          '</tr>';
-        }).join("");
-
-        tbody.querySelectorAll("[data-ppi-approve]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var reqId = btn.getAttribute("data-ppi-approve");
-            var row = items.find(function (x) { return x.reqId === reqId; });
-            if (!row) return;
-            approvePersonalStudyRequest(reqId, row, btn);
-          });
-        });
-
-        tbody.querySelectorAll("[data-ppi-publish]").forEach(function (btn) {
-          btn.addEventListener("click", async function () {
-            var reqId = btn.getAttribute("data-ppi-publish");
-            var row = items.find(function (x) { return x.reqId === reqId; });
-            if (!row) return;
-            if (state.demo) {
-              await publishAndDeliverPersonalPack(row, row.draftPack, { notifyStudent: true });
-              return;
-            }
-            var api = window.KETOrderNotify;
-            var nf = state.notifyCfg || {};
-            showBoxMsg("pp-inbox-msg", "info", "⏳ Đang xuất bản & gửi link riêng cho " + esc(row.email || reqId) + "...");
-            var res = await api.getPersonalInboxItem(nf.webhookUrl, nf.adminKey, reqId);
-            if (res && res.ok && res.draftPack) {
-              await publishAndDeliverPersonalPack(res.request || row, res.draftPack, { notifyStudent: true });
-              showBoxMsg("pp-inbox-msg", "ok", "✓ Đã xuất bản & gửi link riêng tới Gmail " + esc((res.request && res.request.email) || row.email || "") + "!");
-            } else {
-              showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không đọc được bản nháp."));
-            }
-          });
-        });
-
-        tbody.querySelectorAll("[data-ppi-load]").forEach(function (btn) {
-          btn.addEventListener("click", async function () {
-            var reqId = btn.getAttribute("data-ppi-load");
-            var row = items.find(function (x) { return x.reqId === reqId; });
-            if (!row) return;
-            if (state.demo) {
-              applyInboxDraftToForm(row, row.draftPack);
-              return;
-            }
-            var api = window.KETOrderNotify;
-            var nf = state.notifyCfg || {};
-            if (!api || !api.isValidWebhookUrl(nf.webhookUrl)) {
-              showBoxMsg("pp-inbox-msg", "warn", "Chưa cấu hình URL Apps Script hợp lệ.");
-              return;
-            }
-            showBoxMsg("pp-inbox-msg", "info", "⏳ Đang tải bản nháp từ Drive Inbox...");
-            var res = await api.getPersonalInboxItem(nf.webhookUrl, nf.adminKey, reqId);
-            if (res && res.ok && res.draftPack) {
-              showBoxMsg("pp-inbox-msg", "ok", "✓ Đã nạp bản nháp từ Google Drive.");
-              applyInboxDraftToForm(res.request || row, res.draftPack);
-            } else {
-              showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không đọc được bản nháp."));
-            }
-          });
-        });
-
-        tbody.querySelectorAll("[data-ppi-ai]").forEach(function (btn) {
-          btn.addEventListener("click", async function () {
-            var reqId = btn.getAttribute("data-ppi-ai");
-            var row = items.find(function (x) { return x.reqId === reqId; });
-            if (!row) return;
-            if (state.demo) {
-              row.status = "draft_ready";
-              row.draftSource = "gemini";
-              row.draftSummary = { notes: 2, mcqs: 2, essays: 1 };
-              row.draftPack = {
-                note: "Bản nháp Gemini Demo cho " + (row.email || ""),
-                studyNotes: [{ title: "Tóm tắt " + (row.subject || ""), body: "Nội dung tóm tắt mẫu từ tệp đính kèm." }],
-                mcqs: [{ id: "g-q1", q: "Câu hỏi mẫu " + (row.subject || "") + "?", options: ["A", "B", "C", "D"], answer: 0, explain: "Giải thích mẫu." }],
-                essays: [{ id: "g-e1", ch: 1, tag: "Trọng tâm", title: "Câu tự luận mẫu", content: "Dàn ý chuẩn gồm 3 phần...", memoryTip: { formula: "3 phần", hook: "Nhớ ý chính.", trap: "Tránh lan man." } }]
-              };
-              renderPersonalInbox();
-              showBoxMsg("pp-inbox-msg", "ok", "✓ (Demo) Đã tạo nháp AI cho " + (row.subject || reqId) + ".");
-              return;
-            }
-            var api = window.KETOrderNotify;
-            var nf = state.notifyCfg || {};
-            showBoxMsg("pp-inbox-msg", "info", "⏳ Đang gọi Gemini API tạo nháp nhanh từ Drive...");
-            var res = await api.triggerQuickDraft(nf.webhookUrl, nf.adminKey, reqId);
-            if (res && res.ok) {
-              showBoxMsg("pp-inbox-msg", "ok", "✓ Đã tạo nháp AI thành công (" + ((res.draftSummary && res.draftSummary.mcqs) || 0) + " TN). Đang làm mới danh sách...");
-              await loadPersonalInbox();
-            } else {
-              showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Tạo nháp AI thất bại."));
-            }
-          });
-        });
-      }
-
-      async function loadPersonalInbox() {
-        if (state.demo) {
-          renderPersonalInbox();
-          showBoxMsg("pp-inbox-msg", "ok", "✓ (Demo) Đã tải " + (state.personalInbox || []).length + " mục mẫu từ Drive Inbox.");
-          return;
-        }
-        var api = window.KETOrderNotify;
-        var nf = state.notifyCfg || {};
-        if (!api || !api.isValidWebhookUrl(nf.webhookUrl)) {
-          showBoxMsg("pp-inbox-msg", "warn", "Chưa cấu hình URL Apps Script v5. Mở tab Hệ thống để cập nhật Code.gs.");
-          return;
-        }
-        showBoxMsg("pp-inbox-msg", "info", "⏳ Đang tải danh sách từ Google Drive (LMS_Personal_Inbox)...");
-        var res = await api.listPersonalInbox(nf.webhookUrl, nf.adminKey, { statusFilter: "all" });
-        if (res && res.ok && Array.isArray(res.items)) {
-          state.personalInbox = res.items;
-          renderPersonalInbox();
-          showBoxMsg("pp-inbox-msg", "ok", "✓ Đã tải " + res.items.length + " yêu cầu từ Drive Inbox.");
-          await autoDeliverApprovedReadyInbox();
-        } else {
-          showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không tải được Drive Inbox (kiểm tra đã cập nhật Code.gs v5.2 & cấp quyền Drive chưa)."));
-        }
       }
 
       function renderCustomTests() {
@@ -3381,7 +2688,7 @@
       }
 
       function exportCsv() {
-        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "TOEIC 0-300+", "IELTS Listening", "Quan tri hoc", "Kiem toan CB", "CTDL&GT", "Triet hoc MLN", "Tam ly GT DL", "Tam ly hoc DC", "Tu tao lo trinh", "Bai ca nhan", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "TOEIC tu", "QTH cau", "KTCB cau", "CTDL cau", "Triet cau", "TLGT muc", "TLHDC cau", "Lan cuoi"];
+        var header = ["Ten hoc vien", "Email", "Ma gioi thieu", "Listening VIP", "Kinh te DL", "Dia ly DL", "Speaking 1-2", "Speaking 3-4", "Co so VH VN", "TOEIC 0-300+", "IELTS Listening", "Quan tri hoc", "Kiem toan CB", "CTDL&GT", "Triet hoc MLN", "Tam ly GT DL", "Tam ly hoc DC", "Tu da thuoc", "KET Play tu", "KET FIRE tu", "Krunker tu", "Listening de", "Listening TB%", "KTDL cau", "DLDL cau", "SP12 muc", "SP34 de", "TOEIC tu", "QTH cau", "KTCB cau", "CTDL cau", "Triet cau", "TLGT muc", "TLHDC cau", "Lan cuoi"];
         var lines = [header.join(",")];
         state.learners.forEach(function (u) {
           var ent = state.entitlements[u.uid] || {};
@@ -3401,7 +2708,7 @@
             u.displayName || "", u.email || "", u.referralCode || "",
             ent.active ? "VIP" : "FREE", ent.quizKtdl ? "FULL" : "FREE", ent.quizDldl ? "FULL" : "FREE",
             ent.speakingTa12 ? "FULL" : "FREE", ent.speakingTa34 ? "FULL" : "FREE", ent.quizCsvh ? "FULL" : "FREE",
-            ent.toeic300 ? "FULL" : "FREE", ent.ieltsListening ? "FULL" : "FREE", ent.quizQth ? "FULL" : "FREE", ent.quizKtcb ? "FULL" : "FREE", ent.quizCtdl ? "FULL" : "FREE", ent.quizTriet ? "FULL" : "FREE", ent.quizTlgt ? "FULL" : "FREE", ent.quizTlhdc ? "FULL" : "FREE", ent.studyPlanner ? "FULL" : "FREE", ent.personalHub ? "FULL" : "FREE",
+            ent.toeic300 ? "FULL" : "FREE", ent.ieltsListening ? "FULL" : "FREE", ent.quizQth ? "FULL" : "FREE", ent.quizKtcb ? "FULL" : "FREE", ent.quizCtdl ? "FULL" : "FREE", ent.quizTriet ? "FULL" : "FREE", ent.quizTlgt ? "FULL" : "FREE", ent.quizTlhdc ? "FULL" : "FREE",
             u.uniqueMastered || 0,
             (u.ketPlay && u.ketPlay.mastered) || 0, (u.ketFire && u.ketFire.mastered) || 0,
             (u.ketKrunker && u.ketKrunker.mastered) || 0, lt.testsCompleted || 0, lt.avgAccuracy || 0,
@@ -3564,8 +2871,7 @@
         try {
           if (isSilent && state._fullLoadedAt > 0 && (Date.now() - state._fullLoadedAt) < 1800000 && typeof fs.query === "function" && typeof fs.where === "function") {
             var deltaRes = await Promise.all([
-              fs.getDocs(fs.query(fs.collection(db, "payment_requests"), fs.where("status", "==", "pending"))).catch(function () { return null; }),
-              fs.getDocs(fs.query(fs.collection(db, "personal_requests"), fs.where("status", "==", "pending"))).catch(function () { return null; })
+              fs.getDocs(fs.query(fs.collection(db, "payment_requests"), fs.where("status", "==", "pending"))).catch(function () { return null; })
             ]);
             if (deltaRes[0] && Array.isArray(deltaRes[0].docs)) {
               var payMap = Object.create(null);
@@ -3604,37 +2910,6 @@
               }
               state.paymentRequests = Object.keys(payMap).map(function (k) { return payMap[k]; }).sort(function (a, b) { return (Number(b.createdMs) || 0) - (Number(a.createdMs) || 0); });
             }
-            if (deltaRes[1] && Array.isArray(deltaRes[1].docs)) {
-              var prMap = Object.create(null);
-              var prevPrPendIds = [];
-              state.personalRequests.forEach(function (r) {
-                if (r && r.id) {
-                  prMap[r.id] = r;
-                  if (r.status === "pending") prevPrPendIds.push(r.id);
-                }
-              });
-              var seenPrPend = Object.create(null);
-              deltaRes[1].docs.forEach(function (ds) {
-                var d = ds.data() || {};
-                d.id = d.id || ds.id;
-                seenPrPend[ds.id] = true;
-                prMap[ds.id] = d;
-              });
-              var missPrIds = prevPrPendIds.filter(function (id) { return !seenPrPend[id]; }).slice(0, 10);
-              if (missPrIds.length) {
-                var fetchedPr = await Promise.all(missPrIds.map(function (id) {
-                  return fs.getDoc(fs.doc(db, "personal_requests", id)).catch(function () { return null; });
-                }));
-                fetchedPr.forEach(function (snap) {
-                  if (snap && snap.exists && snap.exists()) {
-                    var d = snap.data() || {};
-                    d.id = d.id || snap.id;
-                    prMap[snap.id] = d;
-                  }
-                });
-              }
-              state.personalRequests = Object.keys(prMap).map(function (k) { return prMap[k]; });
-            }
             autoRefresh.refreshCount += 1;
             var dTimeStr = new Date().toLocaleTimeString("vi-VN");
             var dNewPending = state.paymentRequests.filter(function (r) { return r.status === "pending"; }).length;
@@ -3664,9 +2939,7 @@
             fs.getDocs(fs.collection(db, "ctv_staff")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "ctv_settlements")).catch(function () { return { docs: [] }; }),
-            fs.getDocs(fs.collection(db, "leaderboard_public")).catch(function () { return { docs: [] }; }),
-            fs.getDocs(fs.collection(db, "personal_packs")).catch(function () { return { docs: [] }; }),
-            fs.getDocs(fs.collection(db, "personal_requests")).catch(function () { return { docs: [] }; })
+            fs.getDocs(fs.collection(db, "leaderboard_public")).catch(function () { return { docs: [] }; })
           ]);
 
           state.summary = results[0].exists() ? results[0].data() : { totalVisits: 0, uniqueBrowsers: 0, pages: {} };
@@ -3706,11 +2979,7 @@
             extraEmails: (notifyDoc && notifyDoc.extraEmails) || "",
             includeCtvs: notifyDoc ? notifyDoc.includeCtvs !== false : true,
             notifyStudentOnApprove: notifyDoc ? notifyDoc.notifyStudentOnApprove !== false : true,
-            adminKey: saveDraftAdminKey((notifyDoc && notifyDoc.adminKey) || loadDraftAdminKey()),
-            geminiApiKey: (notifyDoc && notifyDoc.geminiApiKey) || "",
-            geminiModel: (notifyDoc && notifyDoc.geminiModel && notifyDoc.geminiModel !== "gemini-2.5-flash" && notifyDoc.geminiModel !== "gemini-2.5-pro") ? notifyDoc.geminiModel : "gemini-3.5-flash-lite",
-            autoDraftEnabled: notifyDoc ? notifyDoc.autoDraftEnabled !== false : true,
-            driveInboxEnabled: notifyDoc ? notifyDoc.driveInboxEnabled !== false : true
+            adminKey: saveDraftAdminKey((notifyDoc && notifyDoc.adminKey) || loadDraftAdminKey())
           };
 
           var loadedMvMode = mvDoc && (mvDoc.cycleMode === "calendar_month" || mvDoc.cycleMode === "lifetime") ? mvDoc.cycleMode : "30days";
@@ -3786,16 +3055,6 @@
             d.uid = d.uid || ds.id;
             return d;
           });
-          state.personalPacks = (results[11] && Array.isArray(results[11].docs) ? results[11].docs : []).map(function (ds) {
-            var d = ds.data() || {};
-            d.id = d.id || ds.id;
-            return d;
-          });
-          state.personalRequests = (results[12] && Array.isArray(results[12].docs) ? results[12].docs : []).map(function (ds) {
-            var d = ds.data() || {};
-            d.id = d.id || ds.id;
-            return d;
-          });
           if (window.KETReferral) window.KETReferral.setCtvCodesFromCloud(state.ctvPromoCodes);
 
           state.demo = false;
@@ -3807,11 +3066,6 @@
           renderDashboard({ silent: isSilent });
           if (isSilent && newPending > prevPending) {
             showBoxMsg("pay-msg", "info", "🔔 Tự làm mới phát hiện +" + (newPending - prevPending) + " đơn chuyển khoản mới chờ duyệt lúc " + timeStr + "!");
-          }
-          var nfAuto = state.notifyCfg || {};
-          var autoCbNow = $("pp-auto-deliver-approved");
-          if (nfAuto.enabled && nfAuto.driveInboxEnabled !== false && (!autoCbNow || autoCbNow.checked)) {
-            loadPersonalInbox().catch(function () {});
           }
         } catch (err) {
           if (isSilent) {
@@ -4446,22 +3700,12 @@
         });
       }
 
-      if ($("btn-nf-toggle-gemini")) {
-        $("btn-nf-toggle-gemini").addEventListener("click", function () {
-          var inp = $("nf-gemini-key");
-          if (!inp) return;
-          var show = inp.type === "password";
-          inp.type = show ? "text" : "password";
-          this.textContent = show ? "🙈 Ẩn" : "👁 Hiện";
-        });
-      }
-
       $("btn-nf-check").addEventListener("click", async function () {
         var api = window.KETOrderNotify;
         var webhookUrl = $("nf-webhook-url").value.trim();
         var adminKey = saveDraftAdminKey($("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey());
         if (state.demo) {
-          showBoxMsg("nf-msg", "ok", "✓ (Demo) Kết nối Apps Script OK (v5-hybrid · Drive Inbox: BẬT · Gemini nháp 24/7: sẵn sàng · còn 100 email/ngày).");
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Kết nối Apps Script OK (v5.3-student-mailer · còn 100 email/ngày).");
           return;
         }
         if (!api || !api.isValidWebhookUrl(webhookUrl)) {
@@ -4472,8 +3716,8 @@
         var res = await api.checkWebhookHealth(webhookUrl, adminKey);
         if (res.ok) {
           var quotaTxt = (typeof res.quotaLeft === "number" && res.quotaLeft >= 0) ? " · còn " + res.quotaLeft + " email/ngày" : "";
-          var hybridTxt = res.version ? (" · " + res.version + " · Drive Inbox: " + (res.driveInboxEnabled ? "BẬT" : "TẮT") + " · Gemini Key: " + (res.hasGeminiKey ? ("CÓ (" + (res.geminiModel || "gemini-3.5-flash-lite") + ")") : "Chưa nhập")) : "";
-          showBoxMsg("nf-msg", "ok", "✓ Kết nối Apps Script OK (" + (res.service || "Mailer OK") + quotaTxt + hybridTxt + ").");
+          var verTxt = res.version ? (" · " + res.version) : "";
+          showBoxMsg("nf-msg", "ok", "✓ Kết nối Apps Script OK (" + (res.service || "Mailer OK") + quotaTxt + verTxt + ").");
         } else {
           showBoxMsg("nf-msg", "err", "✕ " + (res.error || res.message || "Không kết nối được /exec."));
         }
@@ -4485,10 +3729,6 @@
         var extraEmails = $("nf-extra-emails").value.trim();
         var webhookUrl = $("nf-webhook-url").value.trim();
         var adminKey = saveDraftAdminKey($("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey());
-        var geminiApiKey = $("nf-gemini-key") ? $("nf-gemini-key").value.trim() : "";
-        var geminiModel = $("nf-gemini-model") ? $("nf-gemini-model").value : "gemini-3.5-flash-lite";
-        var driveInboxEnabled = $("nf-drive-inbox") ? Boolean($("nf-drive-inbox").checked) : true;
-        var autoDraftEnabled = $("nf-auto-draft") ? Boolean($("nf-auto-draft").checked) : true;
         var enabled = Boolean($("nf-enabled").checked);
         var includeCtvs = Boolean($("nf-include-ctv").checked);
         var notifyStudentOnApprove = $("nf-notify-student-approve") ? Boolean($("nf-notify-student-approve").checked) : true;
@@ -4505,18 +3745,14 @@
           extraEmails: extraEmails,
           includeCtvs: includeCtvs,
           notifyStudentOnApprove: notifyStudentOnApprove,
-          adminKey: adminKey,
-          geminiApiKey: geminiApiKey,
-          geminiModel: geminiModel,
-          driveInboxEnabled: driveInboxEnabled,
-          autoDraftEnabled: autoDraftEnabled
+          adminKey: adminKey
         });
         if ($("nf-admin-key")) $("nf-admin-key").value = adminKey;
         if (api) api.setConfigFromPayment({ notifyEnabled: enabled, notifyWebhookUrl: webhookUrl });
         renderNotifyPanel();
 
         if (state.demo) {
-          showBoxMsg("nf-msg", "ok", "✓ (Demo) Đã lưu cấu hình thông báo Gmail & Hybrid v5" + (enabled ? " (Đang bật)." : " (Đang tắt)."));
+          showBoxMsg("nf-msg", "ok", "✓ (Demo) Đã lưu cấu hình thông báo Gmail" + (enabled ? " (Đang bật)." : " (Đang tắt)."));
           return;
         }
         try {
@@ -4534,26 +3770,16 @@
               extraEmails: extraEmails,
               includeCtvs: includeCtvs,
               notifyStudentOnApprove: notifyStudentOnApprove,
-              geminiApiKey: geminiApiKey,
-              geminiModel: geminiModel,
-              driveInboxEnabled: driveInboxEnabled,
-              autoDraftEnabled: autoDraftEnabled,
               lastSyncAt: fs.serverTimestamp()
             }, { merge: true })
           ]);
           if (authApi.invalidateCache) authApi.invalidateCache("payment");
           var syncRes = { ok: true, skipped: true };
           if (enabled && api && api.isValidWebhookUrl(webhookUrl)) {
-            syncRes = await api.syncRecipients(webhookUrl, adminKey, Object.assign({}, getNotifyRecipients(), {
-              geminiApiKey: geminiApiKey,
-              clearGeminiKey: !geminiApiKey,
-              geminiModel: geminiModel,
-              driveInboxEnabled: driveInboxEnabled,
-              autoDraftEnabled: autoDraftEnabled
-            }));
+            syncRes = await api.syncRecipients(webhookUrl, adminKey, getNotifyRecipients());
           }
           if (syncRes.ok) {
-            showBoxMsg("nf-msg", "ok", "✓ Đã lưu cấu hình Gmail, Hybrid v5 và đồng bộ " + getNotifyRecipients().ctvEmails.length + " CTV!");
+            showBoxMsg("nf-msg", "ok", "✓ Đã lưu cấu hình Gmail và đồng bộ " + getNotifyRecipients().ctvEmails.length + " CTV!");
           } else {
             var syncErr = String(syncRes.error || syncRes.message || "");
             if (syncErr.indexOf("ADMIN_KEY") >= 0) {
@@ -4760,149 +3986,8 @@
         }
       });
 
-      if ($("btn-pp-fill-sample")) {
-        $("btn-pp-fill-sample").addEventListener("click", function () {
-          if (!$("pp-id").value.trim()) $("pp-id").value = "hocvien-sample-01";
-          if (!$("pp-owner-email").value.trim()) $("pp-owner-email").value = "hocvien@gmail.com";
-          if (!$("pp-title").value.trim()) $("pp-title").value = "Bộ ôn cá nhân hóa mẫu";
-          if (!$("pp-subject").value.trim()) $("pp-subject").value = "Tâm lý học đại cương";
-          $("pp-json").value = JSON.stringify({
-            note: "Tài liệu soạn riêng theo đề cương của học viên.",
-            studyNotes: [
-              { title: "Tóm tắt cốt lõi", body: "Tập trung vào định nghĩa, quy luật chính và dẫn chứng thực tế." }
-            ],
-            mcqs: [
-              { id: "pp-q1", q: "Câu hỏi mẫu trắc nghiệm?", options: ["Đáp án đúng", "Nhiễu 1", "Nhiễu 2", "Nhiễu 3"], answer: 0, explain: "Giải thích chi tiết." }
-            ],
-            essays: [
-              {
-                id: "pp-e1",
-                ch: 1,
-                tag: "Trọng tâm",
-                title: "Câu hỏi tự luận mẫu",
-                content: "I. Mở bài\n- Nêu định nghĩa.\nII. Thân bài\n- Luận điểm 1: phân tích ý nghĩa.\n- Luận điểm 2: ví dụ thực tiễn.\nIII. Kết luận\n- Rút ra bài học.",
-                memoryTip: { formula: "Định nghĩa → 2 luận điểm → Bài học", hook: "Nhớ khung 3 phần gọn chắc.", trap: "Đừng quên ví dụ thực tiễn." }
-              }
-            ]
-          }, null, 2);
-        });
-      }
-      if ($("btn-pp-refresh-inbox")) {
-        $("btn-pp-refresh-inbox").addEventListener("click", loadPersonalInbox);
-      }
-      if ($("btn-pp-reset-form")) {
-        $("btn-pp-reset-form").addEventListener("click", function () {
-          $("pp-linked-req-id").value = "";
-          $("pp-id").value = "";
-          $("pp-owner-email").value = "";
-          $("pp-owner-uid").value = "";
-          $("pp-title").value = "";
-          $("pp-subject").value = "";
-          $("pp-active").checked = true;
-          $("pp-json").value = "";
-        });
-      }
-      if ($("btn-pp-save")) {
-        $("btn-pp-save").addEventListener("click", async function () {
-          var id = $("pp-id").value.trim().toLowerCase();
-          var ownerEmail = $("pp-owner-email").value.trim().toLowerCase();
-          var ownerUid = $("pp-owner-uid").value.trim();
-          var title = $("pp-title").value.trim();
-          var subject = $("pp-subject").value.trim() || "Tổng hợp";
-          var active = $("pp-active").checked;
-          var linkedReqId = $("pp-linked-req-id").value.trim();
-          if (!/^[a-z0-9_-]{3,64}$/.test(id)) {
-            showBoxMsg("pp-msg", "err", "Mã bài chỉ gồm chữ thường a-z, số 0-9, -, _ (3–64 ký tự).");
-            return;
-          }
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) {
-            showBoxMsg("pp-msg", "err", "Gmail chủ sở hữu không hợp lệ.");
-            return;
-          }
-          if (!title) {
-            showBoxMsg("pp-msg", "err", "Vui lòng nhập tiêu đề bài ôn.");
-            return;
-          }
-          var payloadObj = {};
-          var rawJson = $("pp-json").value.trim();
-          if (rawJson) {
-            try { payloadObj = JSON.parse(rawJson); } catch (e) { showBoxMsg("pp-msg", "err", "JSON không hợp lệ: " + e.message); return; }
-          }
-          if (!ownerUid) {
-            var matchedLearner = (state.learners || []).find(function (l) { return String(l.email || "").toLowerCase() === ownerEmail; });
-            if (matchedLearner && matchedLearner.uid) ownerUid = matchedLearner.uid;
-          }
-          var docData = {
-            id: id,
-            title: title,
-            subject: subject,
-            ownerEmail: ownerEmail,
-            ownerUid: ownerUid || "",
-            active: active,
-            note: String(payloadObj.note || ""),
-            studyNotes: Array.isArray(payloadObj.studyNotes) ? payloadObj.studyNotes : [],
-            mcqs: Array.isArray(payloadObj.mcqs) ? payloadObj.mcqs : [],
-            essays: Array.isArray(payloadObj.essays) ? payloadObj.essays : [],
-            updatedAt: Date.now()
-          };
-          if (state.demo) {
-            state.personalPacks = state.personalPacks.filter(function (x) { return x.id !== id; }).concat([docData]);
-            if (linkedReqId) {
-              state.personalRequests = state.personalRequests.map(function (r) {
-                return r.id === linkedReqId ? Object.assign({}, r, { status: "done", packId: id }) : r;
-              });
-            }
-            $("pp-linked-req-id").value = "";
-            renderPersonalPacks();
-            showBoxMsg("pp-msg", "ok", "✓ (Demo) Đã lưu & khóa độc quyền " + id + " cho " + ownerEmail);
-            return;
-          }
-          try {
-            var api = window.KETAuth;
-            await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_packs", id), docData);
-            if (linkedReqId) {
-              await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_requests", linkedReqId), { status: "done", packId: id, updatedAt: Date.now() }, { merge: true });
-              state.personalRequests = state.personalRequests.map(function (r) {
-                return r.id === linkedReqId ? Object.assign({}, r, { status: "done", packId: id }) : r;
-              });
-            }
-            var notifyStudentOn = Boolean($("pp-notify-student") && $("pp-notify-student").checked && active);
-            var nfSave = state.notifyCfg || {};
-            var ppMailMsg = "";
-            if ((linkedReqId || notifyStudentOn) && window.KETOrderNotify && nfSave.enabled && window.KETOrderNotify.isValidWebhookUrl(nfSave.webhookUrl)) {
-              var ppSumTxt = docData.studyNotes.length + " ghi chú · " + docData.mcqs.length + " trắc nghiệm · " + docData.essays.length + " tự luận";
-              var ppMailRes = await window.KETOrderNotify.markPersonalDone(nfSave.webhookUrl, nfSave.adminKey, {
-                reqId: linkedReqId,
-                packId: id,
-                studentEmail: ownerEmail,
-                subject: title || subject,
-                summaryText: ppSumTxt,
-                notifyStudent: notifyStudentOn
-              }).catch(function () { return { ok: false, error: "network" }; });
-              if (linkedReqId) {
-                state.personalInbox = (state.personalInbox || []).map(function (it) {
-                  return it.reqId === linkedReqId ? Object.assign({}, it, { status: "done", publishedPackId: id }) : it;
-                });
-                renderPersonalInbox();
-              }
-              if (notifyStudentOn) {
-                ppMailMsg = (ppMailRes && ppMailRes.ok && ppMailRes.notifiedStudent)
-                  ? (" · 📧 Đã gửi Gmail tới " + ownerEmail)
-                  : (" · ⚠ Lưu OK nhưng chưa gửi được Gmail: " + ((ppMailRes && ppMailRes.error) || "kiểm tra Apps Script v5.3"));
-              }
-            }
-            $("pp-linked-req-id").value = "";
-            state.personalPacks = state.personalPacks.filter(function (x) { return x.id !== id; }).concat([docData]);
-            renderPersonalPacks();
-            showBoxMsg("pp-msg", "ok", "✓ Đã lưu & cấp quyền độc quyền bài " + id + " cho duy nhất Gmail " + ownerEmail + ppMailMsg);
-          } catch (err) {
-            handleFirestoreErr("pp-msg", "Lỗi lưu bài cá nhân", err);
-          }
-        });
-      }
-
       var BC_HIST_KEY = "lmsndt_bc_history_v1";
-      var VIP_ENT_KEYS = ["vipAll", "active", "quizKtdl", "quizDldl", "speakingTa12", "speakingTa34", "quizCsvh", "toeic300", "ieltsListening", "quizQth", "quizKtcb", "quizCtdl", "quizTriet", "quizTlgt", "quizTlhdc", "studyPlanner", "personalHub"];
+      var VIP_ENT_KEYS = ["vipAll", "active", "quizKtdl", "quizDldl", "speakingTa12", "speakingTa34", "quizCsvh", "toeic300", "ieltsListening", "quizQth", "quizKtcb", "quizCtdl", "quizTriet", "quizTlgt", "quizTlhdc"];
 
       function loadBcHistory() {
         try {

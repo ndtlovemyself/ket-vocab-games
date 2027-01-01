@@ -32,10 +32,10 @@
     shieldToken: "6ebc8029",
     autoUpgradeDaily: true,
     policy: policy,
-    protectedPages: Object.freeze(["ielts-listening","listening-tests","personal-hub","quiz-co-so-van-hoa","quiz-ctdl-gt","quiz-dia-ly-du-lich","quiz-kiem-toan","quiz-kinh-te-du-lich","quiz-quan-tri-hoc","quiz-tam-ly-giao-tiep","quiz-tam-ly-hoc-dai-cuong","quiz-triet-hoc","speaking-ta-12","speaking-ta-34","study-planner","toeic-300"]),
+    protectedPages: Object.freeze(["ielts-listening","listening-tests","quiz-co-so-van-hoa","quiz-ctdl-gt","quiz-dia-ly-du-lich","quiz-kiem-toan","quiz-kinh-te-du-lich","quiz-quan-tri-hoc","quiz-tam-ly-giao-tiep","quiz-tam-ly-hoc-dai-cuong","quiz-triet-hoc","speaking-ta-12","speaking-ta-34","toeic-300"]),
     auditSummary: Object.freeze({
-      htmlChecked: 23,
-      protectedCount: 16,
+      htmlChecked: 21,
+      protectedCount: 14,
       cspStrict: true,
       inlineScripts: 0
     })

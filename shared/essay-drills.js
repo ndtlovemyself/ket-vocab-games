@@ -3,7 +3,6 @@
  * Works seamlessly across:
  *   - quiz-co-so-van-hoa (Schema B: intro/bodyItems/conclusion/rubric + proverbs)
  *   - shared/academic-course-app.js (Schema A: content string + memoryTip)
- *   - personal-hub/ (Schema A + custom personal packs)
  */
 (function () {
   "use strict";

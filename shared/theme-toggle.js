@@ -106,7 +106,6 @@
     { id: "tourism", label: "Du lịch & VH" },
     { id: "eng", label: "Tiếng Anh" },
     { id: "lookup", label: "Tra cứu nhanh" },
-    { id: "tools", label: "Công cụ" },
     { id: "games", label: "Game" }
   ];
   var QUICK_NAV_ITEMS = [
@@ -125,8 +124,6 @@
     { id: "listening-tests", cat: "eng", icon: "🎧", title: "Listening A1–C2", meta: "40+ đề chuẩn CEFR · 12 đề Free", href: "listening-tests/", priceKey: "listening_vip", keywords: "listening nghe ket pet fce cefr a1 a2 b1 b2 c1 c2" },
     { id: "speaking-ta12", cat: "eng", icon: "🗣", title: "Speaking TA 1–2", meta: "48 chủ đề · 30 giao tiếp", href: "speaking-ta-12/", priceKey: "speaking_ta12", keywords: "speaking noi ta1 ta2 a2 flashcard" },
     { id: "speaking-ta34", cat: "eng", icon: "🎙", title: "Speaking TA 3–4", meta: "50 đề Test 1–50", href: "speaking-ta-34/", priceKey: "speaking_ta34", keywords: "speaking noi ta3 ta4 cue card" },
-    { id: "study-planner", cat: "tools", icon: "🗓", title: "Lập lộ trình từ đề cương", meta: "PDF/DOCX · Theo ngày & mục tiêu", href: "study-planner/", priceKey: "study_planner", keywords: "lo trinh de cuong ke hoach on thi planner" },
-    { id: "personal-hub", cat: "tools", icon: "🔒", title: "Bài ôn cá nhân hóa", meta: "Độc quyền theo Gmail · Đặt bài riêng", href: "personal-hub/", priceKey: "personal_hub", keywords: "bai ca nhan rieng dat bai personal hub" },
     { id: "lk-prov2025", cat: "lookup", icon: "🗺", title: "Tra cứu 34 tỉnh/TP sáp nhập 2025", meta: "Bảng tỉnh cũ → mới & 11 tỉnh giữ nguyên", href: "quiz-dia-ly-du-lich/?lookup=provinces2025", keywords: "34 tinh sap nhap tinh cu tinh moi dia ly 2025" },
     { id: "lk-csvh-4h", cat: "lookup", icon: "⚡", title: "Lộ trình 4 tiếng chinh phục CSVH", meta: "4 chặng × 60p · Bấm giờ & checklist", href: "quiz-co-so-van-hoa/?tab=roadmap4h", keywords: "lo trinh 4 tieng 4h cap toc csvh" },
     { id: "lk-csvh-mm", cat: "lookup", icon: "🧠", title: "9 Mind Map Cơ sở Văn hóa VN", meta: "1 bản tổng hợp & 8 chủ đề vẽ tay", href: "quiz-co-so-van-hoa/?tab=mindmaps", keywords: "mind map so do tu duy csvh" },

@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202612gh2" />
   <link rel="stylesheet" href="./shared/academic-guard.css?v=20261230m1" />
   <link rel="stylesheet" href="./shared/leaderboards.css?v=20261231u2" />
-  <script src="./shared/theme-toggle.js?v=20270101t1"></script>
+  <script src="./shared/theme-toggle.js?v=20270101p2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -735,67 +735,12 @@
       border-bottom-color: rgba(76, 200, 187, 0.35);
     }
 
-    .lms-tools-strip {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.7rem;
-      margin-bottom: 0.9rem;
-    }
-    .lms-tool-card {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.78rem 0.95rem;
-      border-radius: 16px;
-      background: var(--surface);
-      border: 1px solid var(--line-strong, var(--line));
-      text-decoration: none;
-      color: var(--ink);
-      box-shadow: var(--shadow-sm);
-      transition: transform 0.14s ease, border-color 0.14s ease;
-    }
-    .lms-tool-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--mint, #0A7D74);
-    }
-    .lms-tool-ico {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      background: var(--mint-soft);
-      flex-shrink: 0;
-    }
-    .lms-tool-card.planner .lms-tool-ico { background: var(--sample-field, #FEF3C7); }
-    .lms-tool-card h2 {
-      font-family: var(--ff-display);
-      font-size: 1rem;
-      margin-bottom: 0.15rem;
-      color: var(--ink);
-    }
-    .lms-tool-card p {
-      font-size: 0.79rem;
-      line-height: 1.38;
-      color: var(--ink-soft);
-      margin-bottom: 0.25rem;
-    }
-    .lms-tool-cta {
-      font-size: 0.77rem;
-      font-weight: 800;
-      color: #004646;
-    }
-    :root[data-theme="dark"] .lms-tool-cta { color: #4CC8BB; }
-
     @media (max-width: 1079px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 920px) {
       .lms-hero { grid-template-columns: 1fr; padding-top: 0.9rem; }
       .lms-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .lms-tools-strip { grid-template-columns: 1fr; }
       .lms-flow-shell { padding: 1rem; border-radius: 20px; }
     }
     @media (max-width: 719px) {
@@ -854,7 +799,6 @@
         <div class="lms-hero-cta">
           <a class="lms-cta-primary" href="#main-courses">Chọn học phần ↓</a>
           <button type="button" class="lms-cta-ghost" data-lms-qnav-open="1">🔍 Tra cứu nhanh (Ctrl+K)</button>
-          <a class="lms-cta-ghost" href="./study-planner/">🗓 Tạo lộ trình</a>
         </div>
       </div>
       <div class="lms-stats" aria-label="Thống kê nhanh LMS Của NDT">
@@ -928,27 +872,6 @@
           <div id="board-captures-foot" class="lms-board-foot"></div>
         </article>
       </div>
-    </section>
-
-    <section class="lms-tools-strip" aria-label="Công cụ học cá nhân hóa mới">
-      <a class="lms-tool-card" href="./personal-hub/">
-        <span class="lms-tool-ico" aria-hidden="true">🔒</span>
-        <div>
-          <span class="card-tag" style="--card-tint:var(--mint-soft);--card-ink:#004646;">Free lần đầu (≤2 tệp) · <span data-price-key="personal_hub" data-price-fmt="short">50k</span></span>
-          <h2>Bài Ôn Cá Nhân Hóa</h2>
-          <p>Độc quyền theo Gmail/UID · Đính kèm tệp gửi thẳng Admin soạn bài riêng.</p>
-          <span class="lms-tool-cta">Mở Bài cá nhân / Đặt bài →</span>
-        </div>
-      </a>
-      <a class="lms-tool-card planner" href="./study-planner/">
-        <span class="lms-tool-ico" aria-hidden="true">🗓</span>
-        <div>
-          <span class="card-tag" style="--card-tint:#FEF3C7;--card-ink:#92400E;">Free lần đầu (≤2 tệp) · <span data-price-key="study_planner" data-price-fmt="short">50k</span></span>
-          <h2>Tạo Lộ Trình Theo Ngày &amp; Mục Tiêu</h2>
-          <p>Nạp đề cương (.pdf/.docx/.txt), chọn số ngày &amp; mục tiêu điểm để lập lịch ôn.</p>
-          <span class="lms-tool-cta">Lập lộ trình ngay →</span>
-        </div>
-      </a>
     </section>
 
     <section class="lms-flow-shell" aria-label="Chọn nội dung học">
@@ -1365,13 +1288,13 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20261231i1"></script>
-  <script src="./shared/referral.js?v=20261231i1"></script>
+  <script src="./shared/auth-sync.js?v=20270101p2"></script>
+  <script src="./shared/referral.js?v=20270101p2"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
-  <script src="./shared/course-prices.js?v=20261231i1"></script>
+  <script src="./shared/course-prices.js?v=20270101p2"></script>
   <script src="./shared/hub-page.js?v=20261231u2"></script>
   <script src="./shared/leaderboards.js?v=20261231q1"></script>
-  <script src="./shared/security-manifest.js?v=20270101r1"></script>
+  <script src="./shared/security-manifest.js?v=20270101p2"></script>
   <script src="./shared/academic-guard.js?v=20261230z1"></script>
   <script src="./shared/pomodoro-companion.js?v=202612c3"></script>
 </body>

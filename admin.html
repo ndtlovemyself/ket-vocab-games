@@ -29,7 +29,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./shared/lms-theme.css?v=20261231u2" />
   <link rel="stylesheet" href="./shared/auth-sync.css?v=202612gh2" />
-  <script src="./shared/theme-toggle.js?v=20261231u2"></script>
+  <script src="./shared/theme-toggle.js?v=20270101p2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
@@ -441,7 +441,7 @@
       <div class="top-actions">
         <a class="btn" href="./index.html">← Trang chủ</a>
         <details class="top-nav-menu">
-          <summary class="btn">📚 15 học phần ▾</summary>
+          <summary class="btn">📚 14 học phần ▾</summary>
           <div class="top-nav-pop" role="menu">
             <a class="btn xs" href="./quiz-co-so-van-hoa/">🏛️ Cơ sở VH VN</a>
             <a class="btn xs" href="./toeic-300/">🎯 TOEIC 0–300+</a>
@@ -457,8 +457,6 @@
             <a class="btn xs" href="./quiz-triet-hoc/">📕 Triết học MLN</a>
             <a class="btn xs" href="./quiz-tam-ly-giao-tiep/">🎭 Tâm lý &amp; GT DL</a>
             <a class="btn xs" href="./quiz-tam-ly-hoc-dai-cuong/">🧠 Tâm lý học ĐC</a>
-            <a class="btn xs" href="./personal-hub/">🔒 Bài cá nhân</a>
-            <a class="btn xs" href="./study-planner/">🗓 Lộ trình đề cương</a>
           </div>
         </details>
         <a class="btn" href="./ctv.html">🤝 CTV</a>
@@ -549,9 +547,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_ktdl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
@@ -565,9 +561,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_dldl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -581,9 +575,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_tourism_combo'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
@@ -596,9 +588,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'speaking_ta12'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -612,9 +602,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'speaking_ta34'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -628,9 +616,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'speaking_ta_combo'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -643,9 +629,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_csvh'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -659,9 +643,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'toeic_300'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -675,9 +657,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'ielts_listening'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -691,9 +671,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_qth'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -707,9 +685,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_ktcb'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -723,9 +699,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_ctdl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -739,9 +713,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_triet'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -755,9 +727,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_tlgt'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -771,9 +741,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
         || (prod == 'quiz_tlhdc'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -787,41 +755,7 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
-          &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
-        || (prod == 'study_planner'
-          &amp;&amp; (!('active' in data) || data.active == false)
-          &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
-          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
-          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
-          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
-          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
-          &amp;&amp; (!('ieltsListening' in data) || data.ieltsListening == false)
-          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
-          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
-          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
-          &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
-          &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('personalHub' in data) || data.personalHub == false))
-        || (prod == 'personal_hub'
-          &amp;&amp; (!('active' in data) || data.active == false)
-          &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
-          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
-          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
-          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
-          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
-          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
-          &amp;&amp; (!('ieltsListening' in data) || data.ieltsListening == false)
-          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
-          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
-          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
-          &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
-          &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
-          &amp;&amp; (!('studyPlanner' in data) || data.studyPlanner == false));
+          &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false));
     }
 
     match /ctv_staff/{email} {
@@ -886,7 +820,7 @@ service cloud.firestore {
             'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'ieltsListening',
             'quizQth', 'quizKtcb', 'quizCtdl', 'quizTriet', 'quizTlgt', 'quizTlhdc',
-            'studyPlanner', 'personalHub', 'requestId',
+            'requestId',
             'grantedBy', 'grantedAt', 'updatedAt'
           ])
           &amp;&amp; request.resource.data.grantedBy == request.auth.token.email.lower()
@@ -905,7 +839,7 @@ service cloud.firestore {
             'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'ieltsListening',
             'quizQth', 'quizKtcb', 'quizCtdl', 'quizTriet', 'quizTlgt', 'quizTlhdc',
-            'studyPlanner', 'personalHub', 'requestId',
+            'requestId',
             'grantedBy', 'grantedAt', 'updatedAt'
           ])
           &amp;&amp; request.resource.data.grantedBy == request.auth.token.email.lower()
@@ -913,7 +847,7 @@ service cloud.firestore {
           &amp;&amp; reqDoc(request.resource.data.requestId).uid == uid
           &amp;&amp; reqDoc(request.resource.data.requestId).status == 'pending'
           &amp;&amp; ctvCanHandleOrder(reqDoc(request.resource.data.requestId))
-          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh','toeic300','ieltsListening','quizQth','quizKtcb','quizCtdl','quizTriet','quizTlgt','quizTlhdc','studyPlanner','personalHub']) ? request.resource.data : {})
+          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh','toeic300','ieltsListening','quizQth','quizKtcb','quizCtdl','quizTriet','quizTlgt','quizTlhdc']) ? request.resource.data : {})
           &amp;&amp; noRevoke('active')
           &amp;&amp; noRevoke('quizKtdl')
           &amp;&amp; noRevoke('quizDldl')
@@ -927,9 +861,7 @@ service cloud.firestore {
           &amp;&amp; noRevoke('quizCtdl')
           &amp;&amp; noRevoke('quizTriet')
           &amp;&amp; noRevoke('quizTlgt')
-          &amp;&amp; noRevoke('quizTlhdc')
-          &amp;&amp; noRevoke('studyPlanner')
-          &amp;&amp; noRevoke('personalHub'));
+          &amp;&amp; noRevoke('quizTlhdc'));
       allow delete: if isAdmin();
     }
 
@@ -955,8 +887,7 @@ service cloud.firestore {
         &amp;&amp; (!('product' in request.resource.data) || request.resource.data.product in [
           'listening_vip', 'quiz_ktdl', 'quiz_dldl', 'quiz_tourism_combo',
           'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo', 'quiz_csvh', 'toeic_300', 'ielts_listening',
-          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl', 'quiz_triet', 'quiz_tlgt', 'quiz_tlhdc',
-          'study_planner', 'personal_hub'
+          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl', 'quiz_triet', 'quiz_tlgt', 'quiz_tlhdc'
         ])
         &amp;&amp; (!('referralCode' in request.resource.data) || request.resource.data.referralCode == '' || request.resource.data.referralCode.matches('^[A-Za-z0-9_-]{3,32}$'))
         &amp;&amp; (!('note' in request.resource.data) || request.resource.data.note.size() &lt;= 200)
@@ -1100,42 +1031,6 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    match /personal_packs/{packId} {
-      allow read: if isAdmin()
-        || (request.auth != null
-          &amp;&amp; request.auth.token.email_verified == true
-          &amp;&amp; resource.data.active == true
-          &amp;&amp; (
-            resource.data.ownerEmail == request.auth.token.email.lower()
-            || resource.data.ownerUid == request.auth.uid
-          ));
-      allow write: if isAdmin();
-    }
-
-    match /personal_requests/{reqId} {
-      allow read: if isAdmin()
-        || (request.auth != null &amp;&amp; resource.data.uid == request.auth.uid);
-      allow create: if request.auth != null
-        &amp;&amp; request.auth.token.email_verified == true
-        &amp;&amp; request.resource.data.uid == request.auth.uid
-        &amp;&amp; request.resource.data.email == request.auth.token.email
-        &amp;&amp; request.resource.data.status == 'pending'
-        &amp;&amp; request.resource.data.keys().hasAll(['uid', 'email', 'subject', 'status'])
-        &amp;&amp; request.resource.data.keys().hasOnly([
-          'uid', 'email', 'displayName', 'subject', 'examDate',
-          'targetScore', 'format', 'syllabusText', 'note',
-          'attachedFileCount', 'attachedFileNames',
-          'status', 'createdAt'
-        ])
-        &amp;&amp; request.resource.data.subject is string
-        &amp;&amp; request.resource.data.subject.size() &gt;= 2
-        &amp;&amp; request.resource.data.subject.size() &lt;= 160
-        &amp;&amp; (!('syllabusText' in request.resource.data) || (request.resource.data.syllabusText is string &amp;&amp; request.resource.data.syllabusText.size() &lt;= 25000))
-        &amp;&amp; (!('note' in request.resource.data) || (request.resource.data.note is string &amp;&amp; request.resource.data.note.size() &lt;= 500))
-        &amp;&amp; (!('attachedFileCount' in request.resource.data) || (request.resource.data.attachedFileCount is int &amp;&amp; request.resource.data.attachedFileCount &gt;= 0 &amp;&amp; request.resource.data.attachedFileCount &lt;= 10))
-        &amp;&amp; (!('attachedFileNames' in request.resource.data) || (request.resource.data.attachedFileNames is string &amp;&amp; request.resource.data.attachedFileNames.size() &lt;= 1000));
-      allow update, delete: if isAdmin();
-    }
   }
 }</pre>
     </section>
@@ -1172,7 +1067,7 @@ service cloud.firestore {
         <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="vip" aria-selected="false">👥 Học viên &amp; VIP <span class="tab-badge alert hidden" id="tab-badge-vip">0</span></button>
         <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="pricing" aria-selected="false">🏷 Giá &amp; Mã <span class="tab-badge hidden" id="tab-badge-pricing">0</span></button>
         <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="ctv" aria-selected="false">🤝 CTV &amp; Lương <span class="tab-badge hidden" id="tab-badge-ctv">0</span></button>
-        <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="content" aria-selected="false">🔒 Bài &amp; Đề <span class="tab-badge alert hidden" id="tab-badge-content">0</span></button>
+        <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="content" aria-selected="false">📣 Tin &amp; Đề <span class="tab-badge alert hidden" id="tab-badge-content">0</span></button>
         <button type="button" class="admin-tab-btn" role="tab" data-admin-nav-tab="system" aria-selected="false">⚙ Hệ thống</button>
         <button type="button" class="admin-tab-btn admin-tab-all" role="tab" data-admin-nav-tab="all" aria-selected="false">⊞ Tất cả</button>
       </nav>
@@ -1254,8 +1149,6 @@ service cloud.firestore {
               <option value="quiz_triet">📕 Triết học MLN (20k)</option>
               <option value="quiz_tlgt">🎭 Tâm lý &amp; GT DL (25k)</option>
               <option value="quiz_tlhdc">🧠 Tâm lý học ĐC (25k)</option>
-              <option value="study_planner">🗓 Tự tạo lộ trình (50k)</option>
-              <option value="personal_hub">🔒 Bài cá nhân hóa (50k)</option>
               <option value="vip_all_lifetime">👑 VIP Toàn Web Vĩnh Viễn (Tự mở cả môn mới)</option>
             </select>
             <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
@@ -1374,7 +1267,7 @@ service cloud.firestore {
         <div class="sec-head">
           <div>
             <h2>🏷️ Quản lý Giá Tiền Các Môn &amp; Gói Combo</h2>
-            <small id="prices-summary-lbl">17 gói · đồng bộ toàn hệ thống</small>
+            <small id="prices-summary-lbl">16 gói · đồng bộ toàn hệ thống</small>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
             <input type="search" id="prices-search" class="input" placeholder="Tìm môn / gói..." aria-label="Tìm môn hoặc gói" style="min-width:165px;max-width:220px;padding:0.36rem 0.68rem;font-size:0.78rem;" />
@@ -1474,7 +1367,7 @@ service cloud.firestore {
         </div>
         <div class="ref-scopes" style="margin-bottom:0.75rem;">
           <strong style="font-size:0.76rem;color:#94A3B8;">Phạm vi áp dụng:</strong>
-          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (16 mục)</label>
+          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (14 mục)</label>
           <label><input type="checkbox" data-ref-scope="listening" /> Listening A1–C2</label>
           <label><input type="checkbox" data-ref-scope="ktdl" /> Kinh tế DL</label>
           <label><input type="checkbox" data-ref-scope="dldl" /> Địa lý DL VN</label>
@@ -1489,8 +1382,6 @@ service cloud.firestore {
           <label><input type="checkbox" data-ref-scope="triet" /> Triết học MLN (20k)</label>
           <label><input type="checkbox" data-ref-scope="tlgt" /> Tâm lý &amp; GT DL (25k)</label>
           <label><input type="checkbox" data-ref-scope="tlhdc" /> Tâm lý học ĐC (25k)</label>
-          <label><input type="checkbox" data-ref-scope="study_planner" /> Tự tạo lộ trình (50k)</label>
-          <label><input type="checkbox" data-ref-scope="personal_hub" /> Bài cá nhân hóa (50k)</label>
           <button type="button" class="btn primary" id="btn-add-ref-code" style="margin-left:auto;">➕ Thêm / Lưu mã giới thiệu</button>
         </div>
         <div class="tbl-scroll">
@@ -1642,7 +1533,7 @@ service cloud.firestore {
         <div style="font-size:0.77rem;color:#94A3B8;font-weight:700;">Người nhận tự động khi học viên gửi đơn <u>không nhập mã giới thiệu riêng của CTV</u> (kèm ảnh bill CK):</div>
         <div class="nf-chips" id="nf-recipient-chips"></div>
         <div class="banner info" style="margin:0.55rem 0 0.75rem;font-size:0.78rem;">
-          <span>🏷 <strong>Định tuyến riêng theo mã giới thiệu CTV:</strong> Khi khách nhập mã giới thiệu cá nhân của một CTV, hệ thống <strong>chỉ gửi thông báo đơn về riêng Gmail của CTV sở hữu mã đó</strong> (không gửi lan tới Admin hay CTV khác).<br>🔒 <strong>Hybrid v5.2 — Cổng duyệt CK trước khi tạo đề:</strong> Khi học viên gửi yêu cầu ở <code>personal-hub</code>, Apps Script chỉ gửi Gmail kèm tệp gốc về Admin và lưu vào <strong>Google Drive <code>LMS_Personal_Inbox</code></strong> ở trạng thái <em>Chờ duyệt CK</em> (chưa chạy AI hay Antigravity). Chỉ sau khi Admin bấm <strong>✓ Đã duyệt</strong>, hệ thống mới tự tạo đề ôn và gửi link riêng cho đúng Gmail học viên đó.</span>
+          <span>🏷 <strong>Định tuyến riêng theo mã giới thiệu CTV:</strong> Khi khách nhập mã giới thiệu cá nhân của một CTV, hệ thống <strong>chỉ gửi thông báo đơn về riêng Gmail của CTV sở hữu mã đó</strong> (không gửi lan tới Admin hay CTV khác).</span>
         </div>
         <div class="nf-grid">
           <div class="field">
@@ -1664,29 +1555,12 @@ service cloud.firestore {
               <button type="button" class="btn xs" id="btn-nf-toggle-key" aria-label="Hiện hoặc ẩn mã khóa">👁 Hiện</button>
             </div>
           </div>
-          <div class="field">
-            <label for="nf-gemini-key">Gemini API Key (tùy chọn · chỉ lưu Admin &amp; Apps Script)</label>
-            <div class="nf-key-row">
-              <input type="password" id="nf-gemini-key" class="input" autocomplete="off" spellcheck="false" placeholder="Tùy chọn: AIza... / AQ... để bật tạo nháp 24/7 cho lượt Free/đề ngắn" />
-              <button type="button" class="btn xs" id="btn-nf-toggle-gemini" aria-label="Hiện hoặc ẩn Gemini API Key">👁 Hiện</button>
-            </div>
-          </div>
-          <div class="field">
-            <label for="nf-gemini-model">Model Gemini (nháp nhanh 24/7)</label>
-            <select id="nf-gemini-model" class="input" aria-label="Chọn model Gemini tạo nháp nhanh">
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Khuyên dùng · Nhanh &amp; miễn phí)</option>
-              <option value="gemini-3.5-flash">gemini-3.5-flash (Cân bằng · Chậm hơn)</option>
-              <option value="gemini-3.8-flash">gemini-3.8-flash (Cao cấp · Đề phức tạp)</option>
-            </select>
-          </div>
         </div>
         <div class="nf-checks">
-          <label><input type="checkbox" id="nf-enabled" /> Bật gửi Gmail tự động khi có đơn mới &amp; yêu cầu Bài cá nhân</label>
+          <label><input type="checkbox" id="nf-enabled" /> Bật gửi Gmail tự động khi có đơn mới</label>
           <label><input type="checkbox" id="nf-notify-student-approve" checked /> Tự gửi Gmail báo học viên ngay khi duyệt mua khóa / tặng VIP</label>
           <label><input type="checkbox" id="nf-include-ctv" checked /> Gửi kèm tất cả CTV đang hoạt động</label>
           <label><input type="checkbox" id="nf-test-ctv" /> Khi bấm Test cũng gửi thử tới CTV</label>
-          <label><input type="checkbox" id="nf-drive-inbox" checked /> Tự lưu tệp gốc vào Google Drive (LMS_Personal_Inbox) để Antigravity kéo về soạn sâu</label>
-          <label><input type="checkbox" id="nf-auto-draft" checked /> Bật Hybrid 24/7: tự tạo nháp bằng Gemini API cho lượt Free / đề cương ngắn (≤ 2 tệp)</label>
         </div>
         <div class="nf-actions">
           <button type="button" class="btn primary" id="btn-nf-save">💾 Lưu cấu hình &amp; Đồng bộ CTV</button>
@@ -1738,8 +1612,6 @@ service cloud.firestore {
             <option value="quiz_triet">📕 Triết học MLN (20k)</option>
             <option value="quiz_tlgt">🎭 Tâm lý &amp; GT DL (25k)</option>
             <option value="quiz_tlhdc">🧠 Tâm lý học ĐC (25k)</option>
-            <option value="study_planner">🗓 Tự tạo lộ trình (50k)</option>
-            <option value="personal_hub">🔒 Bài cá nhân hóa (50k)</option>
             <option value="listening_vip">🎧 Listening VIP (20k)</option>
             <option value="quiz_tourism_combo">🔥 Combo 2 môn Du lịch (15k)</option>
             <option value="speaking_ta_combo">🔥 Combo Speaking TA 1–4 (15k)</option>
@@ -1803,116 +1675,6 @@ service cloud.firestore {
         </div>
       </section>
 
-      <!-- PERSONAL STUDY PACKS MANAGER -->
-      <section class="panel" id="personal-packs-section" data-admin-tab="content" aria-label="Quản lý Bài Ôn Cá Nhân Hóa độc quyền">
-        <div class="sec-head">
-          <h2>🔒 Bài Ôn Cá Nhân Hóa (Độc quyền theo Gmail/UID)</h2>
-          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
-            <small id="pp-count-lbl">0 bài · 0 yêu cầu</small>
-            <a class="btn xs" href="./personal-hub/" target="_blank" rel="noopener noreferrer">↗ Mở personal-hub</a>
-          </div>
-        </div>
-        <div id="pp-msg" class="banner hidden"></div>
-        <div class="mv-note-box" style="margin:0 0 0.85rem;">
-          🔐 <strong>Quy trình duyệt CK trước khi tự tạo đề (v5.2):</strong> Yêu cầu mới chỉ gửi tệp gốc về Gmail Admin và lưu ở trạng thái <strong>Chờ duyệt CK</strong> (chưa gọi AI hay Antigravity). Khi đã nhận chuyển khoản, bấm nút xanh <strong>✓ Đã duyệt</strong>: đơn ngắn tự chạy Gemini và gửi link học ngay; đơn nặng/nhiều tệp tự vào hàng đợi <code>approved</code> để Antigravity (lịch 15 phút) soạn sâu rồi tự mở khóa độc quyền &amp; gửi riêng Gmail từng học viên. (Cập nhật <code>Code.gs</code> tại mục <a href="#email-notify-section" style="color:inherit;font-weight:800;text-decoration:underline;">Cấu hình &amp; Copy Code.gs</a>.)
-        </div>
-        <div class="rev-sub-title" style="margin-bottom:0.4rem;">📩 Yêu cầu làm Bài Ôn Cá Nhân từ học viên</div>
-        <div class="tbl-scroll" style="margin-bottom:1rem;">
-          <table>
-            <thead>
-              <tr>
-                <th>Học viên</th>
-                <th>Môn &amp; mục tiêu</th>
-                <th>Ngày thi</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="pp-req-tbody"></tbody>
-          </table>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.4rem;">
-          <div class="rev-sub-title" style="margin:0;">📥 Hộp thư Drive Inbox &amp; Bản nháp AI (Hybrid)</div>
-          <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
-            <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;cursor:pointer;"><input type="checkbox" id="pp-auto-deliver-approved" checked /> Tự xuất bản &amp; gửi HV khi đơn đã duyệt soạn xong</label>
-            <span class="badge free" id="pp-inbox-status">Chưa tải</span>
-            <button type="button" class="btn xs" id="btn-pp-refresh-inbox">↻ Tải Drive Inbox</button>
-          </div>
-        </div>
-        <div id="pp-inbox-msg" class="banner hidden"></div>
-        <div class="tbl-scroll" style="margin-bottom:1rem;">
-          <table>
-            <thead>
-              <tr>
-                <th>Học viên &amp; Tệp Drive</th>
-                <th>Môn &amp; Luồng</th>
-                <th>Bản nháp</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="pp-inbox-tbody"></tbody>
-          </table>
-        </div>
-        <div class="rev-sub-title" style="margin-bottom:0.4rem;">✨ Tạo / Sửa Bài Ôn Cá Nhân (chỉ duy nhất Gmail chủ sở hữu &amp; Admin được vào)</div>
-        <input type="hidden" id="pp-linked-req-id" value="" />
-        <div class="pp-form-grid">
-          <div class="field">
-            <label for="pp-id">Mã bài (slug: a-z, 0-9, -, _)</label>
-            <input type="text" id="pp-id" class="input" maxlength="64" placeholder="VD: minhanh-triet-2026" />
-          </div>
-          <div class="field">
-            <label for="pp-owner-email">Gmail duy nhất được phép truy cập *</label>
-            <input type="email" id="pp-owner-email" class="input" placeholder="VD: minhanh@gmail.com" />
-          </div>
-          <div class="field">
-            <label for="pp-title">Tiêu đề bài ôn *</label>
-            <input type="text" id="pp-title" class="input" maxlength="140" placeholder="VD: Bộ ôn cấp tốc Triết học MLN cho Minh Anh" />
-          </div>
-          <div class="field">
-            <label for="pp-subject">Môn học</label>
-            <input type="text" id="pp-subject" class="input" maxlength="100" placeholder="VD: Triết học Mác – Lênin" />
-          </div>
-          <div class="field">
-            <label for="pp-owner-uid">UID học viên (tự tìm theo Gmail nếu có)</label>
-            <input type="text" id="pp-owner-uid" class="input" placeholder="Để trống nếu chưa đăng nhập lần nào" />
-          </div>
-          <div class="field" style="justify-content:flex-end;gap:0.35rem;">
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-top:0.4rem;">
-              <input type="checkbox" id="pp-active" checked /> Đang mở khóa cho chủ sở hữu
-            </label>
-            <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:0.78rem;">
-              <input type="checkbox" id="pp-notify-student" checked /> Gửi Gmail báo học viên ngay khi Lưu &amp; Mở khóa
-            </label>
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:0.65rem;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;">
-            <label for="pp-json">Nội dung JSON (<code>note</code>, <code>studyNotes[]</code>, <code>mcqs[]</code>, <code>essays[]</code> kèm <code>memoryTip</code>):</label>
-            <button type="button" class="btn xs" id="btn-pp-fill-sample">📋 Điền mẫu Bài cá nhân</button>
-          </div>
-          <textarea id="pp-json" class="input" placeholder='{ "note": "Ghi chú riêng", "studyNotes": [...], "mcqs": [...], "essays": [...] }'></textarea>
-        </div>
-        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;margin-bottom:1rem;">
-          <button type="button" class="btn primary" id="btn-pp-save">💾 Lưu &amp; Cấp quyền độc quyền</button>
-          <button type="button" class="btn" id="btn-pp-reset-form">↻ Xóa form</button>
-        </div>
-        <div class="rev-sub-title" style="margin-bottom:0.4rem;">📚 Danh sách Bài Ôn Cá Nhân đã cấp</div>
-        <div class="tbl-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Bài ôn &amp; Môn</th>
-                <th>Gmail được phép vào</th>
-                <th>Nội dung</th>
-                <th>Trạng thái</th>
-                <th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="pp-list-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-
       <!-- STUDENT BROADCAST: NEW COURSES & UPDATES (0đ · BCC BATCHED) -->
       <section class="panel" id="student-broadcast-section" data-admin-tab="content" aria-label="Gửi thông báo Gmail môn mới tới học viên">
         <div class="sec-head">
@@ -1957,8 +1719,6 @@ service cloud.firestore {
               <option value="https://lmsndt.ap.vn/listening-tests/">🎧 Listening A1–C2</option>
               <option value="https://lmsndt.ap.vn/speaking-ta-12/">🗣 Speaking TA 1–2</option>
               <option value="https://lmsndt.ap.vn/speaking-ta-34/">🎙 Speaking TA 3–4</option>
-              <option value="https://lmsndt.ap.vn/study-planner/">🗓 Tự tạo lộ trình đề cương</option>
-              <option value="https://lmsndt.ap.vn/personal-hub/">🔒 Bài ôn cá nhân hóa</option>
             </select>
           </div>
           <div class="field nf-full">
@@ -1987,7 +1747,7 @@ service cloud.firestore {
           <button type="button" class="btn primary" id="btn-bc-send">📣 Gửi thông báo tới học viên</button>
           <button type="button" class="btn xs" id="btn-bc-quota">↻ Kiểm tra quota hôm nay</button>
         </div>
-        <small style="display:block;margin-top:0.45rem;color:#94A3B8;font-size:0.74rem;">🔒 Gửi ẩn danh theo nhóm BCC (35 người/lô) để bảo mật Gmail học viên. Tự chừa tối thiểu <strong>10 lượt/ngày</strong> cho mail duyệt đơn &amp; bài cá nhân (quota Gmail miễn phí ~100 lượt/ngày).</small>
+        <small style="display:block;margin-top:0.45rem;color:#94A3B8;font-size:0.74rem;">🔒 Gửi ẩn danh theo nhóm BCC (35 người/lô) để bảo mật Gmail học viên. Tự chừa tối thiểu <strong>10 lượt/ngày</strong> cho mail duyệt đơn (quota Gmail miễn phí ~100 lượt/ngày). Cấu hình tại <a href="#email-notify-section" style="color:inherit;font-weight:800;text-decoration:underline;">Cấu hình Apps Script</a>.</small>
         <div id="bc-history" style="margin-top:0.75rem;"></div>
       </section>
 
@@ -2076,12 +1836,12 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20261231i1"></script>
-  <script src="./shared/referral.js?v=20261231i1"></script>
-  <script src="./shared/course-prices.js?v=20261231i1"></script>
+  <script src="./shared/auth-sync.js?v=20270101p2"></script>
+  <script src="./shared/referral.js?v=20270101p2"></script>
+  <script src="./shared/course-prices.js?v=20270101p2"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
-  <script src="./shared/order-notify.js?v=20270101s1"></script>
-  <script src="./shared/admin-page.js?v=20270101s1"></script>
+  <script src="./shared/order-notify.js?v=20270101p2"></script>
+  <script src="./shared/admin-page.js?v=20270101p2"></script>
 </body>
 </html>
