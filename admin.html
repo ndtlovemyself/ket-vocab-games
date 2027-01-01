@@ -1642,7 +1642,7 @@ service cloud.firestore {
         <div style="font-size:0.77rem;color:#94A3B8;font-weight:700;">Người nhận tự động khi học viên gửi đơn <u>không nhập mã giới thiệu riêng của CTV</u> (kèm ảnh bill CK):</div>
         <div class="nf-chips" id="nf-recipient-chips"></div>
         <div class="banner info" style="margin:0.55rem 0 0.75rem;font-size:0.78rem;">
-          <span>🏷 <strong>Định tuyến riêng theo mã giới thiệu CTV:</strong> Khi khách nhập mã giới thiệu cá nhân của một CTV, hệ thống <strong>chỉ gửi thông báo đơn về riêng Gmail của CTV sở hữu mã đó</strong> (không gửi lan tới Admin hay CTV khác).<br>🔒 <strong>Hybrid v5 — Yêu cầu Bài cá nhân:</strong> Khi học viên gửi yêu cầu ở <code>personal-hub</code>, Apps Script vừa gửi Gmail đính kèm tệp gốc về Admin, vừa tự lưu vào thư mục <strong>Google Drive <code>LMS_Personal_Inbox</code></strong> để Antigravity kéo về soạn sâu; lượt Free / đề cương ngắn (≤ 2 tệp PDF/TXT/ảnh, ≤ 4 MB) có thể tự tạo bản nháp 24/7 bằng Gemini API (nếu bạn dán API key bên dưới). Hãy bấm <strong>Copy mã Apps Script (Code.gs)</strong> cập nhật lên <code>script.google.com</code> (Triển khai → Phiên bản mới) và cấp quyền Drive để kích hoạt.</span>
+          <span>🏷 <strong>Định tuyến riêng theo mã giới thiệu CTV:</strong> Khi khách nhập mã giới thiệu cá nhân của một CTV, hệ thống <strong>chỉ gửi thông báo đơn về riêng Gmail của CTV sở hữu mã đó</strong> (không gửi lan tới Admin hay CTV khác).<br>🔒 <strong>Hybrid v5.2 — Cổng duyệt CK trước khi tạo đề:</strong> Khi học viên gửi yêu cầu ở <code>personal-hub</code>, Apps Script chỉ gửi Gmail kèm tệp gốc về Admin và lưu vào <strong>Google Drive <code>LMS_Personal_Inbox</code></strong> ở trạng thái <em>Chờ duyệt CK</em> (chưa chạy AI hay Antigravity). Chỉ sau khi Admin bấm <strong>✓ Đã duyệt</strong>, hệ thống mới tự tạo đề ôn và gửi link riêng cho đúng Gmail học viên đó.</span>
         </div>
         <div class="nf-grid">
           <div class="field">
@@ -1813,7 +1813,7 @@ service cloud.firestore {
         </div>
         <div id="pp-msg" class="banner hidden"></div>
         <div class="mv-note-box" style="margin:0 0 0.85rem;">
-          📧 <strong>Báo Gmail tự động &amp; đính kèm trực tiếp:</strong> Mỗi khi học viên gửi yêu cầu bài cá nhân tại <code>personal-hub</code>, hệ thống gửi riêng email kèm <strong>tệp gốc học viên tải lên</strong> (tối đa 8 tệp PDF/DOCX/PPTX/XLSX/ảnh/TXT, tổng ≤ 12 MB) về Gmail Admin (<strong>không gửi CTV</strong>). Cập nhật <code>Code.gs</code> tại mục <a href="#email-notify-section" style="color:inherit;font-weight:800;text-decoration:underline;">Cấu hình &amp; Copy Code.gs</a> để kích hoạt.
+          🔐 <strong>Quy trình duyệt CK trước khi tự tạo đề (v5.2):</strong> Yêu cầu mới chỉ gửi tệp gốc về Gmail Admin và lưu ở trạng thái <strong>Chờ duyệt CK</strong> (chưa gọi AI hay Antigravity). Khi đã nhận chuyển khoản, bấm nút xanh <strong>✓ Đã duyệt</strong>: đơn ngắn tự chạy Gemini và gửi link học ngay; đơn nặng/nhiều tệp tự vào hàng đợi <code>approved</code> để Antigravity (lịch 15 phút) soạn sâu rồi tự mở khóa độc quyền &amp; gửi riêng Gmail từng học viên. (Cập nhật <code>Code.gs</code> tại mục <a href="#email-notify-section" style="color:inherit;font-weight:800;text-decoration:underline;">Cấu hình &amp; Copy Code.gs</a>.)
         </div>
         <div class="rev-sub-title" style="margin-bottom:0.4rem;">📩 Yêu cầu làm Bài Ôn Cá Nhân từ học viên</div>
         <div class="tbl-scroll" style="margin-bottom:1rem;">
@@ -1832,7 +1832,8 @@ service cloud.firestore {
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.4rem;">
           <div class="rev-sub-title" style="margin:0;">📥 Hộp thư Drive Inbox &amp; Bản nháp AI (Hybrid)</div>
-          <div style="display:flex;gap:0.4rem;align-items:center;flex-wrap:wrap;">
+          <div style="display:flex;gap:0.55rem;align-items:center;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:0.78rem;cursor:pointer;"><input type="checkbox" id="pp-auto-deliver-approved" checked /> Tự xuất bản &amp; gửi HV khi đơn đã duyệt soạn xong</label>
             <span class="badge free" id="pp-inbox-status">Chưa tải</span>
             <button type="button" class="btn xs" id="btn-pp-refresh-inbox">↻ Tải Drive Inbox</button>
           </div>
@@ -2001,7 +2002,7 @@ service cloud.firestore {
   <script src="./shared/course-prices.js?v=20261231i1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
-  <script src="./shared/order-notify.js?v=20270101h2"></script>
-  <script src="./shared/admin-page.js?v=20270101h2"></script>
+  <script src="./shared/order-notify.js?v=20270101h3"></script>
+  <script src="./shared/admin-page.js?v=20270101h3"></script>
 </body>
 </html>

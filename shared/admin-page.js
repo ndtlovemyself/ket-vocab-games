@@ -188,6 +188,7 @@
         personalPacks: [],
         personalRequests: [],
         personalInbox: [],
+        autoPublishingReqs: {},
         customTests: [],
         expandedUid: null,
         activeTab: null,
@@ -2747,17 +2748,39 @@
           reqBody.innerHTML = '<tr><td colspan="5" class="empty-row">Chưa có yêu cầu bài cá nhân nào.</td></tr>';
         } else {
           reqBody.innerHTML = reqs.map(function (r) {
-            var badgeCls = r.status === "done" ? "approved" : (r.status === "doing" ? "pending" : "vip");
-            var badgeTxt = r.status === "done" ? "✓ Đã xong" : (r.status === "doing" ? "✍ Đang soạn" : "⏳ Chờ duyệt");
+            var badgeCls = (r.status === "done" || r.status === "approved") ? "approved" : (r.status === "doing" ? "pending" : "vip");
+            var badgeTxt = r.status === "done" ? "✓ Đã gửi HV" : (r.status === "approved" ? "✓ Đã duyệt · Đang tạo đề" : (r.status === "doing" ? "✍ Đang soạn" : "⏳ Chờ duyệt CK"));
+            var approveBtn = (r.status !== "done" && r.status !== "approved")
+              ? ('<button type="button" class="btn xs green" data-pp-approve-req="' + esc(r.id) + '">✓ Đã duyệt</button> ')
+              : "";
             return '<tr>' +
               '<td><strong>' + esc(r.displayName || r.email) + '</strong><br><small style="color:#94A3B8;">' + esc(r.email) + '</small></td>' +
               '<td><strong>' + esc(r.subject || "—") + '</strong><br><small style="color:#94A3B8;">Mục tiêu ' + esc(r.targetScore || "7-8") + 'đ · ' + esc(r.format || "Hỗn hợp") + '</small>' +
                 (r.attachedFileNames ? ('<br><small style="color:#5EEAD4;">📎 ' + esc(r.attachedFileNames) + '</small>') : '') + '</td>' +
               '<td>' + esc(r.examDate || "—") + '</td>' +
               '<td><span class="badge ' + badgeCls + '">' + badgeTxt + '</span></td>' +
-              '<td><button type="button" class="btn xs primary" data-pp-from-req="' + esc(r.id) + '">✨ Tạo bài từ YC</button></td>' +
+              '<td style="white-space:nowrap;">' + approveBtn + '<button type="button" class="btn xs primary" data-pp-from-req="' + esc(r.id) + '">✨ Tạo tay</button></td>' +
             '</tr>';
           }).join("");
+          reqBody.querySelectorAll("[data-pp-approve-req]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var rid = btn.getAttribute("data-pp-approve-req");
+              var req = reqs.find(function (x) { return x.id === rid; });
+              if (!req) return;
+              approvePersonalStudyRequest(rid, {
+                reqId: req.id,
+                uid: req.uid || "",
+                email: req.email || "",
+                displayName: req.displayName || "",
+                subject: req.subject || "",
+                targetScore: req.targetScore || "7-8",
+                examDate: req.examDate || "",
+                format: req.format || "Hỗn hợp (TN + Tự luận)",
+                note: req.note || "",
+                syllabusText: req.syllabusText || ""
+              }, btn);
+            });
+          });
           reqBody.querySelectorAll("[data-pp-from-req]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               var rid = btn.getAttribute("data-pp-from-req");
@@ -2872,6 +2895,206 @@
         }
       }
 
+      function buildPersonalPackSlug(email, subject, reqId) {
+        var slugBase = String(subject || "mon").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "bai-rieng";
+        var userPart = String(email || "hv").split("@")[0].toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 14) || "hv";
+        var tail = String(reqId || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(-4);
+        return (userPart + "-" + slugBase + (tail ? ("-" + tail) : "")).slice(0, 60).replace(/-+$/, "");
+      }
+
+      async function publishAndDeliverPersonalPack(reqObj, packData, opts) {
+        opts = opts || {};
+        var req = reqObj || {};
+        var reqId = String(req.reqId || req.id || "").trim();
+        var ownerEmail = String(req.email || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) {
+          showBoxMsg("pp-msg", "err", "Không thể xuất bản tự động: Gmail học viên không hợp lệ.");
+          return { ok: false, error: "invalid_email" };
+        }
+        var p = (packData && typeof packData === "object") ? packData : {};
+        var notes = Array.isArray(p.studyNotes) ? p.studyNotes : [];
+        var mcqs = Array.isArray(p.mcqs) ? p.mcqs : [];
+        var essays = Array.isArray(p.essays) ? p.essays : [];
+        if (!notes.length && !mcqs.length && !essays.length) {
+          showBoxMsg("pp-msg", "warn", "Bản soạn rỗng nên chưa gửi cho " + ownerEmail + ".");
+          return { ok: false, error: "empty_pack" };
+        }
+        var packId = String(opts.packId || buildPersonalPackSlug(ownerEmail, req.subject, reqId));
+        var ownerUid = String(req.uid || "").trim();
+        if (!ownerUid) {
+          var matched = (state.learners || []).find(function (l) { return String(l.email || "").toLowerCase() === ownerEmail; });
+          if (matched && matched.uid) ownerUid = matched.uid;
+        }
+        var title = String(req.draftTitle || ("Bài ôn cá nhân: " + (req.subject || "Tổng hợp"))).trim().slice(0, 140);
+        var subject = String(req.draftSubject || req.subject || "Tổng hợp").trim().slice(0, 100);
+        var docData = {
+          id: packId,
+          title: title,
+          subject: subject,
+          ownerEmail: ownerEmail,
+          ownerUid: ownerUid,
+          active: true,
+          note: String(p.note || ("Biên soạn độc quyền cho " + ownerEmail)).slice(0, 500),
+          studyNotes: notes,
+          mcqs: mcqs,
+          essays: essays,
+          updatedAt: Date.now()
+        };
+        var notifyStudent = opts.notifyStudent !== false;
+        if (state.demo) {
+          state.personalPacks = (state.personalPacks || []).filter(function (x) { return x.id !== packId; }).concat([docData]);
+          if (reqId) {
+            state.personalRequests = (state.personalRequests || []).map(function (r) {
+              return r.id === reqId ? Object.assign({}, r, { status: "done", packId: packId }) : r;
+            });
+            state.personalInbox = (state.personalInbox || []).map(function (it) {
+              return it.reqId === reqId ? Object.assign({}, it, { status: "done", publishedPackId: packId }) : it;
+            });
+          }
+          renderPersonalPacks();
+          renderPersonalInbox();
+          showBoxMsg("pp-msg", "ok", "✓ (Demo) Đã duyệt CK, tự tạo bài " + packId + " và gửi link riêng tới " + ownerEmail + "!");
+          return { ok: true, packId: packId };
+        }
+        try {
+          var api = window.KETAuth;
+          await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_packs", packId), docData);
+          if (reqId) {
+            var hasReqDoc = (state.personalRequests || []).some(function (r) { return r.id === reqId; });
+            if (hasReqDoc) {
+              await api._fb.fsMod.setDoc(api._fb.fsMod.doc(api._fb.db, "personal_requests", reqId), { status: "done", packId: packId, updatedAt: Date.now() }, { merge: true }).catch(function () {});
+            }
+            state.personalRequests = (state.personalRequests || []).map(function (r) {
+              return r.id === reqId ? Object.assign({}, r, { status: "done", packId: packId }) : r;
+            });
+          }
+          var nfSave = state.notifyCfg || {};
+          if (window.KETOrderNotify && nfSave.enabled && window.KETOrderNotify.isValidWebhookUrl(nfSave.webhookUrl)) {
+            await window.KETOrderNotify.markPersonalDone(nfSave.webhookUrl, nfSave.adminKey, {
+              reqId: reqId,
+              packId: packId,
+              studentEmail: ownerEmail,
+              subject: title,
+              notifyStudent: notifyStudent
+            }).catch(function () {});
+          }
+          state.personalInbox = (state.personalInbox || []).map(function (it) {
+            return it.reqId === reqId ? Object.assign({}, it, { status: "done", publishedPackId: packId }) : it;
+          });
+          state.personalPacks = (state.personalPacks || []).filter(function (x) { return x.id !== packId; }).concat([docData]);
+          renderPersonalPacks();
+          renderPersonalInbox();
+          showBoxMsg("pp-msg", "ok", "✓ Đã xuất bản & gửi link riêng bài " + packId + " tới duy nhất Gmail " + ownerEmail + "!");
+          return { ok: true, packId: packId };
+        } catch (err) {
+          handleFirestoreErr("pp-msg", "Lỗi tự xuất bản bài cá nhân", err);
+          return { ok: false, error: err && err.message ? err.message : "firestore_error" };
+        }
+      }
+
+      async function autoDeliverApprovedReadyInbox() {
+        if (state.demo) return;
+        var autoCb = $("pp-auto-deliver-approved");
+        if (autoCb && !autoCb.checked) return;
+        var api = window.KETOrderNotify;
+        var nf = state.notifyCfg || {};
+        if (!api || !nf.enabled || !api.isValidWebhookUrl(nf.webhookUrl)) return;
+        var items = (state.personalInbox || []).filter(function (it) {
+          return it && it.autoDeliverApproved === true &&
+            (it.status === "antigravity_ready" || it.status === "draft_ready") &&
+            it.reqId && !state.autoPublishingReqs[it.reqId];
+        });
+        for (var i = 0; i < items.length; i++) {
+          var row = items[i];
+          state.autoPublishingReqs[row.reqId] = true;
+          try {
+            var res = await api.getPersonalInboxItem(nf.webhookUrl, nf.adminKey, row.reqId);
+            if (res && res.ok && res.draftPack) {
+              await publishAndDeliverPersonalPack(res.request || row, res.draftPack, { notifyStudent: true });
+            }
+          } catch (_e) {
+          } finally {
+            delete state.autoPublishingReqs[row.reqId];
+          }
+        }
+      }
+
+      async function approvePersonalStudyRequest(reqId, reqMeta, btnEl) {
+        if (!reqId || state.autoPublishingReqs[reqId]) return;
+        state.autoPublishingReqs[reqId] = true;
+        var origTxt = btnEl ? btnEl.textContent : "";
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳ Đang duyệt..."; }
+        try {
+          var meta = Object.assign({ reqId: reqId }, reqMeta || {});
+          if (state.demo) {
+            state.personalRequests = (state.personalRequests || []).map(function (r) {
+              return r.id === reqId ? Object.assign({}, r, { status: "approved", approvedAt: Date.now() }) : r;
+            });
+            var ibRow = (state.personalInbox || []).find(function (x) { return x.reqId === reqId; });
+            if (ibRow) {
+              ibRow.status = "approved";
+              ibRow.autoDeliverApproved = true;
+            }
+            renderPersonalPacks();
+            renderPersonalInbox();
+            var isQuickDemo = !ibRow || ibRow.tier === "quick_draft";
+            if (isQuickDemo) {
+              var demoPack = {
+                note: "Tự tạo sau khi Admin bấm ✓ Đã duyệt CK cho " + (meta.email || "học viên"),
+                studyNotes: [{ title: "Trọng tâm " + (meta.subject || "môn học"), body: "Tóm tắt cốt lõi sau khi xác nhận chuyển khoản." }],
+                mcqs: [{ id: "auto-q1", q: "Câu hỏi ôn tập " + (meta.subject || "") + "?", options: ["Đáp án đúng", "Nhiễu 1", "Nhiễu 2", "Nhiễu 3"], answer: 0, explain: "Giải thích chuẩn đề cương." }],
+                essays: [{ id: "auto-e1", ch: 1, tag: "Trọng tâm", title: "Câu tự luận trọng tâm", content: "I. Mở bài\nII. Thân bài\nIII. Kết luận", memoryTip: { formula: "3 phần", hook: "Ghi nhớ ý chính.", trap: "Tránh lan man." } }]
+              };
+              await publishAndDeliverPersonalPack(ibRow || meta, demoPack, { notifyStudent: true });
+            } else {
+              showBoxMsg("pp-inbox-msg", "ok", "✓ (Demo) Đã duyệt CK! Đơn nặng đã vào hàng đợi approved chờ Antigravity soạn sâu.");
+            }
+            return;
+          }
+          var api = window.KETOrderNotify;
+          var authApi = window.KETAuth;
+          var nf = state.notifyCfg || {};
+          var adminEmail = getCurrentAdminEmail();
+          var hasReqDoc = (state.personalRequests || []).some(function (r) { return r.id === reqId; });
+          if (hasReqDoc && authApi && authApi._fb && authApi._fb.fsMod) {
+            await authApi._fb.fsMod.setDoc(
+              authApi._fb.fsMod.doc(authApi._fb.db, "personal_requests", reqId),
+              { status: "approved", approvedAt: Date.now(), approvedBy: adminEmail },
+              { merge: true }
+            ).catch(function () {});
+            state.personalRequests = (state.personalRequests || []).map(function (r) {
+              return r.id === reqId ? Object.assign({}, r, { status: "approved", approvedAt: Date.now(), approvedBy: adminEmail }) : r;
+            });
+            renderPersonalPacks();
+          }
+          if (!api || !api.isValidWebhookUrl(nf.webhookUrl)) {
+            showBoxMsg("pp-msg", "warn", "Đã đánh dấu Đã duyệt trên Firestore, nhưng chưa cấu hình URL Apps Script v5.2 để tự tạo đề.");
+            return;
+          }
+          showBoxMsg("pp-inbox-msg", "info", "⏳ Đã duyệt CK! Đang kiểm tra & tự tạo đề ôn cho " + esc(meta.email || reqId) + "...");
+          var res = await api.approvePersonalRequest(nf.webhookUrl, nf.adminKey, {
+            reqId: reqId,
+            approvedBy: adminEmail,
+            runQuickDraftIfEligible: true,
+            fallbackRequest: meta
+          });
+          if (!res || !res.ok) {
+            showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không gọi được approve_personal_request (kiểm tra đã cập nhật Code.gs v5.2 chưa)."));
+            return;
+          }
+          if (res.draftReady && res.draftPack) {
+            await publishAndDeliverPersonalPack(res.request || meta, res.draftPack, { notifyStudent: true });
+            showBoxMsg("pp-inbox-msg", "ok", "✓ Đã duyệt CK, tự tạo đề ôn (" + ((res.draftSummary && res.draftSummary.mcqs) || 0) + " TN) và gửi link riêng tới Gmail " + esc((res.request && res.request.email) || meta.email || "") + "!");
+          } else {
+            showBoxMsg("pp-inbox-msg", "ok", "✓ Đã duyệt CK! Đơn đã vào hàng đợi approved chờ Antigravity (lịch 15 phút) kéo tệp soạn sâu và tự gửi riêng cho " + esc((res.request && res.request.email) || meta.email || "") + (res.draftError ? (" (AI nhanh tạm lỗi: " + esc(res.draftError) + ")") : "") + ".");
+            await loadPersonalInbox();
+          }
+        } finally {
+          delete state.autoPublishingReqs[reqId];
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = origTxt || "✓ Đã duyệt"; }
+        }
+      }
+
       function applyInboxDraftToForm(reqObj, draftPack) {
         var req = reqObj || {};
         $("pp-linked-req-id").value = String(req.reqId || "");
@@ -2912,21 +3135,27 @@
             ? '<span class="badge ktdl">🤖 Nháp nhanh 24/7</span>'
             : '<span class="badge vip">🧠 Soạn sâu Antigravity</span>';
           var stBadge = it.status === "done"
-            ? '<span class="badge approved">✓ Đã cấp</span>'
+            ? '<span class="badge approved">✓ Đã gửi HV</span>'
             : it.status === "antigravity_ready"
               ? '<span class="badge approved">✨ Antigravity xong</span>'
               : it.status === "draft_ready"
                 ? '<span class="badge approved">🤖 Nháp AI xong</span>'
-                : '<span class="badge pending">⏳ Chờ soạn</span>';
+                : it.status === "approved"
+                  ? '<span class="badge approved">✓ Đã duyệt · Chờ tạo đề</span>'
+                  : '<span class="badge pending">⏳ Chờ duyệt CK</span>';
           var sum = it.draftSummary
             ? ('<small style="color:#0f766e;font-weight:700;">' + (it.draftSummary.notes || 0) + ' TL · ' + (it.draftSummary.mcqs || 0) + ' TN · ' + (it.draftSummary.essays || 0) + ' Tự luận</small>')
-            : (it.draftError ? ('<small style="color:#FCA5A5;">' + esc(it.draftError) + '</small>') : '<small style="color:#94A3B8;">Chưa có bản nháp</small>');
+            : (it.draftError ? ('<small style="color:#FCA5A5;">' + esc(it.draftError) + '</small>') : (it.status === "pending" ? '<small style="color:#94A3B8;">Chưa duyệt CK</small>' : '<small style="color:#94A3B8;">Chưa có bản nháp</small>'));
           var driveHref = (it.driveFolderUrl && /^https:\/\/drive\.google\.com\//i.test(it.driveFolderUrl)) ? it.driveFolderUrl : "";
-          var loadBtn = (it.status === "draft_ready" || it.status === "antigravity_ready")
-            ? ('<button type="button" class="btn xs primary" data-ppi-load="' + esc(it.reqId) + '">⚡ Nạp bản nháp</button> ')
+          var approveBtn = (it.status === "pending")
+            ? ('<button type="button" class="btn xs green" data-ppi-approve="' + esc(it.reqId) + '">✓ Đã duyệt</button> ')
             : "";
-          var aiBtn = (it.status === "pending")
-            ? ('<button type="button" class="btn xs amber" data-ppi-ai="' + esc(it.reqId) + '">🤖 Tạo nháp AI</button> ')
+          var loadBtn = (it.status === "draft_ready" || it.status === "antigravity_ready")
+            ? ('<button type="button" class="btn xs primary" data-ppi-publish="' + esc(it.reqId) + '">📤 Gửi HV</button> ' +
+               '<button type="button" class="btn xs" data-ppi-load="' + esc(it.reqId) + '">⚡ Nạp bản nháp</button> ')
+            : "";
+          var aiBtn = (it.status === "approved")
+            ? ('<button type="button" class="btn xs amber" data-ppi-ai="' + esc(it.reqId) + '">🤖 Tạo ngay (AI)</button> ')
             : "";
           var drvBtn = driveHref
             ? ('<a class="btn xs" href="' + esc(driveHref) + '" target="_blank" rel="noopener noreferrer">↗ Drive</a>')
@@ -2935,9 +3164,40 @@
             '<td><strong>' + esc(it.displayName || it.email || "—") + '</strong><br><small style="color:#64748b;">' + esc(it.email || "") + '</small><br><small style="color:#0f766e;font-weight:600;">📎 ' + esc(filesTxt) + '</small></td>' +
             '<td><strong>' + esc(it.subject || "—") + '</strong><br>' + tierBadge + (it.isPaidTier ? ' <span class="badge vip">50k</span>' : ' <span class="badge free">Free</span>') + '</td>' +
             '<td>' + stBadge + '<br>' + sum + '</td>' +
-            '<td style="white-space:nowrap;">' + loadBtn + aiBtn + drvBtn + '</td>' +
+            '<td style="white-space:nowrap;">' + approveBtn + loadBtn + aiBtn + drvBtn + '</td>' +
           '</tr>';
         }).join("");
+
+        tbody.querySelectorAll("[data-ppi-approve]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var reqId = btn.getAttribute("data-ppi-approve");
+            var row = items.find(function (x) { return x.reqId === reqId; });
+            if (!row) return;
+            approvePersonalStudyRequest(reqId, row, btn);
+          });
+        });
+
+        tbody.querySelectorAll("[data-ppi-publish]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var reqId = btn.getAttribute("data-ppi-publish");
+            var row = items.find(function (x) { return x.reqId === reqId; });
+            if (!row) return;
+            if (state.demo) {
+              await publishAndDeliverPersonalPack(row, row.draftPack, { notifyStudent: true });
+              return;
+            }
+            var api = window.KETOrderNotify;
+            var nf = state.notifyCfg || {};
+            showBoxMsg("pp-inbox-msg", "info", "⏳ Đang xuất bản & gửi link riêng cho " + esc(row.email || reqId) + "...");
+            var res = await api.getPersonalInboxItem(nf.webhookUrl, nf.adminKey, reqId);
+            if (res && res.ok && res.draftPack) {
+              await publishAndDeliverPersonalPack(res.request || row, res.draftPack, { notifyStudent: true });
+              showBoxMsg("pp-inbox-msg", "ok", "✓ Đã xuất bản & gửi link riêng tới Gmail " + esc((res.request && res.request.email) || row.email || "") + "!");
+            } else {
+              showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không đọc được bản nháp."));
+            }
+          });
+        });
 
         tbody.querySelectorAll("[data-ppi-load]").forEach(function (btn) {
           btn.addEventListener("click", async function () {
@@ -3016,8 +3276,9 @@
           state.personalInbox = res.items;
           renderPersonalInbox();
           showBoxMsg("pp-inbox-msg", "ok", "✓ Đã tải " + res.items.length + " yêu cầu từ Drive Inbox.");
+          await autoDeliverApprovedReadyInbox();
         } else {
-          showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không tải được Drive Inbox (kiểm tra đã cập nhật Code.gs v5 & cấp quyền Drive chưa)."));
+          showBoxMsg("pp-inbox-msg", "err", "✕ " + ((res && res.error) || "Không tải được Drive Inbox (kiểm tra đã cập nhật Code.gs v5.2 & cấp quyền Drive chưa)."));
         }
       }
 
@@ -3475,6 +3736,11 @@
           renderDashboard({ silent: isSilent });
           if (isSilent && newPending > prevPending) {
             showBoxMsg("pay-msg", "info", "🔔 Tự làm mới phát hiện +" + (newPending - prevPending) + " đơn chuyển khoản mới chờ duyệt lúc " + timeStr + "!");
+          }
+          var nfAuto = state.notifyCfg || {};
+          var autoCbNow = $("pp-auto-deliver-approved");
+          if (nfAuto.enabled && nfAuto.driveInboxEnabled !== false && (!autoCbNow || autoCbNow.checked)) {
+            loadPersonalInbox().catch(function () {});
           }
         } catch (err) {
           if (isSilent) {

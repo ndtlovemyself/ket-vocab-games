@@ -583,9 +583,10 @@
     var maxFiles = getMaxFiles();
     var totalMb = (totalAttachedBytes() / (1024 * 1024)).toFixed(2);
     var statusMap = {
-      pending: { lbl: "⏳ Chờ duyệt", cls: "amber" },
+      pending: { lbl: "⏳ Chờ duyệt CK", cls: "amber" },
+      approved: { lbl: "✓ Đã duyệt CK · Đang soạn đề", cls: "ok" },
       doing: { lbl: "✍️ Đang soạn", cls: "" },
-      done: { lbl: "✓ Đã hoàn thành", cls: "ok" }
+      done: { lbl: "✓ Đã gửi bài", cls: "ok" }
     };
     var reqRows = state.requests.map(function (r) {
       var stMeta = statusMap[r.status] || statusMap.pending;
@@ -1043,17 +1044,10 @@
         clearDraft();
         if (notifyOn && notifyRes && notifyRes.sent) {
           var emailedFiles = notifyRes.fileCount != null ? notifyRes.fileCount : sentFilesCnt;
-          if (notifyRes.draftReady) {
-            state.reqMsg = {
-              type: "ok",
-              text: "✓ Đã gửi yêu cầu" + (emailedFiles ? (" kèm " + emailedFiles + " tệp") : "") + " — hệ thống AI đã tạo sẵn bản nháp chờ Admin duyệt mở khóa!"
-            };
-          } else {
-            state.reqMsg = {
-              type: "ok",
-              text: "✓ Đã gửi yêu cầu" + (emailedFiles ? (" kèm trực tiếp " + emailedFiles + " tệp") : "") + " và báo về Gmail Admin thành công!"
-            };
-          }
+          state.reqMsg = {
+            type: "ok",
+            text: "✓ Đã gửi yêu cầu" + (emailedFiles ? (" kèm " + emailedFiles + " tệp") : "") + " về Gmail Admin! Sau khi Admin kiểm tra chuyển khoản và bấm duyệt, hệ thống sẽ tự soạn đề ôn và gửi link riêng về Gmail của bạn."
+          };
         } else if (!savedToFirestore) {
           state.reqMsg = {
             type: "err",
