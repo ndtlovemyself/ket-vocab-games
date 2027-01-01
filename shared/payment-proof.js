@@ -86,7 +86,10 @@
       ".kp-method-tab.momo:hover{border-color:#D82D8B;background:rgba(165,0,100,0.18);}",
       ".kp-method-tab.momo.active{border-color:#EC4899;background:linear-gradient(135deg,#A50064,#D82D8B);color:#FFFFFF;box-shadow:0 0 0 1px rgba(244,114,182,0.45);}",
       ".kp-momo-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;background:#A50064;color:#FFFFFF;}",
-      ".kp-bank-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;background:#1D4ED8;color:#FFFFFF;letter-spacing:0.02em;}"
+      ".kp-bank-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:0.68rem;font-weight:800;background:#1D4ED8;color:#FFFFFF;letter-spacing:0.02em;}",
+      ".kp-sepay-pill{margin:0.5rem 0 0.7rem;padding:0.58rem 0.75rem;border-radius:11px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.12);color:#065F46;font-size:0.78rem;line-height:1.42;font-weight:600;}",
+      "html[data-theme='dark'] .kp-sepay-pill{background:rgba(16,185,129,0.16);border-color:rgba(52,211,153,0.45);color:#A7F3D0;}",
+      ".kp-sepay-pill strong{font-weight:800;}"
     ].join("\n");
     document.head.appendChild(style);
   }
@@ -657,6 +660,9 @@
     if (rawDoc.accountName !== undefined) {
       targetCfg.accountName = toAsciiUpper(rawDoc.accountName);
     }
+    if (rawDoc.sepayAutoEnabled !== undefined) {
+      targetCfg.sepayAutoEnabled = Boolean(rawDoc.sepayAutoEnabled);
+    }
     return targetCfg;
   }
 
@@ -672,6 +678,7 @@
         return {
           method: "bank",
           isBank: true,
+          sepayAutoEnabled: Boolean(cfg.sepayAutoEnabled),
           bankId: rawBankId,
           bankName: resolvedName,
           accountNo: bankAcc,
@@ -693,6 +700,7 @@
     return {
       method: "momo",
       isBank: false,
+      sepayAutoEnabled: false,
       bankId: "MOMO",
       bankName: "Ví điện tử MoMo",
       accountNo: cleanMomoPhone(cfg.momoPhone),
@@ -755,6 +763,62 @@
     return clean.slice(0, 200);
   }
 
+  function renderAutoBanner(rc) {
+    ensureStyles();
+    if (!rc || !rc.isBank || !rc.sepayAutoEnabled) return "";
+    return '<div class="kp-sepay-pill" role="status">' +
+      '⚡ <strong>Tự duyệt tự động qua SePay (15–45 giây):</strong> chuyển đúng số tiền &amp; nội dung CK để hệ thống tự mở khóa ngay (chỉ cần tải ảnh bill bên dưới nếu sau 2 phút chưa tự mở).' +
+    '</div>';
+  }
+
+  function startAutoPoll(opts) {
+    opts = opts || {};
+    if (!opts.enabled || !opts.isLoggedIn) return function () {};
+    if (typeof opts.refresh !== "function" || typeof opts.isUnlocked !== "function") return function () {};
+    if (opts.isUnlocked()) return function () {};
+    var intervalMs = Math.max(4000, Number(opts.intervalMs) || 8000);
+    var maxAttempts = Math.max(1, Number(opts.maxAttempts) || 25);
+    var stopped = false;
+    var busy = false;
+    var attempts = 0;
+    var timer = setInterval(function () {
+      if (stopped || busy) return;
+      if (attempts >= maxAttempts) {
+        stop();
+        return;
+      }
+      if (opts.isUnlocked()) {
+        stop();
+        if (typeof opts.onUnlocked === "function") {
+          try { opts.onUnlocked(); } catch (_e) {}
+        }
+        return;
+      }
+      attempts += 1;
+      busy = true;
+      Promise.resolve()
+        .then(function () { return opts.refresh({ force: true, includeRequests: false }); })
+        .catch(function () {})
+        .then(function () {
+          busy = false;
+          if (stopped) return;
+          if (opts.isUnlocked()) {
+            stop();
+            if (typeof opts.onUnlocked === "function") {
+              try { opts.onUnlocked(); } catch (_e) {}
+            }
+          }
+        });
+    }, intervalMs);
+
+    function stop() {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(timer);
+    }
+    return stop;
+  }
+
   window.KETProof = {
     MAX_DATA_URL_LEN: MAX_DATA_URL_LEN,
     BANK_LIST: BANK_LIST,
@@ -766,6 +830,8 @@
     applyReceiveConfig: applyReceiveConfig,
     normalizeReceiveConfig: normalizeReceiveConfig,
     buildReceiveQrUrl: buildReceiveQrUrl,
+    renderAutoBanner: renderAutoBanner,
+    startAutoPoll: startAutoPoll,
     isSafeDataUrl: isSafeDataUrl,
     compressFile: compressFile,
     mountUploader: mountUploader,

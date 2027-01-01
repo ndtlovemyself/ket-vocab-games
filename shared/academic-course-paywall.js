@@ -56,6 +56,7 @@
     var _simulateFree = false;
     var _listeners = [];
     var _activeProofState = null;
+    var _stopAutoPoll = null;
 
     function formatVnd(n) {
       var v = (n === undefined || n === null || n === "") ? getPrice() : (Number(n) || getPrice());
@@ -358,6 +359,10 @@
     }
 
     function closeModal() {
+      if (typeof _stopAutoPoll === "function") {
+        _stopAutoPoll();
+        _stopAutoPoll = null;
+      }
       if (_activeProofState && typeof _activeProofState._cleanupPaste === "function") {
         _activeProofState._cleanupPaste();
         _activeProofState._cleanupPaste = null;
@@ -384,6 +389,10 @@
       _activeProofState = proofState;
 
       function draw() {
+        if (typeof _stopAutoPoll === "function") {
+          _stopAutoPoll();
+          _stopAutoPoll = null;
+        }
         var user = getUser();
         var pending = getPendingRequest();
         var rejected = !pending ? getRejectedRequest() : null;
@@ -464,6 +473,7 @@
             loginWarn +
             statusHtml +
             refBoxHtml +
+            (window.KETProof && typeof window.KETProof.renderAutoBanner === "function" ? window.KETProof.renderAutoBanner(rc) : '') +
             '<div class="ac-pw-qr-grid">' +
               '<div class="ac-pw-qr-box">' +
                 '<img src="' + esc(qrUrl) + '" alt="Mã QR ' + esc(rc.bankName) + ' ' + esc(formatVnd(finalAmount)) + '" width="192" height="220" />' +
@@ -607,6 +617,22 @@
               : ("Tài khoản chưa được mở khóa " + COURSE_TITLE + " (" + formatVnd(getPrice()) + "). Nếu vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.");
           }
         });
+
+        if (rc.sepayAutoEnabled && user && !isUnlocked() && window.KETProof && typeof window.KETProof.startAutoPoll === "function") {
+          _stopAutoPoll = window.KETProof.startAutoPoll({
+            enabled: true,
+            isLoggedIn: true,
+            isUnlocked: isUnlocked,
+            refresh: refresh,
+            onUnlocked: function () {
+              if (fbBox) {
+                fbBox.className = "ac-pw-banner ok";
+                fbBox.textContent = "🎉 SePay đã xác nhận chuyển khoản & mở khóa tự động!";
+              }
+              setTimeout(closeModal, 1200);
+            }
+          });
+        }
       }
 
       overlay.addEventListener("click", function (e) { if (e.target === overlay) closeModal(); });
