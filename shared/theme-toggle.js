@@ -6,6 +6,218 @@
   var FONT_STEPS = [90, 100, 112, 125, 138, 150];
   var _fontClickBound = false;
   var _lastToggleMs = 0;
+  var _lastFaviconHref = "";
+  var _favObsQueued = false;
+  var _favObserver = null;
+
+  function clampByte(n) {
+    return Math.max(0, Math.min(255, Math.round(n)));
+  }
+
+  function parseCssColor(str) {
+    var s = String(str || "").trim();
+    if (!s) return null;
+    var hm = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+    if (hm) {
+      var h = hm[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16)
+      };
+    }
+    var rm = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+    if (rm) {
+      return { r: clampByte(Number(rm[1])), g: clampByte(Number(rm[2])), b: clampByte(Number(rm[3])) };
+    }
+    return null;
+  }
+
+  function toHex(rgb) {
+    function hx(v) {
+      var s = clampByte(v).toString(16).toUpperCase();
+      return s.length < 2 ? "0" + s : s;
+    }
+    return "#" + hx(rgb.r) + hx(rgb.g) + hx(rgb.b);
+  }
+
+  function mixRgb(a, b, t) {
+    var k = Math.max(0, Math.min(1, Number(t) || 0));
+    return {
+      r: clampByte(a.r * (1 - k) + b.r * k),
+      g: clampByte(a.g * (1 - k) + b.g * k),
+      b: clampByte(a.b * (1 - k) + b.b * k)
+    };
+  }
+
+  function readVarColor(cs, name, fallbackHex) {
+    try {
+      var raw = cs ? cs.getPropertyValue(name) : "";
+      return parseCssColor(raw) || parseCssColor(fallbackHex);
+    } catch (_e) {
+      return parseCssColor(fallbackHex);
+    }
+  }
+
+  function readActivePalette(theme) {
+    var isDark = theme === "dark";
+    var cs = null;
+    try {
+      if (document.documentElement && window.getComputedStyle) {
+        cs = window.getComputedStyle(document.documentElement);
+      }
+    } catch (_e) {}
+    var brand = parseCssColor(cs ? cs.getPropertyValue("--accent") : "") ||
+                readVarColor(cs, "--green", isDark ? "#F26678" : "#9B1C2C");
+    var accent = parseCssColor(cs ? cs.getPropertyValue("--accent-2") : "") ||
+                 readVarColor(cs, "--focus", isDark ? "#FB7185" : "#C92A3E");
+    var mint = parseCssColor(cs ? cs.getPropertyValue("--accent-2") : "") ||
+               readVarColor(cs, "--mint", isDark ? "#FB7185" : "#F26678");
+    return {
+      brand: brand,
+      brandDeep: mixRgb(brand, { r: 0, g: 0, b: 0 }, 0.29),
+      accent: accent,
+      mint: mint,
+      page: readVarColor(cs, "--page", isDark ? "#151012" : "#FAF6F4"),
+      surface: readVarColor(cs, "--surface", isDark ? "#231A1D" : "#FFFFFF"),
+      gold: parseCssColor(isDark ? "#E8C87F" : "#FBBF24")
+    };
+  }
+
+  function buildDynamicFaviconSvg(theme) {
+    var isDark = theme === "dark";
+    var p = readActivePalette(theme);
+    var black = { r: 0, g: 0, b: 0 };
+    var white = { r: 255, g: 255, b: 255 };
+
+    var bg1, bg2, bg3, borderCol, borderOp, borderW, haloCol, haloOp;
+    var starTop, starMid, starBot, pageL1, pageL2, pageR1, pageR2, crestCol;
+
+    if (isDark) {
+      bg1 = toHex(p.page);
+      bg2 = toHex(mixRgb(p.surface, p.brand, 0.28));
+      bg3 = toHex(mixRgb(p.surface, p.brand, 0.52));
+      borderCol = toHex(p.mint);
+      borderOp = "0.88";
+      borderW = "2.4";
+      haloCol = toHex(p.mint);
+      haloOp = "0.22";
+      starTop = "#FEF9C3";
+      starMid = toHex(p.gold);
+      starBot = toHex(mixRgb(p.gold, p.brand, 0.35));
+      pageL1 = "#FFF8F8";
+      pageL2 = toHex(mixRgb(p.mint, white, 0.72));
+      pageR1 = toHex(mixRgb(p.mint, white, 0.72));
+      pageR2 = toHex(mixRgb(p.mint, white, 0.48));
+      crestCol = toHex(p.mint);
+    } else {
+      bg1 = toHex(p.brandDeep);
+      bg2 = toHex(p.brand);
+      bg3 = toHex(mixRgb(p.accent, white, 0.04));
+      borderCol = toHex(mixRgb(p.brand, white, 0.52));
+      borderOp = "0.48";
+      borderW = "1.5";
+      haloCol = "#FDE047";
+      haloOp = "0.30";
+      starTop = "#FEF9C3";
+      starMid = toHex(p.gold);
+      starBot = "#D97706";
+      pageL1 = "#FFFFFF";
+      pageL2 = toHex(mixRgb(p.brand, white, 0.90));
+      pageR1 = toHex(mixRgb(p.brand, white, 0.90));
+      pageR2 = toHex(mixRgb(p.brand, white, 0.78));
+      crestCol = "#FCD34D";
+    }
+
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">' +
+      '<defs>' +
+      '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="' + bg1 + '"/>' +
+      '<stop offset="55%" stop-color="' + bg2 + '"/>' +
+      '<stop offset="100%" stop-color="' + bg3 + '"/>' +
+      '</linearGradient>' +
+      '<radialGradient id="halo" cx="50%" cy="30%" r="44%">' +
+      '<stop offset="0%" stop-color="' + haloCol + '" stop-opacity="' + haloOp + '"/>' +
+      '<stop offset="100%" stop-color="' + haloCol + '" stop-opacity="0"/>' +
+      '</radialGradient>' +
+      '<linearGradient id="star" x1="0.5" y1="0" x2="0.5" y2="1">' +
+      '<stop offset="0%" stop-color="' + starTop + '"/>' +
+      '<stop offset="48%" stop-color="' + starMid + '"/>' +
+      '<stop offset="100%" stop-color="' + starBot + '"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="pageL" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="' + pageL1 + '"/>' +
+      '<stop offset="100%" stop-color="' + pageL2 + '"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="pageR" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="' + pageR1 + '"/>' +
+      '<stop offset="100%" stop-color="' + pageR2 + '"/>' +
+      '</linearGradient>' +
+      '</defs>' +
+      '<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>' +
+      '<rect x="2" y="2" width="60" height="60" rx="15" fill="url(#halo)"/>' +
+      '<rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="' + borderCol + '" stroke-opacity="' + borderOp + '" stroke-width="' + borderW + '"/>' +
+      '<path d="M 32 7.5 C 33.5 14.3 36.7 17.5 43.5 19 C 36.7 20.5 33.5 23.7 32 30.5 C 30.5 23.7 27.3 20.5 20.5 19 C 27.3 17.5 30.5 14.3 32 7.5 Z" fill="url(#star)"/>' +
+      '<path d="M 30.5 37.2 C 25.4 32.8 18.8 30.8 12.2 31.2 C 11.2 31.3 10.5 32.1 10.5 33.1 L 10.5 45.6 C 10.5 46.6 11.3 47.4 12.3 47.5 C 18.8 47.9 25.3 49.8 30.5 53.6 Z" fill="url(#pageL)"/>' +
+      '<path d="M 33.5 37.2 C 38.6 32.8 45.2 30.8 51.8 31.2 C 52.8 31.3 53.5 32.1 53.5 33.1 L 53.5 45.6 C 53.5 46.6 52.7 47.4 51.7 47.5 C 45.2 47.9 38.7 49.8 33.5 53.6 Z" fill="url(#pageR)"/>' +
+      '<path d="M 14.5 50.8 C 21.4 51.2 27.2 53.0 32 56.1 C 36.8 53.0 42.6 51.2 49.5 50.8" fill="none" stroke="' + crestCol + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+  }
+
+  function syncDynamicFavicon(theme) {
+    try {
+      var t = theme === "dark" ? "dark" : (theme === "light" ? "light" : (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"));
+      var pal = readActivePalette(t);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute("content", t === "dark" ? toHex(pal.page) : toHex(pal.brand));
+      }
+      var head = document.head || document.getElementsByTagName("head")[0];
+      if (!head) return "";
+      var svg = buildDynamicFaviconSvg(t);
+      var href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      if (_lastFaviconHref === href && document.getElementById("lms-dynamic-favicon")) return href;
+      _lastFaviconHref = href;
+
+      var oldIcons = head.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]');
+      for (var i = 0; i < oldIcons.length; i++) {
+        var el = oldIcons[i];
+        if (el.id !== "lms-dynamic-favicon" && el.parentNode) {
+          el.parentNode.removeChild(el);
+        }
+      }
+      var dyn = document.getElementById("lms-dynamic-favicon");
+      var link = document.createElement("link");
+      link.id = "lms-dynamic-favicon";
+      link.rel = "icon";
+      link.type = "image/svg+xml";
+      link.href = href;
+      if (dyn && dyn.parentNode) dyn.parentNode.replaceChild(link, dyn);
+      else head.appendChild(link);
+      return href;
+    } catch (_e) {
+      return "";
+    }
+  }
+
+  function bindFaviconObserver() {
+    if (_favObserver || typeof MutationObserver !== "function" || !document.documentElement) return;
+    try {
+      _favObserver = new MutationObserver(function () {
+        if (_favObsQueued) return;
+        _favObsQueued = true;
+        setTimeout(function () {
+          _favObsQueued = false;
+          syncDynamicFavicon(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+        }, 0);
+      });
+      _favObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme", "style", "class"]
+      });
+    } catch (_e) {}
+  }
 
   function readTheme() {
     try {
@@ -546,8 +758,7 @@
     var t = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", t);
     try {
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", t === "dark" ? "#151012" : "#9B1C2C");
+      syncDynamicFavicon(t);
       var btns = document.querySelectorAll("[data-lms-theme-toggle]");
       for (var i = 0; i < btns.length; i++) {
         var b = btns[i];
@@ -598,6 +809,7 @@
   bindThemeDelegation();
   bindFontDelegation();
   bindQuickNavDelegation();
+  bindFaviconObserver();
   recordCurrentPageVisit();
 
   var _uxInit = false;
@@ -662,12 +874,17 @@
     initReadingUtilities();
   });
 
+  window.addEventListener("load", function () {
+    syncDynamicFavicon(readTheme());
+  });
+
   window.LMSTheme = {
     get: readTheme,
     set: setTheme,
     toggle: toggleTheme,
     sync: syncAll,
-    syncButtons: syncAll
+    syncButtons: syncAll,
+    syncFavicon: syncDynamicFavicon
   };
 
   window.LMSFontSize = {
