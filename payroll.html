@@ -7,13 +7,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <script src="./shared/frame-guard.js?v=202612gh2"></script>
   <title>LMS CỦA NDT · Tổng lương &amp; tất toán CTV</title>
-  <meta name="theme-color" content="#004646" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=202612gh2" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=202612gh2" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=202612gh2" />
-  <link rel="shortcut icon" href="./favicon.ico?v=202612gh2" />
+  <meta name="theme-color" content="#9B1C2C" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20270101red1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=20270101red1" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=20270101red1" />
+  <link rel="shortcut icon" href="./favicon.ico?v=20270101red1" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=202612gh2" />
-  <link rel="manifest" href="./site.webmanifest?v=202612gh2" />
+  <link rel="manifest" href="./site.webmanifest?v=20270101red1" />
   <meta name="description" content="LMS CỦA NDT — Trang tổng lương, đối soát hoa hồng theo % từng CTV và tất toán VietQR riêng cho Super Admin." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
@@ -27,13 +27,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261231u2" />
-  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270101g1" />
-  <script src="./shared/theme-toggle.js?v=20270101p2"></script>
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20270101red1" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270101red1" />
+  <script src="./shared/theme-toggle.js?v=20270101red1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg: #0B1120;
+      --bg: #151012;
       --panel: rgba(17, 26, 46, 0.92);
       --panel-2: rgba(25, 37, 63, 0.85);
       --border: rgba(148, 163, 184, 0.22);
@@ -65,7 +65,7 @@
     .brand-ico {
       width: 44px; height: 44px; border-radius: 13px;
       display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #004646, #0A7D74);
+      background: linear-gradient(135deg, #9B1C2C, #C92A3E);
       font-size: 1.35rem; flex-shrink: 0; color: #FFFFFF;
     }
     .brand-title { font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif; font-size: 1.45rem; font-weight: 800; line-height: 1.1; }
@@ -80,13 +80,13 @@
       cursor: pointer; transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
     }
     .btn.xs { padding: 0.32rem 0.6rem; font-size: 0.72rem; border-radius: 8px; }
-    .btn:hover:not(:disabled) { border-color: rgba(56, 189, 248, 0.55); transform: translateY(-1px); }
+    .btn:hover:not(:disabled) { border-color: rgba(251, 113, 133, 0.55); transform: translateY(-1px); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn.primary { background: linear-gradient(180deg, #0A7D74, #004646); border-color: #27C4B5; color: #FFFFFF; }
+    .btn.primary { background: linear-gradient(180deg, #C92A3E, #9B1C2C); border-color: #F26678; color: #FFFFFF; }
     .btn.amber { background: linear-gradient(180deg, #FBBF24, #D97706); border-color: #FDE68A; color: #0F172A; }
     .btn.green { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.55); color: #86EFAC; }
     .btn.red { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
-    .btn.active { box-shadow: 0 0 0 2px #0A7D74; }
+    .btn.active { box-shadow: 0 0 0 2px #C92A3E; }
     .btn.auto-rf { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .panel {
@@ -99,7 +99,7 @@
       font-size: 0.83rem; line-height: 1.45;
     }
     .banner.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); color: #FDE68A; }
-    .banner.info { background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #BAE6FD; }
+    .banner.info { background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #FCE7EB; }
     .banner.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.45); color: #BBF7D0; }
     .banner.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(248, 113, 113, 0.45); color: #FECACA; }
 
@@ -122,7 +122,7 @@
       margin-bottom: 0.95rem;
     }
     .input {
-      background: #0B1222; border: 1px solid var(--border); color: var(--text);
+      background: #151012; border: 1px solid var(--border); color: var(--text);
       border-radius: 10px; padding: 0.5rem 0.78rem; font-family: inherit; font-size: 0.82rem; outline: none;
     }
     .input:focus { border-color: var(--sky); }
@@ -133,17 +133,17 @@
       background: var(--panel-2); color: var(--muted); font-family: inherit; font-size: 0.75rem; font-weight: 700;
       cursor: pointer;
     }
-    .pill-btn.active { background: #004646; border-color: #27C4B5; color: #FFFFFF; }
+    .pill-btn.active { background: #9B1C2C; border-color: #F26678; color: #FFFFFF; }
 
     .rev-chart-wrap {
       display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.65rem;
       align-items: end; height: 170px; padding: 1.2rem 0.6rem 0.4rem;
-      border-radius: 13px; background: rgba(9, 14, 26, 0.5); border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 13px; background: rgba(21, 16, 18, 0.64); border: 1px solid rgba(148, 163, 184, 0.14);
     }
     .rev-bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; min-width: 0; }
     .rev-bar-val { font-size: 0.68rem; font-weight: 700; color: #86EFAC; min-height: 14px; white-space: nowrap; }
     .rev-bar-track { width: 100%; max-width: 56px; flex: 1; display: flex; align-items: flex-end; justify-content: center; }
-    .rev-bar-fill { width: 100%; min-height: 4px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #27C4B5, #004646); }
+    .rev-bar-fill { width: 100%; min-height: 4px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #F26678, #9B1C2C); }
     .rev-bar-fill.selected { background: linear-gradient(180deg, #FDE047, #D97706); }
     .rev-bar-lbl { font-size: 0.69rem; color: var(--muted); white-space: nowrap; }
 
@@ -151,24 +151,24 @@
     table { width: 100%; border-collapse: collapse; min-width: 780px; font-size: 0.8rem; }
     table.compact { min-width: 520px; }
     th, td { padding: 0.66rem 0.72rem; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.14); vertical-align: middle; }
-    th { background: rgba(15, 23, 42, 0.92); color: #CBD5E1; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.35px; white-space: nowrap; }
-    tr.detail-row td { background: rgba(9, 14, 26, 0.68); padding: 0.85rem; }
+    th { background: rgba(35, 26, 29, 0.94); color: #CBD5E1; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.35px; white-space: nowrap; }
+    tr.detail-row td { background: rgba(21, 16, 18, 0.78); padding: 0.85rem; }
     .empty-row { text-align: center; color: var(--muted); padding: 1.35rem !important; }
 
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 800; white-space: nowrap; }
     .badge.approved { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.5); color: #86EFAC; }
-    .badge.pending { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #BAE6FD; }
+    .badge.pending { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #FCE7EB; }
     .badge.rejected { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.5); color: #FECACA; }
-    .badge.ref-tag { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7DD3FC; font-family: "JetBrains Mono", monospace; font-size: 0.64rem; }
+    .badge.ref-tag { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #FDA4AF; font-family: "JetBrains Mono", monospace; font-size: 0.64rem; }
     .badge.vip { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
-    .badge.ktdl { background: rgba(20, 184, 166, 0.2); border: 1px solid rgba(45, 212, 191, 0.55); color: #99F6E4; }
+    .badge.ktdl { background: rgba(212, 44, 68, 0.2); border: 1px solid rgba(242, 102, 120, 0.55); color: #FECDD3; }
     .badge.dldl { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
     .badge.sp12 { background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #A7F3D0; }
     .badge.sp34 { background: rgba(236, 72, 153, 0.22); border: 1px solid rgba(244, 114, 182, 0.55); color: #FBCFE8; }
     .badge.csvh { background: rgba(190, 18, 60, 0.25); border: 1px solid rgba(251, 113, 133, 0.6); color: #FECDD3; }
-    .badge.toeic { background: rgba(14, 165, 233, 0.22); border: 1px solid rgba(56, 189, 248, 0.6); color: #BAE6FD; }
-    .badge.ielts { background: rgba(2, 132, 199, 0.24); border: 1px solid rgba(56, 189, 248, 0.62); color: #BAE6FD; }
-    .badge.qth { background: rgba(15, 118, 110, 0.24); border: 1px solid rgba(45, 212, 191, 0.6); color: #99F6E4; }
+    .badge.toeic { background: rgba(212, 44, 68, 0.26); border: 1px solid rgba(56, 189, 248, 0.6); color: #FCE7EB; }
+    .badge.ielts { background: rgba(2, 132, 199, 0.24); border: 1px solid rgba(56, 189, 248, 0.62); color: #FCE7EB; }
+    .badge.qth { background: rgba(155, 28, 44, 0.24); border: 1px solid rgba(242, 102, 120, 0.6); color: #FECDD3; }
     .badge.ktcb { background: rgba(109, 40, 217, 0.24); border: 1px solid rgba(196, 181, 253, 0.6); color: #DDD6FE; }
     .badge.ctdl { background: rgba(29, 78, 216, 0.24); border: 1px solid rgba(96, 165, 250, 0.6); color: #BFDBFE; }
     .badge.triet { background: rgba(153, 27, 27, 0.26); border: 1px solid rgba(248, 113, 113, 0.6); color: #FECACA; }
@@ -189,34 +189,34 @@
     .auth-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.2rem; }
     .hidden { display: none !important; }
     .stl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin: 0.85rem 0 0.45rem; }
-    .stl-chk { width: 16px; height: 16px; cursor: pointer; accent-color: #004646; }
+    .stl-chk { width: 16px; height: 16px; cursor: pointer; accent-color: #9B1C2C; }
     .field-note { margin-top: 0.75rem; font-size: 0.77rem; color: var(--muted); line-height: 1.45; }
 
     /* Editorial Light/Dark contrast fixes */
     html[data-lms-editorial="1"]:not([data-theme="dark"]) .rev-chart-wrap {
-      background: #F4F1E8; border-color: #D7D1C2;
+      background: #F3ECE9; border-color: #DDD0CD;
     }
-    html[data-lms-editorial="1"]:not([data-theme="dark"]) .rev-bar-val { color: #004646; }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .rev-bar-val { color: #9B1C2C; }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) .input {
-      background: #FFFFFF; color: #162220; border-color: #CFC8B8;
+      background: #FFFFFF; color: #1B1214; border-color: #D8C7C4;
     }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) tr.detail-row td {
-      background: #F6F3EB;
+      background: #F5EFED;
     }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) th {
-      background: #EDE8DC; color: #2D3E3B;
+      background: #F3ECE9; color: #463539;
     }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) .pill-btn {
-      background: #FFFFFF; color: #364B47; border-color: #CFC8B8;
+      background: #FFFFFF; color: #4A373C; border-color: #D8C7C4;
     }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) .pill-btn.active {
-      background: #004646; color: #FFFFFF; border-color: #004646;
+      background: #9B1C2C; color: #FFFFFF; border-color: #9B1C2C;
     }
     html[data-lms-editorial="1"][data-theme="dark"] .input {
-      background: #141D1C; color: #ECF5F3; border-color: #314845;
+      background: #151012; color: #F8F1F2; border-color: #4D363D;
     }
     html[data-lms-editorial="1"][data-theme="dark"] .rev-chart-wrap {
-      background: #141D1C; border-color: #2E423F;
+      background: #151012; border-color: #3D2B31;
     }
     html[data-lms-editorial="1"][data-theme="dark"] tr.detail-row td {
       background: #121A19;
@@ -233,7 +233,7 @@
         color: #111827;
         padding: 16px 20px;
       }
-      #payroll-print-slip h1 { font-size: 20px; margin-bottom: 4px; color: #004646; }
+      #payroll-print-slip h1 { font-size: 20px; margin-bottom: 4px; color: #9B1C2C; }
       #payroll-print-slip .ps-meta { font-size: 12px; color: #374151; margin-bottom: 12px; line-height: 1.5; }
       #payroll-print-slip .ps-box { border: 1px solid #D1D5DB; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; }
       #payroll-print-slip table { width: 100%; border-collapse: collapse; min-width: 0; font-size: 11px; margin-top: 8px; }

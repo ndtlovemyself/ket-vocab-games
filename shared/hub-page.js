@@ -81,6 +81,7 @@
 
   var DENSITY_KEY = "lms_hub_density_v1";
   var BOARDS_COLLAPSE_KEY = "lms_hub_boards_collapsed_v1";
+  var PIN_KEY = "lms_hub_pinned_v1";
   var CARD_ALIASES = {
     "./quiz-phap-luat-dai-cuong/": "pldc phap luat dai cuong thua ke di chuc blds 644 qppl qhpl ket hon toi pham hinh phat",
     "./quiz-tam-ly-hoc-dai-cuong/": "tlhdc tam ly dai cuong nguyen quang uan ky xao thoi quen",
@@ -93,6 +94,7 @@
     "./quiz-kinh-te-du-lich/": "ktdl kinh te du lich combo",
     "./quiz-dia-ly-du-lich/": "dldl dia ly du lich 34 tinh sap nhap unesco",
     "./toeic-300/": "toeic iig 100 cau mat goc tu vung",
+    "./ielts-listening/": "ielts listening cambridge ta3 english 3 10 de 40 mp3 band map",
     "./listening-tests/": "listening nghe ket pet fce cefr a1 a2 b1 b2 c1 c2",
     "./speaking-ta-12/": "speaking noi ta1 ta2 a2 flashcard",
     "./speaking-ta-34/": "speaking noi ta3 ta4 cue card",
@@ -110,7 +112,35 @@
     return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
   }
 
+  var searchClearBtn = null;
+  if (searchInput && searchInput.parentNode) {
+    var wrap = document.createElement("div");
+    wrap.className = "hub-search-wrap";
+    searchInput.parentNode.insertBefore(wrap, searchInput);
+    wrap.appendChild(searchInput);
+    searchClearBtn = document.createElement("button");
+    searchClearBtn.type = "button";
+    searchClearBtn.id = "hub-search-clear";
+    searchClearBtn.className = "hub-search-clear hidden";
+    searchClearBtn.setAttribute("aria-label", "Xóa từ khóa tìm kiếm");
+    searchClearBtn.setAttribute("title", "Xóa tìm kiếm");
+    searchClearBtn.textContent = "✕";
+    searchClearBtn.addEventListener("click", function () {
+      searchInput.value = "";
+      applyCourseFilters();
+      searchInput.focus();
+    });
+    wrap.appendChild(searchClearBtn);
+  }
+
+  function syncSearchClear() {
+    if (searchClearBtn && searchInput) {
+      searchClearBtn.classList.toggle("hidden", !searchInput.value);
+    }
+  }
+
   function applyCourseFilters() {
+    syncSearchClear();
     var q = normText(searchInput ? searchInput.value : "");
     var tokens = q ? q.split(/\s+/) : [];
     var shownCount = 0;
@@ -243,6 +273,102 @@
       });
     });
   });
+
+  // Pinned / favorite courses (1-tap strip above recent strip)
+  var pinnedStrip = document.getElementById("hub-pinned-strip");
+  if (!pinnedStrip && recentStrip && recentStrip.parentNode) {
+    pinnedStrip = document.createElement("div");
+    pinnedStrip.id = "hub-pinned-strip";
+    pinnedStrip.className = "hub-pinned-strip hidden";
+    pinnedStrip.setAttribute("aria-label", "Môn học đã ghim");
+    recentStrip.parentNode.insertBefore(pinnedStrip, recentStrip);
+  }
+
+  function readPinned() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(PIN_KEY) || "[]");
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (x) { return typeof x === "string" && x.length > 0; }).slice(0, 8);
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function writePinned(list) {
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(list.slice(0, 8))); } catch (_e) {}
+  }
+
+  function getCardMeta(href) {
+    var card = courseCards.find(function (c) { return c.getAttribute("href") === href; });
+    if (!card) return null;
+    var h2 = card.querySelector("h2");
+    var ico = card.querySelector(".ico");
+    return {
+      href: href,
+      title: h2 ? h2.textContent.replace(/\s+/g, " ").trim() : href,
+      icon: ico ? ico.textContent.trim() : "📘"
+    };
+  }
+
+  function syncPinnedUi() {
+    var pinned = readPinned();
+    var pinSet = {};
+    pinned.forEach(function (h) { pinSet[h] = true; });
+    document.querySelectorAll(".hub-pin-btn[data-pin-href]").forEach(function (btn) {
+      var h = btn.getAttribute("data-pin-href");
+      var on = Boolean(pinSet[h]);
+      btn.classList.toggle("is-pinned", on);
+      btn.setAttribute("aria-pressed", String(on));
+      btn.setAttribute("title", on ? "Bỏ ghim môn này" : "Ghim môn lên đầu");
+      btn.textContent = on ? "★" : "☆";
+    });
+    if (!pinnedStrip) return;
+    var valid = pinned.map(getCardMeta).filter(Boolean);
+    if (!valid.length) {
+      pinnedStrip.classList.add("hidden");
+      pinnedStrip.innerHTML = "";
+      return;
+    }
+    pinnedStrip.innerHTML = '<span class="hub-pinned-lbl">📌 Đã ghim:</span>' +
+      valid.map(function (it) {
+        return '<a class="hub-pin-chip" href="' + escMv(it.href) + '">' + escMv(it.icon) + ' ' + escMv(it.title) + '</a>';
+      }).join("");
+    pinnedStrip.classList.remove("hidden");
+  }
+
+  function attachPinButtons() {
+    courseCards.forEach(function (card) {
+      var href = card.getAttribute("href") || "";
+      if (!href) return;
+      var top = card.querySelector(".banner-top");
+      var ico = card.querySelector(".ico");
+      if (!top || !ico || top.querySelector(".hub-pin-btn")) return;
+      var tools = document.createElement("div");
+      tools.className = "card-head-tools";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hub-pin-btn";
+      btn.setAttribute("data-pin-href", href);
+      btn.setAttribute("aria-label", "Ghim môn học lên đầu");
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = "☆";
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var list = readPinned();
+        var idx = list.indexOf(href);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.unshift(href);
+        writePinned(list);
+        syncPinnedUi();
+      });
+      top.insertBefore(tools, ico);
+      tools.appendChild(ico);
+      tools.appendChild(btn);
+    });
+    syncPinnedUi();
+  }
+  attachPinButtons();
 
   // Render "Tiếp tục học gần đây" strip from LMSQuickNav history
   function renderRecentStrip() {

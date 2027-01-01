@@ -7,13 +7,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <script src="./shared/frame-guard.js?v=202612gh2"></script>
   <title>LMS CỦA NDT · Cổng Cộng Tác Viên (CTV)</title>
-  <meta name="theme-color" content="#004646" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=202612gh2" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=202612gh2" />
-  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=202612gh2" />
-  <link rel="shortcut icon" href="./favicon.ico?v=202612gh2" />
+  <meta name="theme-color" content="#9B1C2C" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20270101red1" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=20270101red1" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=20270101red1" />
+  <link rel="shortcut icon" href="./favicon.ico?v=20270101red1" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=202612gh2" />
-  <link rel="manifest" href="./site.webmanifest?v=202612gh2" />
+  <link rel="manifest" href="./site.webmanifest?v=20270101red1" />
   <meta name="description" content="LMS CỦA NDT — Cổng Cộng tác viên (CTV) duyệt đơn chuyển khoản VIP và quản lý mã giới thiệu riêng." />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="vi_VN" />
@@ -27,19 +27,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./shared/lms-theme.css?v=20261231u2" />
-  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270101g1" />
-  <script src="./shared/theme-toggle.js?v=20270101p2"></script>
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20270101red1" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270101red1" />
+  <script src="./shared/theme-toggle.js?v=20270101red1"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
       --bg: #071315;
       --panel: rgba(12, 29, 34, 0.94);
       --panel-2: rgba(18, 41, 48, 0.88);
-      --border: rgba(94, 234, 212, 0.2);
-      --text: #F0FDFA;
+      --border: rgba(251, 113, 133, 0.2);
+      --text: #FFF5F6;
       --muted: #94A3B8;
-      --teal: #2DD4BF;
+      --teal: #F26678;
       --amber: #F59E0B;
       --green: #22C55E;
       --red: #EF4444;
@@ -83,13 +83,13 @@
       cursor: pointer; transition: background 0.14s ease, border-color 0.14s ease;
     }
     .btn.xs { padding: 0.3rem 0.58rem; font-size: 0.72rem; border-radius: 8px; }
-    .btn:hover:not(:disabled) { background: rgba(30, 64, 72, 0.96); border-color: rgba(45, 212, 191, 0.6); }
+    .btn:hover:not(:disabled) { background: rgba(30, 64, 72, 0.96); border-color: rgba(242, 102, 120, 0.6); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn.primary { background: linear-gradient(180deg, #14B8A6, #0D9488); border-color: #5EEAD4; color: #042F2E; }
+    .btn.primary { background: linear-gradient(180deg, #D42C44, #C92A3E); border-color: #FDA4AF; color: #2C151B; }
     .btn.amber { background: linear-gradient(180deg, #FBBF24, #D97706); border-color: #FDE68A; color: #0F172A; }
     .btn.green { background: rgba(34, 197, 94, 0.2); border-color: rgba(74, 222, 128, 0.55); color: #86EFAC; }
     .btn.red { background: rgba(239, 68, 68, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #FECACA; }
-    .btn.active { box-shadow: 0 0 0 2px #2DD4BF; border-color: #2DD4BF; }
+    .btn.active { box-shadow: 0 0 0 2px #F26678; border-color: #F26678; }
     .btn.auto-rf { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .panel {
@@ -102,7 +102,7 @@
       font-size: 0.83rem; line-height: 1.45;
     }
     .banner.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); color: #FDE68A; }
-    .banner.info { background: rgba(20, 184, 166, 0.14); border: 1px solid rgba(94, 234, 212, 0.4); color: #99F6E4; }
+    .banner.info { background: rgba(212, 44, 68, 0.14); border: 1px solid rgba(251, 113, 133, 0.4); color: #FECDD3; }
     .banner.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(74, 222, 128, 0.45); color: #BBF7D0; }
     .banner.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(248, 113, 113, 0.45); color: #FECACA; }
 
@@ -128,12 +128,12 @@
     .my-ref-card {
       display: flex; flex-direction: column; gap: 0.75rem;
       padding: 1.05rem 1.15rem; border-radius: 15px;
-      background: rgba(20, 184, 166, 0.1);
-      border: 1.5px solid rgba(45, 212, 191, 0.48);
+      background: rgba(212, 44, 68, 0.1);
+      border: 1.5px solid rgba(242, 102, 120, 0.48);
     }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-card {
-      background: #F0FDFA;
-      border-color: #14B8A6;
+      background: #FFF5F6;
+      border-color: #D42C44;
     }
     .my-ref-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
     .my-ref-code-badge {
@@ -142,7 +142,7 @@
       font-size: 1.38rem; font-weight: 800; letter-spacing: 0.8px;
       color: var(--teal);
     }
-    html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-code-badge { color: #0F766E; }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-code-badge { color: #A61E31; }
     .my-ref-link-box {
       display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
       padding: 0.6rem 0.8rem; border-radius: 10px;
@@ -150,33 +150,33 @@
       font-size: 0.8rem; word-break: break-all;
     }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-link-box {
-      background: #FFFFFF; border-color: rgba(15, 118, 110, 0.25); color: #0F172A;
+      background: #FFFFFF; border-color: rgba(155, 28, 44, 0.25); color: #0F172A;
     }
     .my-ref-meta { display: flex; flex-wrap: wrap; gap: 0.65rem 1.15rem; font-size: 0.8rem; color: var(--muted); }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-meta { color: #334155; }
     .my-ref-meta strong { color: var(--text); }
     html[data-lms-editorial="1"]:not([data-theme="dark"]) .my-ref-meta strong { color: #0F172A; }
     .my-ref-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    tr.ord-mine-row { background: rgba(20, 184, 166, 0.08); }
-    html[data-lms-editorial="1"]:not([data-theme="dark"]) tr.ord-mine-row { background: rgba(20, 184, 166, 0.07); }
+    tr.ord-mine-row { background: rgba(212, 44, 68, 0.08); }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) tr.ord-mine-row { background: rgba(212, 44, 68, 0.07); }
 
     .tbl-scroll { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 0.8rem; }
     table.compact { min-width: 300px; }
-    th, td { padding: 0.64rem 0.72rem; text-align: left; border-bottom: 1px solid rgba(94, 234, 212, 0.12); vertical-align: middle; }
-    th { background: rgba(7, 20, 24, 0.92); color: #CCFBF1; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
+    th, td { padding: 0.64rem 0.72rem; text-align: left; border-bottom: 1px solid rgba(251, 113, 133, 0.12); vertical-align: middle; }
+    th { background: rgba(26, 19, 22, 0.94); color: #FCE7EB; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; }
     .empty-row { text-align: center; color: var(--muted); padding: 1.25rem !important; }
 
     .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.69rem; font-weight: 800; white-space: nowrap; }
     .badge.vip { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
-    .badge.ktdl { background: rgba(20, 184, 166, 0.2); border: 1px solid rgba(45, 212, 191, 0.55); color: #99F6E4; }
+    .badge.ktdl { background: rgba(212, 44, 68, 0.2); border: 1px solid rgba(242, 102, 120, 0.55); color: #FECDD3; }
     .badge.dldl { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.55); color: #FDE68A; }
     .badge.sp12 { background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #A7F3D0; }
     .badge.sp34 { background: rgba(236, 72, 153, 0.22); border: 1px solid rgba(244, 114, 182, 0.55); color: #FBCFE8; }
     .badge.csvh { background: rgba(190, 18, 60, 0.25); border: 1px solid rgba(251, 113, 133, 0.6); color: #FECDD3; }
-    .badge.toeic { background: rgba(14, 165, 233, 0.22); border: 1px solid rgba(56, 189, 248, 0.6); color: #BAE6FD; }
-    .badge.ielts { background: rgba(2, 132, 199, 0.24); border: 1px solid rgba(56, 189, 248, 0.62); color: #BAE6FD; }
-    .badge.qth { background: rgba(15, 118, 110, 0.24); border: 1px solid rgba(45, 212, 191, 0.6); color: #99F6E4; }
+    .badge.toeic { background: rgba(212, 44, 68, 0.26); border: 1px solid rgba(56, 189, 248, 0.6); color: #FCE7EB; }
+    .badge.ielts { background: rgba(2, 132, 199, 0.24); border: 1px solid rgba(56, 189, 248, 0.62); color: #FCE7EB; }
+    .badge.qth { background: rgba(155, 28, 44, 0.24); border: 1px solid rgba(242, 102, 120, 0.6); color: #FECDD3; }
     .badge.ktcb { background: rgba(109, 40, 217, 0.24); border: 1px solid rgba(196, 181, 253, 0.6); color: #DDD6FE; }
     .badge.ctdl { background: rgba(29, 78, 216, 0.24); border: 1px solid rgba(96, 165, 250, 0.6); color: #BFDBFE; }
     .badge.triet { background: rgba(153, 27, 27, 0.26); border: 1px solid rgba(248, 113, 113, 0.6); color: #FECACA; }
@@ -184,12 +184,12 @@
     .badge.tlhdc { background: rgba(67, 56, 202, 0.28); border: 1px solid rgba(129, 140, 248, 0.62); color: #C7D2FE; }
     .badge.pldc { background: rgba(21, 128, 61, 0.28); border: 1px solid rgba(74, 222, 128, 0.62); color: #BBF7D0; }
     .badge.planner { background: rgba(245, 158, 11, 0.24); border: 1px solid rgba(251, 191, 36, 0.62); color: #FDE68A; }
-    .badge.personal { background: rgba(20, 184, 166, 0.24); border: 1px solid rgba(45, 212, 191, 0.62); color: #99F6E4; }
+    .badge.personal { background: rgba(212, 44, 68, 0.24); border: 1px solid rgba(242, 102, 120, 0.62); color: #FECDD3; }
     .badge.combo { background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.55); color: #FECACA; }
-    .badge.pending { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #BAE6FD; }
+    .badge.pending { background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.5); color: #FCE7EB; }
     .badge.approved { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.5); color: #86EFAC; }
     .badge.rejected { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.5); color: #FECACA; }
-    .badge.ref-tag { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #7DD3FC; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.65rem; }
+    .badge.ref-tag { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: #FDA4AF; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.65rem; }
     .badge.admin-ro { background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.35); color: #CBD5E1; }
 
     .auth-card { max-width: 480px; margin: 2.2rem auto; text-align: center; padding: 1.85rem 1.45rem; }

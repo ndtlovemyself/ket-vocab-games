@@ -3,14 +3,14 @@
  * Used by: Quản trị học, Kiểm toán căn bản, CTDL&GT
  */
 :root {
-  --ac-bg: #FAF8F4;
+  --ac-bg: #FAF6F4;
   --ac-surface: #FFFFFF;
-  --ac-surface-2: #F3EFE6;
-  --ac-ink: #0F172A;
-  --ac-muted: #475569;
-  --ac-border: rgba(15, 23, 42, 0.12);
-  --ac-accent: #004646;
-  --ac-accent-soft: #E6F4F1;
+  --ac-surface-2: #F3ECE9;
+  --ac-ink: #1B1214;
+  --ac-muted: #6F595E;
+  --ac-border: #EAE0DE;
+  --ac-accent: #9B1C2C;
+  --ac-accent-soft: #FDF0F2;
   --ac-accent-2: #D97706;
   --ac-ok: #15803D;
   --ac-ok-bg: #DCFCE7;
@@ -18,20 +18,20 @@
   --ac-err-bg: #FEE2E2;
   --ac-warn: #B45309;
   --ac-warn-bg: #FEF3C7;
-  --ac-code-bg: #0F172A;
+  --ac-code-bg: #1B1316;
   --ac-code-ink: #E2E8F0;
   --ac-radius: 16px;
 }
 
 :root[data-theme="dark"] {
-  --ac-bg: #0A1413;
-  --ac-surface: #11211F;
-  --ac-surface-2: #172C2A;
-  --ac-ink: #F0FDFA;
-  --ac-muted: #94A3B8;
-  --ac-border: rgba(94, 234, 212, 0.16);
-  --ac-accent: #2DD4BF;
-  --ac-accent-soft: rgba(45, 212, 191, 0.14);
+  --ac-bg: #151012;
+  --ac-surface: #231A1D;
+  --ac-surface-2: #2A1F23;
+  --ac-ink: #FFF5F6;
+  --ac-muted: #A89197;
+  --ac-border: rgba(251, 113, 133, 0.16);
+  --ac-accent: #F26678;
+  --ac-accent-soft: rgba(242, 102, 120, 0.14);
   --ac-accent-2: #FBBF24;
   --ac-ok: #4ADE80;
   --ac-ok-bg: rgba(34, 197, 94, 0.18);
@@ -39,8 +39,8 @@
   --ac-err-bg: rgba(239, 68, 68, 0.18);
   --ac-warn: #FBBF24;
   --ac-warn-bg: rgba(245, 158, 11, 0.18);
-  --ac-code-bg: #050C0C;
-  --ac-code-ink: #CCFBF1;
+  --ac-code-bg: #110B0D;
+  --ac-code-ink: #FCE7EB;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -50,7 +50,7 @@ html, body {
   background: var(--ac-bg);
   color: var(--ac-ink);
   font-family: "Be Vietnam Pro", "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
-  line-height: 1.6;
+  line-height: 1.66;
   overflow-x: hidden;
 }
 
@@ -188,7 +188,9 @@ html, body {
   flex-wrap: wrap;
   gap: 6px;
   padding: 6px;
-  background: var(--ac-surface);
+  background: var(--surface-veil, var(--ac-surface));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--ac-border);
   border-radius: 14px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
@@ -215,7 +217,9 @@ html, body {
   border-color: var(--ac-accent);
 }
 :root[data-theme="dark"] .ac-tab.active {
-  color: #052222;
+  background: linear-gradient(180deg, #D42C44, #AF1C31);
+  border-color: #FB7185;
+  color: #FFFFFF;
 }
 
 /* Buttons */
@@ -241,7 +245,7 @@ html, body {
 .ac-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .ac-btn.sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 9px; }
 .ac-btn.primary { background: var(--ac-accent); color: #FFFFFF; border-color: var(--ac-accent); }
-:root[data-theme="dark"] .ac-btn.primary { color: #052222; }
+:root[data-theme="dark"] .ac-btn.primary { color: #FFFFFF; }
 .ac-btn.amber { background: #F59E0B; color: #1A1405; border-color: #D97706; }
 .ac-btn.zalo { background: #0068FF; color: #FFFFFF; border-color: #0068FF; }
 .ac-btn.danger { background: var(--ac-err-bg); color: var(--ac-err); border-color: var(--ac-err); }
@@ -349,8 +353,8 @@ html, body {
   font-weight: 700;
 }
 :root[data-theme="dark"] .ac-table th {
-  background: #134E4A;
-  color: #F0FDFA;
+  background: #6E1522;
+  color: #FFF5F6;
 }
 
 .ac-table tr:nth-child(even) td { background: var(--ac-surface-2); }
@@ -574,7 +578,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 99990;
-  background: rgba(10, 20, 19, 0.72);
+  background: rgba(18, 10, 12, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -769,4 +773,10 @@ html, body {
   .ac-pw-qr-grid { grid-template-columns: 1fr; }
   .ac-card { padding: 14px; }
   .ac-topbar { padding: 8px 10px; }
+}
+
+:root[data-theme="dark"] .ac-btn.primary {
+  background: linear-gradient(180deg, #D42C44, #AF1C31);
+  border-color: #FB7185;
+  color: #FFFFFF;
 }

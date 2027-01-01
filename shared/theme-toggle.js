@@ -1,4 +1,4 @@
-/* LMS Của NDT — Light (Editorial Ivory) / Dark (Eucalyptus) Theme & Text-Size Controller */
+/* LMS Của NDT — Light (Editorial Porcelain Ivory) / Dark (Velvet Obsidian-Wine) Crimson Theme, Reading UX & Text-Size Controller */
 (function () {
   "use strict";
   var KEY = "lms_ndt_theme_v1";
@@ -546,6 +546,8 @@
     var t = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", t);
     try {
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", t === "dark" ? "#151012" : "#9B1C2C");
       var btns = document.querySelectorAll("[data-lms-theme-toggle]");
       for (var i = 0; i < btns.length; i++) {
         var b = btns[i];
@@ -586,9 +588,66 @@
   bindQuickNavDelegation();
   recordCurrentPageVisit();
 
+  var _uxInit = false;
+  function initReadingUtilities() {
+    if (_uxInit) return;
+    if (document.documentElement.getAttribute("data-lms-editorial") !== "1") return;
+    if (!document.body) return;
+    _uxInit = true;
+
+    var bar = document.getElementById("lms-scroll-progress");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "lms-scroll-progress";
+      bar.setAttribute("aria-hidden", "true");
+      document.body.appendChild(bar);
+    }
+
+    var topBtn = document.getElementById("lms-back-to-top");
+    if (!topBtn) {
+      topBtn = document.createElement("button");
+      topBtn.type = "button";
+      topBtn.id = "lms-back-to-top";
+      topBtn.setAttribute("aria-label", "Cuộn lên đầu trang");
+      topBtn.setAttribute("title", "Lên đầu trang");
+      topBtn.textContent = "↑";
+      topBtn.addEventListener("click", function () {
+        try {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (_e) {
+          window.scrollTo(0, 0);
+        }
+      });
+      document.body.appendChild(topBtn);
+    }
+
+    var ticking = false;
+    function updateScrollUi() {
+      ticking = false;
+      var sy = window.scrollY || document.documentElement.scrollTop || 0;
+      var docH = Math.max(document.documentElement.scrollHeight || 0, document.body.scrollHeight || 0);
+      var maxScroll = Math.max(0, docH - window.innerHeight);
+      var ratio = maxScroll > 0 ? Math.min(1, Math.max(0, sy / maxScroll)) : 0;
+      bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+      bar.classList.toggle("is-visible", maxScroll > 180 && sy > 24);
+      topBtn.classList.toggle("show", sy > 420);
+    }
+
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        if (window.requestAnimationFrame) window.requestAnimationFrame(updateScrollUi);
+        else setTimeout(updateScrollUi, 16);
+      }
+    }, { passive: true });
+    window.addEventListener("resize", updateScrollUi, { passive: true });
+    updateScrollUi();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     syncAll();
     recordCurrentPageVisit();
+    initReadingUtilities();
     var btns = document.querySelectorAll("[data-lms-theme-toggle]");
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener("click", function () {

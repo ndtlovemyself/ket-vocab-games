@@ -4,12 +4,12 @@
  */
 :root {
   --ed-bg: var(--ac-surface, #FFFFFF);
-  --ed-bg-soft: var(--ac-surface-2, #F4F1EA);
-  --ed-ink: var(--ac-ink, #132221);
+  --ed-bg-soft: var(--ac-surface-2, #F3ECE9);
+  --ed-ink: var(--ac-ink, #231A1D);
   --ed-muted: var(--ac-muted, #526362);
-  --ed-line: var(--ac-border, rgba(15, 23, 42, 0.13));
-  --ed-accent: var(--ac-accent, #004646);
-  --ed-accent-soft: var(--ac-accent-soft, #E6F5F3);
+  --ed-line: var(--ac-border, #EAE0DE);
+  --ed-accent: var(--ac-accent, #9B1C2C);
+  --ed-accent-soft: var(--ac-accent-soft, #FDF0F2);
   --ed-amber: #B45309;
   --ed-amber-bg: #FEF3C7;
   --ed-amber-line: rgba(217, 119, 6, 0.35);
@@ -25,13 +25,13 @@
 }
 
 :root[data-theme="dark"] {
-  --ed-bg: var(--ac-surface, #132220);
-  --ed-bg-soft: var(--ac-surface-2, #1A2E2B);
+  --ed-bg: var(--ac-surface, #231A1D);
+  --ed-bg-soft: var(--ac-surface-2, #2C2024);
   --ed-ink: var(--ac-ink, #ECFDF9);
-  --ed-muted: var(--ac-muted, #9BB3AF);
-  --ed-line: var(--ac-border, rgba(94, 234, 212, 0.18));
-  --ed-accent: var(--ac-accent, #2DD4BF);
-  --ed-accent-soft: var(--ac-accent-soft, rgba(45, 212, 191, 0.14));
+  --ed-muted: var(--ac-muted, #B49DA3);
+  --ed-line: var(--ac-border, rgba(251, 113, 133, 0.18));
+  --ed-accent: var(--ac-accent, #F26678);
+  --ed-accent-soft: var(--ac-accent-soft, rgba(242, 102, 120, 0.14));
   --ed-amber: #FCD34D;
   --ed-amber-bg: rgba(245, 158, 11, 0.16);
   --ed-amber-line: rgba(251, 191, 36, 0.38);
@@ -89,7 +89,9 @@
 }
 
 :root[data-theme="dark"] .ed-mode-btn.active {
-  color: #052623;
+  background: #C8233A;
+  border-color: #FB7185;
+  color: #FFFFFF;
 }
 
 .ed-mode-cnt {
@@ -111,7 +113,8 @@
 }
 
 :root[data-theme="dark"] .ed-mode-btn.active .ed-mode-cnt {
-  background: rgba(5, 38, 35, 0.2);
+  background: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
 }
 
 /* Inline Memory Tip Card (inside essay items) */
@@ -278,7 +281,7 @@
 }
 
 :root[data-theme="dark"] .ed-btn.primary {
-  color: #052623;
+  color: #FFFFFF;
 }
 
 .ed-btn.amber {
@@ -403,7 +406,7 @@
   border-color: var(--ed-accent);
   color: #FFFFFF;
 }
-:root[data-theme="dark"] .ed-word-chip.selected { color: #052623; }
+:root[data-theme="dark"] .ed-word-chip.selected { color: #FFFFFF; }
 .ed-word-chip.used { opacity: 0.45; }
 
 .ed-cloze-item {
@@ -478,7 +481,7 @@
   flex-shrink: 0;
 }
 
-:root[data-theme="dark"] .ed-order-num { color: #052623; }
+:root[data-theme="dark"] .ed-order-num { color: #FFFFFF; }
 
 .ed-order-txt {
   flex: 1;
