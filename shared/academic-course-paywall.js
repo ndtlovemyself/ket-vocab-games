@@ -30,9 +30,12 @@
     var PRODUCT_LABEL = String(cfg.productLabel || cfg.title || PRODUCT_ID);
     var COURSE_TITLE = String(cfg.title || PRODUCT_LABEL);
     var REASON_HTML = String(cfg.priceReasonHtml || ("Trọn bộ tài liệu ôn tập có hình minh họa và toàn bộ câu hỏi môn <strong>" + esc(COURSE_TITLE) + "</strong>."));
+    var STRICT_PAID_ONLY = Boolean(cfg.strictPaidOnly);
+    var HIDE_REFERRAL = Boolean(cfg.hideReferralBox);
     var MODAL_ID = "acpw-overlay-" + SCOPE_KEY;
 
     function getPrice() {
+      if (STRICT_PAID_ONLY) return DEFAULT_PRICE_VND;
       return (window.LMSCoursePrices && PRODUCT_ID)
         ? window.LMSCoursePrices.get(PRODUCT_ID, DEFAULT_PRICE_VND)
         : DEFAULT_PRICE_VND;
@@ -84,6 +87,10 @@
 
     function isUnlocked() {
       if (_simulateFree) return false;
+      if (STRICT_PAID_ONLY) {
+        if (isAdminReal()) return true;
+        return Boolean(_ent[ENT_FLAG]);
+      }
       if (window.LMSAutoVip && typeof window.LMSAutoVip.isUnlocked === "function" && window.LMSAutoVip.isUnlocked(_ent)) return true;
       if (isAdminReal() || isCtvReal()) return true;
       if (isMonthlyVip()) return true;
@@ -94,6 +101,11 @@
 
     function getUnlockReason() {
       if (_simulateFree) return "locked";
+      if (STRICT_PAID_ONLY) {
+        if (isAdminReal()) return "admin";
+        if (_ent[ENT_FLAG]) return "purchased";
+        return "locked";
+      }
       if (window.LMSAutoVip && typeof window.LMSAutoVip.getReason === "function") {
         var r = window.LMSAutoVip.getReason(_ent);
         if (r) return r;
@@ -368,7 +380,7 @@
         var user = getUser();
         var pending = getPendingRequest();
         var rejected = !pending ? getRejectedRequest() : null;
-        var refApi = window.KETReferral;
+        var refApi = HIDE_REFERRAL ? null : window.KETReferral;
         var curPrice = getPrice();
         var priceInfo = refApi && typeof refApi.getPriceInfo === "function"
           ? refApi.getPriceInfo(curPrice, SCOPE_KEY)
@@ -409,6 +421,17 @@
           refBannerKind = "ok";
         }
 
+        var refBoxHtml = HIDE_REFERRAL
+          ? ""
+          : ('<div class="ac-ref-box">' +
+              '<label for="ac-ref-input">🎟 Mã giới thiệu / mã CTV (nếu có):</label>' +
+              '<div class="ac-ref-row">' +
+                '<input type="text" id="ac-ref-input" class="ac-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu / mã CTV..." />' +
+                '<button type="button" class="ac-btn sm primary" id="ac-ref-apply">Áp dụng</button>' +
+              '</div>' +
+              (refBannerText ? '<div class="ac-pw-banner ' + esc(refBannerKind) + '" style="margin-top:.45rem;">' + esc(refBannerText) + '</div>' : '') +
+            '</div>');
+
         overlay.innerHTML =
           '<div class="ac-modal-card">' +
             '<div class="ac-modal-head">' +
@@ -421,14 +444,7 @@
             '<div class="ac-pw-reason">' + REASON_HTML + '</div>' +
             loginWarn +
             statusHtml +
-            '<div class="ac-ref-box">' +
-              '<label for="ac-ref-input">🎟 Mã giới thiệu / mã CTV (nếu có):</label>' +
-              '<div class="ac-ref-row">' +
-                '<input type="text" id="ac-ref-input" class="ac-input" maxlength="32" value="' + esc(activeCode) + '" placeholder="Nhập mã giới thiệu / mã CTV..." />' +
-                '<button type="button" class="ac-btn sm primary" id="ac-ref-apply">Áp dụng</button>' +
-              '</div>' +
-              (refBannerText ? '<div class="ac-pw-banner ' + esc(refBannerKind) + '" style="margin-top:.45rem;">' + esc(refBannerText) + '</div>' : '') +
-            '</div>' +
+            refBoxHtml +
             '<div class="ac-pw-qr-grid">' +
               '<div class="ac-pw-qr-box">' +
                 '<img src="' + esc(qrUrl) + '" alt="Mã QR Ví MoMo ' + esc(formatVnd(finalAmount)) + '" width="192" height="220" />' +
@@ -473,18 +489,20 @@
 
         var refApply = overlay.querySelector("#ac-ref-apply");
         var refInput = overlay.querySelector("#ac-ref-input");
-        refApply.addEventListener("click", function () {
-          if (!window.KETReferral) return;
-          var res = window.KETReferral.applyCode(refInput.value, SCOPE_KEY);
-          refMsgText = res.message;
-          refMsgKind = res.ok ? "ok" : "err";
-          if (res.ok && res.codeObj && res.codeObj.type === "free") {
-            draw();
-            setTimeout(closeModal, 900);
-          } else {
-            draw();
-          }
-        });
+        if (refApply && refInput) {
+          refApply.addEventListener("click", function () {
+            if (!window.KETReferral) return;
+            var res = window.KETReferral.applyCode(refInput.value, SCOPE_KEY);
+            refMsgText = res.message;
+            refMsgKind = res.ok ? "ok" : "err";
+            if (res.ok && res.codeObj && res.codeObj.type === "free") {
+              draw();
+              setTimeout(closeModal, 900);
+            } else {
+              draw();
+            }
+          });
+        }
 
         var fbBox = overlay.querySelector("#ac-pw-fb");
         var proofSlot = overlay.querySelector("#ac-proof-slot");
@@ -539,7 +557,9 @@
           var res = await submitRequest(submitTxCode, finalNote, finalAmount, submitCode, proofState);
           if (res.ok) {
             fbBox.className = "ac-pw-banner ok";
-            fbBox.textContent = "✓ Đã gửi yêu cầu duyệt! Admin/CTV sẽ mở khóa trong vài phút.";
+            fbBox.textContent = STRICT_PAID_ONLY
+              ? "✓ Đã gửi yêu cầu duyệt! Admin sẽ duyệt và mở khóa trong vài phút."
+              : "✓ Đã gửi yêu cầu duyệt! Admin/CTV sẽ mở khóa trong vài phút.";
             btn.textContent = "✓ Đã gửi yêu cầu";
           } else {
             btn.disabled = false;
@@ -561,7 +581,9 @@
             setTimeout(closeModal, 700);
           } else {
             fbBox.className = "ac-pw-banner info";
-            fbBox.textContent = "Tài khoản chưa được mở khóa " + COURSE_TITLE + " (" + formatVnd(getPrice()) + "). Nếu vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.";
+            fbBox.textContent = STRICT_PAID_ONLY
+              ? ("Tài khoản chưa được mở khóa " + COURSE_TITLE + " (" + formatVnd(getPrice()) + "). Nếu vừa chuyển khoản, vui lòng chờ Admin duyệt.")
+              : ("Tài khoản chưa được mở khóa " + COURSE_TITLE + " (" + formatVnd(getPrice()) + "). Nếu vừa chuyển khoản, vui lòng chờ Admin/CTV duyệt.");
           }
         });
       }

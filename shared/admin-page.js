@@ -348,10 +348,12 @@
         quiz_tlgt: { label: "🎭 Tâm lý & GT DL 25k", short: "Tâm lý & GT DL", cls: "tlgt", patch: { quizTlgt: true } },
         quiz_tlhdc: { label: "🧠 Tâm lý học ĐC 25k", short: "Tâm lý học ĐC", cls: "tlhdc", patch: { quizTlhdc: true } },
         quiz_pldc: { label: "⚖️ Pháp luật ĐC 25k", short: "Pháp luật ĐC", cls: "pldc", patch: { quizPldc: true } },
+        priv_ctcn2_p168: { label: "🧬 CTCN Cơ thể 2 (Riêng · 20k)", short: "CTCN Cơ thể 2 (Riêng)", cls: "privctcn2", patch: { privCtcn2P168: true } },
         vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, ieltsListening: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true, quizPldc: true } }
       };
 
       function getCoursePrice(key) {
+        if (key === "priv_ctcn2_p168") return 20000;
         if (state.coursePrices && Object.prototype.hasOwnProperty.call(state.coursePrices, key)) {
           var v = Number(state.coursePrices[key]);
           if (isFinite(v) && v >= 1000 && v <= 500000) return Math.round(v);
@@ -383,7 +385,8 @@
         quiz_triet: "📕 Triết học MLN",
         quiz_tlgt: "🎭 Tâm lý & GT DL",
         quiz_tlhdc: "🧠 Tâm lý học ĐC",
-        quiz_pldc: "⚖️ Pháp luật ĐC"
+        quiz_pldc: "⚖️ Pháp luật ĐC",
+        priv_ctcn2_p168: "🧬 CTCN Cơ thể 2 (Riêng)"
       };
 
       function getProductMeta(product) {
@@ -413,7 +416,8 @@
         quiz_triet: "📕 Triết học MLN",
         quiz_tlgt: "🎭 Tâm lý & GT DL",
         quiz_tlhdc: "🧠 Tâm lý học ĐC",
-        quiz_pldc: "⚖️ Pháp luật ĐC"
+        quiz_pldc: "⚖️ Pháp luật ĐC",
+        priv_ctcn2_p168: "🧬 CTCN Cơ thể 2 — Riêng tư"
       };
 
       var REF_SCOPE_MAP = {
@@ -690,7 +694,7 @@
         $("kpi-unique-browsers").textContent = (Number(s.uniqueBrowsers) || 0).toLocaleString("vi-VN");
 
         var pages = s.pages || {};
-        var pageLabels = { hub: "Hub", "toeic-300": "TOEIC 0–300+", "ielts-listening": "IELTS Listening", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4", "quiz-csvh": "Cơ sở VH", "quiz-qth": "Quản trị học", "quiz-ktcb": "Kiểm toán CB", "quiz-ctdl": "CTDL&GT", "quiz-triet": "Triết học MLN", "quiz-tlgt": "Tâm lý & GT DL", "quiz-tlhdc": "Tâm lý học ĐC", "quiz-pldc": "Pháp luật ĐC" };
+        var pageLabels = { hub: "Hub", "toeic-300": "TOEIC 0–300+", "ielts-listening": "IELTS Listening", "ket-krunker": "Krunker", "ket-fire": "KET FIRE", "ket-play": "KET Play", "listening-tests": "Listening", "quiz-ktdl": "KT Du lịch", "quiz-dldl": "ĐL Du lịch", "speaking-ta12": "Speaking 1–2", "speaking-ta34": "Speaking 3–4", "quiz-csvh": "Cơ sở VH", "quiz-qth": "Quản trị học", "quiz-ktcb": "Kiểm toán CB", "quiz-ctdl": "CTDL&GT", "quiz-triet": "Triết học MLN", "quiz-tlgt": "Tâm lý & GT DL", "quiz-tlhdc": "Tâm lý học ĐC", "quiz-pldc": "Pháp luật ĐC", "priv-ctcn2": "CTCN2 (Riêng)" };
         var pageKeys = Object.keys(pageLabels);
         var fullPagesTitle = pageKeys.map(function (k) { return pageLabels[k] + ": " + (Number(pages[k]) || 0); }).join(" · ");
         var nonZeroPages = pageKeys
@@ -2791,6 +2795,8 @@
           var isTlgt = Boolean(ent.quizTlgt);
           var isTlhdc = Boolean(ent.quizTlhdc);
           var isPldc = Boolean(ent.quizPldc);
+          var isPrivCtcn2 = Boolean(ent.privCtcn2P168);
+          var isPrivCtcn2Owner = Boolean(window.LMSPrivateCourses && window.LMSPrivateCourses.matchesOwner("priv_ctcn2_p168", u.email));
           var isVipAll = Boolean(ent.vipAll);
           var mvHit = findActiveMonthlyVip(u.email);
           var mvPerm = mvHit ? isMonthlyEntryPermanent(mvHit) : false;
@@ -2828,6 +2834,7 @@
                 '<button type="button" class="vp-btn tlgt ' + (isTlgt ? "on" : "") + '" data-toggle-flag="quizTlgt" data-uid="' + esc(u.uid) + '" data-next="' + (isTlgt ? "0" : "1") + '" title="Bật/tắt Tâm lý &amp; GT DL 25k">TLGT ' + (isTlgt ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn tlhdc ' + (isTlhdc ? "on" : "") + '" data-toggle-flag="quizTlhdc" data-uid="' + esc(u.uid) + '" data-next="' + (isTlhdc ? "0" : "1") + '" title="Bật/tắt Tâm lý học ĐC 25k">TLĐC ' + (isTlhdc ? "✓" : "×") + '</button>' +
                 '<button type="button" class="vp-btn pldc ' + (isPldc ? "on" : "") + '" data-toggle-flag="quizPldc" data-uid="' + esc(u.uid) + '" data-next="' + (isPldc ? "0" : "1") + '" title="Bật/tắt Pháp luật ĐC 25k">PLĐC ' + (isPldc ? "✓" : "×") + '</button>' +
+                ((isPrivCtcn2Owner || isPrivCtcn2) ? ('<button type="button" class="vp-btn privctcn2 ' + (isPrivCtcn2 ? "on" : "") + '" data-toggle-flag="privCtcn2P168" data-uid="' + esc(u.uid) + '" data-next="' + (isPrivCtcn2 ? "0" : "1") + '" title="Bật/tắt CTCN Cơ thể 2 (Riêng tư · 20k)">CTCN2 ' + (isPrivCtcn2 ? "✓" : "×") + '</button>') : '') +
                 '<button type="button" class="vp-btn ' + (isVipAll ? "on" : "") + '" data-toggle-flag="vipAll" data-uid="' + esc(u.uid) + '" data-next="' + (isVipAll ? "0" : "1") + '" title="Bật/tắt VIP Toàn Web Vĩnh Viễn (tự mở cả môn mới)">ALL ' + (isVipAll ? "✓" : "×") + '</button>' +
                 mvBadge +
                 ctvBadge +
@@ -2867,7 +2874,7 @@
             var patch = {};
             patch[flag] = next;
             if (flag === "active") patch.plan = next ? "vip_20k" : "free";
-            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", ieltsListening: "IELTS Listening (60k)", quizQth: "Quản trị học (25k)", quizKtcb: "Kiểm toán CB (30k)", quizCtdl: "CTDL&GT (20k)", quizTriet: "Triết học MLN (20k)", quizTlgt: "Tâm lý & GT DL (25k)", quizTlhdc: "Tâm lý học ĐC (25k)", quizPldc: "Pháp luật ĐC (25k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
+            var names = { active: "Listening VIP", quizKtdl: "Kinh tế DL", quizDldl: "Địa lý DL", speakingTa12: "Speaking TA 1–2", speakingTa34: "Speaking TA 3–4", quizCsvh: "Cơ sở VH VN (35k)", toeic300: "TOEIC 0–300+ (60k)", ieltsListening: "IELTS Listening (60k)", quizQth: "Quản trị học (25k)", quizKtcb: "Kiểm toán CB (30k)", quizCtdl: "CTDL&GT (20k)", quizTriet: "Triết học MLN (20k)", quizTlgt: "Tâm lý & GT DL (25k)", quizTlhdc: "Tâm lý học ĐC (25k)", quizPldc: "Pháp luật ĐC (25k)", privCtcn2P168: "CTCN Cơ thể 2 (Riêng · 20k)", vipAll: "VIP Toàn Web Vĩnh Viễn (auto môn mới)" };
             setEntitlement(uid, patch, (next ? "Cấp " : "Thu hồi ") + names[flag]).then(function () {
               showBoxMsg("pay-msg", "ok", (next ? "✓ Đã mở " : "Đã tắt ") + names[flag] + " cho UID " + uid);
             }).catch(function (err) {
@@ -4236,7 +4243,7 @@
       });
 
       var BC_HIST_KEY = "lmsndt_bc_history_v1";
-      var VIP_ENT_KEYS = ["vipAll", "active", "quizKtdl", "quizDldl", "speakingTa12", "speakingTa34", "quizCsvh", "toeic300", "ieltsListening", "quizQth", "quizKtcb", "quizCtdl", "quizTriet", "quizTlgt", "quizTlhdc", "quizPldc"];
+      var VIP_ENT_KEYS = ["vipAll", "active", "quizKtdl", "quizDldl", "speakingTa12", "speakingTa34", "quizCsvh", "toeic300", "ieltsListening", "quizQth", "quizKtcb", "quizCtdl", "quizTriet", "quizTlgt", "quizTlhdc", "quizPldc", "privCtcn2P168"];
 
       function loadBcHistory() {
         try {

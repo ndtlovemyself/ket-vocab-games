@@ -233,6 +233,7 @@
     .vp-btn.on.tlgt { background: rgba(190,24,93,0.28); border-color: rgba(244,114,182,0.65); color: #FBCFE8; }
     .vp-btn.on.tlhdc { background: rgba(67,56,202,0.3); border-color: rgba(129,140,248,0.68); color: #C7D2FE; }
     .vp-btn.on.pldc { background: rgba(21,128,61,0.3); border-color: rgba(74,222,128,0.68); color: #BBF7D0; }
+    .vp-btn.on.privctcn2 { background: rgba(126,34,206,0.34); border-color: rgba(216,180,254,0.72); color: #F3E8FF; }
     .vp-btn.on.planner { background: rgba(245,158,11,0.26); border-color: rgba(251,191,36,0.68); color: #FDE68A; }
     .vp-btn.on.personal { background: rgba(212, 44, 68,0.26); border-color: rgba(242, 102, 120,0.68); color: #FECDD3; }
     .badge.ktdl { background: rgba(212, 44, 68,0.2); border: 1px solid rgba(242, 102, 120,0.55); color: #FECDD3; }
@@ -249,6 +250,7 @@
     .badge.tlgt { background: rgba(190,24,93,0.26); border: 1px solid rgba(244,114,182,0.6); color: #FBCFE8; }
     .badge.tlhdc { background: rgba(67,56,202,0.28); border: 1px solid rgba(129,140,248,0.62); color: #C7D2FE; }
     .badge.pldc { background: rgba(21,128,61,0.28); border: 1px solid rgba(74,222,128,0.62); color: #BBF7D0; }
+    .badge.privctcn2 { background: rgba(126,34,206,0.3); border: 1px solid rgba(216,180,254,0.68); color: #F3E8FF; }
     .badge.planner { background: rgba(245,158,11,0.24); border: 1px solid rgba(251,191,36,0.62); color: #FDE68A; }
     .badge.personal { background: rgba(212, 44, 68,0.24); border: 1px solid rgba(242, 102, 120,0.62); color: #FECDD3; }
     .badge.combo { background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.55); color: #FECACA; }
@@ -948,7 +950,7 @@ service cloud.firestore {
       allow read: if request.auth != null
         &amp;&amp; (resource.data.uid == request.auth.uid
           || isAdmin()
-          || (isCTV() &amp;&amp; (resource.data.status == 'pending' || resource.data.reviewedBy == request.auth.token.email.lower())));
+          || (isCTV() &amp;&amp; resource.data.product != 'priv_ctcn2_p168' &amp;&amp; (resource.data.status == 'pending' || resource.data.reviewedBy == request.auth.token.email.lower())));
       allow create: if request.auth != null
         &amp;&amp; (
           (request.auth.token.email_verified == true &amp;&amp; request.resource.data.email == request.auth.token.email)
@@ -974,7 +976,7 @@ service cloud.firestore {
         &amp;&amp; (!('product' in request.resource.data) || request.resource.data.product in [
           'listening_vip', 'quiz_ktdl', 'quiz_dldl', 'quiz_tourism_combo',
           'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo', 'quiz_csvh', 'toeic_300', 'ielts_listening',
-          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl', 'quiz_triet', 'quiz_tlgt', 'quiz_tlhdc', 'quiz_pldc'
+          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl', 'quiz_triet', 'quiz_tlgt', 'quiz_tlhdc', 'quiz_pldc', 'priv_ctcn2_p168'
         ])
         &amp;&amp; (!('referralCode' in request.resource.data) || request.resource.data.referralCode == '' || request.resource.data.referralCode.matches('^[A-Za-z0-9_-]{3,32}$'))
         &amp;&amp; (!('note' in request.resource.data) || request.resource.data.note.size() &lt;= 200)
@@ -985,6 +987,7 @@ service cloud.firestore {
       allow update: if isAdmin()
         || (isCTV()
           &amp;&amp; resource.data.uid != request.auth.uid
+          &amp;&amp; resource.data.product != 'priv_ctcn2_p168'
           &amp;&amp; resource.data.status == 'pending'
           &amp;&amp; ctvCanHandleOrder(resource.data)
           &amp;&amp; request.resource.data.status in ['approved', 'rejected']
@@ -1245,6 +1248,7 @@ service cloud.firestore {
               <option value="quiz_tlgt">🎭 Tâm lý &amp; GT DL (25k)</option>
               <option value="quiz_tlhdc">🧠 Tâm lý học ĐC (25k)</option>
               <option value="quiz_pldc">⚖️ Pháp luật ĐC (25k)</option>
+              <option value="priv_ctcn2_p168">🧬 CTCN Cơ thể 2 — Riêng tư (20k)</option>
               <option value="vip_all_lifetime">👑 VIP Toàn Web Vĩnh Viễn (Tự mở cả môn mới)</option>
             </select>
             <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
@@ -2022,12 +2026,13 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20270102v1"></script>
+  <script src="./shared/auth-sync.js?v=20270102p1"></script>
   <script src="./shared/referral.js?v=20270101p1"></script>
   <script src="./shared/course-prices.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
-  <script src="./shared/order-notify.js?v=20270102v1"></script>
-  <script src="./shared/admin-page.js?v=20270102v1"></script>
+  <script src="./shared/order-notify.js?v=20270102p1"></script>
+  <script src="./shared/private-courses.js?v=20270102p1"></script>
+  <script src="./shared/admin-page.js?v=20270102p1"></script>
 </body>
 </html>

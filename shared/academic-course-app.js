@@ -63,7 +63,10 @@
     if (!root || !FREE) return;
 
     var STORAGE_KEY = cfg.localKey;
-    var FREE_CH = Number(cfg.freeChapterNum) || 1;
+    var FREE_CH = cfg.freeChapterNum != null ? Number(cfg.freeChapterNum) : 1;
+    var DEFAULT_CH = FREE_CH > 0 ? FREE_CH : 1;
+    var HAS_PRIVATE_GATE = Boolean(cfg.privateCourseId);
+    var authSettled = !HAS_PRIVATE_GATE || !(window.KETAuth && window.KETAuth.configured);
     var pw = window.LMSCoursePaywall.create(cfg);
     if (cfg.paywallGlobal) window[cfg.paywallGlobal] = pw;
 
@@ -74,8 +77,8 @@
     var hasQuiz = !cfg.essayOnly && (Number(FREE.meta && FREE.meta.totalMcqs) || 0) > 0;
     var state = {
       tab: cfg.defaultTab || "study",
-      studyCh: FREE_CH,
-      quizCh: FREE_CH,
+      studyCh: DEFAULT_CH,
+      quizCh: DEFAULT_CH,
       quizMode: "all",   // all | batch15 | batch25 | wrong | search
       studyQuery: "",
       searchQuery: "",
@@ -108,11 +111,20 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_e) {}
     }
 
+    function getPrivateAccess() {
+      if (!HAS_PRIVATE_GATE) return { allowed: true, reason: "public" };
+      if (!window.LMSPrivateCourses || typeof window.LMSPrivateCourses.checkPageAccess !== "function") {
+        return { allowed: false, reason: "denied", signedIn: false, isAdmin: false, course: null };
+      }
+      var u = window.KETAuth && typeof window.KETAuth.getUser === "function" ? window.KETAuth.getUser() : null;
+      return window.LMSPrivateCourses.checkPageAccess(cfg.privateCourseId, u);
+    }
+
     function isUnlocked() { return pw.isUnlocked(); }
-    function isChapterAccessible(chNum) { return Number(chNum) <= FREE_CH || isUnlocked(); }
+    function isChapterAccessible(chNum) { return (FREE_CH > 0 && Number(chNum) <= FREE_CH) || isUnlocked(); }
 
     function ensureVipLoaded() {
-      if (!isUnlocked()) return;
+      if (!getPrivateAccess().allowed || !isUnlocked()) return;
       if (vipData || vipLoading) return;
       if (window[cfg.vipGlobal]) {
         vipData = window[cfg.vipGlobal];
@@ -345,11 +357,15 @@
 
     function renderLockCard(label) {
       var priceTxt = pw.formatVnd(pw.getPrice ? pw.getPrice() : cfg.priceVnd);
+      var recheckBtn = ' <button type="button" class="ac-btn" data-recheck-paywall="1">↻ Kiểm tra đã mở khóa</button>';
       if (cfg.lockNoteHtml) {
         return '<div class="ac-lock-card">' +
           '<h3>🔒 ' + esc(label) + ' đã khóa (Gói VIP ' + esc(priceTxt) + ')</h3>' +
           '<p>' + cfg.lockNoteHtml + '</p>' +
-          '<button type="button" class="ac-btn amber" data-open-paywall="1">🔓 Mở Full ' + esc(cfg.shortTitle || cfg.title) + ' — ' + esc(priceTxt) + '</button>' +
+          '<div class="ac-lock-actions">' +
+            '<button type="button" class="ac-btn amber" data-open-paywall="1">🔓 Mở Full ' + esc(cfg.shortTitle || cfg.title) + ' — ' + esc(priceTxt) + '</button>' +
+            recheckBtn +
+          '</div>' +
         '</div>';
       }
       var extra = cfg.hasPracticeTab ? " &amp; Tự luận" : "";
@@ -367,7 +383,7 @@
         var cls = "ac-chap-card" + (state.studyCh === m.num ? " active" : "") + (!acc ? " locked" : "");
         return '<button type="button" class="' + cls + '" data-study-ch="' + m.num + '">' +
           '<div class="ac-chap-head"><span>Chương ' + m.num + '</span>' +
-          (m.num <= FREE_CH ? '<span class="ac-pill free">Miễn phí</span>' : (acc ? '<span class="ac-pill vip">Đã mở</span>' : '<span class="ac-pill lock">🔒 VIP</span>')) +
+          (FREE_CH > 0 && m.num <= FREE_CH ? '<span class="ac-pill free">Miễn phí</span>' : (acc ? '<span class="ac-pill vip">Đã mở</span>' : '<span class="ac-pill lock">🔒 ' + (FREE_CH === 0 ? esc(pw.formatShort ? pw.formatShort(pw.getPrice()) : "VIP") : "VIP") + '</span>')) +
           '</div><strong>' + esc(m.title.replace(/^Chương\s+\d+\.\s*|^Chuyên đề\s+\d+\.\s*/i, "")) + '</strong>' +
           '<span style="font-size:.8rem;color:var(--ac-muted);">' +
           (hasQuiz
@@ -417,10 +433,12 @@
         }
       }
       var hasQuery = Boolean(state.studyQuery && state.studyQuery.trim());
-      var lookupHtml = '<div class="ac-study-lookup">' +
-        '<input type="search" id="ac-study-search" class="ac-input" placeholder="🔍 Tra cứu nhanh khái niệm, mục lục trong các chương đã mở..." value="' + esc(state.studyQuery) + '" aria-label="Tra cứu nhanh tài liệu" />' +
-        '<div id="ac-study-hits" class="ac-study-hits' + (hasQuery ? "" : " hidden") + '">' + (hasQuery ? renderStudyHitsHtml(state.studyQuery) : "") + '</div>' +
-      '</div>';
+      var lookupHtml = (FREE_CH === 0 && !isUnlocked())
+        ? ""
+        : ('<div class="ac-study-lookup">' +
+            '<input type="search" id="ac-study-search" class="ac-input" placeholder="🔍 Tra cứu nhanh khái niệm, mục lục trong các chương đã mở..." value="' + esc(state.studyQuery) + '" aria-label="Tra cứu nhanh tài liệu" />' +
+            '<div id="ac-study-hits" class="ac-study-hits' + (hasQuery ? "" : " hidden") + '">' + (hasQuery ? renderStudyHitsHtml(state.studyQuery) : "") + '</div>' +
+          '</div>');
       return '<div class="ac-chap-grid">' + cards + '</div>' + lookupHtml + content;
     }
 
@@ -433,8 +451,12 @@
         var review = s.items.map(function (it, i) {
           var pick = s.answers[i];
           var right = pick === it.correctDisplay;
+          var rImg = it.q.img
+            ? '<figure class="ac-figure ac-q-figure"><img src="' + esc(it.q.img) + '" alt="' + esc(it.q.imgCaption || "Hình minh họa câu hỏi") + '" loading="lazy" data-zoom-src="' + esc(it.q.img) + '" data-zoom-cap="' + esc(it.q.imgCaption || "") + '" /><figcaption>' + esc(it.q.imgCaption || "Hình minh họa") + ' (Bấm ảnh để phóng to)</figcaption></figure>'
+            : "";
           return '<div class="ac-card" style="padding:12px 14px;margin-bottom:8px;">' +
             '<div style="font-weight:700;color:' + (right ? "var(--ac-ok)" : "var(--ac-err)") + ';">' + (right ? "✓ Đúng" : "✕ Sai") + ' · Câu ' + (i + 1) + ': ' + esc(it.q.q) + '</div>' +
+            rImg +
             '<div style="font-size:.86rem;margin-top:4px;">Bạn chọn: <strong>' + (pick != null ? LETTERS[pick] + ". " + esc(it.displayOpts[pick]) : "Bỏ trống") + '</strong> · Đáp án đúng: <strong>' + LETTERS[it.correctDisplay] + ". " + esc(it.displayOpts[it.correctDisplay]) + '</strong></div>' +
             (it.q.explain ? '<div class="ac-explain">' + esc(it.q.explain) + '</div>' : '') +
           '</div>';
@@ -467,11 +489,16 @@
           '<span class="ac-opt-key">' + LETTERS[oi] + '</span><span>' + esc(txt) + '</span></button>';
       }).join("");
 
+      var qImgHtml = item.q.img
+        ? '<figure class="ac-figure ac-q-figure"><img src="' + esc(item.q.img) + '" alt="' + esc(item.q.imgCaption || "Hình minh họa câu hỏi") + '" loading="lazy" data-zoom-src="' + esc(item.q.img) + '" data-zoom-cap="' + esc(item.q.imgCaption || "") + '" /><figcaption>' + esc(item.q.imgCaption || "Hình minh họa") + ' (Bấm ảnh để phóng to)</figcaption></figure>'
+        : "";
+
       return '<div class="ac-card">' +
         '<div class="ac-q-meta"><span>' + esc(s.title) + ' · Câu ' + (s.idx + 1) + '/' + s.items.length + '</span><span>' + timerHtml + ' <button type="button" class="ac-btn sm" id="ac-sess-exit">✕ Thoát</button></span></div>' +
         '<div class="ac-progress-track"><div class="ac-progress-fill" style="width:' + pct + '%;"></div></div>' +
         (item.q.topic ? '<span class="ac-pill vip">' + esc(item.q.topic) + '</span>' : '') +
         '<div class="ac-q-stem">' + esc(item.q.q) + '</div>' +
+        qImgHtml +
         '<div class="ac-opts">' + optsHtml + '</div>' +
         (isRev && item.q.explain ? '<div class="ac-explain"><strong>Giải thích:</strong> ' + esc(item.q.explain) + '</div>' : '') +
         '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:16px;">' +
@@ -495,7 +522,7 @@
         var cls = "ac-chap-card" + (state.quizCh === m.num ? " active" : "") + (!acc ? " locked" : "");
         return '<button type="button" class="' + cls + '" data-quiz-ch="' + m.num + '">' +
           '<div class="ac-chap-head"><span>Chương ' + m.num + '</span>' +
-          (m.num <= FREE_CH ? '<span class="ac-pill free">Miễn phí</span>' : (acc ? '<span class="ac-pill vip">Đã mở</span>' : '<span class="ac-pill lock">🔒 VIP</span>')) +
+          (FREE_CH > 0 && m.num <= FREE_CH ? '<span class="ac-pill free">Miễn phí</span>' : (acc ? '<span class="ac-pill vip">Đã mở</span>' : '<span class="ac-pill lock">🔒 ' + (FREE_CH === 0 ? esc(pw.formatShort ? pw.formatShort(pw.getPrice()) : "VIP") : "VIP") + '</span>')) +
           '</div><strong>' + esc(m.title.replace(/^Chương\s+\d+\.\s*|^Chuyên đề\s+\d+\.\s*/i, "")) + '</strong>' +
           '<span style="font-size:.8rem;color:var(--ac-muted);">' + (m.mcqCount || 0) + ' câu trắc nghiệm</span></button>';
       }).join("");
@@ -534,6 +561,9 @@
       var pool = getAccessibleMcqs();
       var cnt = Math.min(pool.length, cfg.examMcqCount || 30);
       var durMin = cfg.examMinutes || 30;
+      if (!isUnlocked() && pool.length === 0) {
+        return renderLockCard("Thi thử bấm giờ " + (cfg.examMcqCount || 40) + " câu · " + durMin + " phút");
+      }
       var hist = (store.examHistory || []).slice(0, 8).map(function (h) {
         return '<tr><td>' + new Date(h.ts).toLocaleDateString("vi-VN") + '</td><td>' + esc(h.title) + '</td><td><strong>' + h.score + '/10</strong> (' + h.correct + '/' + h.total + ')</td></tr>';
       }).join("");
@@ -671,7 +701,91 @@
       return '<div class="ac-card">' + subBar + body + lockNotice + '</div>';
     }
 
+    function renderPrivateGate(kind) {
+      var topbar =
+        '<header class="ac-topbar">' +
+          '<div class="ac-brand-row">' +
+            '<a class="ac-btn sm" href="../index.html">← Trang chủ LMS</a>' +
+            '<strong>Khu vực học tập riêng tư</strong>' +
+          '</div>' +
+          '<div class="ac-top-actions">' +
+            '<button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>' +
+          '</div>' +
+        '</header>';
+      if (kind === "loading") {
+        root.innerHTML = topbar +
+          '<section class="ac-card ac-private-gate">' +
+            '<div class="ac-pg-icon" aria-hidden="true">⏳</div>' +
+            '<h2>Đang xác thực quyền truy cập...</h2>' +
+            '<p>Vui lòng chờ trong giây lát để hệ thống kiểm tra tài khoản của bạn.</p>' +
+          '</section>';
+      } else if (kind === "guest") {
+        root.innerHTML = topbar +
+          '<section class="ac-card ac-private-gate">' +
+            '<div class="ac-pg-icon" aria-hidden="true">🔒</div>' +
+            '<h2>Học phần riêng tư · Cần đăng nhập</h2>' +
+            '<p>Nội dung này là bài ôn cá nhân hóa chỉ dành cho đúng tài khoản đã được cấp quyền. Vui lòng đăng nhập đúng Gmail để tiếp tục.</p>' +
+            '<div class="ac-pg-actions">' +
+              '<button type="button" class="ac-btn primary" id="ac-priv-signin">🔐 Đăng nhập tài khoản</button>' +
+              '<a class="ac-btn" href="../index.html">← Về Trang chủ LMS</a>' +
+            '</div>' +
+          '</section>';
+      } else {
+        root.innerHTML = topbar +
+          '<section class="ac-card ac-private-gate">' +
+            '<div class="ac-pg-icon" aria-hidden="true">⛔</div>' +
+            '<h2>403 · Không có quyền truy cập</h2>' +
+            '<p>Nội dung này là bài ôn cá nhân hóa chỉ mở cho đúng tài khoản được cấp quyền. Nếu bạn đang dùng nhầm tài khoản, hãy đăng xuất và đăng nhập đúng Gmail của bạn.</p>' +
+            '<div class="ac-pg-actions">' +
+              '<button type="button" class="ac-btn amber" id="ac-priv-switch">↪ Đổi tài khoản khác</button>' +
+              '<a class="ac-btn" href="../index.html">← Về Trang chủ LMS</a>' +
+            '</div>' +
+          '</section>';
+      }
+      if (window.LMSTheme && typeof window.LMSTheme.sync === "function") window.LMSTheme.sync();
+      root.querySelectorAll("[data-lms-theme-toggle]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (window.LMSTheme && typeof window.LMSTheme.toggle === "function") window.LMSTheme.toggle();
+        });
+      });
+      var btnIn = root.querySelector("#ac-priv-signin");
+      if (btnIn) {
+        btnIn.addEventListener("click", function () {
+          var a = window.KETAuth;
+          if (!a) return;
+          if (typeof a.openAuthModal === "function") a.openAuthModal("signin");
+          else if (typeof a.signIn === "function") a.signIn();
+        });
+      }
+      var btnSw = root.querySelector("#ac-priv-switch");
+      if (btnSw) {
+        btnSw.addEventListener("click", function () {
+          var a = window.KETAuth;
+          if (a && typeof a.signOut === "function") {
+            Promise.resolve(a.signOut()).then(function () {
+              if (typeof a.openAuthModal === "function") a.openAuthModal("signin");
+              else if (typeof a.signIn === "function") a.signIn();
+            }).catch(function () {});
+          }
+        });
+      }
+    }
+
     function render() {
+      if (HAS_PRIVATE_GATE) {
+        if (!authSettled) {
+          renderPrivateGate("loading");
+          return;
+        }
+        var priv = getPrivateAccess();
+        if (!priv.allowed) {
+          vipData = null;
+          clearExamTimer();
+          state.session = null;
+          renderPrivateGate(priv.reason === "guest" ? "guest" : "denied");
+          return;
+        }
+      }
       if (isUnlocked() && !vipData && !vipLoading && !vipError) ensureVipLoaded();
 
       var unlocked = isUnlocked();
@@ -738,6 +852,22 @@
       });
       root.querySelectorAll("[data-open-paywall]").forEach(function (b) {
         b.addEventListener("click", function () { pw.openUpgradeModal(); });
+      });
+      root.querySelectorAll("[data-recheck-paywall]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          var prev = b.textContent;
+          b.textContent = "Đang kiểm tra...";
+          pw.refresh({ force: true, includeRequests: true }).then(function () {
+            if (!isUnlocked()) {
+              b.disabled = false;
+              b.textContent = prev;
+            }
+          }).catch(function () {
+            b.disabled = false;
+            b.textContent = prev;
+          });
+        });
       });
       root.querySelectorAll("[data-tab]").forEach(function (b) {
         b.addEventListener("click", function () {
@@ -952,16 +1082,40 @@
     }
 
     pw.onChange(function () {
+      if (!getPrivateAccess().allowed) {
+        vipData = null;
+        render();
+        return;
+      }
       if (isUnlocked()) ensureVipLoaded();
       else {
         vipData = null;
-        if (state.studyCh > FREE_CH) state.studyCh = FREE_CH;
-        if (state.quizCh > FREE_CH) state.quizCh = FREE_CH;
+        if (FREE_CH > 0 && state.studyCh > FREE_CH) state.studyCh = FREE_CH;
+        if (FREE_CH > 0 && state.quizCh > FREE_CH) state.quizCh = FREE_CH;
       }
       render();
     });
 
-    pw.refresh();
+    if (HAS_PRIVATE_GATE) {
+      var onAuthSettled = function () {
+        authSettled = true;
+        if (getPrivateAccess().allowed) pw.refresh({ includeRequests: true });
+        render();
+      };
+      document.addEventListener("ket-auth-ready", onAuthSettled);
+      document.addEventListener("ket-auth-user", onAuthSettled);
+      document.addEventListener("lms-profile-updated", onAuthSettled);
+      if (!authSettled) {
+        setTimeout(function () {
+          if (!authSettled) {
+            authSettled = true;
+            render();
+          }
+        }, 4000);
+      }
+    }
+
+    if (getPrivateAccess().allowed) pw.refresh();
     render();
   }
 

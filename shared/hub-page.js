@@ -64,6 +64,48 @@
   document.addEventListener("ket-ctv-updated", paintCtvBanner);
   paintCtvBanner();
 
+  function paintPrivateCourses() {
+    var existing = document.getElementById("hub-private-course-strip");
+    var privApi = window.LMSPrivateCourses;
+    var authApi = window.KETAuth;
+    var user = authApi && typeof authApi.getUser === "function" ? authApi.getUser() : null;
+    var courses = (privApi && typeof privApi.getAccessibleForUser === "function")
+      ? privApi.getAccessibleForUser(user)
+      : [];
+    if (!courses.length) {
+      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      return;
+    }
+    var mainGridEl = document.getElementById("main-courses");
+    if (!mainGridEl || !mainGridEl.parentNode) return;
+    var strip = existing;
+    if (!strip) {
+      strip = document.createElement("section");
+      strip.id = "hub-private-course-strip";
+      strip.className = "hub-private-strip";
+      strip.setAttribute("aria-label", "Học phần riêng tư dành cho bạn");
+      mainGridEl.parentNode.insertBefore(strip, mainGridEl);
+    }
+    var isAdmin = Boolean(privApi && typeof privApi.isAdminUser === "function" && privApi.isAdminUser(user));
+    strip.innerHTML = courses.map(function (c) {
+      var priceTxt = (Number(c.priceVnd) || 0).toLocaleString("vi-VN") + "đ";
+      var badgeTxt = isAdmin ? (c.badge + " · Chế độ xem Admin") : c.badge;
+      return '<a class="hub-private-card" href="' + escMv(c.href) + '">' +
+        '<span class="hpc-ico" aria-hidden="true">' + escMv(c.icon || "🔒") + '</span>' +
+        '<div class="hpc-body">' +
+          '<span class="hpc-badge">' + escMv(badgeTxt) + '</span>' +
+          '<strong class="hpc-title">' + escMv(c.title) + '</strong>' +
+          '<span class="hpc-sub">' + escMv(c.subtitle) + '</span>' +
+        '</div>' +
+        '<span class="hpc-cta">Mở học · ' + escMv(priceTxt) + ' →</span>' +
+      '</a>';
+    }).join("");
+  }
+  document.addEventListener("ket-auth-ready", paintPrivateCourses);
+  document.addEventListener("ket-auth-user", paintPrivateCourses);
+  document.addEventListener("lms-profile-updated", paintPrivateCourses);
+  paintPrivateCourses();
+
   var filterBtns = Array.from(document.querySelectorAll(".lms-filter-btn[data-filter]"));
   var mainGrid = document.getElementById("main-courses");
   var courseCards = Array.from(document.querySelectorAll("main.grid .card"));

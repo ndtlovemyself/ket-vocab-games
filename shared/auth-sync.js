@@ -27,6 +27,7 @@
     "lms_tlgt_v1",
     "lms_tlhdc_v1",
     "lms_pldc_v1",
+    "lms_priv_ctcn2_v1",
     "lms_study_activity_v1",
     "ket_referral_v1"
   ];
@@ -48,7 +49,8 @@
     "lms_triet_v1",
     "lms_tlgt_v1",
     "lms_tlhdc_v1",
-    "lms_pldc_v1"
+    "lms_pldc_v1",
+    "lms_priv_ctcn2_v1"
   ];
   var ACTIVITY_KEY = "lms_study_activity_v1";
   var CAPTURE_LOG_KEY = "lms_capture_log_v1";
@@ -313,6 +315,7 @@
     if (p.indexOf("/quiz-tam-ly-giao-tiep") >= 0) return "quiz-tlgt";
     if (p.indexOf("/quiz-tam-ly-hoc-dai-cuong") >= 0) return "quiz-tlhdc";
     if (p.indexOf("/quiz-phap-luat-dai-cuong") >= 0) return "quiz-pldc";
+    if (p.indexOf("/p-ctcn2-8f4a") >= 0) return "priv-ctcn2";
     if (p.indexOf("/toeic-300") >= 0) return "toeic-300";
     if (p.indexOf("/ielts-listening") >= 0) return "ielts-listening";
     return "hub";
@@ -322,8 +325,15 @@
     return k === "admin" || k === "ctv" || k === "payroll";
   }
 
+  function isPrivateCoursePage(k) {
+    var bAttr = document.body && document.body.getAttribute("data-ka-private");
+    var hAttr = document.documentElement && document.documentElement.getAttribute("data-ka-private");
+    if (bAttr === "1" || hAttr === "1") return true;
+    return Boolean(k && String(k).indexOf("priv-") === 0);
+  }
+
   function isStudyPreviewPage(k) {
-    return Boolean(k && k !== "hub" && !isPortalPage(k));
+    return Boolean(k && k !== "hub" && !isPortalPage(k) && !isPrivateCoursePage(k));
   }
 
   function getHomeUrl() {
@@ -1569,7 +1579,7 @@
       out.examHistory = Object.keys(exMap).map(function (ek) { return exMap[ek]; })
         .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
         .slice(-40);
-    } else if (key === "lms_qth_v1" || key === "lms_ktcb_v1" || key === "lms_ctdl_v1" || key === "lms_triet_v1" || key === "lms_tlgt_v1" || key === "lms_tlhdc_v1" || key === "lms_pldc_v1") {
+    } else if (key === "lms_qth_v1" || key === "lms_ktcb_v1" || key === "lms_ctdl_v1" || key === "lms_triet_v1" || key === "lms_tlgt_v1" || key === "lms_tlhdc_v1" || key === "lms_pldc_v1" || key === "lms_priv_ctcn2_v1") {
       delete out.mastered;
       out.masteredIds = unionStrings(localObj.masteredIds, cloudObj.masteredIds);
       out.wrongIds = unionStrings(localObj.wrongIds, cloudObj.wrongIds);
@@ -2127,7 +2137,7 @@
           if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
         });
       }
-      ["lms_qth_v1", "lms_ktcb_v1", "lms_ctdl_v1", "lms_triet_v1", "lms_tlgt_v1", "lms_tlhdc_v1", "lms_pldc_v1"].forEach(function (ak) {
+      ["lms_qth_v1", "lms_ktcb_v1", "lms_ctdl_v1", "lms_triet_v1", "lms_tlgt_v1", "lms_tlhdc_v1", "lms_pldc_v1", "lms_priv_ctcn2_v1"].forEach(function (ak) {
         var ar = safeParse(rawJson[ak]);
         if (ar && Array.isArray(ar.examHistory)) {
           ar.examHistory.forEach(function (h) {
@@ -2302,6 +2312,7 @@
     var qTlgt = safeParse(localStorage.getItem("lms_tlgt_v1")) || {};
     var qTlhdc = safeParse(localStorage.getItem("lms_tlhdc_v1")) || {};
     var qPldc = safeParse(localStorage.getItem("lms_pldc_v1")) || {};
+    var qPrivCtcn2 = safeParse(localStorage.getItem("lms_priv_ctcn2_v1")) || {};
     var t300 = safeParse(localStorage.getItem("lms_toeic300_v1")) || {};
     var actObj = readLocalActivity();
     var refObj = safeParse(localStorage.getItem("ket_referral_v1")) || {};
@@ -2403,6 +2414,7 @@
       quizTlgt: summarizeAcademicCourse(qTlgt),
       quizTlhdc: summarizeAcademicCourse(qTlhdc),
       quizPldc: summarizeAcademicCourse(qPldc),
+      privCtcn2: summarizeAcademicCourse(qPrivCtcn2),
       toeic300: summarizeToeic300(t300),
       studyActivity: actObj,
       referralCode: String(refObj.code || "").trim().toUpperCase(),
@@ -3401,6 +3413,7 @@
         quizTlgt: snap.quizTlgt,
         quizTlhdc: snap.quizTlhdc,
         quizPldc: snap.quizPldc,
+        privCtcn2: snap.privCtcn2,
         toeic300: snap.toeic300,
         studyActivity: snap.studyActivity,
         referralCode: snap.referralCode,
@@ -3421,12 +3434,13 @@
       // Sync privacy-safe public summary to leaderboard_public/{uid} (throttled 90s unless key fields change)
       try {
         var capInfo = readLocalCaptureLog();
+        var publicPageKey = isPrivateCoursePage(pageKey) ? "hub" : pageKey;
         var lbPayload = computeLeaderboardPayload({
           uid: currentUser.uid,
           email: currentUser.email || "",
           displayName: eff.displayName || currentUser.displayName || "",
           photoURL: eff.photoURL || currentUser.photoURL || "",
-          lastPage: pageKey,
+          lastPage: publicPageKey,
           lastSeenMs: Date.now(),
           firstSeenMs: knownFirstSeenMs || Date.now()
         }, snap, snap.studyActivity, capInfo, knownCloudLbDoc);
@@ -3556,7 +3570,7 @@
         email: currentUser.email || "",
         displayName: currentUser.displayName || "",
         photoURL: currentUser.photoURL || "",
-        lastPage: cleanPage,
+        lastPage: isPrivateCoursePage(cleanPage) ? "hub" : cleanPage,
         lastSeenMs: now,
         firstSeenMs: knownFirstSeenMs || now
       }, snap, snap.studyActivity, log, knownCloudLbDoc);
