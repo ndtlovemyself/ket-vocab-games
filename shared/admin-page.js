@@ -177,7 +177,7 @@
           includeCtvs: true,
           adminKey: loadDraftAdminKey(),
           geminiApiKey: "",
-          geminiModel: "gemini-2.5-flash",
+          geminiModel: "gemini-3.5-flash-lite",
           autoDraftEnabled: true,
           driveInboxEnabled: true
         },
@@ -1271,7 +1271,7 @@
         if ($("nf-webhook-url") && document.activeElement !== $("nf-webhook-url")) $("nf-webhook-url").value = nf.webhookUrl || "";
         if ($("nf-admin-key") && document.activeElement !== $("nf-admin-key")) $("nf-admin-key").value = nf.adminKey || "";
         if ($("nf-gemini-key") && document.activeElement !== $("nf-gemini-key")) $("nf-gemini-key").value = nf.geminiApiKey || "";
-        if ($("nf-gemini-model") && document.activeElement !== $("nf-gemini-model")) $("nf-gemini-model").value = nf.geminiModel || "gemini-2.5-flash";
+        if ($("nf-gemini-model") && document.activeElement !== $("nf-gemini-model")) $("nf-gemini-model").value = nf.geminiModel || "gemini-3.5-flash-lite";
         if ($("nf-enabled")) $("nf-enabled").checked = Boolean(nf.enabled);
         if ($("nf-include-ctv")) $("nf-include-ctv").checked = nf.includeCtvs !== false;
         if ($("nf-drive-inbox")) $("nf-drive-inbox").checked = nf.driveInboxEnabled !== false;
@@ -1313,7 +1313,7 @@
         if (state.demo || !api || !nf.enabled || !api.isValidWebhookUrl(nf.webhookUrl)) return;
         var rec = getNotifyRecipients();
         api.syncRecipients(nf.webhookUrl, nf.adminKey, Object.assign({}, rec, {
-          geminiModel: nf.geminiModel || "gemini-2.5-flash",
+          geminiModel: nf.geminiModel || "gemini-3.5-flash-lite",
           autoDraftEnabled: nf.autoDraftEnabled !== false,
           driveInboxEnabled: nf.driveInboxEnabled !== false
         })).catch(function () {});
@@ -3376,7 +3376,7 @@
             includeCtvs: notifyDoc ? notifyDoc.includeCtvs !== false : true,
             adminKey: saveDraftAdminKey((notifyDoc && notifyDoc.adminKey) || loadDraftAdminKey()),
             geminiApiKey: (notifyDoc && notifyDoc.geminiApiKey) || "",
-            geminiModel: (notifyDoc && notifyDoc.geminiModel) || "gemini-2.5-flash",
+            geminiModel: (notifyDoc && notifyDoc.geminiModel && notifyDoc.geminiModel !== "gemini-2.5-flash" && notifyDoc.geminiModel !== "gemini-2.5-pro") ? notifyDoc.geminiModel : "gemini-3.5-flash-lite",
             autoDraftEnabled: notifyDoc ? notifyDoc.autoDraftEnabled !== false : true,
             driveInboxEnabled: notifyDoc ? notifyDoc.driveInboxEnabled !== false : true
           };
@@ -4110,7 +4110,7 @@
         var res = await api.checkWebhookHealth(webhookUrl, adminKey);
         if (res.ok) {
           var quotaTxt = (typeof res.quotaLeft === "number" && res.quotaLeft >= 0) ? " · còn " + res.quotaLeft + " email/ngày" : "";
-          var hybridTxt = res.version ? (" · " + res.version + " · Drive Inbox: " + (res.driveInboxEnabled ? "BẬT" : "TẮT") + " · Gemini Key: " + (res.hasGeminiKey ? ("CÓ (" + (res.geminiModel || "gemini-2.5-flash") + ")") : "Chưa nhập")) : "";
+          var hybridTxt = res.version ? (" · " + res.version + " · Drive Inbox: " + (res.driveInboxEnabled ? "BẬT" : "TẮT") + " · Gemini Key: " + (res.hasGeminiKey ? ("CÓ (" + (res.geminiModel || "gemini-3.5-flash-lite") + ")") : "Chưa nhập")) : "";
           showBoxMsg("nf-msg", "ok", "✓ Kết nối Apps Script OK (" + (res.service || "Mailer OK") + quotaTxt + hybridTxt + ").");
         } else {
           showBoxMsg("nf-msg", "err", "✕ " + (res.error || res.message || "Không kết nối được /exec."));
@@ -4124,7 +4124,7 @@
         var webhookUrl = $("nf-webhook-url").value.trim();
         var adminKey = saveDraftAdminKey($("nf-admin-key").value.trim() || state.notifyCfg.adminKey || loadDraftAdminKey());
         var geminiApiKey = $("nf-gemini-key") ? $("nf-gemini-key").value.trim() : "";
-        var geminiModel = $("nf-gemini-model") ? $("nf-gemini-model").value : "gemini-2.5-flash";
+        var geminiModel = $("nf-gemini-model") ? $("nf-gemini-model").value : "gemini-3.5-flash-lite";
         var driveInboxEnabled = $("nf-drive-inbox") ? Boolean($("nf-drive-inbox").checked) : true;
         var autoDraftEnabled = $("nf-auto-draft") ? Boolean($("nf-auto-draft").checked) : true;
         var enabled = Boolean($("nf-enabled").checked);

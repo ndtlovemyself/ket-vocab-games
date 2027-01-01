@@ -363,7 +363,7 @@
     };
     if (opts.geminiApiKey) body.geminiApiKey = String(opts.geminiApiKey).trim();
     if (opts.clearGeminiKey) body.clearGeminiKey = true;
-    if ("geminiModel" in opts) body.geminiModel = String(opts.geminiModel || "gemini-2.5-flash").trim();
+    if ("geminiModel" in opts) body.geminiModel = String(opts.geminiModel || "gemini-3.5-flash-lite").trim();
     if ("autoDraftEnabled" in opts) body.autoDraftEnabled = opts.autoDraftEnabled !== false;
     if ("driveInboxEnabled" in opts) body.driveInboxEnabled = opts.driveInboxEnabled !== false;
     return postAdminAction(webhookUrl, body);
@@ -444,7 +444,7 @@
       "var FIXED_PERSONAL_ADMIN_URL = 'https://lmsndt.ap.vn/admin.html#personal-packs-section';",
       "var FIXED_PERSONAL_HUB_URL = 'https://lmsndt.ap.vn/personal-hub/';",
       "var DRIVE_INBOX_NAME = 'LMS_Personal_Inbox';",
-      "var DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';",
+      "var DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';",
       "",
       "function cleanLine_(s, maxLen) {",
       "  return String(s || '').replace(/[\\r\\n\\t]+/g, ' ').trim().slice(0, maxLen || 120);",
