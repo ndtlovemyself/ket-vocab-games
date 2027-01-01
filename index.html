@@ -552,6 +552,7 @@
     }
 
     /* Cohesive 4-category accent palette */
+    .card-quiz-pldc,
     .card-quiz-tlhdc,
     .card-quiz-triet,
     .card-quiz-qth,
@@ -578,6 +579,7 @@
       --card-accent: #B45309; --card-tint: #FEF3C7; --card-ink: #92400E;
     }
 
+    :root[data-theme="dark"] .card-quiz-pldc,
     :root[data-theme="dark"] .card-quiz-tlhdc,
     :root[data-theme="dark"] .card-quiz-triet,
     :root[data-theme="dark"] .card-quiz-qth,
@@ -782,7 +784,7 @@
         </span>
       </a>
       <div class="lms-top-actions">
-        <span class="lms-pill">17 học phần</span>
+        <span class="lms-pill">18 học phần</span>
         <a class="lms-zalo-top-btn" href="https://zalo.me/g/nk7upmyfxtf8oxzushj1" target="_blank" rel="noopener noreferrer">💬 Nhóm Zalo</a>
         <button type="button" class="lms-theme-btn" data-lms-theme-toggle data-compact>🌙 Tối</button>
         <a class="lms-admin-btn" href="./admin.html">📊 Quản trị</a>
@@ -795,14 +797,14 @@
       <div>
         <span class="kicker">Hệ thống quản lý học tập · LMS</span>
         <h1>LMS Của <span>NDT</span></h1>
-        <p class="sub"><strong>17 học phần Đại học</strong>, <strong>IELTS Listening (10 đề)</strong>, <strong>TOEIC 0–300+</strong>, <strong>40 đề Listening</strong> &amp; <strong>Game từ vựng</strong> · Đồng bộ Google, tự nhắc nghỉ mắt <strong>30 phút</strong>.</p>
+        <p class="sub"><strong>18 học phần Đại học</strong>, <strong>IELTS Listening (10 đề)</strong>, <strong>TOEIC 0–300+</strong>, <strong>40 đề Listening</strong> &amp; <strong>Game từ vựng</strong> · Đồng bộ Google, tự nhắc nghỉ mắt <strong>30 phút</strong>.</p>
         <div class="lms-hero-cta">
           <a class="lms-cta-primary" href="#main-courses">Chọn học phần ↓</a>
           <button type="button" class="lms-cta-ghost" data-lms-qnav-open="1">🔍 Tra cứu nhanh (Ctrl+K)</button>
         </div>
       </div>
       <div class="lms-stats" aria-label="Thống kê nhanh LMS Của NDT">
-        <div class="lms-stat"><strong>17</strong><span>Học phần mở</span></div>
+        <div class="lms-stat"><strong>18</strong><span>Học phần mở</span></div>
         <div class="lms-stat"><strong>4.732</strong><span>Từ vựng CEFR</span></div>
         <div class="lms-stat"><strong>40 đề</strong><span>Listening A1–C2</span></div>
         <div class="lms-stat"><strong>4.145+</strong><span>Câu TN &amp; 98 đề nói</span></div>
@@ -881,9 +883,9 @@
           <div class="lms-flow-title">Chọn học phần để bắt đầu</div>
         </div>
         <div class="lms-filter-bar" role="tablist" aria-label="Lọc học phần">
-          <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (16)</button>
-          <button type="button" class="lms-filter-btn" data-filter="uni" role="tab" aria-selected="false">🎓 Kinh tế, Triết &amp; CNTT (5)</button>
-          <button type="button" class="lms-filter-btn" data-filter="eng" role="tab" aria-selected="false">🎧 Tiếng Anh &amp; TOEIC (4)</button>
+          <button type="button" class="lms-filter-btn active" data-filter="all" role="tab" aria-selected="true">Tất cả (18)</button>
+          <button type="button" class="lms-filter-btn" data-filter="uni" role="tab" aria-selected="false">🎓 Kinh tế, Triết &amp; CNTT (6)</button>
+          <button type="button" class="lms-filter-btn" data-filter="eng" role="tab" aria-selected="false">🎧 Tiếng Anh &amp; TOEIC (5)</button>
           <button type="button" class="lms-filter-btn" data-filter="tourism" role="tab" aria-selected="false">📘 Du lịch &amp; Văn hóa (4)</button>
           <button type="button" class="lms-filter-btn" data-filter="games" role="tab" aria-selected="false">🎮 Game Từ vựng (3)</button>
         </div>
@@ -891,7 +893,7 @@
 
       <div class="hub-search-row">
         <input type="search" id="hub-course-search" class="hub-search-input" placeholder="🔍 Tìm môn học, chủ đề, mã môn (vd: Triết, CSVH, TOEIC, 34 tỉnh, CTDL)..." aria-label="Tìm kiếm học phần" />
-        <span id="hub-search-count" class="hub-search-count">16/16 môn</span>
+        <span id="hub-search-count" class="hub-search-count">18/18 môn</span>
         <button type="button" id="btn-hub-density" class="lms-filter-btn hub-density-btn" aria-pressed="false" title="Chuyển giữa chế độ thẻ Gọn và Chi tiết">☰ Chi tiết</button>
       </div>
 
@@ -901,6 +903,28 @@
       <div id="hub-ctv-banner" class="mv-hub-banner ctv-banner" style="display:none;" aria-live="polite"></div>
 
       <main id="main-courses" class="grid is-compact">
+        <a class="card card-quiz-pldc" data-cat="uni" href="./quiz-phap-luat-dai-cuong/">
+          <div class="banner">
+            <div class="banner-top">
+              <div>
+                <span class="card-tag">Mới · Full tự luận · Free Ch.1 &amp; 2 BT thừa kế · <span data-price-key="quiz_pldc" data-price-fmt="vnd">25.000đ</span></span>
+                <h2>PHÁP LUẬT <span>ĐẠI CƯƠNG</span></h2>
+                <small>14 tự luận · 20 Đúng/Sai · 10 BT chia thừa kế · <span data-price-key="quiz_pldc" data-price-fmt="short">25k</span></small>
+              </div>
+              <span class="ico" aria-hidden="true">⚖️</span>
+            </div>
+          </div>
+          <div class="body">
+            <ul class="features">
+              <li><strong>Cẩm nang 5 bước &amp; mẹo chia thừa kế BLDS 2015:</strong> Bảng tra TS chung chia 2 vs chia 4, tiền mai táng/phúng viếng, Đ.644 &amp; 2 mốc hôn nhân thực tế</li>
+              <li><strong>10 bài tập chia thừa kế giải chi tiết &amp; 20 Đúng/Sai:</strong> Đã hiệu đính số học, cập nhật điều luật BLDS 2015 &amp; giải thích chuẩn 3–5 dòng</li>
+              <li><strong>14 bài tự luận Đề cương 2026 &amp; mở rộng:</strong> Đầy đủ mẹo nhớ, công thức, tránh bẫy và 5 chế độ ôn tập tương tác</li>
+              <li><strong>Học thử miễn phí Ch.1 + 5 Đ/S + 3 tự luận + 2 BT thừa kế:</strong> Mở trọn đời qua Ví MoMo chỉ <strong data-price-key="quiz_pldc" data-price-fmt="vnd">25.000đ</strong></li>
+            </ul>
+            <span class="cta"><span>Vào học Pháp luật ĐC (<span data-price-key="quiz_pldc" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
+          </div>
+        </a>
+
         <a class="card card-quiz-tlhdc" data-cat="uni" href="./quiz-tam-ly-hoc-dai-cuong/">
           <div class="banner">
             <div class="banner-top">
@@ -1278,7 +1302,7 @@
       </main>
       <div id="hub-empty-state" class="hub-empty-state hidden">
         <span id="hub-empty-text">Không tìm thấy học phần nào khớp từ khóa.</span>
-        <button type="button" id="btn-hub-clear-filter" class="lms-filter-btn active">↺ Hiện lại tất cả 17 học phần</button>
+        <button type="button" id="btn-hub-clear-filter" class="lms-filter-btn active">↺ Hiện lại tất cả 18 học phần</button>
       </div>
     </section>
 
@@ -1288,13 +1312,13 @@
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20270101g1"></script>
-  <script src="./shared/referral.js?v=20270101p2"></script>
+  <script src="./shared/auth-sync.js?v=20270101p1"></script>
+  <script src="./shared/referral.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
-  <script src="./shared/course-prices.js?v=20270101p2"></script>
-  <script src="./shared/hub-page.js?v=20261231u2"></script>
-  <script src="./shared/leaderboards.js?v=20261231q1"></script>
-  <script src="./shared/security-manifest.js?v=20270101p2"></script>
+  <script src="./shared/course-prices.js?v=20270101p1"></script>
+  <script src="./shared/hub-page.js?v=20270101p1"></script>
+  <script src="./shared/leaderboards.js?v=20270101p1"></script>
+  <script src="./shared/security-manifest.js?v=20270101p1"></script>
   <script src="./shared/academic-guard.js?v=20261230z1"></script>
   <script src="./shared/pomodoro-companion.js?v=202612c3"></script>
 </body>

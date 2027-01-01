@@ -26,6 +26,7 @@
     "lms_triet_v1",
     "lms_tlgt_v1",
     "lms_tlhdc_v1",
+    "lms_pldc_v1",
     "lms_study_activity_v1",
     "ket_referral_v1"
   ];
@@ -46,7 +47,8 @@
     "lms_ctdl_v1",
     "lms_triet_v1",
     "lms_tlgt_v1",
-    "lms_tlhdc_v1"
+    "lms_tlhdc_v1",
+    "lms_pldc_v1"
   ];
   var ACTIVITY_KEY = "lms_study_activity_v1";
   var CAPTURE_LOG_KEY = "lms_capture_log_v1";
@@ -149,6 +151,7 @@
     if (p.indexOf("/quiz-triet-hoc") >= 0) return "quiz-triet";
     if (p.indexOf("/quiz-tam-ly-giao-tiep") >= 0) return "quiz-tlgt";
     if (p.indexOf("/quiz-tam-ly-hoc-dai-cuong") >= 0) return "quiz-tlhdc";
+    if (p.indexOf("/quiz-phap-luat-dai-cuong") >= 0) return "quiz-pldc";
     if (p.indexOf("/toeic-300") >= 0) return "toeic-300";
     if (p.indexOf("/ielts-listening") >= 0) return "ielts-listening";
     return "hub";
@@ -854,7 +857,7 @@
       out.examHistory = Object.keys(exMap).map(function (ek) { return exMap[ek]; })
         .sort(function (a, b) { return (Number(a.ts) || 0) - (Number(b.ts) || 0); })
         .slice(-40);
-    } else if (key === "lms_qth_v1" || key === "lms_ktcb_v1" || key === "lms_ctdl_v1" || key === "lms_triet_v1" || key === "lms_tlgt_v1" || key === "lms_tlhdc_v1") {
+    } else if (key === "lms_qth_v1" || key === "lms_ktcb_v1" || key === "lms_ctdl_v1" || key === "lms_triet_v1" || key === "lms_tlgt_v1" || key === "lms_tlhdc_v1" || key === "lms_pldc_v1") {
       delete out.mastered;
       out.masteredIds = unionStrings(localObj.masteredIds, cloudObj.masteredIds);
       out.wrongIds = unionStrings(localObj.wrongIds, cloudObj.wrongIds);
@@ -1284,10 +1287,11 @@
     var tlgtM = Number(s.quizTlgt && s.quizTlgt.mastered) || 0;
     var tlhdcM = Number(s.quizTlhdc && s.quizTlhdc.mastered) || 0;
     var tlhdcEx = Number(s.quizTlhdc && s.quizTlhdc.exams) || 0;
+    var pldcM = Number(s.quizPldc && s.quizPldc.mastered) || 0;
     var toeicM = Number(s.toeic300 && s.toeic300.mastered) || 0;
     var toeicQ = Number(s.toeic300 && s.toeic300.quizzes) || 0;
     var toeicEx = Number(s.toeic300 && s.toeic300.examsDone) || 0;
-    var quizTotal = ktdlM + dldlM + csvhM + qthM + ktcbM + ctdlM + trietM + tlgtM + tlhdcM;
+    var quizTotal = ktdlM + dldlM + csvhM + qthM + ktcbM + ctdlM + trietM + tlgtM + tlhdcM + pldcM;
     var speakingTotal = sp12L + sp34L;
     var totalMastered = uniqueM + quizTotal + speakingTotal + ltTests + toeicM + toeicEx;
 
@@ -1411,7 +1415,7 @@
           if (Number(h.ts) > 0 && Number(h.ts) < firstSeenMs) firstSeenMs = Number(h.ts);
         });
       }
-      ["lms_qth_v1", "lms_ktcb_v1", "lms_ctdl_v1", "lms_triet_v1", "lms_tlgt_v1", "lms_tlhdc_v1"].forEach(function (ak) {
+      ["lms_qth_v1", "lms_ktcb_v1", "lms_ctdl_v1", "lms_triet_v1", "lms_tlgt_v1", "lms_tlhdc_v1", "lms_pldc_v1"].forEach(function (ak) {
         var ar = safeParse(rawJson[ak]);
         if (ar && Array.isArray(ar.examHistory)) {
           ar.examHistory.forEach(function (h) {
@@ -1585,6 +1589,7 @@
     var qTriet = safeParse(localStorage.getItem("lms_triet_v1")) || {};
     var qTlgt = safeParse(localStorage.getItem("lms_tlgt_v1")) || {};
     var qTlhdc = safeParse(localStorage.getItem("lms_tlhdc_v1")) || {};
+    var qPldc = safeParse(localStorage.getItem("lms_pldc_v1")) || {};
     var t300 = safeParse(localStorage.getItem("lms_toeic300_v1")) || {};
     var actObj = readLocalActivity();
     var refObj = safeParse(localStorage.getItem("ket_referral_v1")) || {};
@@ -1685,6 +1690,7 @@
       quizTriet: summarizeAcademicCourse(qTriet),
       quizTlgt: summarizeAcademicCourse(qTlgt),
       quizTlhdc: summarizeAcademicCourse(qTlhdc),
+      quizPldc: summarizeAcademicCourse(qPldc),
       toeic300: summarizeToeic300(t300),
       studyActivity: actObj,
       referralCode: String(refObj.code || "").trim().toUpperCase(),
@@ -2379,6 +2385,7 @@
         quizTriet: snap.quizTriet,
         quizTlgt: snap.quizTlgt,
         quizTlhdc: snap.quizTlhdc,
+        quizPldc: snap.quizPldc,
         toeic300: snap.toeic300,
         studyActivity: snap.studyActivity,
         referralCode: snap.referralCode,

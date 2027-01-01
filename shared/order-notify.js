@@ -327,6 +327,7 @@
       "  quiz_triet: 'https://lmsndt.ap.vn/quiz-triet-hoc/',",
       "  quiz_tlgt: 'https://lmsndt.ap.vn/quiz-tam-ly-giao-tiep/',",
       "  quiz_tlhdc: 'https://lmsndt.ap.vn/quiz-tam-ly-hoc-dai-cuong/',",
+      "  quiz_pldc: 'https://lmsndt.ap.vn/quiz-phap-luat-dai-cuong/',",
       "  vip_all_lifetime: 'https://lmsndt.ap.vn/'",
       "};",
       "",

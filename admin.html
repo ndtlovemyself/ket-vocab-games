@@ -232,6 +232,7 @@
     .vp-btn.on.triet { background: rgba(153,27,27,0.28); border-color: rgba(248,113,113,0.65); color: #FECACA; }
     .vp-btn.on.tlgt { background: rgba(190,24,93,0.28); border-color: rgba(244,114,182,0.65); color: #FBCFE8; }
     .vp-btn.on.tlhdc { background: rgba(67,56,202,0.3); border-color: rgba(129,140,248,0.68); color: #C7D2FE; }
+    .vp-btn.on.pldc { background: rgba(21,128,61,0.3); border-color: rgba(74,222,128,0.68); color: #BBF7D0; }
     .vp-btn.on.planner { background: rgba(245,158,11,0.26); border-color: rgba(251,191,36,0.68); color: #FDE68A; }
     .vp-btn.on.personal { background: rgba(20,184,166,0.26); border-color: rgba(45,212,191,0.68); color: #99F6E4; }
     .badge.ktdl { background: rgba(20,184,166,0.2); border: 1px solid rgba(45,212,191,0.55); color: #99F6E4; }
@@ -247,6 +248,7 @@
     .badge.triet { background: rgba(153,27,27,0.26); border: 1px solid rgba(248,113,113,0.6); color: #FECACA; }
     .badge.tlgt { background: rgba(190,24,93,0.26); border: 1px solid rgba(244,114,182,0.6); color: #FBCFE8; }
     .badge.tlhdc { background: rgba(67,56,202,0.28); border: 1px solid rgba(129,140,248,0.62); color: #C7D2FE; }
+    .badge.pldc { background: rgba(21,128,61,0.28); border: 1px solid rgba(74,222,128,0.62); color: #BBF7D0; }
     .badge.planner { background: rgba(245,158,11,0.24); border: 1px solid rgba(251,191,36,0.62); color: #FDE68A; }
     .badge.personal { background: rgba(20,184,166,0.24); border: 1px solid rgba(45,212,191,0.62); color: #99F6E4; }
     .badge.combo { background: rgba(239,68,68,0.2); border: 1px solid rgba(248,113,113,0.55); color: #FECACA; }
@@ -441,7 +443,7 @@
       <div class="top-actions">
         <a class="btn" href="./index.html">← Trang chủ</a>
         <details class="top-nav-menu">
-          <summary class="btn">📚 14 học phần ▾</summary>
+          <summary class="btn">📚 15 học phần ▾</summary>
           <div class="top-nav-pop" role="menu">
             <a class="btn xs" href="./quiz-co-so-van-hoa/">🏛️ Cơ sở VH VN</a>
             <a class="btn xs" href="./toeic-300/">🎯 TOEIC 0–300+</a>
@@ -457,6 +459,7 @@
             <a class="btn xs" href="./quiz-triet-hoc/">📕 Triết học MLN</a>
             <a class="btn xs" href="./quiz-tam-ly-giao-tiep/">🎭 Tâm lý &amp; GT DL</a>
             <a class="btn xs" href="./quiz-tam-ly-hoc-dai-cuong/">🧠 Tâm lý học ĐC</a>
+            <a class="btn xs" href="./quiz-phap-luat-dai-cuong/">⚖️ Pháp luật ĐC</a>
           </div>
         </details>
         <a class="btn" href="./ctv.html">🤝 CTV</a>
@@ -547,7 +550,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_ktdl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
@@ -561,7 +565,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_dldl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -575,7 +580,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_tourism_combo'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
@@ -588,7 +594,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'speaking_ta12'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -602,7 +609,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'speaking_ta34'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -616,7 +624,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'speaking_ta_combo'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -629,7 +638,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_csvh'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -643,7 +653,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'toeic_300'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -657,7 +668,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'ielts_listening'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -671,7 +683,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_qth'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -685,7 +698,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_ktcb'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -699,7 +713,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_ctdl'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -713,7 +728,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_triet'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -727,7 +743,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_tlgt'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -741,7 +758,8 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
         || (prod == 'quiz_tlhdc'
           &amp;&amp; (!('active' in data) || data.active == false)
           &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
@@ -755,7 +773,23 @@ service cloud.firestore {
           &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
-          &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false));
+          &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
+          &amp;&amp; (!('quizPldc' in data) || data.quizPldc == false))
+        || (prod == 'quiz_pldc'
+          &amp;&amp; (!('active' in data) || data.active == false)
+          &amp;&amp; (!('quizKtdl' in data) || data.quizKtdl == false)
+          &amp;&amp; (!('quizDldl' in data) || data.quizDldl == false)
+          &amp;&amp; (!('speakingTa12' in data) || data.speakingTa12 == false)
+          &amp;&amp; (!('speakingTa34' in data) || data.speakingTa34 == false)
+          &amp;&amp; (!('quizCsvh' in data) || data.quizCsvh == false)
+          &amp;&amp; (!('toeic300' in data) || data.toeic300 == false)
+          &amp;&amp; (!('ieltsListening' in data) || data.ieltsListening == false)
+          &amp;&amp; (!('quizQth' in data) || data.quizQth == false)
+          &amp;&amp; (!('quizKtcb' in data) || data.quizKtcb == false)
+          &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
+          &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
+          &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false));
     }
 
     match /ctv_staff/{email} {
@@ -819,7 +853,7 @@ service cloud.firestore {
           &amp;&amp; request.resource.data.keys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'ieltsListening',
-            'quizQth', 'quizKtcb', 'quizCtdl', 'quizTriet', 'quizTlgt', 'quizTlhdc',
+            'quizQth', 'quizKtcb', 'quizCtdl', 'quizTriet', 'quizTlgt', 'quizTlhdc', 'quizPldc',
             'requestId',
             'grantedBy', 'grantedAt', 'updatedAt'
           ])
@@ -838,7 +872,7 @@ service cloud.firestore {
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'ieltsListening',
-            'quizQth', 'quizKtcb', 'quizCtdl', 'quizTriet', 'quizTlgt', 'quizTlhdc',
+            'quizQth', 'quizKtcb', 'quizCtdl', 'quizTriet', 'quizTlgt', 'quizTlhdc', 'quizPldc',
             'requestId',
             'grantedBy', 'grantedAt', 'updatedAt'
           ])
@@ -847,7 +881,7 @@ service cloud.firestore {
           &amp;&amp; reqDoc(request.resource.data.requestId).uid == uid
           &amp;&amp; reqDoc(request.resource.data.requestId).status == 'pending'
           &amp;&amp; ctvCanHandleOrder(reqDoc(request.resource.data.requestId))
-          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh','toeic300','ieltsListening','quizQth','quizKtcb','quizCtdl','quizTriet','quizTlgt','quizTlhdc']) ? request.resource.data : {})
+          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh','toeic300','ieltsListening','quizQth','quizKtcb','quizCtdl','quizTriet','quizTlgt','quizTlhdc','quizPldc']) ? request.resource.data : {})
           &amp;&amp; noRevoke('active')
           &amp;&amp; noRevoke('quizKtdl')
           &amp;&amp; noRevoke('quizDldl')
@@ -861,7 +895,8 @@ service cloud.firestore {
           &amp;&amp; noRevoke('quizCtdl')
           &amp;&amp; noRevoke('quizTriet')
           &amp;&amp; noRevoke('quizTlgt')
-          &amp;&amp; noRevoke('quizTlhdc'));
+          &amp;&amp; noRevoke('quizTlhdc')
+          &amp;&amp; noRevoke('quizPldc'));
       allow delete: if isAdmin();
     }
 
@@ -887,7 +922,7 @@ service cloud.firestore {
         &amp;&amp; (!('product' in request.resource.data) || request.resource.data.product in [
           'listening_vip', 'quiz_ktdl', 'quiz_dldl', 'quiz_tourism_combo',
           'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo', 'quiz_csvh', 'toeic_300', 'ielts_listening',
-          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl', 'quiz_triet', 'quiz_tlgt', 'quiz_tlhdc'
+          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl', 'quiz_triet', 'quiz_tlgt', 'quiz_tlhdc', 'quiz_pldc'
         ])
         &amp;&amp; (!('referralCode' in request.resource.data) || request.resource.data.referralCode == '' || request.resource.data.referralCode.matches('^[A-Za-z0-9_-]{3,32}$'))
         &amp;&amp; (!('note' in request.resource.data) || request.resource.data.note.size() &lt;= 200)
@@ -1149,6 +1184,7 @@ service cloud.firestore {
               <option value="quiz_triet">📕 Triết học MLN (20k)</option>
               <option value="quiz_tlgt">🎭 Tâm lý &amp; GT DL (25k)</option>
               <option value="quiz_tlhdc">🧠 Tâm lý học ĐC (25k)</option>
+              <option value="quiz_pldc">⚖️ Pháp luật ĐC (25k)</option>
               <option value="vip_all_lifetime">👑 VIP Toàn Web Vĩnh Viễn (Tự mở cả môn mới)</option>
             </select>
             <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
@@ -1267,7 +1303,7 @@ service cloud.firestore {
         <div class="sec-head">
           <div>
             <h2>🏷️ Quản lý Giá Tiền Các Môn &amp; Gói Combo</h2>
-            <small id="prices-summary-lbl">16 gói · đồng bộ toàn hệ thống</small>
+            <small id="prices-summary-lbl">17 gói · đồng bộ toàn hệ thống</small>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
             <input type="search" id="prices-search" class="input" placeholder="Tìm môn / gói..." aria-label="Tìm môn hoặc gói" style="min-width:165px;max-width:220px;padding:0.36rem 0.68rem;font-size:0.78rem;" />
@@ -1367,7 +1403,7 @@ service cloud.firestore {
         </div>
         <div class="ref-scopes" style="margin-bottom:0.75rem;">
           <strong style="font-size:0.76rem;color:#94A3B8;">Phạm vi áp dụng:</strong>
-          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (14 mục)</label>
+          <label><input type="checkbox" id="ref-sc-all" checked /> Toàn bộ web (15 mục)</label>
           <label><input type="checkbox" data-ref-scope="listening" /> Listening A1–C2</label>
           <label><input type="checkbox" data-ref-scope="ktdl" /> Kinh tế DL</label>
           <label><input type="checkbox" data-ref-scope="dldl" /> Địa lý DL VN</label>
@@ -1382,6 +1418,7 @@ service cloud.firestore {
           <label><input type="checkbox" data-ref-scope="triet" /> Triết học MLN (20k)</label>
           <label><input type="checkbox" data-ref-scope="tlgt" /> Tâm lý &amp; GT DL (25k)</label>
           <label><input type="checkbox" data-ref-scope="tlhdc" /> Tâm lý học ĐC (25k)</label>
+          <label><input type="checkbox" data-ref-scope="pldc" /> Pháp luật ĐC (25k)</label>
           <button type="button" class="btn primary" id="btn-add-ref-code" style="margin-left:auto;">➕ Thêm / Lưu mã giới thiệu</button>
         </div>
         <div class="tbl-scroll">
@@ -1612,6 +1649,7 @@ service cloud.firestore {
             <option value="quiz_triet">📕 Triết học MLN (20k)</option>
             <option value="quiz_tlgt">🎭 Tâm lý &amp; GT DL (25k)</option>
             <option value="quiz_tlhdc">🧠 Tâm lý học ĐC (25k)</option>
+            <option value="quiz_pldc">⚖️ Pháp luật ĐC (25k)</option>
             <option value="listening_vip">🎧 Listening VIP (20k)</option>
             <option value="quiz_tourism_combo">🔥 Combo 2 môn Du lịch (15k)</option>
             <option value="speaking_ta_combo">🔥 Combo Speaking TA 1–4 (15k)</option>
@@ -1706,6 +1744,7 @@ service cloud.firestore {
             <select id="bc-course-link" class="input" aria-label="Chọn link môn học đính kèm email">
               <option value="https://lmsndt.ap.vn/">🏠 Trang chủ LMS CỦA NDT</option>
               <option value="https://lmsndt.ap.vn/quiz-tam-ly-hoc-dai-cuong/">🧠 Tâm lý học đại cương</option>
+              <option value="https://lmsndt.ap.vn/quiz-phap-luat-dai-cuong/">⚖️ Pháp luật đại cương</option>
               <option value="https://lmsndt.ap.vn/quiz-tam-ly-giao-tiep/">🎭 Tâm lý &amp; GT du lịch</option>
               <option value="https://lmsndt.ap.vn/quiz-triet-hoc/">📕 Triết học Mác – Lênin</option>
               <option value="https://lmsndt.ap.vn/quiz-quan-tri-hoc/">📊 Quản trị học</option>
@@ -1836,12 +1875,12 @@ service cloud.firestore {
   </div>
 
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
-  <script src="./shared/auth-sync.js?v=20270101g1"></script>
-  <script src="./shared/referral.js?v=20270101p2"></script>
-  <script src="./shared/course-prices.js?v=20270101p2"></script>
+  <script src="./shared/auth-sync.js?v=20270101p1"></script>
+  <script src="./shared/referral.js?v=20270101p1"></script>
+  <script src="./shared/course-prices.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/payment-proof.js?v=202612gh2"></script>
-  <script src="./shared/order-notify.js?v=20270101p2"></script>
-  <script src="./shared/admin-page.js?v=20270101p2"></script>
+  <script src="./shared/order-notify.js?v=20270101p1"></script>
+  <script src="./shared/admin-page.js?v=20270101p1"></script>
 </body>
 </html>

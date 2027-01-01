@@ -109,7 +109,8 @@
     { id: "games", label: "Game" }
   ];
   var QUICK_NAV_ITEMS = [
-    { id: "hub", cat: "all", icon: "🏠", title: "Trang chủ LMS Của NDT", meta: "Danh mục 16 học phần & BXH tháng", href: "index.html", keywords: "trang chu home hub danh muc bxh", always: true },
+    { id: "hub", cat: "all", icon: "🏠", title: "Trang chủ LMS Của NDT", meta: "Danh mục 18 học phần & BXH tháng", href: "index.html", keywords: "trang chu home hub danh muc bxh", always: true },
+    { id: "quiz-pldc", cat: "uni", icon: "⚖️", title: "Pháp luật đại cương", meta: "14 TL · 20 Đ/S · 10 BT thừa kế", href: "quiz-phap-luat-dai-cuong/", priceKey: "quiz_pldc", keywords: "pldc phap luat dai cuong thua ke di chuc blds 644 qppl qhpl ket hon toi pham" },
     { id: "quiz-tlhdc", cat: "uni", icon: "🧠", title: "Tâm lý học đại cương", meta: "274 TN · 16 TL · 6 sơ đồ", href: "quiz-tam-ly-hoc-dai-cuong/", priceKey: "quiz_tlhdc", keywords: "tlhdc tam ly dai cuong nguyen quang uan ky xao thoi quen" },
     { id: "quiz-triet", cat: "uni", icon: "📕", title: "Triết học Mác – Lênin", meta: "749 TN · 29 TL · 6 sơ đồ", href: "quiz-triet-hoc/", priceKey: "quiz_triet", keywords: "triet mac lenin llnl1105 duy vat bien chung" },
     { id: "quiz-qth", cat: "uni", icon: "📊", title: "Quản trị học", meta: "1.050 TN · 7 chương · 7 sơ đồ", href: "quiz-quan-tri-hoc/", priceKey: "quiz_qth", keywords: "qth quan tri hoach dinh to chuc lanh dao kiem soat" },

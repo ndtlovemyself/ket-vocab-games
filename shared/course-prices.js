@@ -18,6 +18,7 @@
     { key: "quiz_qth", icon: "📊", name: "Quản trị học", short: "Quản trị học", cls: "qth", defaultPrice: 25000, scopeKey: "qth", category: "Kinh tế, Triết & CNTT" },
     { key: "quiz_tlgt", icon: "🎭", name: "Tâm lý & Nghệ thuật giao tiếp DL", short: "Tâm lý & GT DL", cls: "tlgt", defaultPrice: 25000, scopeKey: "tlgt", category: "Du lịch & Văn hóa" },
     { key: "quiz_tlhdc", icon: "🧠", name: "Tâm lý học đại cương", short: "Tâm lý học ĐC", cls: "tlhdc", defaultPrice: 25000, scopeKey: "tlhdc", category: "Kinh tế, Triết & CNTT" },
+    { key: "quiz_pldc", icon: "⚖️", name: "Pháp luật đại cương", short: "Pháp luật ĐC", cls: "pldc", defaultPrice: 25000, scopeKey: "pldc", category: "Kinh tế, Triết & CNTT" },
     { key: "quiz_ctdl", icon: "💻", name: "Cấu trúc Dữ liệu & Giải thuật", short: "CTDL&GT", cls: "ctdl", defaultPrice: 20000, scopeKey: "ctdl", category: "Kinh tế, Triết & CNTT" },
     { key: "quiz_triet", icon: "📕", name: "Triết học Mác – Lênin", short: "Triết học MLN", cls: "triet", defaultPrice: 20000, scopeKey: "triet", category: "Kinh tế, Triết & CNTT" },
     { key: "listening_vip", icon: "🎧", name: "Listening A1–C2 (40+ đề)", short: "Listening VIP", cls: "vip", defaultPrice: 20000, scopeKey: "listening", category: "Tiếng Anh & TOEIC" },

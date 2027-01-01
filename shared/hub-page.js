@@ -82,6 +82,7 @@
   var DENSITY_KEY = "lms_hub_density_v1";
   var BOARDS_COLLAPSE_KEY = "lms_hub_boards_collapsed_v1";
   var CARD_ALIASES = {
+    "./quiz-phap-luat-dai-cuong/": "pldc phap luat dai cuong thua ke di chuc blds 644 qppl qhpl ket hon toi pham hinh phat",
     "./quiz-tam-ly-hoc-dai-cuong/": "tlhdc tam ly dai cuong nguyen quang uan ky xao thoi quen",
     "./quiz-tam-ly-giao-tiep/": "tlgt tam ly giao tiep du lich cay dinh 7c smart kiss thuyet trinh",
     "./quiz-triet-hoc/": "triet mac lenin llnl1105 duy vat bien chung",

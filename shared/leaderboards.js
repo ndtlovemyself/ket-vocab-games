@@ -44,6 +44,7 @@
     "quiz-triet": "Triết học MLN",
     "quiz-tlgt": "Tâm lý & GT DL",
     "quiz-tlhdc": "Tâm lý học ĐC",
+    "quiz-pldc": "Pháp luật ĐC",
     "toeic-300": "TOEIC 0–300+",
     "listening-tests": "Listening A1–C2",
     "quiz-ktdl": "Kinh tế Du lịch",

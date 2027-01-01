@@ -82,7 +82,8 @@
         quiz_ctdl: { label: "💻 CTDL&GT 20k", labelBase: "💻 CTDL&GT", short: "CTDL&GT", cls: "ctdl", patch: { quizCtdl: true } },
         quiz_triet: { label: "📕 Triết học MLN 20k", labelBase: "📕 Triết học MLN", short: "Triết học MLN", cls: "triet", patch: { quizTriet: true } },
         quiz_tlgt: { label: "🎭 Tâm lý & GT DL 25k", labelBase: "🎭 Tâm lý & GT DL", short: "Tâm lý & GT DL", cls: "tlgt", patch: { quizTlgt: true } },
-        quiz_tlhdc: { label: "🧠 Tâm lý học ĐC 25k", labelBase: "🧠 Tâm lý học ĐC", short: "Tâm lý học ĐC", cls: "tlhdc", patch: { quizTlhdc: true } }
+        quiz_tlhdc: { label: "🧠 Tâm lý học ĐC 25k", labelBase: "🧠 Tâm lý học ĐC", short: "Tâm lý học ĐC", cls: "tlhdc", patch: { quizTlhdc: true } },
+        quiz_pldc: { label: "⚖️ Pháp luật ĐC 25k", labelBase: "⚖️ Pháp luật ĐC", short: "Pháp luật ĐC", cls: "pldc", patch: { quizPldc: true } }
       };
 
       var state = {
