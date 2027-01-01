@@ -506,10 +506,10 @@
       gap: 0.85rem;
     }
     main.grid.is-compact .banner {
-      padding: 0.9rem 1rem 0.45rem;
+      padding: 0.9rem 1rem 0.35rem;
     }
     main.grid.is-compact .banner h2 {
-      font-size: 1.18rem;
+      font-size: 1.14rem;
     }
     main.grid.is-compact .ico {
       width: 40px;
@@ -518,19 +518,15 @@
       border-radius: 11px;
     }
     main.grid.is-compact .body {
-      padding: 0.45rem 1rem 0.95rem;
-      gap: 0.7rem;
+      padding: 0.35rem 1rem 0.9rem;
+      gap: 0.65rem;
     }
     main.grid.is-compact .features {
-      font-size: 0.8rem;
-      gap: 0.3rem;
-    }
-    main.grid.is-compact .features li:nth-child(n+3) {
       display: none;
     }
     main.grid.is-compact .cta {
-      padding: 0.54rem 0.8rem;
-      font-size: 0.82rem;
+      padding: 0.52rem 0.8rem;
+      font-size: 0.81rem;
     }
     .card {
       position: relative;
@@ -706,6 +702,33 @@
       color: var(--card-ink);
     }
 
+    .card-specs {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin: 0;
+      padding: 0;
+    }
+    .card-specs li {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.56rem;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink-soft);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      max-width: 100%;
+    }
+    .card-specs li.spec-hi {
+      color: var(--card-ink);
+      background: var(--card-tint);
+      border-color: transparent;
+      font-weight: 700;
+    }
     .cta {
       margin-top: auto;
       display: flex;
@@ -922,21 +945,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · Full tự luận · Free Ch.1 &amp; 2 BT thừa kế · <span data-price-key="quiz_pldc" data-price-fmt="vnd">25.000đ</span></span>
+                <span class="card-tag">Free Ch.1 &amp; 2 BT · <span data-price-key="quiz_pldc" data-price-fmt="vnd">25.000đ</span></span>
                 <h2>PHÁP LUẬT <span>ĐẠI CƯƠNG</span></h2>
-                <small>14 tự luận · 20 Đúng/Sai · 10 BT chia thừa kế · <span data-price-key="quiz_pldc" data-price-fmt="short">25k</span></small>
               </div>
               <span class="ico" aria-hidden="true">⚖️</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Cẩm nang 5 bước &amp; mẹo chia thừa kế BLDS 2015:</strong> Bảng tra TS chung chia 2 vs chia 4, tiền mai táng/phúng viếng, Đ.644 &amp; 2 mốc hôn nhân thực tế</li>
-              <li><strong>10 bài tập chia thừa kế giải chi tiết &amp; 20 Đúng/Sai:</strong> Đã hiệu đính số học, cập nhật điều luật BLDS 2015 &amp; giải thích chuẩn 3–5 dòng</li>
-              <li><strong>14 bài tự luận Đề cương 2026 &amp; mở rộng:</strong> Đầy đủ mẹo nhớ, công thức, tránh bẫy và 5 chế độ ôn tập tương tác</li>
-              <li><strong>Học thử miễn phí Ch.1 + 5 Đ/S + 3 tự luận + 2 BT thừa kế:</strong> Mở trọn đời qua Ví MoMo chỉ <strong data-price-key="quiz_pldc" data-price-fmt="vnd">25.000đ</strong></li>
+            <ul class="card-specs">
+              <li>14 tự luận</li>
+              <li>20 Đúng/Sai</li>
+              <li class="spec-hi">10 BT thừa kế</li>
             </ul>
-            <span class="cta"><span>Vào học Pháp luật ĐC (<span data-price-key="quiz_pldc" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>Chia thừa kế BLDS 2015:</strong> 5 bước giải, bảng TS chung chia 2 vs chia 4, Đ.644.</li>
+              <li><strong>Tự luận &amp; Đúng/Sai:</strong> 14 câu đề cương 2026 + 20 câu giải thích ngắn gọn.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_pldc" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -944,21 +969,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · TN + Tự luận · Free Ch.1 · <span data-price-key="quiz_tlhdc" data-price-fmt="vnd">25.000đ</span></span>
+                <span class="card-tag">Free Ch.1 · <span data-price-key="quiz_tlhdc" data-price-fmt="vnd">25.000đ</span></span>
                 <h2>TÂM LÝ HỌC <span>ĐẠI CƯƠNG</span></h2>
-                <small>274 câu TN · 16 tự luận đề cương · 6 sơ đồ · <span data-price-key="quiz_tlhdc" data-price-fmt="short">25k</span></small>
               </div>
               <span class="ico" aria-hidden="true">🧠</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>274 câu trắc nghiệm đã hiệu đính chuẩn:</strong> Lọc trùng, sửa đáp án tô vàng sai và đối chiếu giáo trình Nguyễn Quang Uẩn đủ 6 chương</li>
-              <li><strong>16 bài tự luận đề cương đủ dàn ý 4 phần:</strong> Trọn bộ Tâm lý học đại cương, gồm cả bảng so sánh Thói quen &amp; Kỹ xảo (Câu 15)</li>
-              <li><strong>Tài liệu 6 chương kèm 6 sơ đồ trực quan:</strong> Thi thử 40 câu / 45 phút, tự gom câu sai &amp; nhắc nghỉ mắt 30p</li>
-              <li><strong>Học thử miễn phí Chương 1 (69 câu TN + Câu 1–4 + Tài liệu):</strong> Mở trọn đời 6 chương qua Ví MoMo chỉ <strong data-price-key="quiz_tlhdc" data-price-fmt="vnd">25.000đ</strong></li>
+            <ul class="card-specs">
+              <li>274 câu TN</li>
+              <li>16 tự luận</li>
+              <li>6 sơ đồ</li>
             </ul>
-            <span class="cta"><span>Vào học Tâm lý học ĐC (<span data-price-key="quiz_tlhdc" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>274 TN đã hiệu đính:</strong> Lọc trùng, đối chiếu giáo trình Nguyễn Quang Uẩn 6 chương.</li>
+              <li><strong>16 tự luận &amp; thi thử:</strong> Đủ dàn ý 4 phần, đề 40 câu / 45 phút, tự gom câu sai.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_tlhdc" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -966,21 +993,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · Full tự luận · Free Câu 1–2 · <span data-price-key="quiz_tlgt" data-price-fmt="vnd">25.000đ</span></span>
+                <span class="card-tag">Free Câu 1–2 · <span data-price-key="quiz_tlgt" data-price-fmt="vnd">25.000đ</span></span>
                 <h2>TÂM LÝ &amp; <span>GIAO TIẾP DU LỊCH</span></h2>
-                <small>18 bài tự luận · 6 tình huống · 6 sơ đồ · <span data-price-key="quiz_tlgt" data-price-fmt="short">25k</span></small>
               </div>
               <span class="ico" aria-hidden="true">🎭</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Trọn bộ 8 câu đề cương ôn tập 2026–2027:</strong> Kèm 10 bài tự luận mở rộng bám sát bài giảng Tâm lý, giao tiếp &amp; thuyết trình du lịch</li>
-              <li><strong>6 tình huống thực hành &amp; mô hình chuẩn:</strong> Cây đinh (10–25–45–20), 55–38–7, 7C, SMART, KISS &amp; 3 loại ánh mắt</li>
-              <li><strong>Tài liệu 3 chương kèm 6 sơ đồ trực quan:</strong> Lọc chương, tìm từ khóa, đánh dấu đã thuộc &amp; nhắc nghỉ mắt 30p</li>
-              <li><strong>Học thử miễn phí Ch.1 + Câu 1–2 đề cương + 1 tình huống:</strong> Mở trọn đời qua Ví MoMo chỉ <strong data-price-key="quiz_tlgt" data-price-fmt="vnd">25.000đ</strong></li>
+            <ul class="card-specs">
+              <li>18 tự luận</li>
+              <li>6 tình huống</li>
+              <li>6 sơ đồ</li>
             </ul>
-            <span class="cta"><span>Vào học Tâm lý &amp; GT DL (<span data-price-key="quiz_tlgt" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>8 câu đề cương 2026–2027:</strong> Kèm 10 bài tự luận mở rộng bám sát bài giảng.</li>
+              <li><strong>6 tình huống &amp; mô hình:</strong> Cây đinh, 55–38–7, 7C, SMART, KISS &amp; 3 loại ánh mắt.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_tlgt" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -988,21 +1017,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · Free Chương 1 · <span data-price-key="quiz_triet" data-price-fmt="vnd">20.000đ</span></span>
+                <span class="card-tag">Free Ch.1 · <span data-price-key="quiz_triet" data-price-fmt="vnd">20.000đ</span></span>
                 <h2>TRIẾT HỌC <span>MÁC – LÊNIN</span></h2>
-                <small>749 câu TN · 29 tự luận NEU · 6 sơ đồ · <span data-price-key="quiz_triet" data-price-fmt="short">20k</span></small>
               </div>
               <span class="ico" aria-hidden="true">📕</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>749 câu trắc nghiệm đã lọc trùng &amp; đối chiếu giáo trình Bộ GD&amp;ĐT:</strong> Đủ 3 chương (Ch.1: 345 · Ch.2: 229 · Ch.3: 175)</li>
-              <li><strong>29 bài tự luận trọng tâm NEU đủ dàn ý 4 phần:</strong> Lọc theo chương, tìm nhanh theo từ khóa &amp; liên hệ thực tiễn VN</li>
-              <li><strong>Tài liệu 3 chương kèm 6 sơ đồ trực quan:</strong> Thi thử 40 câu / 45 phút, tự gom câu sai &amp; nhắc nghỉ mắt 30p</li>
-              <li><strong>Học thử miễn phí Chương 1 (345 câu + 6 tự luận + Tài liệu):</strong> Mở trọn đời 3 chương chỉ <strong data-price-key="quiz_triet" data-price-fmt="vnd">20.000đ</strong> qua Ví MoMo</li>
+            <ul class="card-specs">
+              <li>749 câu TN</li>
+              <li>29 tự luận NEU</li>
+              <li>6 sơ đồ</li>
             </ul>
-            <span class="cta"><span>Vào học Triết học MLN (<span data-price-key="quiz_triet" data-price-fmt="short">20k</span>)</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>749 TN lọc trùng 3 chương:</strong> Ch.1 (345) · Ch.2 (229) · Ch.3 (175), chuẩn giáo trình.</li>
+              <li><strong>29 tự luận trọng tâm NEU:</strong> Dàn ý 4 phần, thi thử 40 câu / 45 phút, tự gom câu sai.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_triet" data-price-fmt="short">20k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1010,21 +1041,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · Free Chương 1 · <span data-price-key="quiz_qth" data-price-fmt="vnd">25.000đ</span></span>
+                <span class="card-tag">Free Ch.1 · <span data-price-key="quiz_qth" data-price-fmt="vnd">25.000đ</span></span>
                 <h2>QUẢN TRỊ <span>HỌC</span></h2>
-                <small>1.050 câu TN · 7 chương · Tài liệu &amp; 7 sơ đồ · <span data-price-key="quiz_qth" data-price-fmt="short">25k</span></small>
               </div>
               <span class="ico" aria-hidden="true">📊</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Đủ 7 chương × 150 câu (1.050 câu TN):</strong> Bám sát 100% giáo trình Quản trị học, giải thích rõ từng mục</li>
-              <li><strong>Tài liệu ôn tập 7 chương kèm 7 sơ đồ trực quan:</strong> Bảng so sánh, câu hỏi tự nhớ (Active Recall) &amp; nhắc nghỉ mắt 30p</li>
-              <li><strong>Thi thử bấm giờ 40 câu / 40 phút:</strong> Luyện theo đợt 15/25 câu, tự gom câu sai &amp; tìm nhanh theo từ khóa</li>
-              <li><strong>Học thử miễn phí Chương 1 (150 câu + Tài liệu):</strong> Mở trọn đời 7 chương chỉ <strong data-price-key="quiz_qth" data-price-fmt="vnd">25.000đ</strong> qua Ví MoMo</li>
+            <ul class="card-specs">
+              <li>1.050 câu TN</li>
+              <li>7 chương</li>
+              <li>7 sơ đồ</li>
             </ul>
-            <span class="cta"><span>Vào học Quản trị học (<span data-price-key="quiz_qth" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>7 chương × 150 câu TN:</strong> Giải thích rõ từng mục, có Active Recall.</li>
+              <li><strong>Thi thử 40 câu / 40 phút:</strong> Luyện theo đợt 15/25 câu &amp; tự gom câu sai.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_qth" data-price-fmt="short">25k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1032,21 +1065,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · Free Chương 1 · <span data-price-key="quiz_ktcb" data-price-fmt="vnd">30.000đ</span></span>
+                <span class="card-tag">Free Ch.1 · <span data-price-key="quiz_ktcb" data-price-fmt="vnd">30.000đ</span></span>
                 <h2>KIỂM TOÁN <span>CĂN BẢN</span></h2>
-                <small>382 TN · 28 Đ/S · 11 TL · 24 BCTC · <span data-price-key="quiz_ktcb" data-price-fmt="short">30k</span></small>
               </div>
               <span class="ico" aria-hidden="true">📑</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Trọn bộ 382 câu TN đã hiệu đính chuẩn:</strong> 301 câu Phần I (7 chương) + 81 câu Phần III bám sát ngân hàng đề</li>
-              <li><strong>28 câu Đúng/Sai + 11 tự luận + 24 bài thực hành BCTC:</strong> Có lời giải, bảng điều chỉnh sai sót &amp; bút toán chi tiết</li>
-              <li><strong>Tài liệu học 7 chương kèm 7 sơ đồ trực quan:</strong> Chuẩn mực, bằng chứng, rủi ro kiểm toán &amp; nhắc nghỉ mắt 30p</li>
-              <li><strong>Học thử miễn phí Chương 1 (74 câu + Tài liệu + mẫu Đ/S, TL, BCTC):</strong> Mở trọn đời chỉ <strong data-price-key="quiz_ktcb" data-price-fmt="vnd">30.000đ</strong> qua Ví MoMo</li>
+            <ul class="card-specs">
+              <li>382 TN · 28 Đ/S</li>
+              <li>11 TL · 24 BCTC</li>
+              <li>7 sơ đồ</li>
             </ul>
-            <span class="cta"><span>Vào học Kiểm toán căn bản (<span data-price-key="quiz_ktcb" data-price-fmt="short">30k</span>)</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>382 câu TN đã hiệu đính:</strong> 301 câu Phần I (7 chương) + 81 câu Phần III.</li>
+              <li><strong>Đ/S, tự luận &amp; 24 bài BCTC:</strong> Kèm lời giải, bảng điều chỉnh sai sót &amp; bút toán.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_ktcb" data-price-fmt="short">30k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1054,21 +1089,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · Free Chuyên đề 1 · <span data-price-key="quiz_ctdl" data-price-fmt="vnd">20.000đ</span></span>
+                <span class="card-tag">Free CĐ 1 · <span data-price-key="quiz_ctdl" data-price-fmt="vnd">20.000đ</span></span>
                 <h2>CẤU TRÚC DỮ LIỆU <span>&amp; GIẢI THUẬT</span></h2>
-                <small>225 câu TN · 5 chuyên đề · Code C/C++ · <span data-price-key="quiz_ctdl" data-price-fmt="short">20k</span></small>
               </div>
               <span class="ico" aria-hidden="true">💻</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>225 câu TN (45 câu × 5 chuyên đề):</strong> Sắp xếp, DSLK đơn, Stack/Queue, Cây BST, Đồ thị &amp; Kruskal MST</li>
-              <li><strong>Code C/C++, trace từng vòng lặp &amp; 5 sơ đồ chuẩn:</strong> Bám sát trọn bộ 61 slide tổng ôn &amp; bài tập DOCX</li>
-              <li><strong>Thi thử 30 câu / 35 phút + Nhắc nghỉ mắt 30p:</strong> Tự lưu tiến độ Google, chống sai sót khi đọc code</li>
-              <li><strong>Học thử miễn phí Chuyên đề 1 (45 câu + Tài liệu):</strong> Mở trọn đời 5 chuyên đề chỉ <strong data-price-key="quiz_ctdl" data-price-fmt="vnd">20.000đ</strong> qua Ví MoMo</li>
+            <ul class="card-specs">
+              <li>225 câu TN</li>
+              <li>Code C/C++</li>
+              <li>5 sơ đồ</li>
             </ul>
-            <span class="cta"><span>Vào học CTDL&amp;GT (<span data-price-key="quiz_ctdl" data-price-fmt="short">20k</span>)</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>5 chuyên đề × 45 câu:</strong> Sắp xếp, DSLK, Stack/Queue, BST, Đồ thị &amp; Kruskal.</li>
+              <li><strong>Code C/C++ &amp; thi thử:</strong> Trace vòng lặp bám sát 61 slide, đề 30 câu / 35 phút.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_ctdl" data-price-fmt="short">20k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1076,21 +1113,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · TOEIC IIG · Free 2 bài + 2 đề</span>
+                <span class="card-tag">Free 2 bài + 2 đề · <span data-price-key="toeic_300" data-price-fmt="vnd">60.000đ</span></span>
                 <h2>LỘ TRÌNH <span>TOEIC 0–300+</span></h2>
-                <small>40 chủ đề (1.034 từ) + 10/100 đề thi chuẩn IIG · Full <span data-price-key="toeic_300" data-price-fmt="short">60k</span></small>
               </div>
               <span class="ico" aria-hidden="true">🎯</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Kho đề thi mẫu chuẩn IIG (100 câu · đủ 7 Parts · 60 phút):</strong> Quy đổi điểm 10–990, giọng AI đa vai, phiếu tô 100 câu, <strong>tự cập nhật +10 đề/tuần tới 100 đề</strong></li>
-              <li><strong>Tự tạo lộ trình theo ngày (14 / 20 / 40 ngày):</strong> Chia 40 chủ đề · 1.034 từ vựng tự biên soạn (IPA, nghĩa, ví dụ, mẹo nhớ)</li>
-              <li><strong>Đủ 4 chế độ luyện từ + thi thật / luyện từng Part:</strong> Flashcard, Trắc nghiệm, Nghe chọn nghĩa &amp; chẩn đoán 7 Parts yếu</li>
-              <li><strong>Miễn phí 2 chủ đề đầu (62 từ) &amp; 2 đề thi mẫu IIG đầu:</strong> Mở Full trọn đời chỉ <strong data-price-key="toeic_300" data-price-fmt="vnd">60.000đ</strong> qua Ví MoMo</li>
+            <ul class="card-specs">
+              <li>40 chủ đề (1.034 từ)</li>
+              <li class="spec-hi">10/100 đề IIG</li>
+              <li>7 Parts</li>
             </ul>
-            <span class="cta"><span>Vào lộ trình &amp; đề thi TOEIC</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>Đề mẫu chuẩn IIG (100 câu):</strong> Quy đổi 10–990 điểm, giọng AI đa vai, cập nhật +10 đề/tuần.</li>
+              <li><strong>Lộ trình 14/20/40 ngày:</strong> 4 chế độ luyện từ + chẩn đoán điểm yếu 7 Parts.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="toeic_300" data-price-fmt="short">60k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1098,21 +1137,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Mới · Cambridge · Free Test 1</span>
+                <span class="card-tag">Free Test 1 · <span data-price-key="ielts_listening" data-price-fmt="vnd">60.000đ</span></span>
                 <h2>IELTS Listening <span>10 Đề</span></h2>
-                <small>Chuẩn TA3 (20 câu) &amp; Full 40 câu · 10/10 bản đồ · Full <span data-price-key="ielts_listening" data-price-fmt="short">60k</span></small>
               </div>
               <span class="ico" aria-hidden="true">🎧</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>40 file MP3 chuẩn phòng thu Cambridge:</strong> Khóa giọng Narrator RP (<code>en-GB-SoniaNeural</code>), đúng nhịp lặng &amp; phát lại Example S1</li>
-              <li><strong>10 đề không trùng lặp (400 câu hỏi):</strong> Chuẩn Tiếng Anh 3 (20 câu · S1–S2) &amp; Full IELTS (40 câu), đa dạng Form, Notes, Table, Flowchart, Matching, Pick-Two &amp; <strong>10/10 bản đồ chuẩn Cambridge</strong></li>
-              <li><strong>2 chế độ Thi thật &amp; Luyện tập:</strong> Khóa tua 1 lần + đếm 10 phút Transfer, hoặc tua tự do kèm <strong>Tapescript [Q1–Q40]</strong> &amp; Band 0.0–9.0</li>
-              <li><strong>Miễn phí trọn bộ Test 1 (40 câu + 4 MP3):</strong> Mở Full Tests 2–10 trọn đời chỉ <strong data-price-key="ielts_listening" data-price-fmt="vnd">60.000đ</strong> qua Ví MoMo</li>
+            <ul class="card-specs">
+              <li>10 đề · 40 MP3</li>
+              <li>TA3 (20) &amp; Full 40</li>
+              <li class="spec-hi">10/10 bản đồ</li>
             </ul>
-            <span class="cta"><span>Vào luyện IELTS Listening</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>40 MP3 chuẩn Cambridge:</strong> Giọng Narrator RP (<code>en-GB-SoniaNeural</code>), đủ nhịp lặng &amp; Example S1.</li>
+              <li><strong>Thi thật &amp; Luyện tập:</strong> Khóa tua 1 lần hoặc tua tự do kèm Tapescript [Q1–Q40] &amp; Band 0–9.</li>
+            </ul>
+            <span class="cta"><span>Vào luyện (<span data-price-key="ielts_listening" data-price-fmt="short">60k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1120,19 +1161,21 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Game từ vựng A1–C2 · 6 chế độ</span>
+                <span class="card-tag">Miễn phí · Game A1–C2</span>
                 <h2>KET Play</h2>
-                <small>3.698 từ CEFR A1–C2 · Học nhanh 4 giờ</small>
               </div>
               <span class="ico" aria-hidden="true">🎮</span>
             </div>
           </div>
           <div class="body">
+            <ul class="card-specs">
+              <li>3.698 từ CEFR</li>
+              <li>6 chế độ</li>
+              <li>Sprint 4h</li>
+            </ul>
             <ul class="features">
-              <li><strong>Fast English:</strong> Nghe nhanh bấm đúng, bật chế độ nghe thuần</li>
-              <li><strong>Monster Vocab:</strong> Lộ trình 3 bước Nghe → Ghép → Phản xạ</li>
-              <li><strong>Spelling Bee &amp; Synonym Link:</strong> Đánh vần + ghép cụm đồng nghĩa</li>
-              <li><strong>Context Listen &amp; 4-Hour Sprint:</strong> Nghe câu điền từ + lướt siêu tốc 4 giờ</li>
+              <li><strong>Fast English &amp; Monster Vocab:</strong> Nghe nhanh phản xạ, lộ trình Nghe → Ghép → Chọn.</li>
+              <li><strong>Spelling, Synonym &amp; Sprint 4h:</strong> Đánh vần, ghép đồng nghĩa, nghe câu điền từ.</li>
             </ul>
             <span class="cta"><span>Vào chơi KET Play</span><span aria-hidden="true">→</span></span>
           </div>
@@ -1142,21 +1185,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">PvP Online · CEFR A1–C2</span>
+                <span class="card-tag">Miễn phí · PvP Online</span>
                 <h2>KET FIRE</h2>
-                <small>3.698 từ A1–C2 · Battle Royale PvP Online &amp; 3 chế độ solo</small>
               </div>
               <span class="ico" aria-hidden="true">🪂</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>PvP Online 2–8 người thật:</strong> Tạo phòng riêng gửi link mời bạn hoặc vào phòng công khai bắn trực tiếp!</li>
-              <li><strong>Tử Chiến 4v4 &amp; AWM nghe thuần:</strong> Phản xạ ~15 từ/phút &amp; nghe 100% chuẩn đề KET</li>
-              <li><strong>Headshot &lt;2.8s + Bom keo &amp; Thính:</strong> Trả lời nhanh nâng MP40 → SCAR → AK47 → AWM Vàng giành BOOYAH!</li>
-              <li><strong>PC (Shooting Mode F1) &amp; Mobile:</strong> Hỗ trợ khóa chuột giả lập + tay cầm cảm ứng mượt</li>
+            <ul class="card-specs">
+              <li>3.698 từ A1–C2</li>
+              <li>2–8 người</li>
+              <li>PC &amp; Mobile</li>
             </ul>
-            <span class="cta"><span>Nhảy dù vào KET FIRE</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>PvP Online &amp; Tử Chiến 4v4:</strong> Tạo phòng riêng mời bạn, phản xạ ~15 từ/phút.</li>
+              <li><strong>Headshot nâng súng &amp; AWM nghe:</strong> Hỗ trợ khóa chuột PC (F1) &amp; cảm ứng Mobile.</li>
+            </ul>
+            <span class="cta"><span>Vào chơi KET FIRE</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1164,21 +1209,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">3D FPS · A1–C2 · 100 khẩu súng</span>
+                <span class="card-tag">Miễn phí · 3D FPS</span>
                 <h2>KRUNKER<span>.KET</span></h2>
-                <small>3D PBR FPS · 3.698 từ A1–C2 · Chế độ 30 / 100 từ · 100 súng</small>
               </div>
               <span class="ico" aria-hidden="true">🧱</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Bắn PvP Online (Người vs Người):</strong> Tối đa 8 người thật/phòng thời gian thực · Link mời bạn bè</li>
-              <li><strong>Chế độ 30 từ &amp; 100 từ (x2 KR):</strong> Nạp 3 băng (30 từ) hoặc Marathon 10 băng (100 từ) để mở trận!</li>
-              <li><strong>Kho 100 khẩu súng (tối đa 3 súng/trận):</strong> 3 súng miễn phí khởi đầu, học 20 từ mở vĩnh viễn súng mới</li>
-              <li><strong>Chơi chéo PC &amp; Điện thoại:</strong> Tay cầm đa điểm · Lọc riêng từng cấp A1, A2, B1, B2, C1, C2 (3.698 từ)</li>
+            <ul class="card-specs">
+              <li>3.698 từ A1–C2</li>
+              <li>100 khẩu súng</li>
+              <li>PvP 8 người</li>
             </ul>
-            <span class="cta"><span>Nạp 30 từ &amp; bắn Krunker 3D</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>Chế độ 30 &amp; 100 từ (x2 KR):</strong> Nạp băng từ vựng mở trận PvP 8 người/phòng.</li>
+              <li><strong>Kho 100 súng &amp; chơi chéo:</strong> Học 20 từ mở súng mới, lọc từng cấp A1 → C2.</li>
+            </ul>
+            <span class="cta"><span>Vào bắn Krunker 3D</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1186,21 +1233,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">CEFR A1–C2 · Miễn phí 12 đề</span>
+                <span class="card-tag">Free 12 đề · <span data-price-key="listening_vip" data-price-fmt="vnd">20.000đ</span></span>
                 <h2>LISTENING <span>A1–C2</span></h2>
-                <small>40 đề thi thật · 1.070 câu · 12 đề miễn phí · Full <span data-price-key="listening_vip" data-price-fmt="short">20k</span></small>
               </div>
               <span class="ico" aria-hidden="true">🎧</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Đủ 6 cấp độ A1 → C2 (30 đề gốc + 10 đề mới):</strong> Đủ 5 dạng chuẩn CEFR, giọng AI đa vai &amp; Audioscript</li>
-              <li><strong>Miễn phí 2 đề/cấp (12 đề free):</strong> Mở khóa trọn đời toàn bộ 40+ đề chỉ <strong data-price-key="listening_vip" data-price-fmt="vnd">20.000đ</strong> qua Ví MoMo</li>
-              <li><strong>Chỉ lỗi sai &amp; cách sửa chi tiết:</strong> Giải thích từng đáp án sai, nút nghe lại đúng đoạn chứa đáp án</li>
-              <li><strong>Tự tạo lộ trình học 7 ngày:</strong> Đo 6 kỹ năng yếu nhất, liên kết game khắc phục ngay</li>
+            <ul class="card-specs">
+              <li>40 đề (1.070 câu)</li>
+              <li>A1 → C2</li>
+              <li>Audioscript</li>
             </ul>
-            <span class="cta"><span>Vào luyện nghe A1–C2</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>6 cấp độ A1 → C2 (5 dạng CEFR):</strong> Miễn phí 2 đề/cấp, giải thích lỗi sai kèm nghe lại đoạn.</li>
+              <li><strong>Lộ trình 7 ngày tự động:</strong> Đo 6 kỹ năng yếu nhất và gắn game ôn lại ngay.</li>
+            </ul>
+            <span class="cta"><span>Vào luyện (<span data-price-key="listening_vip" data-price-fmt="short">20k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1208,21 +1257,22 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Du lịch · Free 50%</span>
+                <span class="card-tag">Free 50% · <span data-price-key="quiz_ktdl" data-price-fmt="vnd">10.000đ</span></span>
                 <h2>KINH TẾ <span>DU LỊCH</span></h2>
-                <small>150 câu trắc nghiệm · 6 chương · Free 75 câu</small>
               </div>
               <span class="ico" aria-hidden="true">📘</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Đủ 6 chương × 25 câu (150 câu):</strong> Bám sát đề cương gốc, giải thích nguyên văn sau mỗi đáp án A–D</li>
-              <li><strong>Miễn phí 50% đầu (Chương 1–3 · 75 câu):</strong> Mở Chương 4–6 chỉ <strong data-price-key="quiz_ktdl" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo 2 môn <span data-price-key="quiz_tourism_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
-              <li><strong>Đa chế độ học nhanh:</strong> Luyện theo chương, thi thử trộn 20/40 câu tính giờ, ôn câu sai &amp; đề cương</li>
-              <li><strong>Hỗ trợ PC &amp; Điện thoại:</strong> Phím tắt 1–4/Enter, lưu tiến độ tự động qua Google Sign-In</li>
+            <ul class="card-specs">
+              <li>150 câu (6 chương)</li>
+              <li class="spec-hi">Combo 2 môn <span data-price-key="quiz_tourism_combo" data-price-fmt="vnd">15.000đ</span></li>
             </ul>
-            <span class="cta"><span>Vào Quiz Kinh tế du lịch</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>6 chương × 25 câu:</strong> Miễn phí Chương 1–3 (75 câu), giải thích nguyên văn đáp án A–D.</li>
+              <li><strong>Thi thử 20/40 câu &amp; phím tắt:</strong> Ôn câu sai, phím 1–4/Enter trên PC &amp; Mobile.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_ktdl" data-price-fmt="short">10k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1230,21 +1280,22 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Du lịch · Cập nhật 2025</span>
+                <span class="card-tag">Free 50% · <span data-price-key="quiz_dldl" data-price-fmt="vnd">10.000đ</span></span>
                 <h2>ĐỊA LÝ <span>DU LỊCH VN</span></h2>
-                <small>135 câu · Cập nhật 34 tỉnh 2025 · Free 68 câu</small>
               </div>
               <span class="ico" aria-hidden="true">🗺</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Cập nhật mới nhất 2025–2026:</strong> Đánh dấu 59 câu gắn nhãn <strong>[Sáp nhập 2025]</strong> &amp; <strong>[UNESCO 2025–2026]</strong></li>
-              <li><strong>Miễn phí 50% đầu (68/135 câu):</strong> Mở câu 69–135 chỉ <strong data-price-key="quiz_dldl" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo 2 môn <span data-price-key="quiz_tourism_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
-              <li><strong>Tặng miễn phí bảng tra cứu 34 tỉnh/TP 2025:</strong> Tìm nhanh tỉnh cũ → mới &amp; 11 tỉnh giữ nguyên</li>
-              <li><strong>Luyện phần, thi thử 20/40 câu &amp; Flashcard:</strong> Ôn lại câu sai thông minh, giải thích chi tiết</li>
+            <ul class="card-specs">
+              <li>135 câu · 34 tỉnh 2025</li>
+              <li class="spec-hi">Combo 2 môn <span data-price-key="quiz_tourism_combo" data-price-fmt="vnd">15.000đ</span></li>
             </ul>
-            <span class="cta"><span>Vào Quiz Địa lý du lịch VN</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>59 câu cập nhật 2025–2026:</strong> Gắn nhãn Sáp nhập 2025 &amp; UNESCO, miễn phí 68 câu đầu.</li>
+              <li><strong>Tặng bảng tra 34 tỉnh/TP:</strong> Tìm nhanh tỉnh cũ → mới, thi thử &amp; Flashcard ôn câu sai.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_dldl" data-price-fmt="short">10k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1252,22 +1303,23 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Văn hóa VN · Chuẩn đề 2026 · <span data-price-key="quiz_csvh" data-price-fmt="vnd">35.000đ</span></span>
+                <span class="card-tag">Chuẩn 2026 · <span data-price-key="quiz_csvh" data-price-fmt="vnd">35.000đ</span></span>
                 <h2>CƠ SỞ <span>VĂN HÓA VN</span></h2>
-                <small>1.180 câu TN + 8 tự luận + 9 Mind Map + 5 chương · Mở Full <span data-price-key="quiz_csvh" data-price-fmt="short">35k</span></small>
               </div>
               <span class="ico" aria-hidden="true">🏛️</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Mở khóa trọn đời <span data-price-key="quiz_csvh" data-price-fmt="vnd">35.000đ</span> (nhiều câu TN &amp; tự luận):</strong> Trọn bộ 1.180 câu TN + 8 dàn ý tự luận + tài liệu chi tiết 5 chương</li>
-              <li><strong>Lộ trình 4 tiếng chinh phục CSVH (4 chặng · 12 bước):</strong> Có bấm giờ, checklist tự lưu, nút mở thẳng Mind Map, tài liệu &amp; câu TN đúng từng giờ</li>
-              <li><strong>Thi thử chuẩn cấu trúc đề 2026 (3 TC):</strong> 15 câu TN tự chấm (3,0đ) + Câu 1 TL (3,0đ) + Câu 2 TL (4,0đ)</li>
-              <li><strong>Trọn bộ 1.180 câu trắc nghiệm (10 bộ đề gốc):</strong> Đủ đáp án &amp; giải thích chuẩn giáo trình, luyện theo 4 chương</li>
-              <li><strong>9 Mind Map minh họa + Đề cương 2026–2027 + Tài liệu 5 chương:</strong> 1 bản tổng hợp &amp; 8 chủ đề vẽ tay phóng to 200%, 5 chuyên đề phân tích sâu, 50 Tục ngữ–Ca dao dẫn chứng thực tiễn, 11 bảng so sánh, 18 hình, 8 dàn ý TL &amp; 35 Active Recall</li>
+            <ul class="card-specs">
+              <li>1.180 TN · 8 TL</li>
+              <li class="spec-hi">9 Mind Map</li>
+              <li class="spec-hi">Lộ trình 4 tiếng</li>
             </ul>
-            <span class="cta"><span>Mở khóa &amp; ôn Cơ sở văn hóa VN (<span data-price-key="quiz_csvh" data-price-fmt="short">35k</span>)</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>1.180 TN + đề thi chuẩn 2026:</strong> 15 TN tự chấm + 2 câu tự luận, kèm 50 Tục ngữ–Ca dao.</li>
+              <li><strong>9 Mind Map &amp; Lộ trình 4 tiếng:</strong> 5 chuyên đề sâu, 11 bảng so sánh &amp; 35 Active Recall.</li>
+            </ul>
+            <span class="cta"><span>Vào học (<span data-price-key="quiz_csvh" data-price-fmt="short">35k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1275,21 +1327,22 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Speaking A2 · Free 1/3</span>
+                <span class="card-tag">Free 1/3 · <span data-price-key="speaking_ta12" data-price-fmt="vnd">10.000đ</span></span>
                 <h2>SPEAKING <span>TA 1–2</span></h2>
-                <small>48 chủ đề · 7 follow-up · 30 câu giao tiếp · Free 1/3</small>
               </div>
               <span class="ico" aria-hidden="true">🗣</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Đủ 3 phần học phần 1 &amp; 2 (A2):</strong> 48 chủ đề (phủ Topics 1–61), 7 follow-up &amp; 10 nhóm giao tiếp</li>
-              <li><strong>Free 1/3 đầu (16 chủ đề + 2 + 3 nhóm):</strong> Mở full <strong data-price-key="speaking_ta12" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo TA 1–4 <span data-price-key="speaking_ta_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
-              <li><strong>Nghe AI đọc &amp; che từ khóa:</strong> Anh–Anh / Anh–Mỹ, tốc độ 0.75–1.15x, che EN / giữ từ khóa / che VI</li>
-              <li><strong>Flashcard che/hiện gọn nhẹ:</strong> Ôn nhanh theo thẻ, phím tắt <code>Space</code> / <code>← →</code> / <code>P</code></li>
+            <ul class="card-specs">
+              <li>48 chủ đề · 30 GT</li>
+              <li class="spec-hi">Combo TA 1–4 <span data-price-key="speaking_ta_combo" data-price-fmt="vnd">15.000đ</span></li>
             </ul>
-            <span class="cta"><span>Vào Speaking TA 1–2</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>48 chủ đề &amp; 7 follow-up:</strong> Miễn phí 1/3 đầu, nghe AI Anh–Anh / Anh–Mỹ 0.75–1.15x.</li>
+              <li><strong>Che từ khóa &amp; Flashcard:</strong> Ôn nhanh theo thẻ, phím tắt <code>Space</code> / <code>← →</code> / <code>P</code>.</li>
+            </ul>
+            <span class="cta"><span>Vào luyện (<span data-price-key="speaking_ta12" data-price-fmt="short">10k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
 
@@ -1297,21 +1350,22 @@
           <div class="banner">
             <div class="banner-top">
               <div>
-                <span class="card-tag">Speaking A2 · Free 1/3</span>
+                <span class="card-tag">Free 1/3 · <span data-price-key="speaking_ta34" data-price-fmt="vnd">10.000đ</span></span>
                 <h2>SPEAKING <span>TA 3–4</span></h2>
-                <small>Trọn bộ 50 đề (Test 1–50) · Gợi ý đề · Free 1/3</small>
               </div>
               <span class="ico" aria-hidden="true">🎙</span>
             </div>
           </div>
           <div class="body">
-            <ul class="features">
-              <li><strong>Đủ 50 đề Speaking A2 (Test 1–50):</strong> Gợi ý đề (Cue Card), bài mẫu 6 câu ngắn &amp; Part 3 ở Test 10</li>
-              <li><strong>Free 1/3 đầu (Test 1–17):</strong> Mở khóa Test 18–50 chỉ <strong data-price-key="speaking_ta34" data-price-fmt="vnd">10.000đ</strong> hoặc <strong>Combo TA 1–4 <span data-price-key="speaking_ta_combo" data-price-fmt="vnd">15.000đ</span></strong></li>
-              <li><strong>Đọc mẫu AI Anh–Anh / Mỹ:</strong> Nghe từng câu hoặc cả bài mượt mà, tô sáng câu đang đọc</li>
-              <li><strong>Chế độ che/hiện &amp; Flashcard:</strong> Tự nói theo từ khóa trước khi lật đáp án và dịch tiếng Việt</li>
+            <ul class="card-specs">
+              <li>50 đề (Test 1–50)</li>
+              <li class="spec-hi">Combo TA 1–4 <span data-price-key="speaking_ta_combo" data-price-fmt="vnd">15.000đ</span></li>
             </ul>
-            <span class="cta"><span>Vào Speaking TA 3–4</span><span aria-hidden="true">→</span></span>
+            <ul class="features">
+              <li><strong>50 đề Cue Card A2:</strong> Miễn phí Test 1–17, bài mẫu 6 câu ngắn kèm Part 3 ở Test 10.</li>
+              <li><strong>Đọc AI &amp; chế độ che/hiện:</strong> Tô sáng câu đang đọc, luyện nói theo từ khóa trước khi lật đáp án.</li>
+            </ul>
+            <span class="cta"><span>Vào luyện (<span data-price-key="speaking_ta34" data-price-fmt="short">10k</span>)</span><span aria-hidden="true">→</span></span>
           </div>
         </a>
       </main>
