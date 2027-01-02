@@ -247,6 +247,7 @@
 
   var state = {
     demo: false,
+    deviceLockVerified: false,
     ctvStaff: [],
     ctvPromoCodes: [],
     paymentRequests: [],
@@ -1080,6 +1081,7 @@
   };
 
   async function loadLiveData(opts) {
+    if (!state.demo && !state.deviceLockVerified) return;
     var silent = Boolean(opts && opts.silent);
     var api = window.KETAuth;
     if (!api || !api._fb) return;
@@ -1139,6 +1141,9 @@
     $("setup-section").classList.add("hidden");
     if ($("ag-ctv-jump")) $("ag-ctv-jump").classList.add("hidden");
     var user = detail && detail.user;
+    var dlApi = window.LMSAdminDeviceLock;
+    state.deviceLockVerified = false;
+    if ($("device-lock-gate")) $("device-lock-gate").classList.add("hidden");
     if (!user) {
       $("hdr-sub").textContent = "Chưa đăng nhập Super Admin";
       $("payroll-dashboard").classList.add("hidden");
@@ -1175,8 +1180,42 @@
       return;
     }
     $("auth-gate-section").classList.add("hidden");
-    startAutoRefresh();
-    loadLiveData({ silent: false });
+    $("payroll-dashboard").classList.add("hidden");
+    $("btn-refresh").classList.add("hidden");
+    $("btn-export-summary-csv").classList.add("hidden");
+    $("btn-export-orders-csv").classList.add("hidden");
+    stopAutoRefresh();
+    if (!dlApi || typeof dlApi.guardPage !== "function") {
+      $("hdr-sub").textContent = "Lỗi tải lá chắn khóa thiết bị";
+      $("auth-gate-section").classList.remove("hidden");
+      $("ag-err").textContent = "Thiếu file shared/admin-device-lock.js. Vui lòng tải lại trang.";
+      $("ag-err").classList.remove("hidden");
+      return;
+    }
+    $("hdr-sub").textContent = "Đang xác minh thiết bị Admin...";
+    dlApi.guardPage({
+      pageKey: "payroll",
+      user: user,
+      gateEl: $("device-lock-gate"),
+      onStatus: function (st) {
+        if (st === "biometric") $("hdr-sub").textContent = "Chờ xác thực sinh trắc học";
+      },
+      onBlocked: function () {
+        state.deviceLockVerified = false;
+        $("payroll-dashboard").classList.add("hidden");
+        $("btn-refresh").classList.add("hidden");
+        $("btn-export-summary-csv").classList.add("hidden");
+        $("btn-export-orders-csv").classList.add("hidden");
+        stopAutoRefresh();
+        $("hdr-sub").textContent = "⛔ Thiết bị không được phép vào Bảng lương";
+      },
+      onAllowed: function () {
+        state.deviceLockVerified = true;
+        if ($("device-lock-gate")) $("device-lock-gate").classList.add("hidden");
+        startAutoRefresh();
+        loadLiveData({ silent: false });
+      }
+    });
   }
 
   function bindEvents() {
@@ -1214,6 +1253,7 @@
     $("btn-export-summary-csv").addEventListener("click", exportSummaryCsv);
     $("btn-export-orders-csv").addEventListener("click", exportOrdersCsv);
     $("btn-signout").addEventListener("click", function () {
+      if (window.LMSAdminDeviceLock) window.LMSAdminDeviceLock.clearSessionUnlock();
       if (window.KETAuth && window.KETAuth.signOut) window.KETAuth.signOut();
     });
     $("btn-admin-google").addEventListener("click", function () {

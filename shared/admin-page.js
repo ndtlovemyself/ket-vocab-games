@@ -169,6 +169,9 @@
 
       var state = {
         demo: false,
+        deviceLock: null,
+        deviceLockVerified: false,
+        deviceLockVerifyRes: null,
         _fullLoadedAt: 0,
         summary: { totalVisits: 0, uniqueBrowsers: 0, pages: {} },
         daily: [],
@@ -652,6 +655,19 @@
           customTests: [
             { id: "a2-custom-1", level: "A2", index: 6, free: false, title: "Weekend Museum Tour (Đề mẫu Admin)", topic: "Culture & Travel", durationMin: 10, parts: [{ num: 1, questions: [{}] }] }
           ],
+          deviceLock: {
+            locked: true,
+            devices: [
+              { slot: 1, deviceId: "demo_pc_win", label: "PC Windows (Máy chính)", osFamily: "windows", uaSummary: "Windows PC · Chrome · 1920×1080", publicKeyJwk: { kty: "EC", crv: "P-256", x: "demo", y: "demo" }, webauthnCredId: "demo_wh", addedAtMs: now - 3 * 86400000, lastSeenMs: now - 5 * 60000 },
+              { slot: 2, deviceId: "demo_xsmax", label: "iPhone XS Max", osFamily: "ios", uaSummary: "iPhone (iOS) · Safari · 414×896", publicKeyJwk: { kty: "EC", crv: "P-256", x: "demo2", y: "demo2" }, webauthnCredId: "demo_fi", addedAtMs: now - 2 * 86400000, lastSeenMs: now - 42 * 60000 }
+            ],
+            pairing: null,
+            recoveryHash: "demo_hash",
+            blockedAttempts: [
+              { atMs: now - 2 * 3600000, page: "admin", uaSummary: "Android · Chrome · 390×844", osFamily: "android", deviceIdHint: "none" }
+            ],
+            updatedAtMs: now - 5 * 60000
+          },
           leaderboardPublic: (function () {
             var curYm = window.KETAuth && window.KETAuth.getCurrentMonthKey ? window.KETAuth.getCurrentMonthKey() : revMonthKeyFromMs(now);
             var prevYm = revShiftMonth(curYm, -1);
@@ -771,7 +787,152 @@
         renderNickAccounts();
         renderTable();
         renderCustomTests();
+        renderDeviceLockSection();
         updateTabBadges();
+      }
+
+      var _pairTimer = null;
+      var _activePairUi = null;
+      var _lastRecCodePlain = "";
+      var _enrollBioSupported = false;
+
+      function fmtDevTime(ms) {
+        var n = Number(ms) || 0;
+        if (!n) return "Chưa rõ";
+        try { return new Date(n).toLocaleString("vi-VN"); } catch (_e) { return String(n); }
+      }
+
+      function stopPairTimer() {
+        if (_pairTimer) { clearInterval(_pairTimer); _pairTimer = null; }
+      }
+
+      function renderActivePairBox() {
+        var box = $("dl-pair-qr-box");
+        var svgEl = $("dl-pair-qr-svg");
+        var metaEl = $("dl-pair-qr-meta");
+        var copyBtn = $("btn-dl-copy-pair");
+        if (!box || !svgEl || !metaEl) return;
+        if (!_activePairUi || !_activePairUi.qrSvg) {
+          stopPairTimer();
+          box.classList.add("hidden");
+          if (copyBtn) copyBtn.classList.add("hidden");
+          return;
+        }
+        svgEl.innerHTML = _activePairUi.qrSvg;
+        box.classList.remove("hidden");
+        if (copyBtn) copyBtn.classList.remove("hidden");
+
+        function updateTick() {
+          var rem = Math.max(0, Math.floor((_activePairUi.expiresAtMs - Date.now()) / 1000));
+          if (rem <= 0) {
+            metaEl.textContent = "⌛ Mã QR đã hết hạn 5 phút. Hãy tạo mã mới.";
+            stopPairTimer();
+            return;
+          }
+          var mm = String(Math.floor(rem / 60));
+          var ss = String(rem % 60);
+          if (ss.length < 2) ss = "0" + ss;
+          metaEl.textContent = "Slot " + _activePairUi.slot + " · " + _activePairUi.label + " · Còn " + mm + ":" + ss;
+        }
+        stopPairTimer();
+        updateTick();
+        _pairTimer = setInterval(updateTick, 1000);
+      }
+
+      function renderDeviceLockSection() {
+        var sec = $("device-lock-section");
+        if (!sec) return;
+        var dlApi = window.LMSAdminDeviceLock;
+        var rawDoc = state.deviceLock || { locked: false, devices: [], blockedAttempts: [] };
+        var doc = (dlApi && typeof dlApi.normalizeDoc === "function") ? dlApi.normalizeDoc(rawDoc) : rawDoc;
+        var devList = Array.isArray(doc.devices) ? doc.devices : [];
+        var isLocked = Boolean(doc.locked);
+        var ver = state.deviceLockVerifyRes || {};
+        var selfSlotNum = (ver.matched && ver.slot) ? Number(ver.slot.slot) : 0;
+
+        var warnBanner = $("device-lock-warn-banner");
+        if (warnBanner) warnBanner.classList.toggle("hidden", state.demo || isLocked);
+
+        var pill = $("dl-status-pill");
+        if (pill) {
+          pill.className = "dev-pill " + (isLocked ? "ok" : "warn");
+          pill.textContent = (isLocked ? "🔒 Đã khóa cứng · " : "🔓 Chưa khóa cứng · ") + devList.length + "/2 thiết bị";
+        }
+
+        var prof = (dlApi && typeof dlApi.detectDeviceProfile === "function")
+          ? dlApi.detectDeviceProfile()
+          : { suggestedLabel: "PC Windows (Máy chính)", uaSummary: "Trình duyệt hiện tại" };
+        var lblInp = $("dl-enroll-label");
+        if (lblInp && !lblInp.value) lblInp.value = prof.suggestedLabel || "PC Windows (Máy chính)";
+        var selfSum = $("dl-self-summary");
+        if (selfSum) {
+          selfSum.textContent = "Máy đang mở: " + prof.uaSummary + (selfSlotNum ? (" · Đã khớp Slot " + selfSlotNum) : " · Chưa đăng ký vào danh sách");
+        }
+        if (dlApi && typeof dlApi.isPlatformBiometricAvailable === "function") {
+          dlApi.isPlatformBiometricAvailable().then(function (ok) {
+            _enrollBioSupported = ok;
+            var w = $("dl-enroll-bio-wrap");
+            if (w) w.classList.toggle("hidden", !ok);
+          });
+        }
+
+        var grid = $("dl-slot-grid");
+        if (grid) {
+          grid.innerHTML = [1, 2].map(function (slotNum) {
+            var d = devList.find(function (x) { return Number(x.slot) === slotNum; });
+            if (!d) {
+              return '<div class="dev-slot-card">' +
+                '<div class="dev-slot-top"><span class="dev-slot-title">Slot ' + slotNum + ' · Trống</span><span class="dev-pill warn">Chưa cấp</span></div>' +
+                '<div class="dev-slot-meta">' + (slotNum === 1 ? "Khuyên dùng: PC Windows này" : "Khuyên dùng: iPhone XS Max (quét QR)") + '</div>' +
+              '</div>';
+            }
+            var isCur = selfSlotNum === slotNum || (state.demo && slotNum === 1);
+            var bioLabel = d.webauthnCredId ? (d.osFamily === "ios" ? "Face ID" : "Windows Hello") : "ECDSA Vault";
+            return '<div class="dev-slot-card filled' + (isCur ? " current" : "") + '">' +
+              '<div class="dev-slot-top">' +
+                '<span class="dev-slot-title">Slot ' + slotNum + ' · ' + esc(d.label || "Thiết bị") + '</span>' +
+                '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+                  (isCur ? '<span class="dev-pill ok">Máy này</span>' : '') +
+                  '<span class="dev-pill bio">' + esc(bioLabel) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="dev-slot-meta">' + esc(d.uaSummary || d.osFamily || "") + '<br/>Hoạt động gần nhất: ' + esc(fmtDevTime(d.lastSeenMs)) + '</div>' +
+              '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.2rem;">' +
+                '<button type="button" class="btn red xs" data-dl-remove="' + slotNum + '">Gỡ thiết bị</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        }
+
+        var enableBtn = $("btn-dl-enable-lock");
+        var disableBtn = $("btn-dl-disable-lock");
+        if (enableBtn) enableBtn.classList.toggle("hidden", isLocked);
+        if (disableBtn) disableBtn.classList.toggle("hidden", !isLocked);
+
+        var recBox = $("dl-rec-code-box");
+        var recVal = $("dl-rec-code-val");
+        if (recBox && recVal) {
+          recBox.classList.toggle("hidden", !_lastRecCodePlain);
+          recVal.textContent = _lastRecCodePlain || "";
+        }
+
+        var logs = Array.isArray(doc.blockedAttempts) ? doc.blockedAttempts : [];
+        var clearBtn = $("btn-dl-clear-logs");
+        if (clearBtn) clearBtn.classList.toggle("hidden", !logs.length);
+        var logsEl = $("dl-blocked-logs");
+        if (logsEl) {
+          if (!logs.length) {
+            logsEl.innerHTML = '<div class="dev-log-item"><span>Chưa ghi nhận thiết bị lạ nào bị chặn.</span></div>';
+          } else {
+            logsEl.innerHTML = logs.map(function (it) {
+              return '<div class="dev-log-item">' +
+                '<span>⛔ <strong>' + esc(it.page || "admin") + '</strong> · ' + esc(it.uaSummary || it.osFamily || "Thiết bị lạ") + '</span>' +
+                '<span>' + esc(fmtDevTime(it.atMs)) + '</span>' +
+              '</div>';
+            }).join("");
+          }
+        }
+        renderActivePairBox();
       }
 
       function computeAdminLeaderboardRows() {
@@ -3193,6 +3354,7 @@
       };
 
       async function loadLiveFirestore(opts) {
+        if (!state.demo && !state.deviceLockVerified) return;
         var isSilent = Boolean(opts && opts.silent);
         var api = window.KETAuth;
         if (!api || !api._fb) return;
@@ -3292,6 +3454,7 @@
           var mvDoc = null;
           var notifyDoc = null;
           var refAdminDoc = null;
+          var devLockDoc = null;
           results[3].docs.forEach(function (ds) {
             if (ds.id === "_monthly_vip_admin") {
               mvDoc = ds.data() || {};
@@ -3305,8 +3468,15 @@
               refAdminDoc = ds.data() || {};
               return;
             }
+            if (ds.id === "_admin_device_lock") {
+              devLockDoc = ds.data() || null;
+              return;
+            }
             entMap[ds.id] = ds.data() || {};
           });
+          if (devLockDoc) {
+            state.deviceLock = window.LMSAdminDeviceLock ? window.LMSAdminDeviceLock.normalizeDoc(devLockDoc) : devLockDoc;
+          }
           state.entitlements = entMap;
 
           state.notifyCfg = {
@@ -3501,6 +3671,224 @@
           if (setupSec) setupSec.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       }
+      if ($("btn-jump-device-lock")) {
+        $("btn-jump-device-lock").addEventListener("click", function () {
+          applyAdminTab("system", { save: !state.demo });
+          var sec = $("device-lock-section");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+      if ($("btn-dl-enroll-self")) {
+        $("btn-dl-enroll-self").addEventListener("click", async function () {
+          var dlApi = window.LMSAdminDeviceLock;
+          var lbl = (($("dl-enroll-label") && $("dl-enroll-label").value) || "").trim() || "PC Windows (Máy chính)";
+          var useBio = Boolean(_enrollBioSupported && $("dl-enroll-bio") && $("dl-enroll-bio").checked);
+          var btn = this;
+          btn.disabled = true;
+          try {
+            if (state.demo) {
+              var cur = dlApi ? dlApi.normalizeDoc(state.deviceLock) : { locked: false, devices: [], blockedAttempts: [] };
+              var slot = (dlApi && dlApi.findNextFreeSlot(cur)) || 1;
+              cur.devices = cur.devices.filter(function (d) { return Number(d.slot) !== slot; });
+              cur.devices.push({ slot: slot, deviceId: "demo_self", label: lbl, osFamily: "windows", uaSummary: "Windows PC · Chrome (Demo)", webauthnCredId: useBio ? "demo_bio" : "", lastSeenMs: Date.now() });
+              cur.devices.sort(function (a, b) { return a.slot - b.slot; });
+              state.deviceLock = cur;
+              state.deviceLockVerifyRes = { matched: true, slot: cur.devices.find(function (d) { return Number(d.slot) === slot; }) };
+              showBoxMsg("dl-msg", "ok", "✓ (Demo) Đã đăng ký \"" + lbl + "\" vào Slot " + slot + ".");
+              renderDeviceLockSection();
+              return;
+            }
+            if (!dlApi) throw new Error("Thiếu module admin-device-lock.js");
+            var user = window.KETAuth && window.KETAuth.getUser ? window.KETAuth.getUser() : null;
+            var res = await dlApi.enrollCurrentDevice({ doc: state.deviceLock, user: user, label: lbl, enableBiometric: useBio });
+            state.deviceLock = res.doc;
+            state.deviceLockVerifyRes = { matched: true, reason: "ok", slot: res.entry, deviceId: res.entry.deviceId, hasBiometric: res.biometricEnabled };
+            showBoxMsg("dl-msg", "ok", "✓ Đã đăng ký thiết bị \"" + res.entry.label + "\" vào Slot " + res.entry.slot + (res.biometricEnabled ? " (kèm sinh trắc học)." : "."));
+            renderDeviceLockSection();
+          } catch (err) {
+            showBoxMsg("dl-msg", "err", err && err.message ? err.message : "Không đăng ký được thiết bị này.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+      if ($("dl-slot-grid")) {
+        $("dl-slot-grid").addEventListener("click", async function (e) {
+          var rmBtn = e.target && e.target.closest ? e.target.closest("[data-dl-remove]") : null;
+          if (!rmBtn) return;
+          var slotNum = Number(rmBtn.getAttribute("data-dl-remove"));
+          var dlApi = window.LMSAdminDeviceLock;
+          if (!confirm("Gỡ thiết bị ở Slot " + slotNum + " khỏi danh sách Admin?")) return;
+          rmBtn.disabled = true;
+          try {
+            if (state.demo) {
+              var cur = dlApi ? dlApi.normalizeDoc(state.deviceLock) : state.deviceLock;
+              var next = (cur.devices || []).filter(function (d) { return Number(d.slot) !== slotNum; });
+              if (cur.locked && next.length === 0) throw new Error("Không thể gỡ thiết bị cuối cùng khi đang bật khóa cứng.");
+              cur.devices = next;
+              state.deviceLock = cur;
+              showBoxMsg("dl-msg", "ok", "✓ (Demo) Đã gỡ thiết bị Slot " + slotNum + ".");
+              renderDeviceLockSection();
+              return;
+            }
+            var user = window.KETAuth && window.KETAuth.getUser ? window.KETAuth.getUser() : null;
+            var saved = await dlApi.removeDeviceSlot(slotNum, { doc: state.deviceLock, user: user });
+            state.deviceLock = saved;
+            state.deviceLockVerifyRes = await dlApi.verifyCurrentDevice(saved);
+            showBoxMsg("dl-msg", "ok", "✓ Đã gỡ thiết bị Slot " + slotNum + ".");
+            renderDeviceLockSection();
+          } catch (err) {
+            rmBtn.disabled = false;
+            showBoxMsg("dl-msg", "err", err && err.message ? err.message : "Không gỡ được thiết bị.");
+          }
+        });
+      }
+      if ($("btn-dl-create-pair")) {
+        $("btn-dl-create-pair").addEventListener("click", async function () {
+          var dlApi = window.LMSAdminDeviceLock;
+          var btn = this;
+          btn.disabled = true;
+          try {
+            if (!dlApi) throw new Error("Thiếu module admin-device-lock.js");
+            var lbl = (($("dl-pair-label") && $("dl-pair-label").value) || "").trim() || "iPhone XS Max";
+            var expOs = ($("dl-pair-os") && $("dl-pair-os").value) || "ios";
+            var freeSlot = dlApi.findNextFreeSlot(state.deviceLock) || 2;
+            var user = window.KETAuth && window.KETAuth.getUser ? window.KETAuth.getUser() : null;
+            var baseUrl = (location.origin && location.origin.indexOf("http") === 0) ? (location.origin + location.pathname) : "https://lmsndt.ap.vn/admin.html";
+            var res = await dlApi.createPairingSession({
+              doc: state.deviceLock,
+              user: user,
+              slot: freeSlot,
+              expectedOs: expOs,
+              label: lbl,
+              baseUrl: state.demo ? "https://lmsndt.ap.vn/admin.html" : baseUrl,
+              skipSave: state.demo
+            });
+            state.deviceLock = res.doc;
+            _activePairUi = res;
+            renderActivePairBox();
+            showBoxMsg("dl-msg", "info", (state.demo ? "(Demo) " : "") + "Đã tạo mã QR ghép nối 1 lần cho Slot " + res.slot + " (" + res.label + "). Quét bằng Camera iPhone trong 5 phút!");
+          } catch (err) {
+            showBoxMsg("dl-msg", "err", err && err.message ? err.message : "Không tạo được mã QR ghép nối.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+      if ($("btn-dl-copy-pair")) {
+        $("btn-dl-copy-pair").addEventListener("click", function () {
+          if (!_activePairUi || !_activePairUi.pairUrl) return;
+          var btn = this;
+          var done = function () { btn.textContent = "✓ Đã copy!"; setTimeout(function () { btn.textContent = "📋 Copy link"; }, 2000); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(_activePairUi.pairUrl).then(done).catch(fb);
+          else fb();
+          function fb() { var ta = document.createElement("textarea"); ta.value = _activePairUi.pairUrl; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }
+        });
+      }
+      if ($("btn-dl-enable-lock")) {
+        $("btn-dl-enable-lock").addEventListener("click", async function () {
+          var dlApi = window.LMSAdminDeviceLock;
+          var btn = this;
+          btn.disabled = true;
+          try {
+            if (state.demo) {
+              var code = dlApi.generateRecoveryCode();
+              state.deviceLock = Object.assign({}, state.deviceLock, { locked: true, recoveryHash: "demo" });
+              _lastRecCodePlain = code;
+              showBoxMsg("dl-msg", "ok", "✓ (Demo) Đã bật khóa cứng 2 thiết bị. Hãy lưu Mã khôi phục bên dưới.");
+              renderDeviceLockSection();
+              return;
+            }
+            var user = window.KETAuth && window.KETAuth.getUser ? window.KETAuth.getUser() : null;
+            var res = await dlApi.enableHardLock({ doc: state.deviceLock, user: user });
+            state.deviceLock = res.doc;
+            if (res.recoveryCode) _lastRecCodePlain = res.recoveryCode;
+            showBoxMsg("dl-msg", "ok", "✓ Đã BẬT khóa cứng! Từ bây giờ mọi máy lạ đều bị chặn trước khi tải Firestore.");
+            renderDeviceLockSection();
+          } catch (err) {
+            showBoxMsg("dl-msg", "err", err && err.message ? err.message : "Chưa bật được khóa cứng.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+      if ($("btn-dl-disable-lock")) {
+        $("btn-dl-disable-lock").addEventListener("click", async function () {
+          if (!confirm("Tạm tắt khóa cứng 2 thiết bị? Mọi máy đăng nhập Google Admin sẽ vào lại được.")) return;
+          var dlApi = window.LMSAdminDeviceLock;
+          var btn = this;
+          btn.disabled = true;
+          try {
+            if (state.demo) {
+              state.deviceLock = Object.assign({}, state.deviceLock, { locked: false });
+              showBoxMsg("dl-msg", "warn", "Đã tạm tắt khóa cứng (Demo).");
+              renderDeviceLockSection();
+              return;
+            }
+            var user = window.KETAuth && window.KETAuth.getUser ? window.KETAuth.getUser() : null;
+            state.deviceLock = await dlApi.disableHardLock({ doc: state.deviceLock, user: user });
+            showBoxMsg("dl-msg", "warn", "Đã tạm tắt khóa cứng 2 thiết bị.");
+            renderDeviceLockSection();
+          } catch (err) {
+            showBoxMsg("dl-msg", "err", err && err.message ? err.message : "Không tắt được khóa cứng.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+      if ($("btn-dl-regen-rec")) {
+        $("btn-dl-regen-rec").addEventListener("click", async function () {
+          if (!confirm("Tạo lại Mã khôi phục mới? Mã cũ sẽ mất hiệu lực ngay lập tức.")) return;
+          var dlApi = window.LMSAdminDeviceLock;
+          var btn = this;
+          btn.disabled = true;
+          try {
+            if (state.demo) {
+              _lastRecCodePlain = dlApi.generateRecoveryCode();
+              showBoxMsg("dl-msg", "ok", "✓ (Demo) Đã tạo Mã khôi phục mới.");
+              renderDeviceLockSection();
+              return;
+            }
+            var user = window.KETAuth && window.KETAuth.getUser ? window.KETAuth.getUser() : null;
+            var res = await dlApi.regenerateRecoveryCode({ doc: state.deviceLock, user: user });
+            state.deviceLock = res.doc;
+            _lastRecCodePlain = res.recoveryCode;
+            showBoxMsg("dl-msg", "ok", "✓ Đã tạo Mã khôi phục mới. Hãy copy và cất giữ cẩn thận!");
+            renderDeviceLockSection();
+          } catch (err) {
+            showBoxMsg("dl-msg", "err", err && err.message ? err.message : "Không tạo lại được mã.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+      if ($("btn-dl-copy-rec")) {
+        $("btn-dl-copy-rec").addEventListener("click", function () {
+          if (!_lastRecCodePlain) return;
+          var btn = this;
+          var done = function () { btn.textContent = "✓ Đã copy mã!"; setTimeout(function () { btn.textContent = "📋 Copy mã khôi phục"; }, 2000); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(_lastRecCodePlain).then(done).catch(fb);
+          else fb();
+          function fb() { var ta = document.createElement("textarea"); ta.value = _lastRecCodePlain; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }
+        });
+      }
+      if ($("btn-dl-clear-logs")) {
+        $("btn-dl-clear-logs").addEventListener("click", async function () {
+          var dlApi = window.LMSAdminDeviceLock;
+          try {
+            if (state.demo) {
+              state.deviceLock = Object.assign({}, state.deviceLock, { blockedAttempts: [] });
+              renderDeviceLockSection();
+              return;
+            }
+            var user = window.KETAuth && window.KETAuth.getUser ? window.KETAuth.getUser() : null;
+            state.deviceLock = await dlApi.clearBlockedAttempts({ doc: state.deviceLock, user: user });
+            renderDeviceLockSection();
+          } catch (err) {
+            showBoxMsg("dl-msg", "err", err && err.message ? err.message : "Không xóa được nhật ký.");
+          }
+        });
+      }
       if ($("dashboard-section")) {
         $("dashboard-section").addEventListener("click", function (e) {
           var link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
@@ -3542,7 +3930,10 @@
         state.revMonth = this.value;
         renderRevenue();
       });
-      $("btn-signout").addEventListener("click", function () { if (window.KETAuth) window.KETAuth.signOut(); });
+      $("btn-signout").addEventListener("click", function () {
+        if (window.LMSAdminDeviceLock) window.LMSAdminDeviceLock.clearSessionUnlock();
+        if (window.KETAuth) window.KETAuth.signOut();
+      });
       var nickSearchEl = $("nick-acc-search");
       if (nickSearchEl) {
         nickSearchEl.addEventListener("input", function () {
@@ -4644,6 +5035,9 @@
         $("setup-section").classList.add("hidden");
         if ($("ag-ctv-jump")) $("ag-ctv-jump").classList.add("hidden");
         var user = detail && detail.user;
+        var dlApi = window.LMSAdminDeviceLock;
+        state.deviceLockVerified = false;
+        if ($("device-lock-gate")) $("device-lock-gate").classList.add("hidden");
         if (!user) {
           $("hdr-sub").textContent = "Chưa đăng nhập Google quản trị";
           $("dashboard-section").classList.add("hidden");
@@ -4653,6 +5047,13 @@
           $("btn-export-csv").classList.add("hidden");
           $("btn-signout").classList.add("hidden");
           $("auth-gate-section").classList.remove("hidden");
+          if (dlApi && dlApi.hasPendingPairToken()) {
+            $("ag-title").textContent = "📲 Đăng nhập để ghép nối iPhone / Thiết bị";
+            $("ag-desc").textContent = "Bạn vừa mở mã QR ghép nối 1 lần. Hãy đăng nhập Google Admin để hoàn tất cấp quyền cho thiết bị này.";
+          } else {
+            $("ag-title").textContent = "Đăng nhập Google Quản trị";
+            $("ag-desc").textContent = "Vui lòng đăng nhập bằng Gmail quản trị đã khai báo trong shared/firebase-config.js.";
+          }
           $("btn-admin-google").classList.remove("hidden");
           return;
         }
@@ -4683,10 +5084,47 @@
           return;
         }
         $("auth-gate-section").classList.add("hidden");
-        $("btn-show-rules").classList.remove("hidden");
-        $("btn-refresh").classList.remove("hidden");
-        startAutoRefresh();
-        loadLiveFirestore({ silent: false });
+        $("dashboard-section").classList.add("hidden");
+        $("btn-show-rules").classList.add("hidden");
+        $("btn-refresh").classList.add("hidden");
+        stopAutoRefresh();
+        if (!dlApi || typeof dlApi.guardPage !== "function") {
+          $("hdr-sub").textContent = "Lỗi tải lá chắn khóa thiết bị";
+          $("auth-gate-section").classList.remove("hidden");
+          $("ag-err").textContent = "Thiếu file shared/admin-device-lock.js. Vui lòng tải lại trang.";
+          $("ag-err").classList.remove("hidden");
+          return;
+        }
+        $("hdr-sub").textContent = "Đang xác minh thiết bị Admin...";
+        dlApi.guardPage({
+          pageKey: "admin",
+          user: user,
+          gateEl: $("device-lock-gate"),
+          onStatus: function (st) {
+            if (st === "pairing") $("hdr-sub").textContent = "Chờ xác nhận ghép nối thiết bị";
+            else if (st === "biometric") $("hdr-sub").textContent = "Chờ xác thực sinh trắc học";
+          },
+          onBlocked: function (doc) {
+            state.deviceLockVerified = false;
+            state.deviceLock = doc || state.deviceLock;
+            $("dashboard-section").classList.add("hidden");
+            $("btn-show-rules").classList.add("hidden");
+            $("btn-refresh").classList.add("hidden");
+            $("btn-export-csv").classList.add("hidden");
+            stopAutoRefresh();
+            $("hdr-sub").textContent = "⛔ Thiết bị không được phép vào Admin";
+          },
+          onAllowed: function (doc, ver) {
+            state.deviceLockVerified = true;
+            state.deviceLock = doc;
+            state.deviceLockVerifyRes = ver;
+            if ($("device-lock-gate")) $("device-lock-gate").classList.add("hidden");
+            $("btn-show-rules").classList.remove("hidden");
+            $("btn-refresh").classList.remove("hidden");
+            startAutoRefresh();
+            loadLiveFirestore({ silent: false });
+          }
+        });
       }
 
       document.addEventListener("ket-auth-user", function (e) {

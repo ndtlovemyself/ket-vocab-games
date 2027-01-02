@@ -187,6 +187,20 @@
     .auth-card { max-width: 470px; margin: 3rem auto; text-align: center; padding: 2rem 1.75rem; }
     .auth-card h2 { font-size: 1.35rem; margin-bottom: 0.5rem; }
     .auth-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 1.2rem; }
+    /* 2-Device Admin Hardware Lock Gate */
+    .dlg-icon { font-size: 2.2rem; line-height: 1; margin-bottom: 0.55rem; }
+    .dlg-icon.blocked { filter: drop-shadow(0 4px 12px rgba(239, 68, 68, 0.4)); }
+    .dlg-form { display: flex; flex-direction: column; gap: 0.55rem; text-align: left; margin-top: 0.75rem; }
+    .dlg-lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .dlg-check { display: flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; color: var(--text); cursor: pointer; line-height: 1.4; }
+    .dlg-btn { width: 100%; justify-content: center; }
+    .dlg-allowed-list { text-align: left; list-style: none; display: flex; flex-direction: column; gap: 0.35rem; margin: 0.65rem 0; padding: 0.65rem 0.8rem; border-radius: 10px; background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); font-size: 0.8rem; }
+    .dlg-allowed-list small { color: var(--muted); }
+    .dlg-rec-details { margin-top: 1rem; text-align: left; font-size: 0.78rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 0.7rem; }
+    .dlg-rec-details summary { cursor: pointer; font-weight: 700; color: #FBBF24; }
+    .dlg-rec-input { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; text-align: center; letter-spacing: 0.06em; text-transform: uppercase; width: 100%; }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .dlg-allowed-list { background: #F6F0EE; border-color: #EAE0DE; color: #3D2C30; }
+    html[data-lms-editorial="1"]:not([data-theme="dark"]) .dlg-rec-details summary { color: #92400E; }
     .hidden { display: none !important; }
     .stl-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin: 0.85rem 0 0.45rem; }
     .stl-chk { width: 16px; height: 16px; cursor: pointer; accent-color: #9B1C2C; }
@@ -310,6 +324,9 @@
       </div>
       <div id="ag-err" class="banner err hidden" style="margin-top:1rem;margin-bottom:0;text-align:left;"></div>
     </section>
+
+    <!-- 2-DEVICE HARDWARE LOCK GATE -->
+    <section id="device-lock-gate" class="panel auth-card hidden" aria-live="polite"></section>
 
     <!-- MAIN PAYROLL DASHBOARD -->
     <main id="payroll-dashboard" class="hidden">
@@ -480,6 +497,7 @@
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
   <script src="./shared/auth-sync.js?v=20270102v1"></script>
   <script src="./shared/payment-proof.js?v=20270102b1"></script>
-  <script src="./shared/payroll-page.js?v=20270101p1"></script>
+  <script src="./shared/admin-device-lock.js?v=20270102d1"></script>
+  <script src="./shared/payroll-page.js?v=20270102d1"></script>
 </body>
 </html>

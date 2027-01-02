@@ -417,6 +417,65 @@
     html[data-lms-editorial="1"][data-theme="light"] .dos-badge { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
     .dos-steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
     @media (max-width: 900px) { .dos-steps-grid { grid-template-columns: minmax(0, 1fr); } }
+    /* 2-Device Admin Hardware Lock */
+    .dlg-icon { font-size: 2.2rem; line-height: 1; margin-bottom: 0.55rem; }
+    .dlg-icon.blocked { filter: drop-shadow(0 4px 12px rgba(239, 68, 68, 0.4)); }
+    .dlg-form { display: flex; flex-direction: column; gap: 0.55rem; text-align: left; margin-top: 0.75rem; }
+    .dlg-lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .dlg-check { display: flex; align-items: flex-start; gap: 8px; font-size: 0.8rem; color: var(--text); cursor: pointer; line-height: 1.4; }
+    .dlg-check input { margin-top: 2px; accent-color: #9B1C2C; }
+    .dlg-btn { width: 100%; justify-content: center; }
+    .dlg-allowed-list { text-align: left; list-style: none; display: flex; flex-direction: column; gap: 0.35rem; margin: 0.65rem 0; padding: 0.65rem 0.8rem; border-radius: 10px; background: rgba(15, 23, 42, 0.45); border: 1px solid var(--border); font-size: 0.8rem; }
+    .dlg-allowed-list small { color: var(--muted); }
+    .dlg-rec-details { margin-top: 1rem; text-align: left; font-size: 0.78rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 0.7rem; }
+    .dlg-rec-details summary { cursor: pointer; font-weight: 700; color: #FBBF24; }
+    .dlg-rec-input { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; text-align: center; letter-spacing: 0.06em; text-transform: uppercase; width: 100%; }
+    .dev-slot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0.75rem 0; }
+    .dev-slot-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 13px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.42rem; min-width: 0; overflow-wrap: anywhere; }
+    .dev-slot-card.filled { border-color: rgba(34, 197, 94, 0.45); }
+    .dev-slot-card.current { box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45); }
+    .dev-slot-top { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; flex-wrap: wrap; }
+    .dev-slot-title { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+    .dev-slot-meta { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
+    .dev-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800; white-space: nowrap; }
+    .dev-pill.ok { background: rgba(34, 197, 94, 0.18); color: #86EFAC; border: 1px solid rgba(74, 222, 128, 0.45); }
+    .dev-pill.bio { background: rgba(56, 189, 248, 0.18); color: #BAE6FD; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .dev-pill.warn { background: rgba(245, 158, 11, 0.18); color: #FDE68A; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .dev-pill.err { background: rgba(239, 68, 68, 0.18); color: #FECACA; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .dev-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+    .dev-subbox { background: rgba(15, 23, 42, 0.35); border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+    .dev-subbox h3 { font-size: 0.86rem; font-weight: 800; color: var(--text); }
+    .pair-qr-box { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 0.75rem; border-radius: 12px; background: #FFFFFF; color: #0F172A; border: 1px solid #E2E8F0; max-width: 100%; }
+    .pair-qr-svg { display: flex; justify-content: center; max-width: 100%; }
+    .pair-qr-svg svg { width: 200px; max-width: 100%; height: auto; display: block; border-radius: 4px; }
+    .pair-qr-meta { font-size: 0.74rem; font-weight: 700; color: #334155; text-align: center; }
+    .rec-code-box { padding: 0.8rem 0.9rem; border-radius: 12px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.5); display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.75rem; }
+    .rec-code-val { font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 0.98rem; font-weight: 800; letter-spacing: 0.06em; color: #FDE68A; word-break: break-all; }
+    .dev-log-list { display: flex; flex-direction: column; gap: 0.32rem; margin-top: 0.4rem; }
+    .dev-log-item { font-size: 0.74rem; color: var(--muted); background: rgba(15, 23, 42, 0.35); border: 1px solid var(--border); border-radius: 8px; padding: 0.42rem 0.6rem; display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; overflow-wrap: anywhere; }
+    html[data-lms-editorial="1"][data-theme="light"] .dev-slot-card,
+    html[data-lms-editorial="1"][data-theme="light"] .dev-subbox,
+    html[data-lms-editorial="1"][data-theme="light"] .dlg-allowed-list,
+    html[data-lms-editorial="1"][data-theme="light"] .dev-log-item { background: var(--surface-soft, #F6F0EE); border-color: var(--line, #EAE0DE); color: #3D2C30; }
+    html[data-lms-editorial="1"][data-theme="light"] .dev-slot-title,
+    html[data-lms-editorial="1"][data-theme="light"] .dev-subbox h3,
+    html[data-lms-editorial="1"][data-theme="light"] #device-lock-section .dlg-check,
+    html[data-lms-editorial="1"][data-theme="light"] #device-lock-gate .dlg-check { color: #1B1214; }
+    html[data-lms-editorial="1"][data-theme="light"] .dev-slot-meta,
+    html[data-lms-editorial="1"][data-theme="light"] .dev-log-item,
+    html[data-lms-editorial="1"][data-theme="light"] #device-lock-section .dlg-lbl,
+    html[data-lms-editorial="1"][data-theme="light"] #device-lock-section .field label,
+    html[data-lms-editorial="1"][data-theme="light"] #device-lock-section > p,
+    html[data-lms-editorial="1"][data-theme="light"] #dl-self-summary,
+    html[data-lms-editorial="1"][data-theme="light"] #device-lock-gate p { color: #5C494E; }
+    html[data-lms-editorial="1"][data-theme="light"] .dev-pill.ok { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+    html[data-lms-editorial="1"][data-theme="light"] .dev-pill.bio { background: #E0F2FE; color: #075985; border-color: #7DD3FC; }
+    html[data-lms-editorial="1"][data-theme="light"] .dev-pill.warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+    html[data-lms-editorial="1"][data-theme="light"] .dev-pill.err { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+    html[data-lms-editorial="1"][data-theme="light"] .rec-code-box { background: #FEF3C7; border-color: #F59E0B; color: #78350F; }
+    html[data-lms-editorial="1"][data-theme="light"] .rec-code-val { color: #92400E; }
+    html[data-lms-editorial="1"][data-theme="light"] .dlg-rec-details summary { color: #92400E; }
+    @media (max-width: 780px) { .dev-slot-grid, .dev-action-grid { grid-template-columns: minmax(0, 1fr); } }
     @media (max-width: 1024px) {
       .kpi-grid, .rev-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .rev-split-grid, .system-quick-grid { grid-template-columns: minmax(0, 1fr); }
@@ -896,6 +955,7 @@ service cloud.firestore {
           &amp;&amp; uid != '_monthly_vip_admin'
           &amp;&amp; uid != '_notify_admin'
           &amp;&amp; uid != '_referral_admin'
+          &amp;&amp; uid != '_admin_device_lock'
           &amp;&amp; request.resource.data.keys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'ieltsListening',
@@ -915,6 +975,7 @@ service cloud.firestore {
           &amp;&amp; uid != '_monthly_vip_admin'
           &amp;&amp; uid != '_notify_admin'
           &amp;&amp; uid != '_referral_admin'
+          &amp;&amp; uid != '_admin_device_lock'
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'ieltsListening',
@@ -1153,11 +1214,18 @@ service cloud.firestore {
       <div id="ag-err" class="banner err hidden" style="margin-top:1rem;margin-bottom:0;text-align:left;"></div>
     </section>
 
+    <!-- 2-DEVICE HARDWARE LOCK GATE -->
+    <section id="device-lock-gate" class="panel auth-card hidden" aria-live="polite"></section>
+
     <!-- DASHBOARD -->
     <main id="dashboard-section" class="hidden">
       <div id="demo-banner" class="banner info hidden">
         <span><strong>👁 ĐANG XEM DỮ LIỆU MẪU MINH HỌA</strong> — Toàn bộ thao tác duyệt VIP 20k, lưu Ví MoMo và nạp đề ở chế độ mẫu chạy trong bộ nhớ (không chạm Firestore thật).</span>
         <button type="button" class="btn" id="btn-close-demo">Ẩn dữ liệu mẫu</button>
+      </div>
+      <div id="device-lock-warn-banner" class="banner warn hidden">
+        <span>🔓 <strong>Khóa cứng 2 thiết bị đang TẮT.</strong> Hãy đăng ký PC này + iPhone XS Max rồi bật khóa cứng để chặn mọi máy lạ vào Admin.</span>
+        <button type="button" class="btn xs amber" id="btn-jump-device-lock">Cài khóa 2 máy →</button>
       </div>
 
       <nav id="admin-nav-tabs" class="admin-nav-bar" role="tablist" aria-label="Phân khu quản trị">
@@ -1955,6 +2023,91 @@ service cloud.firestore {
         <div class="custom-list" id="custom-tests-list"></div>
       </section>
 
+      <!-- 2-DEVICE HARDWARE LOCK -->
+      <section class="panel" id="device-lock-section" data-admin-tab="system" aria-label="Khóa cứng Admin theo 2 thiết bị">
+        <div class="sec-head">
+          <h2>🔐 Khóa cứng Admin theo 2 thiết bị (PC &amp; iPhone XS Max)</h2>
+          <span id="dl-status-pill" class="dev-pill warn">🔓 Chưa bật khóa cứng</span>
+        </div>
+        <div id="dl-msg" class="banner hidden"></div>
+        <p style="font-size:0.8rem;color:var(--muted);line-height:1.45;margin-bottom:0.4rem;">
+          Chỉ tối đa <strong>2 thiết bị</strong> giữ khóa phần cứng <strong>ECDSA P-256</strong> không trích xuất (kèm <strong>Face ID / Windows Hello</strong> nếu bật) mới mở được <code>admin.html</code> và <code>payroll.html</code>. Mọi máy lạ bị chặn trước khi tải dữ liệu Firestore.
+        </p>
+
+        <div class="dev-slot-grid" id="dl-slot-grid"></div>
+
+        <div class="dev-action-grid">
+          <div class="dev-subbox">
+            <h3>1. Đăng ký thiết bị đang mở</h3>
+            <div class="field">
+              <label for="dl-enroll-label">Tên thiết bị hiện tại</label>
+              <input type="text" id="dl-enroll-label" class="input" maxlength="48" placeholder="VD: PC Windows (Máy chính)" />
+            </div>
+            <label class="dlg-check hidden" id="dl-enroll-bio-wrap">
+              <input type="checkbox" id="dl-enroll-bio" />
+              <span>Bật xác thực <strong>Windows Hello / Face ID</strong> mỗi phiên</span>
+            </label>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button type="button" class="btn primary xs" id="btn-dl-enroll-self">＋ Đăng ký máy này</button>
+            </div>
+            <small id="dl-self-summary" style="color:var(--muted);font-size:0.73rem;">Đang nhận diện thiết bị...</small>
+          </div>
+
+          <div class="dev-subbox">
+            <h3>2. Ghép nối máy thứ 2 bằng QR (5 phút · 1 lần)</h3>
+            <div class="form-grid" style="gap:0.45rem;">
+              <div class="field">
+                <label for="dl-pair-label">Tên máy ghép nối</label>
+                <input type="text" id="dl-pair-label" class="input" maxlength="48" value="iPhone XS Max" />
+              </div>
+              <div class="field">
+                <label for="dl-pair-os">Ràng buộc hệ điều hành</label>
+                <select id="dl-pair-os" class="input">
+                  <option value="ios">Chỉ iPhone / iPad (iOS)</option>
+                  <option value="windows">Chỉ PC Windows</option>
+                  <option value="any">Bất kỳ thiết bị nào</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+              <button type="button" class="btn xs" id="btn-dl-create-pair">📲 Tạo mã QR ghép nối</button>
+              <button type="button" class="btn xs hidden" id="btn-dl-copy-pair">📋 Copy link</button>
+            </div>
+            <div id="dl-pair-qr-box" class="pair-qr-box hidden">
+              <div id="dl-pair-qr-svg" class="pair-qr-svg"></div>
+              <div id="dl-pair-qr-meta" class="pair-qr-meta">Hiệu lực 5:00 · 1 lần dùng</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.85rem;align-items:center;">
+          <button type="button" class="btn primary" id="btn-dl-enable-lock">🔒 Bật khóa cứng 2 thiết bị</button>
+          <button type="button" class="btn red hidden" id="btn-dl-disable-lock">🔓 Tạm tắt khóa cứng</button>
+          <button type="button" class="btn amber" id="btn-dl-regen-rec">🔑 Tạo lại Mã khôi phục</button>
+        </div>
+
+        <div id="dl-rec-code-box" class="rec-code-box hidden">
+          <strong style="font-size:0.82rem;">⚠️ Lưu Mã khôi phục 24 ký tự (chỉ hiện đúng 1 lần này!)</strong>
+          <div id="dl-rec-code-val" class="rec-code-val"></div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn xs amber" id="btn-dl-copy-rec">📋 Copy mã khôi phục</button>
+            <small style="font-size:0.73rem;">Cất vào Ghi chú khóa / trình quản lý mật khẩu để phòng trường hợp mất cả 2 máy.</small>
+          </div>
+        </div>
+
+        <div style="margin-top:0.9rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+            <strong style="font-size:0.8rem;">Nhật ký thiết bị lạ bị chặn gần đây</strong>
+            <button type="button" class="btn xs hidden" id="btn-dl-clear-logs">🗑 Xóa nhật ký</button>
+          </div>
+          <div id="dl-blocked-logs" class="dev-log-list"></div>
+        </div>
+
+        <div style="margin-top:0.8rem;padding-top:0.65rem;border-top:1px dashed var(--border);font-size:0.75rem;color:var(--muted);line-height:1.45;">
+          🛡 <strong>Lớp khóa máy chủ (khuyên làm thêm):</strong> Vào <a href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:800;text-decoration:underline;">myaccount.google.com/security</a> bật <strong>Passkey / 2FA</strong> chỉ trên PC này và iPhone XS Max, rồi đăng xuất toàn bộ thiết bị cũ để Google chặn luôn cả truy vấn API ngoài trình duyệt.
+        </div>
+      </section>
+
       <!-- DOS & INFRASTRUCTURE SETUP -->
       <section class="panel" id="dos-infra-section" data-admin-tab="system" aria-label="Lá chắn chống DoS và cấu hình hạ tầng">
         <div class="sec-head">
@@ -2071,6 +2224,7 @@ service cloud.firestore {
   <script src="./shared/payment-proof.js?v=20270102b1"></script>
   <script src="./shared/order-notify.js?v=20270102p1"></script>
   <script src="./shared/private-courses.js?v=20270102p1"></script>
-  <script src="./shared/admin-page.js?v=20270102b1"></script>
+  <script src="./shared/admin-device-lock.js?v=20270102d1"></script>
+  <script src="./shared/admin-page.js?v=20270102d1"></script>
 </body>
 </html>
