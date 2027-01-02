@@ -209,6 +209,7 @@
         activeTab: null,
         payFilter: "all",
         paySearch: "",
+        selectedPayIds: Object.create(null),
         pricesSearch: "",
         sortKey: "uniqueMastered",
         sortDir: "desc"
@@ -2500,8 +2501,82 @@
         };
       }
 
+      function isLikelyTestOrder(r) {
+        if (!r) return false;
+        if (isAdminEmail(r.email)) return true;
+        var hay = normalizeSearchText([r.email, r.displayName, r.txCode, r.note].join(" "));
+        return /(?:^|[^a-z0-9])(test\d*|demo\d*)(?:$|[^a-z0-9])|thu\s*nghiem/i.test(hay);
+      }
+
+      function pruneSelectedPayIds() {
+        var valid = Object.create(null);
+        (state.paymentRequests || []).forEach(function (r) {
+          if (r && r.id) valid[r.id] = true;
+        });
+        Object.keys(state.selectedPayIds || {}).forEach(function (id) {
+          if (!valid[id] || !state.selectedPayIds[id]) delete state.selectedPayIds[id];
+        });
+      }
+
+      function getSelectedPayIds() {
+        pruneSelectedPayIds();
+        return Object.keys(state.selectedPayIds || {}).filter(function (id) { return Boolean(state.selectedPayIds[id]); });
+      }
+
+      function getFilteredPaymentRows() {
+        var rows = state.paymentRequests || [];
+        var activeFilter = state.payFilter || "all";
+        var q = normalizeSearchText(state.paySearch);
+        var sorted = rows.slice().sort(function (a, b) {
+          var pa = a.status === "pending" ? 0 : (a.status === "approved" ? 1 : 2);
+          var pb = b.status === "pending" ? 0 : (b.status === "approved" ? 1 : 2);
+          if (pa !== pb) return pa - pb;
+          return (Number(b.createdMs) || 0) - (Number(a.createdMs) || 0);
+        });
+        return sorted.filter(function (r) {
+          if (activeFilter !== "all" && r.status !== activeFilter) return false;
+          if (!q) return true;
+          var pm = getProductMeta(r.product);
+          var hay = normalizeSearchText([
+            r.displayName, r.email, r.uid, r.txCode, r.note, r.referralCode, pm.label, pm.short, r.reviewedBy
+          ].join(" "));
+          return hay.indexOf(q) >= 0;
+        });
+      }
+
+      function syncPayBulkBar(visibleRows) {
+        var selectedIds = getSelectedPayIds();
+        var selSet = Object.create(null);
+        selectedIds.forEach(function (id) { selSet[id] = true; });
+        var selectedSum = (state.paymentRequests || []).reduce(function (s, r) {
+          return selSet[r.id] ? s + (Number(r.amount) || 0) : s;
+        }, 0);
+        var vis = Array.isArray(visibleRows) ? visibleRows : [];
+        var visChecked = vis.filter(function (r) { return Boolean(selSet[r.id]); }).length;
+
+        var bulkBtn = $("btn-pay-bulk-del");
+        var clearBtn = $("btn-pay-clear-sel");
+        var infoEl = $("pay-sel-info");
+        var allCb = $("pay-select-all");
+        if (bulkBtn) {
+          bulkBtn.textContent = "🗑 Xóa đã chọn (" + selectedIds.length + ")";
+          bulkBtn.classList.toggle("hidden", selectedIds.length <= 0);
+        }
+        if (clearBtn) clearBtn.classList.toggle("hidden", selectedIds.length <= 0);
+        if (infoEl) {
+          infoEl.textContent = "Đã chọn " + selectedIds.length + " đơn · tổng " + formatVnd(selectedSum);
+          infoEl.classList.toggle("hidden", selectedIds.length <= 0);
+        }
+        if (allCb) {
+          allCb.disabled = vis.length === 0;
+          allCb.checked = vis.length > 0 && visChecked === vis.length;
+          allCb.indeterminate = visChecked > 0 && visChecked < vis.length;
+        }
+      }
+
       function renderPayments() {
         var rows = state.paymentRequests || [];
+        pruneSelectedPayIds();
         var pendingCnt = rows.filter(function (r) { return r.status === "pending"; }).length;
         var approvedCnt = rows.filter(function (r) { return r.status === "approved"; }).length;
         var rejectedCnt = rows.filter(function (r) { return r.status === "rejected"; }).length;
@@ -2518,37 +2593,25 @@
           btn.setAttribute("aria-pressed", isAct ? "true" : "false");
         });
 
-        var q = normalizeSearchText(state.paySearch);
-        var sorted = rows.slice().sort(function (a, b) {
-          var pa = a.status === "pending" ? 0 : (a.status === "approved" ? 1 : 2);
-          var pb = b.status === "pending" ? 0 : (b.status === "approved" ? 1 : 2);
-          if (pa !== pb) return pa - pb;
-          return (Number(b.createdMs) || 0) - (Number(a.createdMs) || 0);
-        });
-        var filtered = sorted.filter(function (r) {
-          if (activeFilter !== "all" && r.status !== activeFilter) return false;
-          if (!q) return true;
-          var pm = getProductMeta(r.product);
-          var hay = normalizeSearchText([
-            r.displayName, r.email, r.uid, r.txCode, r.note, r.referralCode, pm.label, pm.short, r.reviewedBy
-          ].join(" "));
-          return hay.indexOf(q) >= 0;
-        });
+        var filtered = getFilteredPaymentRows();
 
         $("pay-count-lbl").textContent = filtered.length === rows.length
           ? (rows.length + " yêu cầu (" + pendingCnt + " chờ duyệt)")
           : (filtered.length + " / " + rows.length + " yêu cầu (" + pendingCnt + " chờ duyệt)");
         if (!rows.length) {
-          $("pay-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Chưa có học viên nào gửi yêu cầu chuyển khoản VietQR.</td></tr>';
+          $("pay-tbody").innerHTML = '<tr><td colspan="9" class="empty-row">Chưa có học viên nào gửi yêu cầu chuyển khoản VietQR.</td></tr>';
+          syncPayBulkBar([]);
           return;
         }
         if (!filtered.length) {
-          $("pay-tbody").innerHTML = '<tr><td colspan="8" class="empty-row">Không có đơn phù hợp với bộ lọc / từ khóa hiện tại.</td></tr>';
+          $("pay-tbody").innerHTML = '<tr><td colspan="9" class="empty-row">Không có đơn phù hợp với bộ lọc / từ khóa hiện tại.</td></tr>';
+          syncPayBulkBar([]);
           return;
         }
         $("pay-tbody").innerHTML = filtered.map(function (r) {
           var pm = getProductMeta(r.product);
           var refOwner = getOrderRefOwner(r);
+          var isChecked = Boolean(state.selectedPayIds && state.selectedPayIds[r.id]);
           var stBadge = r.status === "approved"
             ? '<span class="badge approved">✓ Đã duyệt</span>'
             : r.status === "rejected"
@@ -2558,18 +2621,23 @@
             stBadge += '<br><small style="color:#94A3B8;">bởi ' + esc(r.reviewedBy) + '</small>';
           }
           var proofCell = window.KETProof ? window.KETProof.renderThumbButton(r.proofImage, r.id) : '<span style="color:#94A3B8;">—</span>';
+          var delBtn = '<button type="button" class="btn xs red" data-pay-del="' + esc(r.id) + '" title="Xóa vĩnh viễn đơn này khỏi danh sách &amp; doanh thu">🗑 Xóa</button>';
           var acts = "";
           if (r.status === "pending") {
             if (refOwner) {
-              acts = '<span class="badge ktdl" style="display:inline-block;margin-bottom:4px;">🔒 Chỉ CTV ' + esc(refOwner.name || refOwner.email) + ' duyệt</span><br>' +
-                '<button type="button" class="btn xs amber" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '" data-pay-ctv-owner="' + esc(refOwner.email) + '">⚡ Duyệt thay (Admin)</button> ' +
-                '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '" data-pay-ctv-owner="' + esc(refOwner.email) + '">✕ Từ chối</button>';
+              acts = '<span class="badge ktdl" style="display:inline-block;margin-bottom:4px;">🔒 Chỉ CTV ' + esc(refOwner.name || refOwner.email) + ' duyệt</span>' +
+                '<div class="pay-row-acts">' +
+                '<button type="button" class="btn xs amber" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '" data-pay-ctv-owner="' + esc(refOwner.email) + '">⚡ Duyệt thay (Admin)</button>' +
+                '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '" data-pay-ctv-owner="' + esc(refOwner.email) + '">✕ Từ chối</button>' +
+                delBtn + '</div>';
             } else {
-              acts = '<button type="button" class="btn xs green" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở</button> ' +
-                '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '">✕ Từ chối</button>';
+              acts = '<div class="pay-row-acts">' +
+                '<button type="button" class="btn xs green" data-pay-ok="' + esc(r.id) + '" data-pay-uid="' + esc(r.uid) + '" data-pay-prod="' + esc(r.product || "listening_vip") + '">✓ Duyệt &amp; Mở</button>' +
+                '<button type="button" class="btn xs red" data-pay-no="' + esc(r.id) + '">✕ Từ chối</button>' +
+                delBtn + '</div>';
             }
           } else {
-            acts = '<small style="color:#94A3B8;">Đã xử lý</small>';
+            acts = '<div class="pay-row-acts"><small style="color:#94A3B8;">Đã xử lý</small>' + delBtn + '</div>';
           }
           var refBadgeHtml = "";
           if (refOwner) {
@@ -2580,6 +2648,7 @@
             refBadgeHtml = '<br><span class="badge pending" style="margin-top:3px;">🌐 Đơn chung</span>';
           }
           return '<tr data-pay-id="' + esc(r.id) + '">' +
+            '<td class="pay-cb-col"><input type="checkbox" class="pay-row-cb" data-pay-check="' + esc(r.id) + '"' + (isChecked ? ' checked' : '') + ' aria-label="Chọn đơn ' + esc(r.txCode || r.id) + '" /></td>' +
             '<td><strong>' + esc(r.displayName || "Học viên") + '</strong><br><small style="color:#94A3B8;">' + esc(r.email || r.uid) + '</small></td>' +
             '<td><span class="badge ' + pm.cls + '">' + esc(pm.label) + '</span>' + refBadgeHtml + '</td>' +
             '<td><code>' + esc(r.txCode) + '</code></td>' +
@@ -2604,6 +2673,15 @@
           });
         }
 
+        $("pay-tbody").querySelectorAll("[data-pay-check]").forEach(function (cb) {
+          cb.addEventListener("change", function () {
+            var id = cb.getAttribute("data-pay-check");
+            if (!id) return;
+            if (cb.checked) state.selectedPayIds[id] = true;
+            else delete state.selectedPayIds[id];
+            syncPayBulkBar(filtered);
+          });
+        });
         $("pay-tbody").querySelectorAll("[data-pay-ok]").forEach(function (b) {
           b.addEventListener("click", function () {
             var ctvOwner = b.getAttribute("data-pay-ctv-owner");
@@ -2618,6 +2696,26 @@
             rejectPayment(b.getAttribute("data-pay-no"));
           });
         });
+        $("pay-tbody").querySelectorAll("[data-pay-del]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var id = b.getAttribute("data-pay-del");
+            var row = rows.find(function (x) { return x.id === id; });
+            if (!row) return;
+            var pm = getProductMeta(row.product);
+            var stTxt = row.status === "approved" ? "Đã duyệt" : (row.status === "rejected" ? "Từ chối" : "Chờ duyệt");
+            var warnSettled = row.commissionSettled ? "\n⚠ Đơn này đã đánh dấu tất toán hoa hồng CTV." : "";
+            var ok = window.confirm(
+              "Xóa vĩnh viễn đơn này?\n" +
+              "• Học viên: " + (row.displayName || "Học viên") + " (" + (row.email || row.uid) + ")\n" +
+              "• Gói: " + pm.short + " · " + formatVnd(row.amount) + "\n" +
+              "• Trạng thái: " + stTxt + warnSettled + "\n\n" +
+              "Thao tác này không thu hồi quyền VIP đã mở (nếu có) và không thể hoàn tác."
+            );
+            if (!ok) return;
+            deletePayments([id]);
+          });
+        });
+        syncPayBulkBar(filtered);
       }
 
       async function setEntitlement(uid, patchObj, note) {
@@ -2726,6 +2824,57 @@
           renderDashboard();
         } catch (err) {
           handleFirestoreErr("pay-msg", "Lỗi cập nhật", err);
+        }
+      }
+
+      async function deletePayments(reqIds) {
+        var existingSet = Object.create(null);
+        (state.paymentRequests || []).forEach(function (r) {
+          if (r && r.id) existingSet[r.id] = true;
+        });
+        var ids = [];
+        var seen = Object.create(null);
+        (Array.isArray(reqIds) ? reqIds : []).forEach(function (id) {
+          if (id && existingSet[id] && !seen[id]) {
+            seen[id] = true;
+            ids.push(id);
+          }
+        });
+        if (!ids.length) return;
+        var idSet = Object.create(null);
+        ids.forEach(function (id) { idSet[id] = true; });
+        try {
+          if (state.demo) {
+            state.paymentRequests = (state.paymentRequests || []).filter(function (r) { return !idSet[r.id]; });
+            ids.forEach(function (id) { delete state.selectedPayIds[id]; });
+            renderDashboard();
+            showBoxMsg("pay-msg", "ok", "✓ (Demo) Đã xóa " + ids.length + " đơn khỏi danh sách & thống kê doanh thu.");
+            return;
+          }
+          var api = window.KETAuth;
+          var fs = api._fb.fsMod;
+          var db = api._fb.db;
+          if (ids.length === 1) {
+            await fs.deleteDoc(fs.doc(db, "payment_requests", ids[0]));
+          } else if (typeof fs.writeBatch === "function") {
+            for (var i = 0; i < ids.length; i += 400) {
+              var batch = fs.writeBatch(db);
+              ids.slice(i, i + 400).forEach(function (id) {
+                batch.delete(fs.doc(db, "payment_requests", id));
+              });
+              await batch.commit();
+            }
+          } else {
+            await Promise.all(ids.map(function (id) {
+              return fs.deleteDoc(fs.doc(db, "payment_requests", id));
+            }));
+          }
+          state.paymentRequests = (state.paymentRequests || []).filter(function (r) { return !idSet[r.id]; });
+          ids.forEach(function (id) { delete state.selectedPayIds[id]; });
+          renderDashboard();
+          showBoxMsg("pay-msg", "ok", "✓ Đã xóa vĩnh viễn " + ids.length + " đơn khỏi Firestore và cập nhật lại doanh thu (không thu hồi quyền VIP đã cấp nếu có).");
+        } catch (err) {
+          handleFirestoreErr("pay-msg", "Lỗi xóa đơn", err);
         }
       }
 
@@ -3598,6 +3747,8 @@
                     d.reviewedMs = tsToMs(d.reviewedAt);
                     d.commissionSettledMs = tsToMs(d.commissionSettledAt);
                     payMap[snap.id] = d;
+                  } else if (snap && typeof snap.exists === "function" && !snap.exists() && snap.id) {
+                    delete payMap[snap.id];
                   }
                 });
               }
@@ -3855,6 +4006,71 @@
         $("pay-search").addEventListener("input", function () {
           state.paySearch = this.value || "";
           renderPayments();
+        });
+      }
+      if ($("pay-select-all")) {
+        $("pay-select-all").addEventListener("change", function () {
+          var vis = getFilteredPaymentRows();
+          var checkAll = Boolean(this.checked);
+          vis.forEach(function (r) {
+            if (checkAll) state.selectedPayIds[r.id] = true;
+            else delete state.selectedPayIds[r.id];
+          });
+          renderPayments();
+        });
+      }
+      if ($("btn-pay-select-test")) {
+        $("btn-pay-select-test").addEventListener("click", function () {
+          var vis = getFilteredPaymentRows();
+          var matched = vis.filter(isLikelyTestOrder);
+          if (!matched.length && (state.payFilter !== "all" || state.paySearch)) {
+            var allMatched = (state.paymentRequests || []).filter(isLikelyTestOrder);
+            if (allMatched.length) {
+              state.payFilter = "all";
+              state.paySearch = "";
+              if ($("pay-search")) $("pay-search").value = "";
+              matched = allMatched;
+            }
+          }
+          if (!matched.length) {
+            showBoxMsg("pay-msg", "warn", "Không tìm thấy đơn nào giống đơn test (Gmail Admin hoặc có chữ test/demo/thử nghiệm). Bạn có thể tự tích chọn ô đầu dòng rồi xóa.");
+            return;
+          }
+          matched.forEach(function (r) { state.selectedPayIds[r.id] = true; });
+          renderPayments();
+          showBoxMsg("pay-msg", "info", "🧪 Đã tích chọn " + matched.length + " đơn nghi là đơn test/demo. Hãy kiểm tra lại rồi bấm 🗑 Xóa đã chọn (" + getSelectedPayIds().length + ").");
+        });
+      }
+      if ($("btn-pay-clear-sel")) {
+        $("btn-pay-clear-sel").addEventListener("click", function () {
+          state.selectedPayIds = Object.create(null);
+          renderPayments();
+        });
+      }
+      if ($("btn-pay-bulk-del")) {
+        $("btn-pay-bulk-del").addEventListener("click", async function () {
+          var ids = getSelectedPayIds();
+          if (!ids.length) return;
+          var idSet = Object.create(null);
+          ids.forEach(function (id) { idSet[id] = true; });
+          var rows = (state.paymentRequests || []).filter(function (r) { return Boolean(idSet[r.id]); });
+          var approvedCnt = rows.filter(function (r) { return r.status === "approved"; }).length;
+          var settledCnt = rows.filter(function (r) { return Boolean(r.commissionSettled); }).length;
+          var totalAmt = rows.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+          var details = [
+            "Xóa vĩnh viễn " + rows.length + " đơn đã chọn (tổng " + formatVnd(totalAmt) + ")?"
+          ];
+          if (approvedCnt > 0) details.push("• Có " + approvedCnt + " đơn ĐÃ DUYỆT (sẽ trừ khỏi thống kê doanh thu).");
+          if (settledCnt > 0) details.push("• Có " + settledCnt + " đơn đã tất toán hoa hồng CTV.");
+          details.push("\nThao tác này không thu hồi quyền VIP đã mở (nếu có) và không thể hoàn tác.");
+          if (!window.confirm(details.join("\n"))) return;
+          var btn = this;
+          btn.disabled = true;
+          try {
+            await deletePayments(ids);
+          } finally {
+            btn.disabled = false;
+          }
         });
       }
       if ($("prices-search")) {

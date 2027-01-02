@@ -476,6 +476,11 @@
     html[data-lms-editorial="1"][data-theme="light"] .rec-code-val { color: #92400E; }
     html[data-lms-editorial="1"][data-theme="light"] .dlg-rec-details summary { color: #92400E; }
     @media (max-width: 780px) { .dev-slot-grid, .dev-action-grid { grid-template-columns: minmax(0, 1fr); } }
+    .pay-cb-col { width: 34px; text-align: center; }
+    .pay-row-cb, #pay-select-all { width: 16px; height: 16px; accent-color: #D42C44; cursor: pointer; vertical-align: middle; }
+    .pay-row-acts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+    .pay-bulk-bar { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.72rem; }
+    .pay-bulk-info { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
     @media (max-width: 1024px) {
       .kpi-grid, .rev-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .rev-split-grid, .system-quick-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1356,11 +1361,18 @@ service cloud.firestore {
           <button type="button" class="pay-pill" data-pay-filter="rejected" aria-pressed="false">Từ chối (<span id="pf-cnt-rejected">0</span>)</button>
           <input type="search" id="pay-search" class="input" placeholder="Tìm học viên, Gmail, mã CK, gói, mã CTV..." aria-label="Tìm đơn thanh toán" />
         </div>
+        <div class="pay-bulk-bar" aria-label="Xóa nhanh đơn test">
+          <button type="button" class="btn xs" id="btn-pay-select-test" title="Tự tích chọn các đơn của Gmail Admin hoặc có chữ test/demo để kiểm tra trước khi xóa">🧪 Chọn đơn test</button>
+          <button type="button" class="btn xs red hidden" id="btn-pay-bulk-del">🗑 Xóa đã chọn (0)</button>
+          <button type="button" class="btn xs hidden" id="btn-pay-clear-sel">✕ Bỏ chọn</button>
+          <span class="pay-bulk-info hidden" id="pay-sel-info"></span>
+        </div>
         <div id="pay-msg" class="banner hidden"></div>
         <div class="tbl-scroll">
           <table>
             <thead>
               <tr>
+                <th class="pay-cb-col"><input type="checkbox" id="pay-select-all" aria-label="Chọn tất cả đơn đang hiển thị" /></th>
                 <th>Học viên</th>
                 <th>Gói mở khóa</th>
                 <th>Mã CK</th>
@@ -2382,6 +2394,6 @@ service cloud.firestore {
   <script src="./shared/private-courses.js?v=20270102p1"></script>
   <script src="./shared/tenant-core.js?v=20270103w1"></script>
   <script src="./shared/admin-device-lock.js?v=20270102d1"></script>
-  <script src="./shared/admin-page.js?v=20270103w1"></script>
+  <script src="./shared/admin-page.js?v=20270103d1"></script>
 </body>
 </html>
