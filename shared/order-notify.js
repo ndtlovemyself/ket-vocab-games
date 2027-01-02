@@ -58,7 +58,7 @@
     var out = [];
     for (var i = 0; i < parts.length; i++) {
       var em = parts[i];
-      if (!EMAIL_RE.test(em) || seen[em]) continue;
+      if (!EMAIL_RE.test(em) || /@nick\.lmsndt\.local$/i.test(em) || seen[em]) continue;
       seen[em] = true;
       out.push(em);
     }
@@ -78,60 +78,78 @@
     return { enabled: _cfg.enabled, webhookUrl: _cfg.webhookUrl };
   }
 
+  function ensureConfigLoaded() {
+    if (_cfg.enabled && isValidWebhookUrl(_cfg.webhookUrl)) {
+      return Promise.resolve(_cfg);
+    }
+    var auth = (typeof window !== "undefined") ? window.KETAuth : null;
+    if (auth && typeof auth.getPaymentConfig === "function") {
+      return Promise.resolve(auth.getPaymentConfig({ force: true }))
+        .then(function (res) {
+          if (res && res.exists && res.data) setConfigFromPayment(res.data);
+          return _cfg;
+        })
+        .catch(function () { return _cfg; });
+    }
+    return Promise.resolve(_cfg);
+  }
+
   function notifyNewOrder(order) {
     try {
-      if (!_cfg.enabled || !isValidWebhookUrl(_cfg.webhookUrl)) {
-        return Promise.resolve({ sent: false, reason: "disabled" });
-      }
       order = order || {};
-      var proofStr = (window.KETProof && typeof window.KETProof.isSafeDataUrl === "function" && window.KETProof.isSafeDataUrl(order.proofImage))
-        ? order.proofImage
-        : "";
-      var payload = {
-        action: "new_order",
-        reqId: String(order.reqId || ""),
-        displayName: String(order.displayName || "Học viên"),
-        email: String(order.email || ""),
-        product: String(order.product || ""),
-        productLabel: String(order.productLabel || ""),
-        amount: Number(order.amount) || 0,
-        txCode: String(order.txCode || ""),
-        referralCode: String(order.referralCode || ""),
-        note: String(order.note || ""),
-        proofImage: proofStr,
-        adminUrl: ADMIN_PORTAL_URL,
-        ctvUrl: CTV_PORTAL_URL,
-        sentAt: new Date().toISOString()
-      };
-
-      return Promise.resolve().then(function () {
-        var auth = window.KETAuth && window.KETAuth._fb && window.KETAuth._fb.auth;
-        if (auth && auth.currentUser && typeof auth.currentUser.getIdToken === "function") {
-          return auth.currentUser.getIdToken().catch(function () { return ""; });
+      return ensureConfigLoaded().then(function () {
+        if (!_cfg.enabled || !isValidWebhookUrl(_cfg.webhookUrl)) {
+          return { sent: false, reason: "disabled" };
         }
-        return "";
-      }).then(function (idToken) {
-        if (idToken) payload.idToken = idToken;
-        var ctrl = typeof AbortController === "function" ? new AbortController() : null;
-        var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, 8000) : null;
-        var opts = {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload),
-          keepalive: false
+        var proofStr = (window.KETProof && typeof window.KETProof.isSafeDataUrl === "function" && window.KETProof.isSafeDataUrl(order.proofImage))
+          ? order.proofImage
+          : "";
+        var payload = {
+          action: "new_order",
+          reqId: String(order.reqId || ""),
+          displayName: String(order.displayName || "Học viên"),
+          email: String(order.email || ""),
+          product: String(order.product || ""),
+          productLabel: String(order.productLabel || ""),
+          amount: Number(order.amount) || 0,
+          txCode: String(order.txCode || ""),
+          referralCode: String(order.referralCode || ""),
+          note: String(order.note || ""),
+          proofImage: proofStr,
+          adminUrl: ADMIN_PORTAL_URL,
+          ctvUrl: CTV_PORTAL_URL,
+          sentAt: new Date().toISOString()
         };
-        if (ctrl) opts.signal = ctrl.signal;
 
-        return fetch(_cfg.webhookUrl, opts)
-          .then(function () {
-            if (timer) clearTimeout(timer);
-            return { sent: true };
-          })
-          .catch(function (err) {
-            if (timer) clearTimeout(timer);
-            return { sent: false, reason: err && err.message ? err.message : "network" };
-          });
+        return Promise.resolve().then(function () {
+          var auth = window.KETAuth && window.KETAuth._fb && window.KETAuth._fb.auth;
+          if (auth && auth.currentUser && typeof auth.currentUser.getIdToken === "function") {
+            return auth.currentUser.getIdToken().catch(function () { return ""; });
+          }
+          return "";
+        }).then(function (idToken) {
+          if (idToken) payload.idToken = idToken;
+          var ctrl = typeof AbortController === "function" ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (_e) {} }, 15000) : null;
+          var opts = {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload),
+            keepalive: false
+          };
+          if (ctrl) opts.signal = ctrl.signal;
+
+          return fetch(_cfg.webhookUrl, opts)
+            .then(function () {
+              if (timer) clearTimeout(timer);
+              return { sent: true };
+            })
+            .catch(function (err) {
+              if (timer) clearTimeout(timer);
+              return { sent: false, reason: err && err.message ? err.message : "network" };
+            });
+        });
       });
     } catch (err) {
       return Promise.resolve({ sent: false, reason: err && err.message ? err.message : "error" });
@@ -466,7 +484,7 @@
       "  var re = /^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$/i;",
       "  (list || []).forEach(function (e) {",
       "    var s = String(e || '').trim().toLowerCase();",
-      "    if (re.test(s) && !seen[s]) { seen[s] = true; out.push(s); }",
+      "    if (re.test(s) && !/@nick\\.lmsndt\\.local$/i.test(s) && !seen[s]) { seen[s] = true; out.push(s); }",
       "  });",
       "  return out;",
       "}",

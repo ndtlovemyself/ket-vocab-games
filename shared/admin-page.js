@@ -4070,16 +4070,17 @@
             renderLeaderboardAdmin();
             var prizeNote = "";
             var nfPrize = state.notifyCfg || {};
-            var top1Learner = (state.learners || []).find(function (u) { return u && u.uid === uid && u.email; });
-            if (!state.demo && top1Learner && window.KETOrderNotify && nfPrize.enabled && nfPrize.notifyStudentOnApprove !== false && window.KETOrderNotify.isValidWebhookUrl(nfPrize.webhookUrl)) {
+            var top1Learner = (state.learners || []).find(function (u) { return u && u.uid === uid; });
+            var top1Mail = resolveLearnerRealEmail(top1Learner);
+            if (!state.demo && top1Mail && window.KETOrderNotify && nfPrize.enabled && nfPrize.notifyStudentOnApprove !== false && window.KETOrderNotify.isValidWebhookUrl(nfPrize.webhookUrl)) {
               var prRes = await window.KETOrderNotify.notifyCourseUnlocked(nfPrize.webhookUrl, nfPrize.adminKey, {
-                studentEmail: top1Learner.email,
-                displayName: top1Learner.displayName || "Top 1 BXH",
+                studentEmail: top1Mail,
+                displayName: (top1Learner && (top1Learner.displayName || top1Learner.nickname)) || "Top 1 BXH",
                 product: prod,
                 productLabel: pm.short,
                 reason: "Quà tặng Top 1 Chăm Học tháng " + prizeMonth + " (Free vĩnh viễn)"
               }).catch(function () { return { ok: false }; });
-              if (prRes && prRes.ok) prizeNote = " · 📧 Đã gửi Gmail báo " + top1Learner.email;
+              if (prRes && prRes.ok) prizeNote = " · 📧 Đã gửi Gmail báo " + top1Mail;
             }
             showBoxMsg("lb-admin-msg", "ok", "🎁 Đã tặng gói " + pm.short + " FREE vĩnh viễn cho Top 1 (" + prizeMonth + ", UID " + uid + ")!" + prizeNote);
           } catch (err) {
@@ -4097,8 +4098,12 @@
           showBoxMsg("pay-msg", "err", "Không được ghi đè tài liệu nội bộ hệ thống (_*).");
           return;
         }
+        var rawLow = raw.toLowerCase();
         var found = state.learners.find(function (u) {
-          return u.uid === raw || String(u.email || "").toLowerCase() === raw.toLowerCase();
+          return u.uid === raw ||
+            String(u.email || "").toLowerCase() === rawLow ||
+            String(u.linkedEmail || "").toLowerCase() === rawLow ||
+            (u.usernameSlug && String(u.usernameSlug).toLowerCase() === rawLow);
         });
         if (!found && raw.indexOf("@") >= 0) {
           showBoxMsg("pay-msg", "warn", "Chưa tìm thấy học viên với Gmail này — hãy dùng mục Duyệt VIP Gmail hàng loạt bên dưới.");
@@ -4109,17 +4114,18 @@
           $("manual-vip-input").value = "";
           var mNote = "";
           var nfMan = state.notifyCfg || {};
-          if (!state.demo && found && found.email && window.KETOrderNotify && nfMan.enabled && nfMan.notifyStudentOnApprove !== false && window.KETOrderNotify.isValidWebhookUrl(nfMan.webhookUrl)) {
+          var manMail = resolveLearnerRealEmail(found);
+          if (!state.demo && manMail && window.KETOrderNotify && nfMan.enabled && nfMan.notifyStudentOnApprove !== false && window.KETOrderNotify.isValidWebhookUrl(nfMan.webhookUrl)) {
             var mr = await window.KETOrderNotify.notifyCourseUnlocked(nfMan.webhookUrl, nfMan.adminKey, {
-              studentEmail: found.email,
-              displayName: found.displayName || "Học viên",
+              studentEmail: manMail,
+              displayName: (found && (found.displayName || found.nickname)) || "Học viên",
               product: prod,
               productLabel: pm.short,
               reason: "Được Admin cấp quyền trực tiếp"
             }).catch(function () { return { ok: false }; });
-            if (mr && mr.ok) mNote = " · 📧 Đã gửi Gmail báo " + found.email;
+            if (mr && mr.ok) mNote = " · 📧 Đã gửi Gmail báo " + manMail;
           }
-          showBoxMsg("pay-msg", "ok", "✓ Đã cấp " + pm.short + " cho " + (found ? found.email : targetUid) + mNote);
+          showBoxMsg("pay-msg", "ok", "✓ Đã cấp " + pm.short + " cho " + (manMail || (found && (found.displayName || found.email)) || targetUid) + mNote);
         }).catch(function (err) {
           handleFirestoreErr("pay-msg", "Lỗi cấp quyền", err);
         });
@@ -4835,6 +4841,16 @@
         return VIP_ENT_KEYS.some(function (k) { return ent[k] === true; });
       }
 
+      function resolveLearnerRealEmail(u) {
+        if (!u) return "";
+        var re = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+        var linked = String(u.linkedEmail || "").trim().toLowerCase();
+        if (linked && re.test(linked) && !/@nick\.lmsndt\.local$/i.test(linked)) return linked;
+        var em = String(u.email || "").trim().toLowerCase();
+        if (em && re.test(em) && !/@nick\.lmsndt\.local$/i.test(em)) return em;
+        return "";
+      }
+
       function getBroadcastRecipients() {
         var aud = $("bc-audience") ? $("bc-audience").value : "all";
         var api = window.KETOrderNotify;
@@ -4842,7 +4858,7 @@
         var out = [];
         function addEmail(raw) {
           var s = String(raw || "").trim().toLowerCase();
-          if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(s) && !seen[s]) {
+          if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(s) && !/@nick\.lmsndt\.local$/i.test(s) && !seen[s]) {
             seen[s] = true;
             out.push(s);
           }
@@ -4855,9 +4871,8 @@
         }
         var adminEm = String((state.notifyCfg && state.notifyCfg.adminEmail) || "nguyenducthinh1128@gmail.com").toLowerCase();
         (state.learners || []).forEach(function (u) {
-          if (!u || !u.email) return;
-          var em = String(u.email).trim().toLowerCase();
-          if (em === adminEm) return;
+          var em = resolveLearnerRealEmail(u);
+          if (!em || em === adminEm) return;
           var vip = isLearnerVip(u);
           if (aud === "vip" && !vip) return;
           if (aud === "free" && vip) return;
