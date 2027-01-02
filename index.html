@@ -302,6 +302,229 @@
       line-height: 1.25;
     }
 
+    /* 3-Tier Retail Pricing Section */
+    .lms-tiers-shell {
+      margin: 0 0 1.05rem;
+      padding: 1.05rem 1.2rem;
+      border-radius: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-sm);
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .lms-tiers-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+    .lms-tiers-title {
+      font-family: var(--ff-display);
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .lms-tiers-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .lms-tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.8rem;
+      align-items: stretch;
+    }
+    .lms-tier-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-width: 0;
+      padding: 1rem 1.05rem;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .lms-tier-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .lms-tier-card.featured {
+      background: linear-gradient(180deg, var(--brand-soft), var(--surface));
+      border: 2px solid var(--brand);
+      box-shadow: var(--shadow-md);
+    }
+    :root[data-theme="dark"] .lms-tier-card.featured {
+      background: linear-gradient(180deg, rgba(200, 35, 58, 0.2), var(--surface-soft));
+      border-color: var(--brand-2);
+    }
+    .lms-tier-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .lms-tier-name {
+      font-family: var(--ff-display);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+    .lms-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: var(--brand);
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+    :root[data-theme="dark"] .lms-tier-badge {
+      background: var(--brand-cta-a);
+      color: #FFFFFF;
+    }
+    .lms-tier-price {
+      font-family: var(--ff-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--brand);
+    }
+    :root[data-theme="dark"] .lms-tier-price {
+      color: var(--brand-ink-dark);
+    }
+    .lms-tier-desc {
+      font-size: 0.83rem;
+      line-height: 1.48;
+      color: var(--ink-soft);
+      flex: 1;
+      overflow-wrap: anywhere;
+    }
+    .lms-tier-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 40px;
+      padding: 0.52rem 0.85rem;
+      margin-top: 0.25rem;
+      border-radius: 12px;
+      font-family: var(--ff-body);
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+    }
+    .lms-tier-btn.primary {
+      background: linear-gradient(180deg, var(--brand-cta-a), var(--brand-cta-b));
+      border: 1px solid var(--brand-hover, var(--brand-deep));
+      color: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+    }
+    .lms-tier-btn.primary:hover {
+      background: var(--brand-hover, var(--brand-deep));
+      transform: translateY(-1px);
+    }
+    :root[data-theme="dark"] .lms-tier-btn.primary {
+      border-color: var(--brand-2);
+      color: #FFFFFF;
+    }
+    .lms-tier-btn.ghost {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+    }
+    .lms-tier-btn.ghost:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand-2);
+      color: var(--brand);
+    }
+    :root[data-theme="dark"] .lms-tier-btn.ghost:hover {
+      color: var(--brand-ink-dark);
+    }
+    .lms-b2b-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      flex-wrap: wrap;
+      margin-top: 0.85rem;
+      padding: 0.72rem 0.92rem;
+      border-radius: 14px;
+      background: var(--brand-soft);
+      border: 1px solid var(--line-strong);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+    :root[data-theme="dark"] .lms-b2b-strip {
+      background: rgba(242, 102, 120, 0.08);
+      border-color: var(--line);
+      color: var(--ink-soft);
+    }
+    .lms-b2b-strip-text {
+      flex: 1 1 260px;
+      min-width: 0;
+      font-weight: 600;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .lms-b2b-strip-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .lms-b2b-strip-links a {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.34rem 0.7rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      color: var(--brand);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .lms-b2b-strip-links a:hover {
+      background: var(--surface-soft);
+      border-color: var(--brand);
+    }
+    :root[data-theme="dark"] .lms-b2b-strip-links a {
+      color: var(--brand-ink-dark);
+      border-color: var(--line-strong);
+    }
+    @media (max-width: 859px) {
+      .lms-tiers-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .lms-tiers-shell { padding: 0.9rem 0.85rem; border-radius: 18px; }
+      .lms-tier-card { padding: 0.88rem 0.9rem; }
+      .lms-b2b-strip-links { width: 100%; }
+      .lms-b2b-strip-links a { flex: 1 1 auto; justify-content: center; }
+    }
+
     /* Editorial Learning Flow Container */
     .lms-flow-shell {
       background: var(--surface);
@@ -939,6 +1162,49 @@
       </div>
     </section>
 
+    <section id="lms-pricing-tiers" class="lms-tiers-shell" aria-label="Bảng giá 3 bậc">
+      <div class="lms-tiers-head">
+        <h2 class="lms-tiers-title">💎 Bảng giá 3 bậc</h2>
+        <span class="lms-tiers-sub">Thanh toán 1 lần · Mở khóa vĩnh viễn</span>
+      </div>
+      <div class="lms-tiers-grid">
+        <article class="lms-tier-card" data-tier="single">
+          <div class="lms-tier-top">
+            <h3 class="lms-tier-name">Gói Lẻ</h3>
+          </div>
+          <div class="lms-tier-price">từ 10k</div>
+          <p class="lms-tier-desc">Mua đúng môn cần thi, mở khóa vĩnh viễn môn đó.</p>
+          <a class="lms-tier-btn ghost" href="#main-courses">Chọn môn bên dưới ↓</a>
+        </article>
+
+        <article class="lms-tier-card featured" data-tier="combo">
+          <div class="lms-tier-top">
+            <h3 class="lms-tier-name">Combo VIP Trọn Bộ</h3>
+            <span class="lms-tier-badge">Tiết kiệm &gt;75%</span>
+          </div>
+          <div class="lms-tier-price"><span data-price-key="combo_all_vip" data-price-fmt="vnd">99.000đ</span></div>
+          <p class="lms-tier-desc">Mở toàn bộ 18 học phần hiện có &amp; mọi môn mới cập nhật.</p>
+          <button type="button" class="lms-tier-btn primary" data-hub-combo-buy="combo_all_vip">👑 Mở Combo Full</button>
+        </article>
+
+        <article class="lms-tier-card" data-tier="group">
+          <div class="lms-tier-top">
+            <h3 class="lms-tier-name">Gói Nhóm 3–5 Bạn</h3>
+          </div>
+          <div class="lms-tier-price"><span data-price-key="group_class_pack" data-price-fmt="vnd">199.000đ</span></div>
+          <p class="lms-tier-desc">Chỉ ~40k/người, mở VIP Full cho cả nhóm học chung.</p>
+          <button type="button" class="lms-tier-btn ghost" data-hub-combo-buy="group_class_pack">👥 Đăng ký nhóm</button>
+        </article>
+      </div>
+      <div class="lms-b2b-strip">
+        <span class="lms-b2b-strip-text">🏫 Giáo viên / Gia sư muốn mở lớp học riêng mang thương hiệu của bạn (15–80 học viên)?</span>
+        <div class="lms-b2b-strip-links">
+          <a href="./class.html?t=demo-class">👁 Xem Demo lớp học →</a>
+          <a href="./teacher.html?t=demo-class&amp;demo=1">⚙ Thử cổng Giáo viên →</a>
+        </div>
+      </div>
+    </section>
+
     <section class="lms-flow-shell" aria-label="Chọn nội dung học">
       <div class="lms-flow-head">
         <div>
@@ -1408,7 +1674,10 @@
   <script src="./shared/auth-sync.js?v=20270102p1"></script>
   <script src="./shared/referral.js?v=20270101p1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
-  <script src="./shared/course-prices.js?v=20270101p1"></script>
+  <script src="./shared/course-prices.js?v=20270103w1"></script>
+  <script src="./shared/payment-proof.js?v=20270102b1"></script>
+  <script src="./shared/order-notify.js?v=20270103w1"></script>
+  <script src="./shared/hub-combo-checkout.js?v=20270103w1"></script>
   <script src="./shared/private-courses.js?v=20270102p1"></script>
   <script src="./shared/hub-page.js?v=20270102p1"></script>
   <script src="./shared/leaderboards.js?v=20270102v1"></script>

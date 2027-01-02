@@ -204,6 +204,7 @@
         leaderboardPublic: [],
         lbMonth: "",
         customTests: [],
+        b2bTenants: [],
         expandedUid: null,
         activeTab: null,
         payFilter: "all",
@@ -352,6 +353,8 @@
         quiz_tlhdc: { label: "🧠 Tâm lý học ĐC 25k", short: "Tâm lý học ĐC", cls: "tlhdc", patch: { quizTlhdc: true } },
         quiz_pldc: { label: "⚖️ Pháp luật ĐC 25k", short: "Pháp luật ĐC", cls: "pldc", patch: { quizPldc: true } },
         priv_ctcn2_p168: { label: "🧬 CTCN Cơ thể 2 (Riêng · 20k)", short: "CTCN Cơ thể 2 (Riêng)", cls: "privctcn2", patch: { privCtcn2P168: true } },
+        combo_all_vip: { label: "👑 Combo VIP Full 99k", short: "Combo VIP Full", cls: "combo", patch: { vipAll: true, active: true, plan: "combo_all_vip", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, ieltsListening: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true, quizPldc: true } },
+        group_class_pack: { label: "👥 Gói Nhóm 3–5 199k", short: "Gói Nhóm 3–5 bạn", cls: "combo", patch: { vipAll: true, active: true, plan: "group_class_pack", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, ieltsListening: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true, quizPldc: true } },
         vip_all_lifetime: { label: "👑 VIP Toàn Web VV", short: "VIP Toàn Web (auto môn mới)", cls: "vip", patch: { vipAll: true, active: true, plan: "vip_all_lifetime", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, ieltsListening: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true, quizPldc: true } }
       };
 
@@ -389,7 +392,9 @@
         quiz_tlgt: "🎭 Tâm lý & GT DL",
         quiz_tlhdc: "🧠 Tâm lý học ĐC",
         quiz_pldc: "⚖️ Pháp luật ĐC",
-        priv_ctcn2_p168: "🧬 CTCN Cơ thể 2 (Riêng)"
+        priv_ctcn2_p168: "🧬 CTCN Cơ thể 2 (Riêng)",
+        combo_all_vip: "👑 Combo VIP Full",
+        group_class_pack: "👥 Gói Nhóm 3–5"
       };
 
       function getProductMeta(product) {
@@ -420,7 +425,9 @@
         quiz_tlgt: "🎭 Tâm lý & GT DL",
         quiz_tlhdc: "🧠 Tâm lý học ĐC",
         quiz_pldc: "⚖️ Pháp luật ĐC",
-        priv_ctcn2_p168: "🧬 CTCN Cơ thể 2 — Riêng tư"
+        priv_ctcn2_p168: "🧬 CTCN Cơ thể 2 — Riêng tư",
+        combo_all_vip: "👑 Combo VIP Trọn Bộ",
+        group_class_pack: "👥 Gói Nhóm 3–5 Bạn"
       };
 
       var REF_SCOPE_MAP = {
@@ -786,9 +793,196 @@
         renderLeaderboardAdmin();
         renderNickAccounts();
         renderTable();
+        renderB2bTenants();
         renderCustomTests();
         renderDeviceLockSection();
         updateTabBadges();
+      }
+
+      var B2B_PLAN_LABELS = {
+        starter_199k: { label: "Starter · 199k/tháng", max: 30 },
+        pro_299k: { label: "Pro · 299k/tháng", max: 80 },
+        setup_2500k: { label: "Setup · 2,5 triệu", max: 100 }
+      };
+      var B2B_ACCENT_HEX = {
+        crimson: "#9B1C2C", emerald: "#047857", cobalt: "#1D4ED8",
+        violet: "#6D28D9", amber: "#B45309", plum: "#9D174D"
+      };
+
+      function getDemoB2bTenants() {
+        return [
+          { slug: "demo-class", name: "Lớp IELTS & Tiếng Anh Cô Minh Anh", ownerEmail: "minhanh.demo@gmail.com", accent: "crimson", plan: "starter_199k", maxStudents: 30, active: true, tuitionVnd: 199000 },
+          { slug: "demo-other", name: "Lớp Toán & Tư Duy Thầy Hải", ownerEmail: "thayhai.demo@gmail.com", accent: "cobalt", plan: "pro_299k", maxStudents: 40, active: true, tuitionVnd: 250000 }
+        ];
+      }
+
+      function renderB2bTenants() {
+        var tbody = $("b2b-tenants-tbody");
+        if (!tbody) return;
+        var list = Array.isArray(state.b2bTenants) ? state.b2bTenants : [];
+        if ($("b2b-count-lbl")) {
+          var activeCnt = list.filter(function (t) { return t && t.active !== false; }).length;
+          $("b2b-count-lbl").textContent = list.length + " lớp B2B (" + activeCnt + " đang mở) · tạo lớp mới dưới 2 phút";
+        }
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:1rem;">Chưa có lớp B2B nào. Nhập slug, tên lớp, Gmail giáo viên ở form trên để tạo nhanh.</td></tr>';
+          return;
+        }
+        var base = getSiteBaseUrl();
+        tbody.innerHTML = list.map(function (t) {
+          var sl = String(t.slug || "").trim().toLowerCase();
+          var planInfo = B2B_PLAN_LABELS[t.plan] || { label: t.plan || "starter_199k", max: 30 };
+          var accentHex = B2B_ACCENT_HEX[t.accent] || "#9B1C2C";
+          var isOn = t.active !== false;
+          var classUrl = "./class.html?t=" + encodeURIComponent(sl);
+          var teacherUrl = "./teacher.html?t=" + encodeURIComponent(sl) + (state.demo && (sl === "demo-class" || sl === "demo-other") ? "&demo=1" : "");
+          var fullClassUrl = base + "class.html?t=" + encodeURIComponent(sl);
+          return '<tr>' +
+            '<td><strong><span class="b2b-accent-dot" style="background:' + esc(accentHex) + '"></span>' + esc(t.name || sl) + '</strong><br><small style="color:var(--muted);"><code>?t=' + esc(sl) + '</code></small></td>' +
+            '<td>' + esc(t.ownerEmail || "—") + '</td>' +
+            '<td>' + esc(planInfo.label) + '<br><small style="color:var(--muted);">Tối đa ' + (Number(t.maxStudents) || planInfo.max) + ' HV</small></td>' +
+            '<td><span class="badge ' + (isOn ? "b2b-on" : "b2b-off") + '">' + (isOn ? "✓ Đang mở" : "⛔ Tạm khóa") + '</span></td>' +
+            '<td><div class="b2b-actions">' +
+              '<a class="btn xs" href="' + esc(classUrl) + '" target="_blank" rel="noopener noreferrer">↗ Lớp</a>' +
+              '<a class="btn xs" href="' + esc(teacherUrl) + '" target="_blank" rel="noopener noreferrer">⚙ GV</a>' +
+              '<button type="button" class="btn xs" data-b2b-copy="' + esc(fullClassUrl) + '">📋 Copy</button>' +
+              '<button type="button" class="btn xs" data-b2b-toggle="' + esc(sl) + '" data-next="' + (isOn ? "0" : "1") + '">' + (isOn ? "Tạm khóa" : "Mở lại") + '</button>' +
+              '<button type="button" class="btn xs red" data-b2b-del="' + esc(sl) + '">Xóa</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join("");
+
+        tbody.querySelectorAll("[data-b2b-copy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            copyTextWithFeedback(btn, btn.getAttribute("data-b2b-copy") || "", "📋 Copy");
+          });
+        });
+        tbody.querySelectorAll("[data-b2b-toggle]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var sl = btn.getAttribute("data-b2b-toggle");
+            var nextOn = btn.getAttribute("data-next") === "1";
+            if (!sl) return;
+            if (state.demo) {
+              var hit = state.b2bTenants.find(function (x) { return x.slug === sl; });
+              if (hit) hit.active = nextOn;
+              renderB2bTenants();
+              showBoxMsg("b2b-msg", "ok", "✓ (Demo) Đã " + (nextOn ? "mở lại" : "tạm khóa") + " lớp " + sl + ".");
+              return;
+            }
+            try {
+              if (!window.LMSTenantCore || typeof window.LMSTenantCore.adminToggleTenant !== "function") {
+                throw new Error("Thiếu module shared/tenant-core.js");
+              }
+              await window.LMSTenantCore.adminToggleTenant(sl, nextOn);
+              var hitLive = state.b2bTenants.find(function (x) { return x.slug === sl; });
+              if (hitLive) hitLive.active = nextOn;
+              renderB2bTenants();
+              showBoxMsg("b2b-msg", "ok", "✓ Đã " + (nextOn ? "mở lại" : "tạm khóa") + " lớp " + sl + ".");
+            } catch (err) {
+              handleFirestoreErr("b2b-msg", "Lỗi cập nhật lớp B2B", err);
+            }
+          });
+        });
+        tbody.querySelectorAll("[data-b2b-del]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            var sl = btn.getAttribute("data-b2b-del");
+            if (!sl) return;
+            if (!window.confirm("Xóa lớp B2B '" + sl + "'? (Học viên sẽ không vào được nữa.)")) return;
+            if (state.demo) {
+              state.b2bTenants = state.b2bTenants.filter(function (x) { return x.slug !== sl; });
+              renderB2bTenants();
+              showBoxMsg("b2b-msg", "ok", "✓ (Demo) Đã xóa lớp " + sl + ".");
+              return;
+            }
+            try {
+              if (!window.LMSTenantCore || typeof window.LMSTenantCore.adminDeleteTenant !== "function") {
+                throw new Error("Thiếu module shared/tenant-core.js");
+              }
+              await window.LMSTenantCore.adminDeleteTenant(sl);
+              state.b2bTenants = state.b2bTenants.filter(function (x) { return x.slug !== sl; });
+              renderB2bTenants();
+              showBoxMsg("b2b-msg", "ok", "✓ Đã xóa lớp " + sl + ".");
+            } catch (err) {
+              handleFirestoreErr("b2b-msg", "Lỗi xóa lớp B2B", err);
+            }
+          });
+        });
+      }
+
+      if ($("b2b-plan")) {
+        $("b2b-plan").addEventListener("change", function () {
+          var p = B2B_PLAN_LABELS[$("b2b-plan").value];
+          if (p && $("b2b-max-students")) $("b2b-max-students").value = String(p.max);
+        });
+      }
+      if ($("btn-b2b-create")) {
+        $("btn-b2b-create").addEventListener("click", async function () {
+          var rawSlug = $("b2b-slug") ? $("b2b-slug").value : "";
+          var slug = window.LMSTenantCore && typeof window.LMSTenantCore.normalizeSlug === "function"
+            ? window.LMSTenantCore.normalizeSlug(rawSlug)
+            : String(rawSlug || "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
+          var name = $("b2b-name") ? $("b2b-name").value.trim() : "";
+          var ownerEmail = $("b2b-owner-email") ? $("b2b-owner-email").value.trim().toLowerCase() : "";
+          var accent = $("b2b-accent") ? $("b2b-accent").value : "crimson";
+          var plan = $("b2b-plan") ? $("b2b-plan").value : "starter_199k";
+          var maxStudents = Math.max(5, Math.min(500, Math.round(Number($("b2b-max-students") ? $("b2b-max-students").value : 30) || 30)));
+          if (!/^[a-z0-9-]{3,40}$/.test(slug)) {
+            showBoxMsg("b2b-msg", "err", "Slug không hợp lệ. Chỉ dùng 3–40 ký tự a–z, 0–9 và gạch ngang (VD: co-lan-ielts).");
+            return;
+          }
+          if (!name) {
+            showBoxMsg("b2b-msg", "err", "Vui lòng nhập Tên lớp học.");
+            return;
+          }
+          if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(ownerEmail)) {
+            showBoxMsg("b2b-msg", "err", "Vui lòng nhập Gmail giáo viên chủ lớp hợp lệ.");
+            return;
+          }
+          var doc = {
+            slug: slug,
+            name: name.slice(0, 80),
+            tagline: "Lớp học trực tuyến · Ôn tập & Thi thử",
+            logoUrl: "",
+            accent: accent,
+            ownerEmail: ownerEmail,
+            plan: plan,
+            maxStudents: maxStudents,
+            active: true,
+            freePreviewCount: 5,
+            notice: "",
+            bankId: "",
+            bankAccNo: "",
+            bankAccName: "",
+            tuitionVnd: plan === "pro_299k" ? 299000 : (plan === "setup_2500k" ? 2500000 : 199000)
+          };
+          if (state.demo) {
+            var idx = state.b2bTenants.findIndex(function (x) { return x.slug === slug; });
+            if (idx >= 0) state.b2bTenants[idx] = doc;
+            else state.b2bTenants.unshift(doc);
+            renderB2bTenants();
+            if ($("b2b-slug")) $("b2b-slug").value = "";
+            if ($("b2b-name")) $("b2b-name").value = "";
+            if ($("b2b-owner-email")) $("b2b-owner-email").value = "";
+            showBoxMsg("b2b-msg", "ok", "✓ (Demo) Đã tạo lớp B2B '" + doc.name + "' (class.html?t=" + slug + ").");
+            return;
+          }
+          try {
+            if (!window.LMSTenantCore || typeof window.LMSTenantCore.createTenant !== "function") {
+              throw new Error("Thiếu module shared/tenant-core.js");
+            }
+            await window.LMSTenantCore.createTenant(doc);
+            var liveIdx = state.b2bTenants.findIndex(function (x) { return x.slug === slug; });
+            if (liveIdx >= 0) state.b2bTenants[liveIdx] = doc;
+            else state.b2bTenants.unshift(doc);
+            renderB2bTenants();
+            if ($("b2b-slug")) $("b2b-slug").value = "";
+            if ($("b2b-name")) $("b2b-name").value = "";
+            if ($("b2b-owner-email")) $("b2b-owner-email").value = "";
+            showBoxMsg("b2b-msg", "ok", "✓ Đã tạo lớp B2B '" + doc.name + "' lên Firestore! Link lớp: class.html?t=" + slug);
+          } catch (err) {
+            handleFirestoreErr("b2b-msg", "Lỗi tạo lớp B2B", err);
+          }
+        });
       }
 
       var _pairTimer = null;
@@ -3438,8 +3632,13 @@
             fs.getDocs(fs.collection(db, "ctv_staff")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "promo_codes")).catch(function () { return { docs: [] }; }),
             fs.getDocs(fs.collection(db, "ctv_settlements")).catch(function () { return { docs: [] }; }),
-            fs.getDocs(fs.collection(db, "leaderboard_public")).catch(function () { return { docs: [] }; })
+            fs.getDocs(fs.collection(db, "leaderboard_public")).catch(function () { return { docs: [] }; }),
+            (window.LMSTenantCore && typeof window.LMSTenantCore.listAllTenants === "function")
+              ? window.LMSTenantCore.listAllTenants().catch(function () { return []; })
+              : Promise.resolve([])
           ]);
+
+          state.b2bTenants = Array.isArray(results[11]) ? results[11] : [];
 
           state.summary = results[0].exists() ? results[0].data() : { totalVisits: 0, uniqueBrowsers: 0, pages: {} };
           state.learners = results[1].docs.map(function (ds) {
@@ -5161,7 +5360,7 @@
           $("setup-section").classList.remove("hidden");
           var params = new URLSearchParams(location.search || "");
           if (params.get("demo") === "1") {
-            Object.assign(state, buildDemoData(), { demo: true });
+            Object.assign(state, buildDemoData(), { demo: true, b2bTenants: getDemoB2bTenants() });
             renderDashboard();
             startAutoRefresh();
           }

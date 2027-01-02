@@ -499,6 +499,15 @@
       .rev-chart-wrap { gap: 4px; height: 150px; }
       .rev-bar-val { font-size: 0.58rem; }
       .rev-bar-lbl { font-size: 0.6rem; }
+      .b2b-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; align-items: end; margin-bottom: 0.7rem; }
+      .b2b-form-grid .input, .b2b-form-grid select { width: 100%; }
+      .b2b-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+      .b2b-accent-dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 5px; vertical-align: middle; border: 1px solid rgba(255,255,255,0.4); }
+      .badge.b2b-on { background: rgba(34, 197, 94, 0.18); border: 1px solid rgba(74, 222, 128, 0.5); color: #86EFAC; }
+      .badge.b2b-off { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.5); color: #FECACA; }
+      html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.b2b-on { background: #ECFDF5; border-color: #6EE7B7; color: #047857; }
+      html[data-lms-editorial="1"]:not([data-theme="dark"]) .badge.b2b-off { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+      @media (max-width: 820px) { .b2b-form-grid { grid-template-columns: minmax(0, 1fr); } }
       .chart-wrap { gap: 3px; height: 150px; overflow-x: auto; }
       .bar-lbl { font-size: 0.56rem; }
     }
@@ -863,7 +872,16 @@ service cloud.firestore {
           &amp;&amp; (!('quizCtdl' in data) || data.quizCtdl == false)
           &amp;&amp; (!('quizTriet' in data) || data.quizTriet == false)
           &amp;&amp; (!('quizTlgt' in data) || data.quizTlgt == false)
-          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false));
+          &amp;&amp; (!('quizTlhdc' in data) || data.quizTlhdc == false))
+        || prod == 'combo_all_vip'
+        || prod == 'group_class_pack';
+    }
+
+    function isTenantOwner(tid) {
+      return request.auth != null
+        &amp;&amp; request.auth.token.email_verified == true
+        &amp;&amp; exists(/databases/$(database)/documents/tenants/$(tid))
+        &amp;&amp; get(/databases/$(database)/documents/tenants/$(tid)).data.ownerEmail.lower() == request.auth.token.email.lower();
     }
 
     match /ctv_staff/{email} {
@@ -957,7 +975,7 @@ service cloud.firestore {
           &amp;&amp; uid != '_referral_admin'
           &amp;&amp; uid != '_admin_device_lock'
           &amp;&amp; request.resource.data.keys().hasOnly([
-            'active', 'plan', 'quizKtdl', 'quizDldl',
+            'vipAll', 'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'ieltsListening',
             'quizQth', 'quizKtcb', 'quizCtdl', 'quizTriet', 'quizTlgt', 'quizTlhdc', 'quizPldc',
             'requestId',
@@ -968,6 +986,9 @@ service cloud.firestore {
           &amp;&amp; reqDoc(request.resource.data.requestId).uid == uid
           &amp;&amp; reqDoc(request.resource.data.requestId).status == 'pending'
           &amp;&amp; ctvCanHandleOrder(reqDoc(request.resource.data.requestId))
+          &amp;&amp; ((reqDoc(request.resource.data.requestId).product in ['combo_all_vip', 'group_class_pack'])
+            || !('vipAll' in request.resource.data)
+            || request.resource.data.vipAll == false)
           &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data));
       allow update: if isAdmin()
         || (isCTV()
@@ -977,7 +998,7 @@ service cloud.firestore {
           &amp;&amp; uid != '_referral_admin'
           &amp;&amp; uid != '_admin_device_lock'
           &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'active', 'plan', 'quizKtdl', 'quizDldl',
+            'vipAll', 'active', 'plan', 'quizKtdl', 'quizDldl',
             'speakingTa12', 'speakingTa34', 'quizCsvh', 'toeic300', 'ieltsListening',
             'quizQth', 'quizKtcb', 'quizCtdl', 'quizTriet', 'quizTlgt', 'quizTlhdc', 'quizPldc',
             'requestId',
@@ -988,7 +1009,10 @@ service cloud.firestore {
           &amp;&amp; reqDoc(request.resource.data.requestId).uid == uid
           &amp;&amp; reqDoc(request.resource.data.requestId).status == 'pending'
           &amp;&amp; ctvCanHandleOrder(reqDoc(request.resource.data.requestId))
-          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh','toeic300','ieltsListening','quizQth','quizKtcb','quizCtdl','quizTriet','quizTlgt','quizTlhdc','quizPldc']) ? request.resource.data : {})
+          &amp;&amp; ((reqDoc(request.resource.data.requestId).product in ['combo_all_vip', 'group_class_pack'])
+            || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['vipAll']))
+          &amp;&amp; ctvProductAllows(reqDoc(request.resource.data.requestId).product, request.resource.data.diff(resource.data).addedKeys().hasAny(['vipAll','active','quizKtdl','quizDldl','speakingTa12','speakingTa34','quizCsvh','toeic300','ieltsListening','quizQth','quizKtcb','quizCtdl','quizTriet','quizTlgt','quizTlhdc','quizPldc']) ? request.resource.data : {})
+          &amp;&amp; noRevoke('vipAll')
           &amp;&amp; noRevoke('active')
           &amp;&amp; noRevoke('quizKtdl')
           &amp;&amp; noRevoke('quizDldl')
@@ -1037,7 +1061,8 @@ service cloud.firestore {
         &amp;&amp; (!('product' in request.resource.data) || request.resource.data.product in [
           'listening_vip', 'quiz_ktdl', 'quiz_dldl', 'quiz_tourism_combo',
           'speaking_ta12', 'speaking_ta34', 'speaking_ta_combo', 'quiz_csvh', 'toeic_300', 'ielts_listening',
-          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl', 'quiz_triet', 'quiz_tlgt', 'quiz_tlhdc', 'quiz_pldc', 'priv_ctcn2_p168'
+          'quiz_qth', 'quiz_ktcb', 'quiz_ctdl', 'quiz_triet', 'quiz_tlgt', 'quiz_tlhdc', 'quiz_pldc', 'priv_ctcn2_p168',
+          'combo_all_vip', 'group_class_pack'
         ])
         &amp;&amp; (!('referralCode' in request.resource.data) || request.resource.data.referralCode == '' || request.resource.data.referralCode.matches('^[A-Za-z0-9_-]{3,32}$'))
         &amp;&amp; (!('note' in request.resource.data) || request.resource.data.note.size() &lt;= 200)
@@ -1190,6 +1215,61 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    match /tenants/{tid} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isTenantOwner(tid)
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'name', 'tagline', 'logoUrl', 'accent', 'notice',
+            'freePreviewCount', 'bankId', 'bankAccNo', 'bankAccName',
+            'tuitionVnd', 'updatedAt'
+          ])
+          &amp;&amp; (!('accent' in request.resource.data) || request.resource.data.accent in ['crimson', 'emerald', 'cobalt', 'violet', 'amber', 'plum'])
+          &amp;&amp; (!('logoUrl' in request.resource.data)
+            || request.resource.data.logoUrl == ''
+            || (request.resource.data.logoUrl.size() &lt;= 48000 &amp;&amp; request.resource.data.logoUrl.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$'))
+            || request.resource.data.logoUrl.matches('^https://.*'))
+          &amp;&amp; (!('freePreviewCount' in request.resource.data) || (request.resource.data.freePreviewCount is int &amp;&amp; request.resource.data.freePreviewCount &gt;= 1 &amp;&amp; request.resource.data.freePreviewCount &lt;= 15)));
+
+      match /decks/{deckId} {
+        allow read: if true;
+        allow create, update, delete: if isAdmin() || isTenantOwner(tid);
+      }
+
+      match /full_decks/{deckId} {
+        allow read: if isAdmin()
+          || isTenantOwner(tid)
+          || (request.auth != null
+            &amp;&amp; request.auth.token.email_verified == true
+            &amp;&amp; exists(/databases/$(database)/documents/tenants/$(tid)/invites/$(request.auth.token.email.lower()))
+            &amp;&amp; get(/databases/$(database)/documents/tenants/$(tid)/invites/$(request.auth.token.email.lower())).data.active == true);
+        allow create, update, delete: if isAdmin() || isTenantOwner(tid);
+      }
+
+      match /invites/{emailLower} {
+        allow get: if isAdmin()
+          || isTenantOwner(tid)
+          || (request.auth != null
+            &amp;&amp; request.auth.token.email_verified == true
+            &amp;&amp; request.auth.token.email.lower() == emailLower);
+        allow list: if isAdmin() || isTenantOwner(tid);
+        allow create, update, delete: if isAdmin() || isTenantOwner(tid);
+      }
+
+      match /members/{uid} {
+        allow read: if true;
+        allow create, update: if isAdmin()
+          || isTenantOwner(tid)
+          || (request.auth != null
+            &amp;&amp; request.auth.uid == uid
+            &amp;&amp; request.resource.data.uid == uid
+            &amp;&amp; (!('displayName' in request.resource.data) || (request.resource.data.displayName.size() &lt;= 80 &amp;&amp; !request.resource.data.displayName.matches('.*@.*'))));
+        allow delete: if isAdmin() || isTenantOwner(tid);
+      }
+    }
+
   }
 }</pre>
     </section>
@@ -1317,6 +1397,8 @@ service cloud.firestore {
               <option value="quiz_tlhdc">🧠 Tâm lý học ĐC (25k)</option>
               <option value="quiz_pldc">⚖️ Pháp luật ĐC (25k)</option>
               <option value="priv_ctcn2_p168">🧬 CTCN Cơ thể 2 — Riêng tư (20k)</option>
+              <option value="combo_all_vip">👑 Combo VIP Trọn Bộ (99k)</option>
+              <option value="group_class_pack">👥 Gói Nhóm 3–5 Bạn (199k)</option>
               <option value="vip_all_lifetime">👑 VIP Toàn Web Vĩnh Viễn (Tự mở cả môn mới)</option>
             </select>
             <button type="button" class="btn amber" id="btn-manual-vip">👑 Cấp quyền thủ công</button>
@@ -1435,7 +1517,7 @@ service cloud.firestore {
         <div class="sec-head">
           <div>
             <h2>🏷️ Quản lý Giá Tiền Các Môn &amp; Gói Combo</h2>
-            <small id="prices-summary-lbl">17 gói · đồng bộ toàn hệ thống</small>
+            <small id="prices-summary-lbl">19 gói · đồng bộ toàn hệ thống</small>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
             <input type="search" id="prices-search" class="input" placeholder="Tìm môn / gói..." aria-label="Tìm môn hoặc gói" style="min-width:165px;max-width:220px;padding:0.36rem 0.68rem;font-size:0.78rem;" />
@@ -1823,6 +1905,8 @@ service cloud.firestore {
             <option value="listening_vip">🎧 Listening VIP (20k)</option>
             <option value="quiz_tourism_combo">🔥 Combo 2 môn Du lịch (15k)</option>
             <option value="speaking_ta_combo">🔥 Combo Speaking TA 1–4 (15k)</option>
+            <option value="combo_all_vip">👑 Combo VIP Trọn Bộ (99k)</option>
+            <option value="group_class_pack">👥 Gói Nhóm 3–5 Bạn (199k)</option>
             <option value="quiz_ktdl">📘 Kinh tế DL (10k)</option>
             <option value="quiz_dldl">🗺 Địa lý DL (10k)</option>
             <option value="speaking_ta12">🗣 Speaking TA 1–2 (10k)</option>
@@ -2006,6 +2090,78 @@ service cloud.firestore {
         </div>
         <small style="display:block;margin-top:0.45rem;color:#94A3B8;font-size:0.74rem;">🔒 Gửi ẩn danh theo nhóm BCC (35 người/lô) để bảo mật Gmail học viên. Tự chừa tối thiểu <strong>10 lượt/ngày</strong> cho mail duyệt đơn (quota Gmail miễn phí ~100 lượt/ngày). Cấu hình tại <a href="#email-notify-section" style="color:inherit;font-weight:800;text-decoration:underline;">Cấu hình Apps Script</a>.</small>
         <div id="bc-history" style="margin-top:0.75rem;"></div>
+      </section>
+
+      <!-- B2B MULTI-TENANT CLASSES -->
+      <section class="panel" id="b2b-tenants-section" data-admin-tab="content" aria-label="Quản lý Lớp học B2B (Multi-tenant)">
+        <div class="sec-head">
+          <div>
+            <h2>🏫 Quản lý Lớp học B2B (Multi-tenant · Đóng hộp tự phục vụ)</h2>
+            <small id="b2b-count-lbl">0 lớp B2B · tạo lớp mới trong dưới 2 phút</small>
+          </div>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <a class="btn xs" href="./class.html?t=demo-class" target="_blank" rel="noopener noreferrer">👁 Demo Lớp học</a>
+            <a class="btn xs" href="./teacher.html?t=demo-class&amp;demo=1" target="_blank" rel="noopener noreferrer">⚙ Demo Cổng GV</a>
+          </div>
+        </div>
+        <div id="b2b-msg" class="banner hidden"></div>
+        <div class="b2b-form-grid">
+          <div class="field">
+            <label for="b2b-slug">Slug lớp (a–z, 0–9, gạch ngang)</label>
+            <input type="text" id="b2b-slug" class="input" maxlength="40" placeholder="VD: co-lan-ielts" />
+          </div>
+          <div class="field">
+            <label for="b2b-name">Tên lớp học *</label>
+            <input type="text" id="b2b-name" class="input" maxlength="80" placeholder="VD: Lớp IELTS Cô Lan" />
+          </div>
+          <div class="field">
+            <label for="b2b-owner-email">Gmail giáo viên chủ lớp *</label>
+            <input type="email" id="b2b-owner-email" class="input" maxlength="120" placeholder="VD: colan.ielts@gmail.com" />
+          </div>
+          <div class="field">
+            <label for="b2b-accent">Màu chủ đạo</label>
+            <select id="b2b-accent" class="input">
+              <option value="crimson">Đỏ Sơn Mài (crimson)</option>
+              <option value="emerald">Ngọc Lục Bảo (emerald)</option>
+              <option value="cobalt">Xanh Đại Học (cobalt)</option>
+              <option value="violet">Tím Thạch Anh (violet)</option>
+              <option value="amber">Hổ Phách (amber)</option>
+              <option value="plum">Hồng Mận (plum)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="b2b-plan">Gói đóng hộp</label>
+            <select id="b2b-plan" class="input">
+              <option value="starter_199k">Starter · 199k/tháng · 30 HV</option>
+              <option value="pro_299k">Pro · 299k/tháng · 80 HV</option>
+              <option value="setup_2500k">Setup trọn gói · 2,5 triệu · 100 HV</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="b2b-max-students">Sĩ số tối đa (HV)</label>
+            <input type="number" id="b2b-max-students" class="input" min="5" max="500" value="30" />
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <button type="button" class="btn primary" id="btn-b2b-create">➕ Tạo lớp B2B mới</button>
+        </div>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Lớp &amp; Slug</th>
+                <th>Giáo viên chủ lớp</th>
+                <th>Gói &amp; Sĩ số</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="b2b-tenants-tbody"></tbody>
+          </table>
+        </div>
+        <div class="mv-note-box">
+          🔒 <strong>Cô lập dữ liệu &amp; tiết kiệm Spark 0đ:</strong> Mỗi lớp dùng nhánh riêng <code>tenants/{slug}</code> (đề đầy đủ khóa tại <code>full_decks</code> chỉ chủ lớp &amp; Gmail được mời đọc được). Giáo viên tự đổi tên, logo, màu, VietQR và nạp đề CSV/Excel trong <code>teacher.html</code> — không sửa được gói hay sĩ số tối đa.
+        </div>
       </section>
 
       <!-- CUSTOM LISTENING TESTS IMPORTER -->
@@ -2219,12 +2375,13 @@ service cloud.firestore {
   <script src="./shared/firebase-config.js?v=202612gh2"></script>
   <script src="./shared/auth-sync.js?v=20270102p1"></script>
   <script src="./shared/referral.js?v=20270101p1"></script>
-  <script src="./shared/course-prices.js?v=20270101p1"></script>
+  <script src="./shared/course-prices.js?v=20270103w1"></script>
   <script src="./shared/monthly-vip.js?v=20261231q1"></script>
   <script src="./shared/payment-proof.js?v=20270102b1"></script>
-  <script src="./shared/order-notify.js?v=20270102m1"></script>
+  <script src="./shared/order-notify.js?v=20270103w1"></script>
   <script src="./shared/private-courses.js?v=20270102p1"></script>
+  <script src="./shared/tenant-core.js?v=20270103w1"></script>
   <script src="./shared/admin-device-lock.js?v=20270102d1"></script>
-  <script src="./shared/admin-page.js?v=20270102m1"></script>
+  <script src="./shared/admin-page.js?v=20270103w1"></script>
 </body>
 </html>

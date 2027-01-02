@@ -40,7 +40,9 @@
     quiz_tlgt: { short: "Tâm lý & GT DL", cls: "tlgt" },
     quiz_tlhdc: { short: "Tâm lý học ĐC", cls: "tlhdc" },
     quiz_pldc: { short: "Pháp luật ĐC", cls: "pldc" },
-    vip_all_lifetime: { short: "VIP Toàn Web VV", cls: "vip" }
+    vip_all_lifetime: { short: "VIP Toàn Web VV", cls: "vip" },
+    combo_all_vip: { short: "Combo VIP Full", cls: "combo" },
+    group_class_pack: { short: "Gói Nhóm 3–5 bạn", cls: "combo" }
   };
 
   var $ = function (id) { return document.getElementById(id); };

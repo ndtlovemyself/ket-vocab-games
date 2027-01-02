@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" data-ka-page="payroll" data-lms-editorial="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://img.vietqr.io https://*.googleusercontent.com https://*.gstatic.com; media-src 'self' blob: data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://script.google.com https://script.googleusercontent.com https://www.gstatic.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://w.soundcloud.com https://embed.music.apple.com https://www.mixcloud.com https://player-widget.mixcloud.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <title>Lớp học trực tuyến · LMS Của NDT</title>
+  <meta name="theme-color" content="#9B1C2C" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=20270101fav2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=20270101fav2" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=20270101fav2" />
+  <link rel="shortcut icon" href="./favicon.ico?v=20270101fav2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20270101fav2" />
+  <link rel="manifest" href="./site.webmanifest?v=20270101fav2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./shared/lms-theme.css?v=20270102v1" />
+  <link rel="stylesheet" href="./shared/auth-sync.css?v=20270102v1" />
+  <link rel="stylesheet" href="./shared/pomodoro-companion.css?v=202612c3" />
+  <link rel="stylesheet" href="./shared/tenant-b2b.css?v=20270102b2b1" />
+  <script src="./shared/theme-toggle.js?v=20270102v1"></script>
+</head>
+<body class="tb-body">
+  <div id="tb-demo-bar" class="tb-demo-bar tb-hidden" role="region" aria-label="Chế độ xem thử lớp demo">
+    <div class="tb-demo-bar-inner">
+      <span>👁 Đang xem Lớp Demo — dùng thử tự do không cần đăng nhập</span>
+      <div class="tb-demo-switch">
+        <button type="button" id="btn-demo-unlock-toggle" class="tb-btn tb-btn-sm tb-btn-primary">🔓 Giả lập đã mở khóa Full</button>
+        <a id="link-demo-switch" class="tb-btn tb-btn-sm" href="./class.html?t=demo-other">⇄ Lớp Demo khác</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="tb-topbar">
+    <div class="tb-topbar-inner">
+      <div class="tb-brand">
+        <div id="tb-logo" class="tb-logo-box" aria-hidden="true">LH</div>
+        <div class="tb-brand-text">
+          <h1 id="tb-title" class="tb-brand-title">Đang tải lớp học…</h1>
+          <p id="tb-tagline" class="tb-brand-sub">Vui lòng chờ giây lát</p>
+        </div>
+      </div>
+      <div class="tb-actions">
+        <a id="link-teacher" class="tb-btn tb-btn-sm tb-hidden" href="./teacher.html">⚙ Quản trị lớp</a>
+        <button type="button" id="btn-open-paywall" class="tb-btn tb-btn-sm tb-btn-primary tb-hidden">🔓 Mở khóa Full</button>
+        <button type="button" id="btn-theme-toggle" class="tb-btn tb-btn-sm" aria-label="Đổi giao diện sáng tối">🌙 Tối</button>
+        <a class="tb-btn tb-btn-sm" href="./index.html">← LMS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="tb-shell">
+    <div id="tb-state-banner"></div>
+    <div id="tb-notice-box" class="tb-notice tb-hidden" role="status"></div>
+
+    <nav class="tb-tabs" role="tablist" aria-label="Nội dung lớp học">
+      <button type="button" class="tb-tab active" role="tab" aria-selected="true" data-tab="mcq">📝 Trắc nghiệm &amp; Mẹo nhớ</button>
+      <button type="button" class="tb-tab" role="tab" aria-selected="false" data-tab="flashcard">🗂 Flashcard từ vựng</button>
+      <button type="button" class="tb-tab" role="tab" aria-selected="false" data-tab="exam">⏱ Thi thử bấm giờ</button>
+      <button type="button" class="tb-tab" role="tab" aria-selected="false" data-tab="leaderboard">🏆 BXH Lớp</button>
+    </nav>
+
+    <section id="tab-panel-mcq" class="tb-tab-panel" role="tabpanel"></section>
+    <section id="tab-panel-flashcard" class="tb-tab-panel tb-hidden" role="tabpanel"></section>
+    <section id="tab-panel-exam" class="tb-tab-panel tb-hidden" role="tabpanel"></section>
+    <section id="tab-panel-leaderboard" class="tb-tab-panel tb-hidden" role="tabpanel"></section>
+  </main>
+
+  <footer class="tb-footer">
+    Vận hành trên nền tảng <a href="./index.html">LMS Của NDT</a> · Mô hình lớp học riêng cho giáo viên
+  </footer>
+
+  <div id="tb-paywall-modal" class="tb-modal-backdrop tb-hidden" role="dialog" aria-modal="true" aria-labelledby="tb-paywall-title">
+    <div class="tb-modal">
+      <div class="tb-modal-head">
+        <div>
+          <h2 id="tb-paywall-title" class="tb-modal-title">Mở khóa toàn bộ bài học</h2>
+          <p id="tb-paywall-sub" class="tb-muted">Chuyển khoản trực tiếp cho giáo viên qua VietQR</p>
+        </div>
+        <button type="button" id="btn-close-paywall" class="tb-btn tb-btn-sm" aria-label="Đóng">✕</button>
+      </div>
+      <div id="tb-paywall-body"></div>
+    </div>
+  </div>
+
+  <div id="tb-toast" class="tb-toast tb-hidden" role="status" aria-live="polite"></div>
+
+  <script src="./shared/firebase-config.js?v=202612gh2"></script>
+  <script src="./shared/auth-sync.js?v=20270102p1"></script>
+  <script src="./shared/tenant-core.js?v=20270102b2b1"></script>
+  <script src="./shared/class-page.js?v=20270102b2b1"></script>
+  <script src="./shared/pomodoro-companion.js?v=202612c3"></script>
+</body>
+</html>

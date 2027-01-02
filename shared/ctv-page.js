@@ -67,6 +67,8 @@
       }
 
       var PRODUCT_META = {
+        combo_all_vip: { label: "👑 Combo VIP 99k", labelBase: "👑 Combo VIP", short: "Combo VIP", cls: "vip", defaultPrice: 99000, patch: { vipAll: true, active: true, plan: "combo_all_vip", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, ieltsListening: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true, quizPldc: true } },
+        group_class_pack: { label: "👥 Gói Nhóm 199k", labelBase: "👥 Gói Nhóm 3–5", short: "Gói Nhóm 3–5", cls: "combo", defaultPrice: 199000, patch: { vipAll: true, active: true, plan: "group_class_pack", quizKtdl: true, quizDldl: true, speakingTa12: true, speakingTa34: true, quizCsvh: true, toeic300: true, ieltsListening: true, quizQth: true, quizKtcb: true, quizCtdl: true, quizTriet: true, quizTlgt: true, quizTlhdc: true, quizPldc: true } },
         listening_vip: { label: "🎧 Listening 20k", labelBase: "🎧 Listening", short: "Listening VIP", cls: "vip", patch: { active: true, plan: "vip_20k" } },
         quiz_ktdl: { label: "📘 Kinh tế DL 10k", labelBase: "📘 Kinh tế DL", short: "Kinh tế DL", cls: "ktdl", patch: { quizKtdl: true } },
         quiz_dldl: { label: "🗺 Địa lý DL 10k", labelBase: "🗺 Địa lý DL", short: "Địa lý DL", cls: "dldl", patch: { quizDldl: true } },
@@ -113,7 +115,9 @@
         var key = PRODUCT_META[prod] ? prod : "listening_vip";
         var base = PRODUCT_META[key];
         if (window.LMSCoursePrices && typeof window.LMSCoursePrices.get === "function") {
-          var p = window.LMSCoursePrices.get(key);
+          var p = base.defaultPrice != null
+            ? window.LMSCoursePrices.get(key, base.defaultPrice)
+            : window.LMSCoursePrices.get(key);
           var s = typeof window.LMSCoursePrices.formatShort === "function"
             ? window.LMSCoursePrices.formatShort(p)
             : (Math.round(p / 1000) + "k");
@@ -230,9 +234,25 @@
         return null;
       }
 
+      function getMyRefCode() {
+        var obj = getMyRefCodeObj();
+        return obj && obj.code ? obj.code : "";
+      }
+
+      function renderSalesKit() {
+        if (!window.LMSCTVSalesKit || typeof window.LMSCTVSalesKit.render !== "function") return;
+        window.LMSCTVSalesKit.render({
+          refCode: getMyRefCode(),
+          staffName: (state.staff && state.staff.name) || "",
+          baseUrl: getSiteBaseUrl(),
+          containerId: "ctv-sales-kit-root"
+        });
+      }
+
       function buildDemoData() {
         var now = Date.now();
         var orders = [
+          { id: "ord-p4", uid: "u-106", displayName: "Bùi Thanh Tùng", email: "tung.demo@gmail.com", product: "combo_all_vip", amount: 99000, txCode: "COMBOVIP TUNG06", referralCode: "", note: "Em CK 99k Combo VIP trọn bộ", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBOVIP TUNG06", amount: 99000, displayName: "Bùi Thanh Tùng", bank: "MBBank", time: "Hôm nay · 10:28" }) : "", status: "pending", createdMs: now - 8 * 60000, reviewedMs: 0 },
           { id: "ord-p1", uid: "u-101", displayName: "Nguyễn Minh Khoa", email: "khoa.demo@gmail.com", product: "quiz_tourism_combo", amount: 15000, txCode: "COMBODL KHOA01 LANANH", referralCode: "LANANH", note: "CK MB luc 10:15", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "COMBODL KHOA01 LANANH", amount: 15000, displayName: "Nguyễn Minh Khoa", bank: "MBBank", time: "Hôm nay · 10:15" }) : "", status: "pending", createdMs: now - 15 * 60000, reviewedMs: 0 },
           { id: "ord-p2", uid: "u-102", displayName: "Phạm Thảo Vy", email: "vy.demo@gmail.com", product: "listening_vip", amount: 20000, txCode: "KETVIP VY02", referralCode: "", note: "Em vua CK 20k", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "KETVIP VY02", amount: 20000, displayName: "Phạm Thảo Vy", bank: "MBBank", time: "Hôm nay · 09:42" }) : "", status: "pending", createdMs: now - 42 * 60000, reviewedMs: 0 },
           { id: "ord-p3", uid: "u-105", displayName: "Vũ Gia Bảo", email: "giabao.demo@gmail.com", product: "quiz_csvh", amount: 35000, txCode: "CSVH BAO05 BAONHI", referralCode: "BAONHI", note: "Nhập mã BAONHI (đơn riêng CTV khác)", proofImage: window.KETProof ? window.KETProof.makeDemoReceiptDataUrl({ txCode: "CSVH BAO05 BAONHI", amount: 35000, displayName: "Vũ Gia Bảo", bank: "MBBank", time: "Hôm nay · 09:50" }) : "", status: "pending", createdMs: now - 30 * 60000, reviewedMs: 0 },
@@ -704,6 +724,7 @@
         $("btn-go-admin").classList.toggle("hidden", !state.isAdmin);
         renderPayments();
         renderPersonalRef();
+        renderSalesKit();
         renderPayoutQr(Boolean(fillQrInputs));
       }
 
@@ -1451,6 +1472,7 @@
         window.LMSCoursePrices.onChange(function () {
           if ($("ctv-dashboard") && !$("ctv-dashboard").classList.contains("hidden")) {
             renderPayments();
+            renderSalesKit();
           }
         });
       }
